@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 晴天图标 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="72dp"
+    android:height="72dp"
+    android:viewportWidth="72"
+    android:viewportHeight="72">
+
+    <path
+        android:fillColor="#FFC53D"
+        android:pathData="M22,36a14,14 0 1,0 28,0a14,14 0 1,0 -28,0z" />
+
+    <path
+        android:strokeColor="#FFD666"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:pathData="M36,4v8M36,60v8M4,36h8M60,36h8M13.4,13.4l5.7,5.7M52.9,52.9l5.7,5.7M58.6,13.4l-5.7,5.7M19.1,52.9l-5.7,5.7" />
+</vector>

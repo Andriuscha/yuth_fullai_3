@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================
+         values-night = 夜间覆盖（深色科技风）
+         仅定义与日间不同的颜色，其他自动继承 values/colors.xml
+         ============================================ -->
+
+    <color name="dark_tech_bg">#CC1A1A2E</color>
+    <color name="dark_tech_bg_light">#661A1A2E</color>
+    <color name="dark_tech_accent">#00D4FF</color>
+    <color name="dark_tech_text">#FFFFFF</color>
+    <color name="dark_tech_text_secondary">#B0B0B0</color>
+
+    <color name="settings_bg">#FF151B2B</color>
+    <color name="settings_bg_sidebar">#FF1D2536</color>
+    <color name="settings_field_bg">#FF232C40</color>
+    <color name="settings_field_stroke">#3DFFFFFF</color>
+    <!-- settings_tab_text 是 ColorStateList，在 color/settings_tab_text.xml；此处仅双写 checked 颜色 -->
+    <!-- 选中 Tab 背景为半透明青，文字用白色保证对比度 -->
+    <color name="settings_tab_text_checked">#FFFFFF</color>
+    <!-- 主题模式选中项的文字色：深色文字配高亮青底 -->
+    <color name="theme_mode_text_checked">#0A1220</color>
+    <color name="settings_divider">#26FFFFFF</color>
+    <color name="settings_caret_color">#FFFFFFFF</color>
+    <color name="settings_switch_track_off">#59FFFFFF</color>
+    <color name="settings_switch_thumb_on">#FFFFFFFF</color>
+    <color name="settings_switch_thumb_off">#FF8A93A6</color>
+
+    <color name="statusbar_background">#0F1420</color>
+    <color name="statusbar_text">#FFFFFF</color>
+
+    <color name="icon_shadow">#33000000</color>
+    <color name="frosted_dark">#33000000</color>
+
+    <color name="card_background">#CC1A1A2E</color>
+    <color name="card_background_light">#E6332E4C</color>
+    <color name="card_button_normal">#1A33FF00</color>
+    <color name="card_button_pressed">#3333FF00</color>
+    <color name="card_button_selected">#4433FF00</color>
+    <color name="card_text_primary">#FFFFFF</color>
+    <color name="card_text_secondary">#B0B0B0</color>
+    <color name="card_accent">#00D4FF</color>
+    <color name="card_warning">#FF9800</color>
+    <color name="card_error">#F44336</color>
+
+    <color name="card_frame_stroke">#26FFFFFF</color>
+    <color name="card_control_icon">#FFFFFFFF</color>
+
+    <color name="ripple_color">#33000000</color>
+
+    <color name="statusbar_gradient_start_night">#661A1A2E</color>
+    <color name="statusbar_gradient_center_night">#660D0D1F</color>
+    <color name="statusbar_gradient_end_night">#661A1A2E</color>
+    <color name="taskbar_gradient_start_night">#661A1A2E</color>
+    <color name="taskbar_gradient_center_night">#660D0D1F</color>
+    <color name="taskbar_gradient_end_night">#661A1A2E</color>
+    <color name="card_gradient_start_night">#661A1A2E</color>
+    <color name="card_gradient_center_night">#660D0D1F</color>
+    <color name="card_gradient_end_night">#661A1A2E</color>
+    <color name="music_blur_start_night">#001A1A2E</color>
+    <color name="music_blur_center_night">#590D0D1F</color>
+    <color name="music_blur_end_night">#001A1A2E</color>
+
+    <color name="pip_card_bg_night">#E60E131B</color>
+    <color name="pip_card_stroke_night">#3300D4FF</color>
+    <color name="pip_resize_grip_night">#B0FFFFFF</color>
+
+    <color name="tab_item_pressed_night">#33FFFFFF</color>
+    <color name="tab_item_checked_bg">#3300D4FF</color>
+    <color name="tab_item_checked_stroke">#00D4FF</color>
+    <color name="dialog_bg_rounded_night">#F2283A4A</color>
+    <color name="control_point_fill_night">#FFFFFFFF</color>
+    <color name="search_box_night">#26FFFFFF</color>
+    <color name="icon_dim_light_night">#757575</color>
+    <color name="icon_dim_accent_night">#00D4FF</color>
+
+    <color name="app_drawer_dim_night">#66000000</color>
+    <color name="app_drawer_hint_night">#99FFFFFF</color>
+    <color name="pip_float_bg_night">#CC0B0F16</color>
+    <color name="pip_text_secondary_night">#B0B0B0</color>
+    <color name="pip_window_bg_night">#2D2D2D</color>
+    <color name="pip_window_bar_night">#80000000</color>
+
+    <!-- 夜模式下遮罩很轻微（壁纸本身已够暗） -->
+    <color name="wallpaper_scrim_light">#1A000000</color>
+    <color name="wallpaper_scrim_dark">#1A000000</color>
+    <color name="icon_tint_light">#FFFFFFFF</color>
+    <color name="icon_tint_dark">#FFFFFFFF</color>
+    <color name="accent_green_light">#00FF88</color>
+    <color name="accent_green_dark">#00FF88</color>
+    <color name="gear_dim_light">#B0FFFFFF</color>
+    <color name="gear_dim_dark">#B0FFFFFF</color>
+</resources>

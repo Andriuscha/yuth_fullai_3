@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">Youth Desktop</string>
+    <string name="app_drawer">Меню приложений</string>
+    <string name="all_apps">Все приложения</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="settings">Настройки</string>
+    <string name="home">Главная</string>
+    <string name="back">Назад</string>
+    <string name="all_tasks">Все задачи</string>
+    <string name="clear_all">Очистить всё</string>
+    <string name="app_info">О приложении</string>
+    <string name="uninstall">Удалить</string>
+    <string name="open">Открыть</string>
+    <string name="add_to_desktop">Добавить на экран</string>
+    <string name="remove_from_desktop">Убрать с экрана</string>
+    <string name="time_format">HH:mm</string>
+    <string name="date_format">d MMMM, EEEE</string>
+    <string name="no_apps">Нет приложений</string>
+    <string name="loading">Загрузка...</string>
+    <string name="accessibility_service_description">Специальная служба Youth Desktop для быстрых действий и автоматизации приложений</string>
+    <string name="floating_service_description">Служба плавающей карты Youth Desktop для отображения навигации поверх экрана</string>
+    <string name="lyrics_accessibility_service_description">Служба текстов песен Youth Desktop для чтения и отображения текста треков</string>
+    <string name="wallpaper">Обои</string>
+    <string name="themes">Темы</string>
+    <string name="widgets">Виджеты</string>
+
+    <!-- Разделы настроек -->
+    <string name="settings_basic">Основные</string>
+    <string name="settings_theme">Темы и обои</string>
+    <string name="settings_cards">Карточки экрана</string>
+    <string name="settings_system">Система</string>
+    <string name="settings_about">О программе</string>
+
+    <!-- Варианты настроек -->
+    <string-array name="icon_size_options">
+        <item>Мелкий</item>
+        <item>Средний</item>
+        <item>Крупный</item>
+    </string-array>
+
+    <string-array name="grid_columns_options">
+        <item>4 столбца</item>
+        <item>6 столбцов</item>
+        <item>8 столбцов</item>
+    </string-array>
+
+    <string-array name="desktop_layout_options">
+        <item>Значки</item>
+        <item>Список</item>
+    </string-array>
+
+    <string-array name="time_format_options">
+        <item>12 часов</item>
+        <item>24 часа</item>
+    </string-array>
+</resources>

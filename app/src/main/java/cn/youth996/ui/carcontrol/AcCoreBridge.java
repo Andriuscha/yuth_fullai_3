@@ -1,0 +1,632 @@
+package cn.youth996.ui.carcontrol;
+
+import android.content.Context;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+import android.util.Log;
+
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.security.MessageDigest;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import cn.youth996.ui.adb.AdbEnhancedClient;
+
+/**
+ * 空调核心服务客户端（参考千古桌面方案）
+ *
+ * 桌面 UI 不直接调用比亚迪车辆 SDK，而是：
+ *   1. 把 accore.jar 推送到 /data/local/tmp，用 app_process 以 shell 身份启动 AcCoreServer
+ *   2. 特权进程内反射调用 android.hardware.bydauto.ac.BYDAutoAcDevice
+ *   3. UI 通过 127.0.0.1:18928 的本地 Socket 读写空调状态
+ */
+public final class AcCoreBridge {
+
+    private static final String TAG = "AcCoreBridge";
+
+    private static final String ASSET = "accore.jar";
+    private static final String REMOTE_JAR = "/data/local/tmp/accore.jar";
+    private static final String REMOTE_LOG = "/data/local/tmp/accore.log";
+    private static final int PORT = 18928;
+    private static final String PROCESS_TAG = "cn.youth996.car.AcCoreServe[r]";
+    private static final String KILL_CMD =
+            "for p in $(pgrep -f '" + PROCESS_TAG + "'); do [ $p -ne $$ ] && kill $p 2>/dev/null; done";
+
+    private static AcCoreBridge sInstance;
+
+    public static synchronized AcCoreBridge get() {
+        if (sInstance == null) {
+            sInstance = new AcCoreBridge();
+        }
+        return sInstance;
+    }
+
+    /** 空调状态快照，-1 表示该车型未提供 */
+    public static final class AcState {
+        public int power = -1;
+        public int temp = -1;
+        public int wind = -1;
+        public int mode = -1;
+        public int cycle = -1;
+        public int frontDefrost = -1;
+        public int rearDefrost = -1;
+
+        static AcState parse(String line) {
+            AcState state = new AcState();
+            String[] parts = line.split("\\s+");
+            for (int i = 1; i < parts.length; i++) {
+                int eq = parts[i].indexOf('=');
+                if (eq <= 0) {
+                    continue;
+                }
+                String key = parts[i].substring(0, eq);
+                int value;
+                try {
+                    value = Integer.parseInt(parts[i].substring(eq + 1));
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+                if ("power".equals(key)) {
+                    state.power = value;
+                } else if ("temp".equals(key)) {
+                    state.temp = value;
+                } else if ("wind".equals(key)) {
+                    state.wind = value;
+                } else if ("mode".equals(key)) {
+                    state.mode = value;
+                } else if ("cycle".equals(key)) {
+                    state.cycle = value;
+                } else if ("front".equals(key)) {
+                    state.frontDefrost = value;
+                } else if ("rear".equals(key)) {
+                    state.rearDefrost = value;
+                }
+            }
+            return state;
+        }
+
+        AcState copy() {
+            AcState copy = new AcState();
+            copy.power = power;
+            copy.temp = temp;
+            copy.wind = wind;
+            copy.mode = mode;
+            copy.cycle = cycle;
+            copy.frontDefrost = frontDefrost;
+            copy.rearDefrost = rearDefrost;
+            return copy;
+        }
+    }
+
+    /** 车辆状态快照：档位 / 电量 / 续航，-1 表示该车型未提供 */
+    public static final class VehicleState {
+        public int gear = -1;
+        public int elecPercent = -1;
+        public int elecRange = -1;
+        public int fuelPercent = -1;
+        public int fuelRange = -1;
+        /** 1=录像中 0=未录像 -1=不可用 */
+        public int dvr = -1;
+        /** 胎压 kPa，-1 不可用；顺序：左前、右前、左后、右后 */
+        public int tpFl = -1;
+        public int tpFr = -1;
+        public int tpRl = -1;
+        public int tpRr = -1;
+        /** 1=已上锁 0=已解锁 -1=不可用 */
+        public int lock = -1;
+
+        static VehicleState parse(String line) {
+            VehicleState state = new VehicleState();
+            String[] parts = line.split("\\s+");
+            for (int i = 1; i < parts.length; i++) {
+                int eq = parts[i].indexOf('=');
+                if (eq <= 0) {
+                    continue;
+                }
+                String key = parts[i].substring(0, eq);
+                int value;
+                try {
+                    value = Integer.parseInt(parts[i].substring(eq + 1));
+                } catch (NumberFormatException e) {
+                    continue;
+                }
+                if ("gear".equals(key)) {
+                    state.gear = value;
+                } else if ("elec".equals(key)) {
+                    state.elecPercent = value;
+                } else if ("elecRange".equals(key)) {
+                    state.elecRange = value;
+                } else if ("fuel".equals(key)) {
+                    state.fuelPercent = value;
+                } else if ("fuelRange".equals(key)) {
+                    state.fuelRange = value;
+                } else if ("dvr".equals(key)) {
+                    state.dvr = value;
+                } else if ("tpfl".equals(key)) {
+                    state.tpFl = value;
+                } else if ("tpfr".equals(key)) {
+                    state.tpFr = value;
+                } else if ("tprl".equals(key)) {
+                    state.tpRl = value;
+                } else if ("tprr".equals(key)) {
+                    state.tpRr = value;
+                } else if ("lock".equals(key)) {
+                    state.lock = value;
+                }
+            }
+            return state;
+        }
+    }
+
+    public interface VehicleStateCallback {
+        void onResult(boolean success, VehicleState state);
+    }
+
+    public interface StateCallback {
+        void onResult(boolean success, String message, AcState state);
+    }
+
+    public interface SimpleCommandCallback {
+        void onResult(boolean success, String message);
+    }
+
+    public interface CommandCallback {
+        void onResult(boolean success, String message, AcState state);
+    }
+
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private volatile boolean serviceReady;
+    /** 最近一次已知状态；语音兜底没有回读能力，用它做乐观更新 */
+    private volatile AcState lastState;
+    /** ADB/特权通道已确认不可用，后续直接走语音兜底，避免反复等待连接超时 */
+    private volatile boolean transportUnavailable;
+    /** 服务进程异常时的冷却时间，期间直接走语音兜底 */
+    private volatile long transportCooldownUntil;
+    private static final long TRANSPORT_COOLDOWN_MS = 15_000L;
+
+    private AcCoreBridge() {
+    }
+
+    /**
+     * 提前部署并启动核心服务（应用启动时调用，避免首次点按钮等待）
+     */
+    public void ensureStarted(Context context) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            try {
+                ensureStartedSync(appContext);
+            } catch (Exception e) {
+                Log.e(TAG, "Ошибка запуска сервиса климат-контроля: " + e.getMessage());
+            }
+        });
+    }
+
+    /**
+     * 读取当前空调状态。
+     * 核心服务不可用（未开 ADB / 非特权 / 车型不支持）时，退回本地乐观状态。
+     */
+    public void requestState(Context context, StateCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            String response = null;
+            if (!transportSkipped()) {
+                try {
+                    ensureStartedSync(appContext);
+                    response = requestWithRetry("STATE");
+                } catch (Exception e) {
+                    Log.e(TAG, "Ошибка чтения состояния климата: " + e.getMessage());
+                }
+                transportCooldownUntil = response == null
+                        ? System.currentTimeMillis() + TRANSPORT_COOLDOWN_MS : 0;
+            }
+            final String result = response;
+            final AcState parsed = result != null && result.startsWith("STATE")
+                    ? AcState.parse(result) : null;
+            if (parsed != null) {
+                lastState = parsed;
+            }
+            final AcState local = lastState;
+            main.post(() -> {
+                if (parsed != null) {
+                    callback.onResult(true, result, parsed);
+                } else if (local != null) {
+                    callback.onResult(true, "Локальное состояние (голосовой резерв)", local.copy());
+                } else {
+                    callback.onResult(false, describeError(result), null);
+                }
+            });
+        });
+    }
+
+    /**
+     * 读取车辆状态（档位、电量、续航）。
+     * 核心服务不可用（未开 ADB / 非特权 / 车型不支持）时回调失败，UI 保持当前显示。
+     */
+    public void requestVehicleState(Context context, VehicleStateCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            String response = null;
+            if (!transportSkipped()) {
+                try {
+                    ensureStartedSync(appContext);
+                    response = requestWithRetry("VEHICLE");
+                } catch (Exception e) {
+                    Log.e(TAG, "Ошибка чтения состояния автомобиля: " + e.getMessage());
+                }
+            }
+            final String result = response;
+            final VehicleState parsed = result != null && result.startsWith("VEHICLE")
+                    ? VehicleState.parse(result) : null;
+            main.post(() -> callback.onResult(parsed != null, parsed));
+        });
+    }
+
+    /**
+     * 中控门锁控制：locked=true 上锁，false 解锁。
+     * 下发后由上层重新读取 VEHICLE 状态确认结果。
+     */
+    public void setDoorLock(Context context, boolean locked, SimpleCommandCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            int ret = CarSdkHelper.setDoorLock(appContext, locked);
+            final boolean success = ret == 0;
+            main.post(() -> callback.onResult(success, "ret=" + ret));
+        });
+    }
+
+    /**
+     * 后备箱控制：open=true 打开，false 关闭。
+     * 走 accore 的 TRUNK 指令（SET_VOICE_CTRL_BACK_DOOR_SET）。
+     */
+    public void controlTrunk(Context context, boolean open, SimpleCommandCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            String response = null;
+            if (!transportSkipped()) {
+                try {
+                    ensureStartedSync(appContext);
+                    response = requestWithRetry("TRUNK " + (open ? 1 : 3));
+                } catch (Exception e) {
+                    Log.e(TAG, "Ошибка управления багажником: " + e.getMessage());
+                }
+                transportCooldownUntil = response == null
+                        ? System.currentTimeMillis() + TRANSPORT_COOLDOWN_MS : 0;
+            }
+            final boolean success = response != null && response.startsWith("OK");
+            final String message = success ? null
+                    : (response != null ? describeError(response) : "Сервис багажника не отвечает");
+            main.post(() -> callback.onResult(success, message));
+        });
+    }
+
+    /**
+     * 下发空调命令并回读最新状态。
+     * 核心服务/车机 SDK 不可用时，自动改用语音助手广播兜底，并做本地乐观更新。
+     *
+     * @param key power / temp / wind / mode / cycle / frontDefrost / rearDefrost
+     */
+    public void setValue(Context context, String key, int value, CommandCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            String response = null;
+            String stateLine = null;
+            if (!transportSkipped()) {
+                try {
+                    ensureStartedSync(appContext);
+                    response = requestWithRetry("SET " + key + " " + value);
+                    if (response != null && response.startsWith("OK")) {
+                        stateLine = requestWithRetry("STATE");
+                    }
+                } catch (Exception e) {
+                    Log.e(TAG, "Ошибка отправки команды климата: " + e.getMessage());
+                }
+                transportCooldownUntil = response == null
+                        ? System.currentTimeMillis() + TRANSPORT_COOLDOWN_MS : 0;
+            }
+
+            boolean success = response != null && response.startsWith("OK");
+            AcState parsed = stateLine != null && stateLine.startsWith("STATE")
+                    ? AcState.parse(stateLine) : null;
+
+            if (success) {
+                AcState next = parsed != null ? parsed : mergeState(lastState, key, value);
+                // 车机状态回读有延迟：命令成功后再重读确认，避免界面停留在旧状态
+                if (!matches(next, key, value)) {
+                    for (int i = 0; i < 2 && !matches(next, key, value); i++) {
+                        try {
+                            Thread.sleep(600);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                            break;
+                        }
+                        String retryLine = requestWithRetry("STATE");
+                        if (retryLine != null && retryLine.startsWith("STATE")) {
+                            next = AcState.parse(retryLine);
+                        }
+                    }
+                    if (!matches(next, key, value)) {
+                        // 回读仍滞后时先按命令值显示，后续读取再校正
+                        next = mergeState(next, key, value);
+                    }
+                }
+                final AcState finalNext = next;
+                lastState = next;
+                main.post(() -> callback.onResult(true, null, finalNext));
+                return;
+            }
+
+            // SDK 不可用 / 没有对应 setter / 服务未响应 → 走语音兜底
+            final String result = response;
+            if (canFallback(result) && AcVoiceFallback.send(appContext, key, value)) {
+                AcState next = mergeState(lastState, key, value);
+                lastState = next;
+                main.post(() -> callback.onResult(true, "Голосовое управление", next.copy()));
+                return;
+            }
+
+            main.post(() -> callback.onResult(false, describeError(result), null));
+        });
+    }
+
+    /** 只有“服务不可用/能力缺失”才兜底，参数越界等错误直接报错 */
+    private static boolean canFallback(String response) {
+        return response == null
+                || response.contains("BYD_SDK_UNAVAILABLE")
+                || response.contains("NO_SETTER");
+    }
+
+    /** 语音兜底场景下按指令类型更新本地状态 */
+    /** 判断回读状态是否已经反映刚下发的命令 */
+    private static boolean matches(AcState state, String key, int value) {
+        if (state == null) {
+            return false;
+        }
+        switch (key) {
+            case "power":
+                return state.power == value;
+            case "temp":
+                return state.temp == value;
+            case "wind":
+                return state.wind == value;
+            case "mode":
+                return state.mode == value;
+            case "cycle":
+                return state.cycle == value;
+            case "frontDefrost":
+                return state.frontDefrost == value;
+            case "rearDefrost":
+                return state.rearDefrost == value;
+            default:
+                return true;
+        }
+    }
+
+    private static AcState mergeState(AcState current, String key, int value) {
+        AcState next = current != null ? current.copy() : new AcState();
+        switch (key) {
+            case "power":
+                next.power = value;
+                break;
+            case "temp":
+                next.temp = value;
+                break;
+            case "wind":
+                next.wind = value;
+                break;
+            case "mode":
+                next.mode = value;
+                break;
+            case "cycle":
+                next.cycle = value;
+                break;
+            case "frontDefrost":
+                next.frontDefrost = value;
+                break;
+            case "rearDefrost":
+                next.rearDefrost = value;
+                break;
+            default:
+                break;
+        }
+        return next;
+    }
+
+    // ==================== 服务部署 ====================
+
+    private boolean transportSkipped() {
+        return transportUnavailable || System.currentTimeMillis() < transportCooldownUntil;
+    }
+
+    private void ensureStartedSync(Context context) throws Exception {
+        if (serviceReady || transportSkipped()) {
+            return;
+        }
+
+        // 先探测 ADB 通道；不可用就直接走语音兜底，避免长时间等待连接超时
+        String running = runShellSync(context, "pgrep -f '" + PROCESS_TAG + "'; echo END");
+        if (running == null) {
+            transportUnavailable = true;
+            serviceReady = true;
+            Log.w(TAG, "Канал ADB недоступен, климат-контроль переключён на голосовой резерв");
+            return;
+        }
+        boolean runningAlready = hasPid(running);
+
+        // 再校验远端 jar 是否与当前 assets 一致，避免旧进程继续跑旧实现
+        byte[] jarBytes = readAsset(context, ASSET);
+        String expectedMd5 = md5Hex(jarBytes);
+        String remoteMd5 = runShellSync(context, "md5sum " + REMOTE_JAR + " 2>/dev/null; echo END");
+        if (remoteMd5 == null) {
+            transportUnavailable = true;
+            serviceReady = true;
+            Log.w(TAG, "Ошибка проверки канала ADB, климат-контроль переключён на голосовой резерв");
+            return;
+        }
+        boolean jarReady = remoteMd5.trim().startsWith(expectedMd5);
+        if (runningAlready && jarReady) {
+            Log.i(TAG, "Сервис климат-контроля уже запущен");
+            serviceReady = true;
+            return;
+        }
+
+        if (!jarReady) {
+            String base64 = Base64.encodeToString(jarBytes, Base64.NO_WRAP);
+            int chunkSize = 900;
+            for (int i = 0; i < base64.length(); i += chunkSize) {
+                String part = base64.substring(i, Math.min(i + chunkSize, base64.length()));
+                String redirect = (i == 0) ? ">" : ">>";
+                runShellSync(context, "echo -n " + part + " " + redirect
+                        + " /data/local/tmp/accore.b64; echo OK");
+            }
+            runShellSync(context, "base64 -d /data/local/tmp/accore.b64 > " + REMOTE_JAR
+                    + "; rm -f /data/local/tmp/accore.b64; echo AC_CORE_PUSHED");
+            Log.i(TAG, "JAR-файл сервиса климат-контроля скопирован");
+        }
+
+        // kill 与 start 分两条命令执行，避免 pgrep 匹配到自身命令行
+        runShellSync(context, KILL_CMD + "; echo AC_CORE_KILLED");
+        runShellSync(context, "CLASSPATH=" + REMOTE_JAR
+                + " setsid app_process /system/bin cn.youth996.car.AcCoreServer"
+                + " > " + REMOTE_LOG + " 2>&1 < /dev/null & sleep 1; echo AC_CORE_STARTED");
+        serviceReady = true;
+        Log.i(TAG, "Команда запуска сервиса климат-контроля отправлена");
+    }
+
+    private String requestWithRetry(String command) {
+        for (int attempt = 0; attempt < 2; attempt++) {
+            String response = request(command);
+            if (response != null) {
+                return response;
+            }
+            try {
+                Thread.sleep(250);
+            } catch (InterruptedException ignored) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private String request(String command) {
+        Socket socket = null;
+        try {
+            socket = new Socket();
+            socket.connect(new InetSocketAddress("127.0.0.1", PORT), 1500);
+            socket.setSoTimeout(3000);
+            OutputStream out = socket.getOutputStream();
+            out.write((command + "\n").getBytes("UTF-8"));
+            out.flush();
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), "UTF-8"));
+            return reader.readLine();
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка Socket-запроса (" + command + "): " + e.getMessage());
+            return null;
+        } finally {
+            if (socket != null) {
+                try {
+                    socket.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    private static String describeError(String response) {
+        if (response == null) {
+            return "Сервис климата не отвечает, голосовой резерв недоступен для этой команды";
+        }
+        if (response.contains("BYD_SDK_UNAVAILABLE")) {
+            return "SDK климат-контроля недоступен, голосовой резерв не поддерживается";
+        }
+        if (response.contains("NO_SETTER")) {
+            return "Операция не поддерживается на данном автомобиле";
+        }
+        if (response.contains("RANGE")) {
+            return "Значение выходит за допустимые пределы";
+        }
+        if (response.startsWith("ERR TRUNK")) {
+            return "Управление багажником отклонено системой автомобиля";
+        }
+        return response.startsWith("ERR ") ? response.substring(4) : response;
+    }
+
+    // ==================== shell 工具 ====================
+
+    private String runShellSync(Context context, String command) throws Exception {
+        final CountDownLatch latch = new CountDownLatch(1);
+        final String[] output = new String[1];
+        try {
+            AdbEnhancedClient client = new AdbEnhancedClient(
+                    context, "127.0.0.1", 5555);
+            client.runShellCommand(command, new AdbEnhancedClient.AdbEnhancedCallback() {
+                @Override
+                public void onConnectionSuccess() {
+                }
+
+                @Override
+                public void onConnectionFailed(String error) {
+                    latch.countDown();
+                }
+
+                @Override
+                public void onCommandExecuted(boolean success, String out) {
+                    output[0] = out;
+                    latch.countDown();
+                }
+
+                @Override
+                public void onPermissionGranted(String permission) {
+                }
+
+                @Override
+                public void onPermissionDenied(String permission, String reason) {
+                }
+            });
+        } catch (Exception e) {
+            latch.countDown();
+        }
+        latch.await(15, TimeUnit.SECONDS);
+        return output[0];
+    }
+
+    private static boolean hasPid(String output) {
+        if (output == null) {
+            return false;
+        }
+        int end = output.indexOf("END");
+        return end > 0 && output.substring(0, end).trim().length() > 0;
+    }
+
+    private static String md5Hex(byte[] data) throws Exception {
+        byte[] digest = MessageDigest.getInstance("MD5").digest(data);
+        StringBuilder builder = new StringBuilder(digest.length * 2);
+        for (byte b : digest) {
+            builder.append(String.format("%02x", b));
+        }
+        return builder.toString();
+    }
+
+    private static byte[] readAsset(Context context, String name) throws Exception {
+        InputStream in = context.getAssets().open(name);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = in.read(buffer)) > 0) {
+            out.write(buffer, 0, read);
+        }
+        in.close();
+        return out.toByteArray();
+    }
+}

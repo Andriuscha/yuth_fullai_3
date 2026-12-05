@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ============================================
+         默认 values/colors.xml = 日间（notnight）明亮基线
+         所有资源引用 @color/dark_tech_xxx 在白天取本文件值，
+         夜晚（values-night）自动被夜模式覆盖。
+         ============================================ -->
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+    <color name="primary">#2196F3</color>
+    <color name="primary_dark">#1976D2</color>
+    <color name="primary_light">#BBDEFB</color>
+    <color name="accent">#FF4081</color>
+
+    <color name="background">#F5F5F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="error">#F44336</color>
+
+    <color name="on_primary">#FFFFFF</color>
+    <color name="on_secondary">#000000</color>
+    <color name="on_background">#212121</color>
+    <color name="on_surface">#212121</color>
+    <color name="on_error">#FFFFFF</color>
+
+    <color name="text_primary">#212121</color>
+    <color name="text_secondary">#757575</color>
+    <color name="text_hint">#9E9E9E</color>
+
+    <!-- 日间：科技风浅色调 -->
+    <color name="dark_tech_bg">#E6F0F5</color>
+    <color name="dark_tech_bg_light">#F2F7FA</color>
+    <color name="dark_tech_accent">#00A0C4</color>
+    <color name="dark_tech_text">#1A1A1A</color>
+    <color name="dark_tech_text_secondary">#555555</color>
+
+    <!-- 设置面板（日间） -->
+    <color name="settings_bg">#FFFFFFFF</color>
+    <color name="settings_bg_sidebar">#FFF0F4F8</color>
+    <color name="settings_field_bg">#FFE4EAF0</color>
+    <color name="settings_field_stroke">#331A1A1A</color>
+    <!-- 注意：settings_tab_text 是 ColorStateList 资源，在 color/settings_tab_text.xml，
+         不要在 colors.xml 里塞同名硬编码 color，否则 duplicate resource。 -->
+    <color name="settings_tab_text_checked">#0076B5</color>
+    <!-- 主题模式选中项的文字色：与强调色底形成对比，避免同色看不见 -->
+    <color name="theme_mode_text_checked">#0A1220</color>
+    <color name="settings_divider">#1A1A1A1A</color>
+    <!-- 设置页右侧"进入"小箭头（caret）：日间深色、夜间白色 -->
+    <color name="settings_caret_color">#556272</color>
+    <color name="settings_switch_track_off">#59000000</color>
+    <color name="settings_switch_thumb_on">#FFFFFFFF</color>
+    <color name="settings_switch_thumb_off">#FFB0B8C4</color>
+
+    <color name="taskbar_background">#E3F2FD</color>
+    <!-- 全局悬浮任务栏底色：比桌面内更实，保证覆盖其他应用时清晰可辨 -->
+    <color name="taskbar_overlay_night">#F01A1A2E</color>
+    <color name="taskbar_overlay_light">#F2E8F2F7</color>
+    <color name="taskbar_icon_tint">#1976D2</color>
+    <color name="statusbar_background">#EAF4FB</color>
+    <color name="statusbar_text">#1A1A1A</color>
+
+    <color name="icon_background">#FFFFFF</color>
+    <color name="icon_shadow">#18000000</color>
+
+    <color name="drawer_background">#FAFAFA</color>
+    <color name="drawer_card">#FFFFFF</color>
+
+    <color name="frosted_glass">#CCFFFFFF</color>
+    <color name="frosted_dark">#18000000</color>
+
+    <color name="desktop_wallpaper_default">#00000000</color>
+
+    <!-- 壁纸上的半透明遮罩，保证所有覆盖元素有足够对比度 -->
+    <color name="wallpaper_scrim_light">#4D000000</color>
+    <color name="wallpaper_scrim_dark">#1A000000</color>
+    <color name="icon_tint_light">#FF1A1A1A</color>
+    <color name="icon_tint_dark">#FFFFFFFF</color>
+    <color name="accent_green_light">#00A05A</color>
+    <color name="accent_green_dark">#00FF88</color>
+    <color name="gear_dim_light">#661A1A1A</color>
+    <color name="gear_dim_dark">#B0FFFFFF</color>
+
+    <!-- 卡片（日间） -->
+    <color name="card_background">#CCFFFFFF</color>
+    <color name="card_background_light">#E6F2F7FA</color>
+    <color name="card_button_normal">#1A00A0C4</color>
+    <color name="card_button_pressed">#3300A0C4</color>
+    <color name="card_button_selected">#4400A0C4</color>
+    <color name="card_text_primary">#1A1A1A</color>
+    <color name="card_text_secondary">#555555</color>
+    <!-- 卡片强调色（日间）：胎压数字等，需在浅色卡片上保持足够对比度 -->
+    <color name="card_accent">#007A99</color>
+    <!-- 胎压异常色（日间）：同样加深，保证浅色卡片上的数字可读 -->
+    <color name="card_warning">#C2410C</color>
+    <color name="card_error">#D32F2F</color>
+
+    <!-- 小卡片边框：日间模式下需要细边框避免卡融于壁纸背景 -->
+    <color name="card_frame_stroke">#26000000</color>
+    <!-- 小卡片控件图标色（播放/暂停/上一首/下一首等） -->
+    <color name="card_control_icon">#FF1A1A1A</color>
+
+    <color name="dialog_background">#F5F5F5</color>
+    <color name="divider">#E0E0E0</color>
+    <color name="ripple_color">#18000000</color>
+
+    <!-- 强调色选项 -->
+    <color name="accent_blue">#2196F3</color>
+    <color name="accent_green">#4CAF50</color>
+    <color name="accent_red">#F44336</color>
+    <color name="accent_purple">#9C27B0</color>
+    <color name="accent_orange">#FF9800</color>
+    <color name="accent_cyan">#00BCD4</color>
+
+    <!-- 状态栏/任务栏/卡片 渐变起止色（日间） -->
+    <color name="statusbar_gradient_start_night">#DDEBF2</color>
+    <color name="statusbar_gradient_center_night">#F4F8FA</color>
+    <color name="statusbar_gradient_end_night">#DDEBF2</color>
+    <color name="taskbar_gradient_start_night">#DDEBF2</color>
+    <color name="taskbar_gradient_center_night">#F4F8FA</color>
+    <color name="taskbar_gradient_end_night">#DDEBF2</color>
+    <color name="card_gradient_start_night">#E6F0F5</color>
+    <color name="card_gradient_center_night">#F5F9FB</color>
+    <color name="card_gradient_end_night">#E6F0F5</color>
+    <color name="music_blur_start_night">#00F2F7FA</color>
+    <color name="music_blur_center_night">#59E4EAF0</color>
+    <color name="music_blur_end_night">#00F2F7FA</color>
+
+    <!-- 画中画（日间） -->
+    <color name="pip_card_bg_night">#E6FFFFFF</color>
+    <color name="pip_card_stroke_night">#3300A0C4</color>
+    <color name="pip_resize_grip_night">#B01A1A1A</color>
+
+    <color name="tab_item_pressed_night">#33000000</color>
+    <!-- Tab 选中态背景+边框（日间） -->
+    <color name="tab_item_checked_bg">#D6E8F3</color>
+    <color name="tab_item_checked_stroke">#0076B5</color>
+    <color name="icon_ripple_night">#10000000</color>
+    <color name="icon_shadow_night">#18000000</color>
+    <color name="dialog_bg_rounded_night">#F2E8EEF5</color>
+    <color name="control_point_night">#80FF9800</color>
+    <color name="control_point_fill_night">#FF1A1A1A</color>
+    <color name="search_box_night">#26000000</color>
+    <color name="icon_dim_light_night">#555555</color>
+    <color name="icon_dim_accent_night">#00A0C4</color>
+
+    <color name="app_drawer_dim_night">#66FFFFFF</color>
+    <color name="app_drawer_hint_night">#66000000</color>
+    <color name="pip_float_bg_night">#CCF2F7FA</color>
+    <color name="pip_text_secondary_night">#555555</color>
+    <color name="pip_window_bg_night">#F0F0F0</color>
+    <color name="pip_window_bar_night">#80FFFFFF</color>
+</resources>

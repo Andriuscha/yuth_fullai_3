@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/desktop_container"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/desktop_wallpaper_default">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingBottom="0dp"
+        android:id="@+id/desktop_main_layout">
+
+        <!-- 状态栏（与全局悬浮栏共用 view_status_bar.xml） -->
+        <include layout="@layout/view_status_bar" />
+
+        <!-- 中间区域：仅作为桌面中部的留白/占位（音乐卡为 overlay，地图卡为画中画窗口） -->
+        <LinearLayout
+            android:id="@+id/center_area"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginTop="@dimen/center_area_margin_top"
+            android:layout_marginBottom="@dimen/center_area_margin_bottom" />
+
+    </LinearLayout>
+
+    <!-- 左侧时间组件：大号时间 + 日期/农历/星期 -->
+    <LinearLayout
+        android:id="@+id/layout_time_widget"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:layout_gravity="start|center_vertical"
+        android:layout_marginStart="96dp"
+        android:layout_marginBottom="40dp">
+
+        <TextView
+            android:id="@+id/text_widget_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="00:00"
+            android:textSize="132sp"
+            android:textColor="#FFFFFFFF"
+            android:fontFamily="sans-serif-light"
+            android:includeFontPadding="false"
+            android:shadowColor="#66000000"
+            android:shadowDx="0"
+            android:shadowDy="4"
+            android:shadowRadius="16" />
+
+        <TextView
+            android:id="@+id/text_widget_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="1 января, понедельник"
+            android:textSize="24sp"
+            android:textColor="#E6FFFFFF"
+            android:fontFamily="sans-serif-light"
+            android:layout_marginTop="6dp"
+            android:shadowColor="#66000000"
+            android:shadowDx="0"
+            android:shadowDy="2"
+            android:shadowRadius="10" />
+
+    </LinearLayout>
+
+    <!-- 桌面水平居中的天气组件：图标 + 城市/天气温度两行（固定居中，不受音乐卡片影响） -->
+    <LinearLayout
+        android:id="@+id/layout_weather_widget"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_gravity="center"
+        android:layout_marginBottom="40dp">
+
+        <ImageView
+            android:id="@+id/img_weather_icon"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_weather_sunny" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginStart="12dp">
+
+            <TextView
+                android:id="@+id/text_weather_city"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Поиск..."
+                android:textSize="20sp"
+                android:textColor="#E6FFFFFF"
+                android:shadowColor="#66000000"
+                android:shadowDx="0"
+                android:shadowDy="1"
+                android:shadowRadius="6" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="4dp">
+
+                <TextView
+                    android:id="@+id/text_weather_desc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Погода --"
+                    android:textSize="20sp"
+                    android:textColor="#E6FFFFFF"
+                    android:shadowColor="#66000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="6" />
+
+                <TextView
+                    android:id="@+id/text_weather_temp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="--°C"
+                    android:textSize="20sp"
+                    android:textColor="#E6FFFFFF"
+                    android:shadowColor="#66000000"
+                    android:shadowDx="0"
+                    android:shadowDy="1"
+                    android:shadowRadius="6" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 右侧：音乐播放卡片（已从 center_area LinearLayout 移到 desktop_container overlay，
+         FrameLayout 里可以完全自由设置位置/尺寸，不再被流式布局约束） -->
+    <RelativeLayout
+        android:id="@+id/music_player_card"
+        android:layout_width="@dimen/music_card_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/card_background_transparent_rounded"
+        android:padding="16dp">
+
+        <!-- 封面模糊氛围背景（参考叁迪UI player_blur） -->
+        <ImageView
+            android:id="@+id/img_music_blur_bg"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:alpha="0.5" />
+
+        <!-- 过渡遮罩：上下融入卡片底色，中间透出封面模糊色 -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@drawable/music_card_blur_scrim" />
+
+        <!-- 左上角：软件图标（仅在读取到有效音乐信息后显示） -->
+        <ImageView
+            android:id="@+id/img_music_source_icon"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@mipmap/ic_launcher"
+            android:scaleType="fitCenter"
+            android:visibility="gone"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentTop="true"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="6dp" />
+
+        <TextView
+            android:id="@+id/text_music_source"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="11sp"
+            android:textColor="@color/dark_tech_accent"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:visibility="gone"
+            android:fontFamily="sans-serif-medium"
+            android:layout_toEndOf="@id/img_music_source_icon"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="10dp" />
+
+        <!-- 中间：黑胶唱片（底盘 + 圆形封面 + 唱针，参考叁迪UI） -->
+        <FrameLayout
+            android:id="@+id/disc_container"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:layout_below="@id/img_music_source_icon"
+            android:layout_marginTop="8dp"
+            android:layout_centerHorizontal="true">
+
+            <!-- 黑胶底盘 -->
+            <ImageView
+                android:id="@+id/img_music_disc"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter" />
+
+            <!-- 圆形专辑封面（播放时旋转） -->
+            <ImageView
+                android:id="@+id/img_album_cover_center"
+                android:layout_width="92dp"
+                android:layout_height="92dp"
+                android:layout_gravity="center"
+                android:scaleType="centerCrop" />
+
+        </FrameLayout>
+
+        <!-- 唱针：放在唱片容器外层，避免摆动时被小容器裁切 -->
+        <ImageView
+            android:id="@+id/img_disc_pointer"
+            android:layout_width="34dp"
+            android:layout_height="92dp"
+            android:layout_alignTop="@id/disc_container"
+            android:layout_alignEnd="@id/disc_container"
+            android:layout_marginEnd="-8dp"
+            android:rotation="-15"
+            android:scaleType="fitCenter" />
+
+        <!-- 歌曲名称（超长时跑马灯滚动） -->
+        <TextView
+            android:id="@+id/text_song_title_center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Нет воспроизведения"
+            android:textSize="18sp"
+            android:textColor="@color/dark_tech_text"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:layout_below="@id/disc_container"
+            android:layout_marginTop="6dp"
+            android:singleLine="true"
+            android:ellipsize="marquee"
+            android:marqueeRepeatLimit="marquee_forever"
+            android:focusable="true"
+            android:focusableInTouchMode="true" />
+
+        <!-- 歌手名称（仅在读取到有效音乐信息后显示） -->
+        <TextView
+            android:id="@+id/text_song_artist_center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/dark_tech_text_secondary"
+            android:gravity="center"
+            android:visibility="gone"
+            android:layout_below="@id/text_song_title_center"
+            android:layout_marginTop="4dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+
+        <!-- 歌词区域：行数由 MusicPlayerManager 按「歌手名下方 → 播放控制上方」的实际可用高度动态计算
+             当前行 17sp accent 色，其余行 13sp 淡色；卡片放大时可显示更多行 -->
+        <LinearLayout
+            android:id="@+id/layout_lyrics_center"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_below="@id/text_song_artist_center"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp" />
+
+        <!-- 控制按钮：贴卡片底部，利用下方留白 -->
+        <LinearLayout
+            android:id="@+id/layout_music_controls"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="4dp"
+            android:layout_centerHorizontal="true">
+
+            <ImageView
+                android:id="@+id/btn_previous_center"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_previous"
+                android:scaleType="fitCenter"
+                android:padding="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+
+            <ImageView
+                android:id="@+id/btn_play_pause_center"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:src="@drawable/ic_play"
+                android:scaleType="fitCenter"
+                android:padding="8dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+
+            <ImageView
+                android:id="@+id/btn_next_center"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:src="@drawable/ic_next"
+                android:scaleType="fitCenter"
+                android:padding="6dp"
+                android:background="?attr/selectableItemBackgroundBorderless" />
+        </LinearLayout>
+
+    </RelativeLayout>
+
+    <!-- 卡片容器区域 - 显示在底部任务栏上方 -->
+    <HorizontalScrollView
+        android:id="@+id/card_scroll_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none"
+        android:overScrollMode="never"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="@dimen/card_container_margin_bottom"
+        android:paddingStart="@dimen/card_container_padding_h"
+        android:paddingEnd="@dimen/card_container_padding_h">
+
+        <LinearLayout
+            android:id="@+id/card_container"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+
+    </HorizontalScrollView>
+
+    <!-- 任务栏（与全局悬浮任务栏共用 view_taskbar.xml） -->
+    <include
+        layout="@layout/view_taskbar"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_gravity="bottom" />
+
+</FrameLayout>

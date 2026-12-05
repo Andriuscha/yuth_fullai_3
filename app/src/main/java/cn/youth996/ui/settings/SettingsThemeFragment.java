@@ -1,0 +1,662 @@
+package cn.youth996.ui.settings;
+
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+import cn.youth996.ui.R;
+import cn.youth996.ui.manager.ThemeManager;
+
+public class SettingsThemeFragment extends Fragment {
+
+    private static final String TAG = "SettingsTheme";
+
+    private ImageView imgCurrentWallpaper;
+    private RecyclerView recyclerWallpapers;
+    private RadioGroup radioGroupThemeMode;
+    private RadioButton radioLight;
+    private RadioButton radioAuto;
+    private RadioButton radioDark;
+    private LinearLayout stepperWallpaperRotate;
+    private Button btnSystemWallpapers;
+    private Button btnGalleryWallpapers;
+    private Button btnBingWallpaper;
+    private Button btnDynamicWallpaper;
+
+    /** 自动轮播间隔（秒），0 表示关闭 */
+    private final int[] rotateSeconds = new int[]{0};
+    private static final int ROTATE_STEP_SECONDS = 10;
+    private static final int ROTATE_MAX_SECONDS = 86400;
+
+    private ThemeManager themeManager;
+    private WallpaperAdapter adapter;
+    /** 已添加到壁纸列表的本地壁纸 */
+    private List<Uri> customWallpapers = new ArrayList<>();
+
+    private final ActivityResultLauncher<Intent> galleryLauncher =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                onGalleryPicked(result.getData().getData());
+            }
+        });
+
+    /** 选择动态壁纸（视频） */
+    private final ActivityResultLauncher<Intent> dynamicWallpaperLauncher =
+        registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+            if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+                onDynamicWallpaperPicked(result.getData().getData());
+            }
+        });
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                            @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_settings_theme, container, false);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        customWallpapers = getThemeManager().getCustomWallpapers();
+        initViews(view);
+        setupWallpaperList();
+        loadSettings();
+        updateWallpaperPreview();
+        setupListeners();
+    }
+
+    private ThemeManager getThemeManager() {
+        if (themeManager == null) {
+            themeManager = new ThemeManager(requireContext());
+        }
+        return themeManager;
+    }
+
+    private void initViews(View view) {
+        imgCurrentWallpaper = view.findViewById(R.id.img_current_wallpaper);
+        recyclerWallpapers = view.findViewById(R.id.recycler_wallpapers);
+        radioGroupThemeMode = view.findViewById(R.id.radio_group_theme_mode);
+        radioLight = view.findViewById(R.id.radio_light);
+        radioAuto = view.findViewById(R.id.radio_auto);
+        radioDark = view.findViewById(R.id.radio_dark);
+        stepperWallpaperRotate = view.findViewById(R.id.stepper_wallpaper_rotate);
+        btnSystemWallpapers = view.findViewById(R.id.btn_system_wallpapers);
+        btnGalleryWallpapers = view.findViewById(R.id.btn_gallery_wallpapers);
+        btnBingWallpaper = view.findViewById(R.id.btn_bing_wallpaper);
+        btnDynamicWallpaper = view.findViewById(R.id.btn_dynamic_wallpaper);
+    }
+
+    private void setupWallpaperList() {
+        if (recyclerWallpapers == null) {
+            return;
+        }
+        recyclerWallpapers.setLayoutManager(
+            new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        adapter = new WallpaperAdapter();
+        recyclerWallpapers.setAdapter(adapter);
+    }
+
+    /**
+     * 读取并回显已保存的主题模式。
+     *
+     * 默认值为 AUTO（跟随系统），即首次启动时不覆盖系统昼夜设置。
+     */
+    private void loadSettings() {
+        int mode = getThemeManager().getThemeMode();
+        if (radioLight != null && radioAuto != null && radioDark != null) {
+            if (mode == ThemeManager.ThemeMode.LIGHT) {
+                radioLight.setChecked(true);
+            } else if (mode == ThemeManager.ThemeMode.DARK) {
+                radioDark.setChecked(true);
+            } else {
+                radioAuto.setChecked(true);
+            }
+        }
+
+        rotateSeconds[0] = getThemeManager().getWallpaperRotateSeconds();
+    }
+
+    private void setupListeners() {
+        if (radioGroupThemeMode != null) {
+            radioGroupThemeMode.setOnCheckedChangeListener((group, checkedId) -> {
+                int mode;
+                if (checkedId == R.id.radio_light) {
+                    mode = ThemeManager.ThemeMode.LIGHT;
+                } else if (checkedId == R.id.radio_dark) {
+                    mode = ThemeManager.ThemeMode.DARK;
+                } else {
+                    mode = ThemeManager.ThemeMode.AUTO;
+                }
+                ThemeManager previous = themeManager;
+                getThemeManager().setThemeMode(mode);
+                Toast.makeText(requireContext(), "Тема переключена", Toast.LENGTH_SHORT).show();
+                if (getActivity() != null) {
+                    getActivity().recreate();
+                }
+            });
+        }
+
+        if (btnSystemWallpapers != null) {
+            btnSystemWallpapers.setOnClickListener(v -> {
+                getThemeManager().clearDynamicWallpaper();
+                getThemeManager().clearWallpaperUri();
+                getThemeManager().setWallpaperIndex(0);
+                ThemeManager.notifyWallpaperChanged(requireContext());
+                Toast.makeText(requireContext(), "Обои по умолчанию восстановлены", Toast.LENGTH_SHORT).show();
+            });
+        }
+
+        if (btnGalleryWallpapers != null) {
+            btnGalleryWallpapers.setOnClickListener(v ->
+                launchDocumentPicker(galleryLauncher, "image/*"));
+        }
+
+        if (btnBingWallpaper != null) {
+            btnBingWallpaper.setOnClickListener(v -> fetchBingWallpaper());
+        }
+
+        if (btnDynamicWallpaper != null) {
+            btnDynamicWallpaper.setOnClickListener(v ->
+                launchDocumentPicker(dynamicWallpaperLauncher, "video/*"));
+        }
+
+        bindRotateStepper();
+    }
+
+    private void launchDocumentPicker(ActivityResultLauncher<Intent> launcher, String mimeType) {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType(mimeType);
+        ComponentName picker = findActivityByPackage(intent, "com.byd.auto_photo");
+        if (picker == null) {
+            picker = findActivityByPackage(intent, "com.android.documentsui");
+        }
+        if (picker != null) {
+            intent.setComponent(picker);
+        }
+        try {
+            launcher.launch(intent);
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(requireContext(), "Файловый менеджер не найден", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** 在能处理该 Intent 的应用中查找指定包名的入口 Activity */
+    @Nullable
+    private ComponentName findActivityByPackage(Intent intent, String packageName) {
+        List<ResolveInfo> candidates = requireContext().getPackageManager()
+            .queryIntentActivities(intent, 0);
+        for (ResolveInfo info : candidates) {
+            if (info.activityInfo != null && packageName.equals(info.activityInfo.packageName)) {
+                return new ComponentName(info.activityInfo.packageName, info.activityInfo.name);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 绑定自动轮播步进器（单位：秒，0 表示关闭），
+     * 值变化后立即保存并重新安排桌面轮播定时器。
+     */
+    private void bindRotateStepper() {
+        if (stepperWallpaperRotate == null) {
+            return;
+        }
+        final EditText edit = stepperWallpaperRotate.findViewById(R.id.text_value);
+        ImageView btnMinus = stepperWallpaperRotate.findViewById(R.id.btn_minus);
+        ImageView btnPlus = stepperWallpaperRotate.findViewById(R.id.btn_plus);
+
+        // 标记：防止代码 setText 时触发 TextWatcher 再次回调
+        final boolean[] fromCode = new boolean[]{false};
+        edit.setText(String.valueOf(rotateSeconds[0]));
+
+        btnMinus.setOnClickListener(v ->
+                applyRotateSeconds(rotateSeconds[0] - ROTATE_STEP_SECONDS, edit, fromCode));
+        btnPlus.setOnClickListener(v ->
+                applyRotateSeconds(rotateSeconds[0] + ROTATE_STEP_SECONDS, edit, fromCode));
+
+        edit.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable s) {
+                if (fromCode[0] || s.length() == 0) {
+                    return;
+                }
+                try {
+                    // 输入过程中不回写文本，避免中间值被裁剪后无法继续输入
+                    rotateSeconds[0] = clamp(Integer.parseInt(s.toString()));
+                    saveRotateSeconds();
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        });
+
+        edit.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) {
+                // 失焦时裁剪并清理空值
+                try {
+                    rotateSeconds[0] = clamp(Integer.parseInt(edit.getText().toString()));
+                } catch (NumberFormatException e) {
+                    rotateSeconds[0] = clamp(rotateSeconds[0]);
+                }
+                fromCode[0] = true;
+                edit.setText(String.valueOf(rotateSeconds[0]));
+                fromCode[0] = false;
+                saveRotateSeconds();
+            }
+        });
+    }
+
+    /** 设置步进器数值（裁剪后刷新输入框并保存） */
+    private void applyRotateSeconds(int seconds, EditText edit, boolean[] fromCode) {
+        rotateSeconds[0] = clamp(seconds);
+        fromCode[0] = true;
+        edit.setText(String.valueOf(rotateSeconds[0]));
+        fromCode[0] = false;
+        edit.setSelection(edit.getText().length());
+        saveRotateSeconds();
+    }
+
+    private static int clamp(int seconds) {
+        return Math.max(0, Math.min(ROTATE_MAX_SECONDS, seconds));
+    }
+
+    /** 保存轮播间隔并让桌面按新间隔重新计时 */
+    private void saveRotateSeconds() {
+        getThemeManager().setWallpaperRotateSeconds(rotateSeconds[0]);
+        if (getActivity() instanceof cn.youth996.ui.core.MainActivity) {
+            ((cn.youth996.ui.core.MainActivity) getActivity()).scheduleWallpaperRotation();
+        }
+    }
+
+    /** 获取 Bing 每日壁纸：下载到本地壁纸目录、加入列表并立即应用 */
+    private void fetchBingWallpaper() {
+        final Context appContext = requireContext().getApplicationContext();
+        final android.os.Handler mainHandler =
+                new android.os.Handler(android.os.Looper.getMainLooper());
+        Toast.makeText(requireContext(), "Загрузка обоев Bing…", Toast.LENGTH_SHORT).show();
+
+        new Thread(() -> {
+            final Uri local = downloadBingWallpaper(appContext);
+            mainHandler.post(() -> {
+                if (!isAdded() || getContext() == null) {
+                    return;
+                }
+                if (local == null) {
+                    Toast.makeText(requireContext(), "Не удалось загрузить обои Bing, проверьте сеть",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                getThemeManager().addCustomWallpaper(local);
+                customWallpapers = getThemeManager().getCustomWallpapers();
+                getThemeManager().clearDynamicWallpaper();
+                getThemeManager().setWallpaper(local);
+                ThemeManager.notifyWallpaperChanged(requireContext());
+                if (adapter != null) {
+                    adapter.notifyDataSetChanged();
+                }
+                updateWallpaperPreview();
+                Toast.makeText(requireContext(), "Обои Bing применены", Toast.LENGTH_SHORT).show();
+            });
+        }, "bing-wallpaper").start();
+    }
+
+    @Nullable
+    private static Uri downloadBingWallpaper(Context context) {
+        java.net.HttpURLConnection connection = null;
+        try {
+            connection = (java.net.HttpURLConnection) new java.net.URL(
+                    "https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8&mkt=ru-RU")
+                    .openConnection();
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(8000);
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+            if (connection.getResponseCode() != 200) {
+                return null;
+            }
+            java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+            try (java.io.InputStream in = connection.getInputStream()) {
+                byte[] chunk = new byte[4096];
+                int len;
+                while ((len = in.read(chunk)) > 0) {
+                    buffer.write(chunk, 0, len);
+                }
+            }
+            org.json.JSONArray images =
+                    new org.json.JSONObject(buffer.toString("UTF-8")).getJSONArray("images");
+            if (images.length() == 0) {
+                return null;
+            }
+
+            java.util.List<String> allUrls = new java.util.ArrayList<>();
+            for (int i = 0; i < images.length(); i++) {
+                String path = images.getJSONObject(i).getString("url");
+                allUrls.add(path.startsWith("http") ? path : "https://www.bing.com" + path);
+            }
+
+            ThemeManager themeManager = new ThemeManager(context);
+            java.util.Set<String> used = themeManager.getUsedBingWallpapers();
+            java.util.List<String> candidates = new java.util.ArrayList<>();
+            for (String url : allUrls) {
+                if (!used.contains(url)) {
+                    candidates.add(url);
+                }
+            }
+            if (candidates.isEmpty()) {
+                // 最近 8 张都用过了，清空记录重新轮换
+                themeManager.clearUsedBingWallpapers();
+                candidates = allUrls;
+            }
+
+            String imageUrl = candidates.get(
+                    new java.util.Random().nextInt(candidates.size()));
+            Uri local = themeManager.importWallpaperFromUrl(context, imageUrl);
+            if (local != null) {
+                themeManager.markBingWallpaperUsed(imageUrl);
+            }
+            return local;
+        } catch (Exception e) {
+            return null;
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
+    /**
+     * 选择动态壁纸（视频 / GIF）：复制到本地壁纸目录并立即应用
+     */
+    private void onDynamicWallpaperPicked(@Nullable Uri uri) {
+        if (uri == null || getContext() == null) {
+            return;
+        }
+        final Context appContext = requireContext().getApplicationContext();
+        final android.os.Handler mainHandler =
+                new android.os.Handler(android.os.Looper.getMainLooper());
+
+        // 车机上选择结果 URI 的读取授权只在结果回调期间有效，必须先在主线程打开流，
+        // 再把流交给后台线程复制，否则后台访问会抛 SecurityException
+        final InputStream input;
+        final String mimeType;
+        try {
+            input = requireContext().getContentResolver().openInputStream(uri);
+            mimeType = requireContext().getContentResolver().getType(uri);
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка открытия живых обоев: " + uri, e);
+            Toast.makeText(requireContext(), "Ошибка импорта живых обоев", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (input == null) {
+            Toast.makeText(requireContext(), "Ошибка импорта живых обоев", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Toast.makeText(requireContext(), "Импорт живых обоев…", Toast.LENGTH_SHORT).show();
+
+        new Thread(() -> {
+            Uri local;
+            try {
+                local = new ThemeManager(appContext)
+                    .importDynamicWallpaper(appContext, uri, input, mimeType);
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка импорта живых обоев: " + uri, e);
+                local = null;
+            }
+            final Uri localUri = local;
+            mainHandler.post(() -> {
+                if (!isAdded() || getContext() == null) {
+                    return;
+                }
+                if (localUri == null) {
+                    Toast.makeText(requireContext(), "Ошибка импорта живых обоев", Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                getThemeManager().setDynamicWallpaper(localUri);
+                ThemeManager.notifyWallpaperChanged(requireContext());
+                updateWallpaperPreview();
+                Toast.makeText(requireContext(), "Живые обои применены", Toast.LENGTH_SHORT).show();
+            });
+        }, "dynamic-wallpaper").start();
+    }
+
+    private void onGalleryPicked(@Nullable Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        Uri localUri = getThemeManager().importWallpaper(requireContext(), uri);
+        if (localUri == null) {
+            Toast.makeText(requireContext(), "Ошибка импорта обоев", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        boolean added = getThemeManager().addCustomWallpaper(localUri);
+        customWallpapers = getThemeManager().getCustomWallpapers();
+        getThemeManager().clearDynamicWallpaper();
+        getThemeManager().setWallpaper(localUri);
+        ThemeManager.notifyWallpaperChanged(requireContext());
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+        updateWallpaperPreview();
+        Toast.makeText(requireContext(), added ? "Добавлено в список обоев" : "Обои применены",
+                Toast.LENGTH_SHORT).show();
+    }
+
+    private void selectBuiltInWallpaper(int index) {
+        getThemeManager().clearDynamicWallpaper();
+        getThemeManager().clearWallpaperUri();
+        getThemeManager().setWallpaperIndex(index);
+        ThemeManager.notifyWallpaperChanged(requireContext());
+        updateWallpaperPreview();
+        Toast.makeText(requireContext(), "Обои изменены", Toast.LENGTH_SHORT).show();
+    }
+
+    private void showDeleteWallpaperDialog(Uri uri) {
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setMessage("Удалить эти обои?")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Удалить", (dialog, which) -> {
+                    boolean wasCurrent = getThemeManager().removeCustomWallpaper(uri);
+                    customWallpapers = getThemeManager().getCustomWallpapers();
+                    if (wasCurrent) {
+                        ThemeManager.notifyWallpaperChanged(requireContext());
+                    }
+                    if (adapter != null) {
+                        adapter.notifyDataSetChanged();
+                    }
+                    updateWallpaperPreview();
+                    Toast.makeText(requireContext(), "Обои удалены", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void applyCustomWallpaper(Uri uri) {
+        getThemeManager().clearDynamicWallpaper();
+        getThemeManager().setWallpaper(uri);
+        ThemeManager.notifyWallpaperChanged(requireContext());
+        if (adapter != null) {
+            adapter.notifyDataSetChanged();
+        }
+        updateWallpaperPreview();
+        Toast.makeText(requireContext(), "Обои изменены", Toast.LENGTH_SHORT).show();
+    }
+
+    private void updateWallpaperPreview() {
+        if (imgCurrentWallpaper == null) {
+            return;
+        }
+        Uri dynamicUri = getThemeManager().getDynamicWallpaper();
+        Uri customUri = getThemeManager().getWallpaperUri();
+        Object source;
+        if (dynamicUri != null) {
+            source = dynamicUri;
+        } else if (customUri != null) {
+            source = customUri;
+        } else {
+            source = ThemeManager.getBuiltInWallpaperUri(getThemeManager().getWallpaperIndex());
+        }
+
+        Glide.with(this).load(source).centerCrop().into(imgCurrentWallpaper);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private class WallpaperAdapter extends RecyclerView.Adapter<WallpaperAdapter.Holder> {
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            Context context = parent.getContext();
+
+            FrameLayout container = new FrameLayout(context);
+            RecyclerView.LayoutParams containerParams =
+                new RecyclerView.LayoutParams(dp(120), dp(68));
+            containerParams.setMarginEnd(dp(12));
+            container.setLayoutParams(containerParams);
+
+            ImageView image = new ImageView(context);
+            FrameLayout.LayoutParams imageParams = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT);
+            image.setLayoutParams(imageParams);
+            image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setBackgroundResource(R.drawable.wallpaper_preview_background_dark);
+            image.setClipToOutline(true);
+
+            ImageView check = new ImageView(context);
+            FrameLayout.LayoutParams checkParams = new FrameLayout.LayoutParams(
+                dp(22), dp(22), Gravity.TOP | Gravity.END);
+            checkParams.setMargins(0, dp(6), dp(6), 0);
+            check.setLayoutParams(checkParams);
+            check.setImageResource(R.drawable.ic_check_circle);
+
+            container.addView(image);
+            container.addView(check);
+
+            return new Holder(container, image, check);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            int builtInCount = ThemeManager.BUILT_IN_WALLPAPERS.length;
+            int addPosition = builtInCount + customWallpapers.size();
+
+            // 末尾的"添加本地壁纸"卡片
+            if (position == addPosition) {
+                Glide.with(SettingsThemeFragment.this).clear(holder.image);
+                holder.image.setPadding(dp(38), dp(24), dp(38), dp(24));
+                holder.image.setScaleType(ImageView.ScaleType.CENTER);
+                holder.image.setImageResource(R.drawable.ic_wallpaper_add);
+                holder.check.setVisibility(View.GONE);
+                holder.container.setOnLongClickListener(null);
+                holder.container.setOnClickListener(v ->
+                    launchDocumentPicker(galleryLauncher, "image/*"));
+                return;
+            }
+
+            holder.image.setPadding(0, 0, 0, 0);
+            holder.image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+
+            if (position < builtInCount) {
+                // 内置壁纸
+                Glide.with(SettingsThemeFragment.this)
+                    .load(ThemeManager.getBuiltInWallpaperUri(position))
+                    .override(dp(120), dp(68))
+                    .centerCrop()
+                    .into(holder.image);
+
+                boolean selected = getThemeManager().getWallpaperUri() == null
+                    && getThemeManager().getWallpaperIndex() == position;
+                holder.check.setVisibility(selected ? View.VISIBLE : View.GONE);
+                holder.container.setOnLongClickListener(null);
+
+                holder.container.setOnClickListener(v -> {
+                    int currentPosition = holder.getBindingAdapterPosition();
+                    if (currentPosition != RecyclerView.NO_POSITION
+                            && currentPosition < builtInCount) {
+                        selectBuiltInWallpaper(currentPosition);
+                        notifyDataSetChanged();
+                    }
+                });
+            } else {
+                // 本地添加的壁纸
+                int customIndex = position - builtInCount;
+                if (customIndex < 0 || customIndex >= customWallpapers.size()) {
+                    return;
+                }
+                Uri uri = customWallpapers.get(customIndex);
+                Glide.with(SettingsThemeFragment.this)
+                    .load(uri)
+                    .override(dp(120), dp(68))
+                    .centerCrop()
+                    .into(holder.image);
+
+                boolean selected = uri.equals(getThemeManager().getWallpaperUri());
+                holder.check.setVisibility(selected ? View.VISIBLE : View.GONE);
+                holder.container.setOnClickListener(v -> applyCustomWallpaper(uri));
+                // 长按删除本地壁纸
+                holder.container.setOnLongClickListener(v -> {
+                    showDeleteWallpaperDialog(uri);
+                    return true;
+                });
+            }
+        }
+
+        @Override
+        public int getItemCount() {
+            // 内置壁纸 + 本地壁纸 + 末尾添加入口
+            return ThemeManager.BUILT_IN_WALLPAPERS.length + customWallpapers.size() + 1;
+        }
+
+        class Holder extends RecyclerView.ViewHolder {
+            final FrameLayout container;
+            final ImageView image;
+            final ImageView check;
+
+            Holder(FrameLayout container, ImageView image, ImageView check) {
+                super(container);
+                this.container = container;
+                this.image = image;
+                this.check = check;
+            }
+        }
+    }
+}

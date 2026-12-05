@@ -1,0 +1,559 @@
+package cn.youth996.ui.manager;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URLEncoder;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+import cn.youth996.ui.R;
+
+/**
+ * Менеджер погодного виджета рабочего стола (адаптация для Беларуси)
+ *
+ * Источники данных:
+ *   1. Геолокация по IP: ipwho.is (основной), ip-api.com (резервный)
+ *   2. Прогноз погоды: Open-Meteo (по координатам, основной), wttr.in (резервный)
+ *
+ * Данные кэшируются локально и отображаются при отсутствии сети.
+ */
+public class WeatherManager {
+
+    private static final String TAG = "WeatherManager";
+
+    /** Информация о погоде */
+    public static class WeatherInfo {
+        public String city;
+        public int temp;
+        public int tempMax;
+        public int tempMin;
+        public int code;
+        public String text;
+        public int iconRes;
+    }
+
+    public interface Callback {
+        void onWeather(WeatherInfo info);
+    }
+
+    private static final String PREFS_NAME = "weather_prefs";
+    private static final String KEY_TIME = "weather_time";
+    private static final String KEY_TEMP = "weather_temp";
+    private static final String KEY_MAX = "weather_max";
+    private static final String KEY_MIN = "weather_min";
+    private static final String KEY_CODE = "weather_code";
+    private static final String KEY_CITY = "weather_city";
+    private static final String KEY_LAT = "weather_lat";
+    private static final String KEY_LON = "weather_lon";
+    private static final String KEY_GEO_TIME = "weather_geo_time";
+
+    /** Город и координаты по умолчанию (Минск, Беларусь) */
+    private static final String DEFAULT_CITY = "Минск";
+    private static final double DEFAULT_LAT = 53.9006;
+    private static final double DEFAULT_LON = 27.5590;
+
+    /** Время жизни кэша геолокации (24 часа) */
+    private static final long GEO_TTL = 24 * 60 * 60 * 1000L;
+
+    /** Интервал и число повторных попыток при сбое сети */
+    private static final long RETRY_DELAY_MS = 30 * 1000L;
+    private static final int MAX_RETRY = 3;
+
+    private static final Map<String, String> CITY_RU_MAP = new HashMap<>();
+
+    static {
+        CITY_RU_MAP.put("minsk", "Минск");
+        CITY_RU_MAP.put("brest", "Брест");
+        CITY_RU_MAP.put("grodno", "Гродно");
+        CITY_RU_MAP.put("hrodna", "Гродно");
+        CITY_RU_MAP.put("gomel", "Гомель");
+        CITY_RU_MAP.put("homyel", "Гомель");
+        CITY_RU_MAP.put("vitebsk", "Витебск");
+        CITY_RU_MAP.put("vitsyebsk", "Витебск");
+        CITY_RU_MAP.put("mogilev", "Могилёв");
+        CITY_RU_MAP.put("mahilyow", "Могилёв");
+        CITY_RU_MAP.put("bobruisk", "Бобруйск");
+        CITY_RU_MAP.put("babruysk", "Бобруйск");
+        CITY_RU_MAP.put("baranovichi", "Барановичи");
+        CITY_RU_MAP.put("baranavichy", "Барановичи");
+        CITY_RU_MAP.put("borisov", "Борисов");
+        CITY_RU_MAP.put("barysaw", "Борисов");
+        CITY_RU_MAP.put("pinsk", "Пинск");
+        CITY_RU_MAP.put("orsha", "Орша");
+        CITY_RU_MAP.put("mozyr", "Мозырь");
+        CITY_RU_MAP.put("mazyr", "Мозырь");
+        CITY_RU_MAP.put("soligorsk", "Солигорск");
+        CITY_RU_MAP.put("salihorsk", "Солигорск");
+        CITY_RU_MAP.put("novopolotsk", "Новополоцк");
+        CITY_RU_MAP.put("navapolatsk", "Новополоцк");
+        CITY_RU_MAP.put("lida", "Лида");
+        CITY_RU_MAP.put("molodechno", "Молодечно");
+        CITY_RU_MAP.put("maladzyechna", "Молодечно");
+        CITY_RU_MAP.put("polotsk", "Полоцк");
+        CITY_RU_MAP.put("polatsk", "Полоцк");
+        CITY_RU_MAP.put("zhlobin", "Жлобин");
+        CITY_RU_MAP.put("svetlogorsk", "Светлогорск");
+        CITY_RU_MAP.put("svietlahorsk", "Светлогорск");
+        CITY_RU_MAP.put("rechitsa", "Речица");
+        CITY_RU_MAP.put("rechytsa", "Речица");
+        CITY_RU_MAP.put("kobrin", "Кобрин");
+        CITY_RU_MAP.put("kobryn", "Кобрин");
+        CITY_RU_MAP.put("slutsk", "Слуцк");
+        CITY_RU_MAP.put("slonim", "Слоним");
+        CITY_RU_MAP.put("volkovysk", "Волковыск");
+        CITY_RU_MAP.put("vawkavysk", "Волковыск");
+        CITY_RU_MAP.put("kalinkovichi", "Калинковичи");
+        CITY_RU_MAP.put("smorgon", "Сморгонь");
+        CITY_RU_MAP.put("smarhon", "Сморгонь");
+        CITY_RU_MAP.put("rogachev", "Рогачёв");
+        CITY_RU_MAP.put("rahachow", "Рогачёв");
+        CITY_RU_MAP.put("zhodino", "Жодино");
+        CITY_RU_MAP.put("zhodzina", "Жодино");
+        CITY_RU_MAP.put("dzerzhinsk", "Дзержинск");
+        CITY_RU_MAP.put("dzyarzhynsk", "Дзержинск");
+        CITY_RU_MAP.put("minsk region", "Минск");
+        CITY_RU_MAP.put("brest region", "Брест");
+        CITY_RU_MAP.put("grodno region", "Гродно");
+        CITY_RU_MAP.put("gomel region", "Гомель");
+        CITY_RU_MAP.put("vitebsk region", "Витебск");
+        CITY_RU_MAP.put("mogilev region", "Могилёв");
+    }
+
+    private static final class GeoLocation {
+        final String city;
+        final double lat;
+        final double lon;
+
+        GeoLocation(String city, double lat, double lon) {
+            this.city = city;
+            this.lat = lat;
+            this.lon = lon;
+        }
+    }
+
+    private final Context context;
+    private final SharedPreferences prefs;
+    private final Handler main = new Handler(Looper.getMainLooper());
+
+    private boolean fetching;
+    private int retryCount;
+
+    public WeatherManager(Context context) {
+        this.context = context.getApplicationContext();
+        this.prefs = this.context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    /**
+     * Загрузить последний кэшированный прогноз погоды
+     */
+    public WeatherInfo loadCached() {
+        if (!prefs.contains(KEY_TEMP)) {
+            return null;
+        }
+        WeatherInfo info = new WeatherInfo();
+        info.code = prefs.getInt(KEY_CODE, 113);
+        info.city = prefs.getString(KEY_CITY, DEFAULT_CITY);
+        info.temp = prefs.getInt(KEY_TEMP, 0);
+        info.tempMax = prefs.getInt(KEY_MAX, 0);
+        info.tempMin = prefs.getInt(KEY_MIN, 0);
+        info.text = weatherText(info.code);
+        info.iconRes = weatherIcon(info.code);
+        return info;
+    }
+
+    /**
+     * Обновить погоду по сети, если кэш устарел или отсутствует
+     */
+    public void fetchIfStale(long maxAgeMillis, Callback callback) {
+        WeatherInfo cached = loadCached();
+        long age = System.currentTimeMillis() - prefs.getLong(KEY_TIME, 0L);
+        if (cached != null && age < maxAgeMillis) {
+            if (callback != null) {
+                callback.onWeather(cached);
+            }
+            return;
+        }
+        fetch(maxAgeMillis, callback);
+    }
+
+    private void fetch(long maxAgeMillis, Callback callback) {
+        if (fetching) {
+            return;
+        }
+        fetching = true;
+        new Thread(() -> {
+            WeatherInfo info = fetchFromNetwork();
+            fetching = false;
+            if (info != null) {
+                retryCount = 0;
+                saveCache(info);
+                if (callback != null) {
+                    main.post(() -> callback.onWeather(info));
+                }
+            } else if (retryCount < MAX_RETRY) {
+                retryCount++;
+                Log.w(TAG, "Не удалось получить погоду, повтор через "
+                        + (RETRY_DELAY_MS / 1000) + " с (попытка " + retryCount + ")");
+                main.postDelayed(() -> fetch(maxAgeMillis, callback), RETRY_DELAY_MS);
+            }
+        }).start();
+    }
+
+    private void saveCache(WeatherInfo info) {
+        prefs.edit()
+                .putLong(KEY_TIME, System.currentTimeMillis())
+                .putString(KEY_CITY, info.city)
+                .putInt(KEY_TEMP, info.temp)
+                .putInt(KEY_MAX, info.tempMax)
+                .putInt(KEY_MIN, info.tempMin)
+                .putInt(KEY_CODE, info.code)
+                .apply();
+    }
+
+    /** Получить актуальную погоду из сети; при ошибке вернуть null */
+    private WeatherInfo fetchFromNetwork() {
+        GeoLocation geo = resolveLocation();
+
+        // 1. Основной источник: Open-Meteo (быстрый, надёжный, без API-ключа)
+        WeatherInfo info = fetchFromOpenMeteo(geo);
+        if (info != null) {
+            return info;
+        }
+
+        // 2. Резервный источник: wttr.in
+        return fetchFromWttr(geo.city);
+    }
+
+    private WeatherInfo fetchFromOpenMeteo(GeoLocation geo) {
+        try {
+            String url = String.format(Locale.US,
+                    "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
+                            + "&current=temperature_2m,weather_code"
+                            + "&daily=temperature_2m_max,temperature_2m_min"
+                            + "&timezone=auto&forecast_days=1",
+                    geo.lat, geo.lon);
+            JSONObject json = new JSONObject(httpGet(url));
+            JSONObject current = json.getJSONObject("current");
+            JSONObject daily = json.getJSONObject("daily");
+
+            int wmoCode = current.getInt("weather_code");
+            int wwoCode = wmoToWwoCode(wmoCode);
+
+            WeatherInfo info = new WeatherInfo();
+            info.city = geo.city;
+            info.temp = (int) Math.round(current.getDouble("temperature_2m"));
+            info.tempMax = (int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(0));
+            info.tempMin = (int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(0));
+            info.code = wwoCode;
+            info.text = weatherText(info.code);
+            info.iconRes = weatherIcon(info.code);
+            Log.i(TAG, "Погода получена (Open-Meteo): " + info.city
+                    + " " + info.text + " " + info.temp + "°C");
+            return info;
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка Open-Meteo: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private WeatherInfo fetchFromWttr(String city) {
+        try {
+            String queryCity = city == null || city.isEmpty() ? DEFAULT_CITY : city;
+            String url = "https://wttr.in/" + URLEncoder.encode(queryCity, "UTF-8")
+                    + "?format=j1&lang=ru";
+            JSONObject json = new JSONObject(httpGet(url));
+            JSONObject current = json.getJSONArray("current_condition").getJSONObject(0);
+            JSONObject today = json.getJSONArray("weather").getJSONObject(0);
+
+            WeatherInfo info = new WeatherInfo();
+            info.city = queryCity;
+            info.temp = current.getInt("temp_C");
+            info.code = current.getInt("weatherCode");
+            info.tempMax = today.getInt("maxtempC");
+            info.tempMin = today.getInt("mintempC");
+            info.text = weatherText(info.code);
+            info.iconRes = weatherIcon(info.code);
+            Log.i(TAG, "Погода получена (wttr.in): " + info.city
+                    + " " + info.text + " " + info.temp + "°C");
+            return info;
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка запроса погоды (wttr.in): " + e.getMessage());
+            return null;
+        }
+    }
+
+    /** Определить город и координаты: кэш (24 ч) -> IP-геолокация -> Минск */
+    private GeoLocation resolveLocation() {
+        long geoAge = System.currentTimeMillis() - prefs.getLong(KEY_GEO_TIME, 0L);
+        String cachedCity = prefs.getString(KEY_CITY, null);
+        float cachedLat = prefs.getFloat(KEY_LAT, Float.NaN);
+        float cachedLon = prefs.getFloat(KEY_LON, Float.NaN);
+        if (cachedCity != null && !Float.isNaN(cachedLat) && !Float.isNaN(cachedLon)
+                && geoAge < GEO_TTL) {
+            return new GeoLocation(cachedCity, cachedLat, cachedLon);
+        }
+
+        // 1. ipwho.is (HTTPS, содержит город и координаты)
+        try {
+            JSONObject json = new JSONObject(httpGet("https://ipwho.is/"));
+            if (json.optBoolean("success", true)) {
+                String rawCity = json.optString("city", "");
+                if (rawCity.isEmpty()) {
+                    rawCity = json.optString("region", "");
+                }
+                double lat = json.optDouble("latitude", Double.NaN);
+                double lon = json.optDouble("longitude", Double.NaN);
+                if (!rawCity.isEmpty() && !Double.isNaN(lat) && !Double.isNaN(lon)) {
+                    String city = localizeCityName(rawCity);
+                    return saveLocation(city, lat, lon);
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка геолокации ipwho.is: " + e.getMessage());
+        }
+
+        // 2. ip-api.com (поддерживает lang=ru)
+        try {
+            JSONObject json = new JSONObject(httpGet("http://ip-api.com/json/?lang=ru"));
+            if ("success".equalsIgnoreCase(json.optString("status", ""))) {
+                String rawCity = json.optString("city", "");
+                if (rawCity.isEmpty()) {
+                    rawCity = json.optString("regionName", "");
+                }
+                double lat = json.optDouble("lat", Double.NaN);
+                double lon = json.optDouble("lon", Double.NaN);
+                if (!rawCity.isEmpty() && !Double.isNaN(lat) && !Double.isNaN(lon)) {
+                    String city = localizeCityName(rawCity);
+                    return saveLocation(city, lat, lon);
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка геолокации ip-api.com: " + e.getMessage());
+        }
+
+        if (cachedCity != null && !Float.isNaN(cachedLat) && !Float.isNaN(cachedLon)) {
+            return new GeoLocation(cachedCity, cachedLat, cachedLon);
+        }
+        return new GeoLocation(DEFAULT_CITY, DEFAULT_LAT, DEFAULT_LON);
+    }
+
+    private GeoLocation saveLocation(String city, double lat, double lon) {
+        prefs.edit()
+                .putString(KEY_CITY, city)
+                .putFloat(KEY_LAT, (float) lat)
+                .putFloat(KEY_LON, (float) lon)
+                .putLong(KEY_GEO_TIME, System.currentTimeMillis())
+                .apply();
+        Log.i(TAG, "Определён город: " + city + " (" + lat + ", " + lon + ")");
+        return new GeoLocation(city, lat, lon);
+    }
+
+    private static String localizeCityName(String raw) {
+        if (raw == null) {
+            return DEFAULT_CITY;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) {
+            return DEFAULT_CITY;
+        }
+        String mapped = CITY_RU_MAP.get(trimmed.toLowerCase(Locale.ROOT));
+        return mapped != null ? mapped : trimmed;
+    }
+
+    private static String httpGet(String url) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
+        connection.setConnectTimeout(8000);
+        connection.setReadTimeout(12000);
+        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+        try {
+            if (connection.getResponseCode() != 200) {
+                throw new IllegalStateException("HTTP " + connection.getResponseCode());
+            }
+            try (InputStream in = connection.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int len;
+                while ((len = in.read(buffer)) > 0) {
+                    out.write(buffer, 0, len);
+                }
+                return out.toString("UTF-8");
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    /** Преобразование WMO кода Open-Meteo в код WWO */
+    private static int wmoToWwoCode(int wmo) {
+        switch (wmo) {
+            case 0:
+                return 113; // Ясно
+            case 1:
+            case 2:
+                return 116; // Малооблачно
+            case 3:
+                return 122; // Пасмурно
+            case 45:
+            case 48:
+                return 248; // Туман
+            case 51:
+            case 53:
+            case 61:
+            case 80:
+                return 296; // Небольшой дождь
+            case 55:
+            case 63:
+            case 81:
+                return 302; // Дождь
+            case 65:
+            case 82:
+                return 308; // Ливень
+            case 56:
+            case 57:
+            case 66:
+            case 67:
+                return 311; // Ледяной дождь
+            case 71:
+            case 85:
+                return 326; // Снег
+            case 73:
+                return 332; // Умеренный снег
+            case 75:
+            case 86:
+                return 338; // Сильный снег
+            case 77:
+                return 350; // Снежная крупа / град
+            case 95:
+            case 96:
+            case 99:
+                return 389; // Гроза
+            default:
+                return 119; // Облачно
+        }
+    }
+
+    /** Описание погоды на русском языке по коду WWO */
+    public static String weatherText(int code) {
+        switch (code) {
+            case 113: return "Ясно";
+            case 116: return "Малооблачно";
+            case 119: return "Облачно";
+            case 122: return "Пасмурно";
+            case 143:
+            case 248:
+            case 260: return "Туман";
+            case 149: return "Дымка";
+            case 227:
+            case 230: return "Метель";
+            case 200:
+            case 386:
+            case 389:
+            case 392:
+            case 395: return "Гроза";
+            case 179:
+            case 323:
+            case 326:
+            case 368: return "Снег";
+            case 329:
+            case 332:
+            case 371: return "Умер. снег";
+            case 335:
+            case 338: return "Сильный снег";
+            case 182:
+            case 185:
+            case 281:
+            case 284:
+            case 311:
+            case 314: return "Ледяной дождь";
+            case 317:
+            case 320:
+            case 362:
+            case 365: return "Мокрый снег";
+            case 350:
+            case 374:
+            case 377: return "Град";
+            case 176:
+            case 263:
+            case 266:
+            case 293:
+            case 296:
+            case 353: return "Небольшой дождь";
+            case 299:
+            case 302:
+            case 356: return "Дождь";
+            case 305:
+            case 308:
+            case 359: return "Ливень";
+            default: return "Облачно";
+        }
+    }
+
+    /** Иконка погоды по коду WWO */
+    public static int weatherIcon(int code) {
+        switch (code) {
+            case 113: return R.drawable.ic_weather_sunny;
+            case 116: return R.drawable.ic_weather_partly_cloudy;
+            case 119:
+            case 122:
+            case 143:
+            case 149:
+            case 248:
+            case 260: return R.drawable.ic_weather_cloudy;
+            case 179:
+            case 227:
+            case 230:
+            case 323:
+            case 326:
+            case 329:
+            case 332:
+            case 335:
+            case 338:
+            case 368:
+            case 371: return R.drawable.ic_weather_snow;
+            case 176:
+            case 182:
+            case 185:
+            case 200:
+            case 263:
+            case 266:
+            case 281:
+            case 284:
+            case 293:
+            case 296:
+            case 299:
+            case 302:
+            case 305:
+            case 308:
+            case 311:
+            case 314:
+            case 317:
+            case 320:
+            case 350:
+            case 353:
+            case 356:
+            case 359:
+            case 362:
+            case 365:
+            case 374:
+            case 377:
+            case 386:
+            case 389:
+            case 392:
+            case 395: return R.drawable.ic_weather_rain;
+            default: return R.drawable.ic_weather_cloudy;
+        }
+    }
+}
+

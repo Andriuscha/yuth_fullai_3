@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 桌面与全局悬浮窗共用的状态栏 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/status_bar"
+    android:layout_width="match_parent"
+    android:layout_height="28dp"
+    android:background="@drawable/statusbar_background_dark"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
+
+    <!-- 左侧：语音按钮、档位、电量 -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <!-- 小迪语音按钮 -->
+        <ImageView
+            android:id="@+id/img_voice_assistant"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:scaleType="fitCenter" />
+
+        <View
+            android:layout_width="8dp"
+            android:layout_height="0dp" />
+
+        <!-- 档位显示 -->
+        <LinearLayout
+            android:id="@+id/gear_display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/text_gear_p"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="P"
+                android:textSize="16sp"
+                android:textColor="@color/dark_tech_text"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/text_gear_r"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="R"
+                android:textSize="16sp"
+                android:textColor="@color/dark_tech_text"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/text_gear_n"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="N"
+                android:textSize="16sp"
+                android:textColor="@color/dark_tech_text"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/text_gear_d"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="D"
+                android:textSize="16sp"
+                android:textColor="@color/dark_tech_text"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <View
+            android:layout_width="12dp"
+            android:layout_height="0dp" />
+
+        <!-- 电量及续航 - 使用自定义 BatteryView -->
+        <cn.youth996.ui.view.BatteryView
+            android:id="@+id/battery_view"
+            android:layout_width="150dp"
+            android:layout_height="32dp" />
+
+        <!-- 灵动岛：固定歌名 + 波形动画 + 当前歌词（有音乐时显示） -->
+        <LinearLayout
+            android:id="@+id/island_lyric_container"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layout_marginStart="16dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/img_island_wave"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/text_island_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:maxWidth="160dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:textSize="12sp"
+                android:textColor="@color/statusbar_text"
+                android:fontFamily="sans-serif-medium" />
+
+            <TextView
+                android:id="@+id/text_island_lyric"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:maxWidth="280dp"
+                android:singleLine="true"
+                android:ellipsize="marquee"
+                android:marqueeRepeatLimit="marquee_forever"
+                android:textSize="12sp"
+                android:textColor="@color/statusbar_text" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 右侧：WiFi、蓝牙、4G、行车记录仪、时间 -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:gravity="end|center_vertical">
+
+        <!-- WiFi -->
+        <ImageView
+            android:id="@+id/img_wifi"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:scaleType="fitCenter" />
+
+        <View
+            android:layout_width="6dp"
+            android:layout_height="0dp" />
+
+        <!-- 蓝牙 -->
+        <ImageView
+            android:id="@+id/img_bluetooth"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:scaleType="fitCenter" />
+
+        <View
+            android:layout_width="6dp"
+            android:layout_height="0dp" />
+
+        <!-- 4G信号 -->
+        <ImageView
+            android:id="@+id/img_4g_signal"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:scaleType="fitCenter" />
+
+        <View
+            android:layout_width="6dp"
+            android:layout_height="0dp" />
+
+        <!-- 行车记录仪 -->
+        <ImageView
+            android:id="@+id/img_driving_recorder"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:scaleType="fitCenter" />
+
+        <View
+            android:layout_width="12dp"
+            android:layout_height="0dp" />
+
+        <!-- 时间 -->
+        <TextView
+            android:id="@+id/text_time_only"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="12:00"
+            android:textColor="@color/statusbar_text"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium" />
+    </LinearLayout>
+</LinearLayout>

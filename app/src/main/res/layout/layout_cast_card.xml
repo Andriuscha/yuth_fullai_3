@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 手机投屏卡片：标题栏显示连接状态，正文为手机镜像画面 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/pip_card_background"
+    android:clipToOutline="true"
+    android:elevation="12dp">
+
+    <LinearLayout
+        android:id="@+id/cast_card_header"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="10dp"
+        android:paddingEnd="4dp"
+        android:background="@color/pip_float_bg_night">
+
+        <TextView
+            android:id="@+id/cast_card_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="Трансляция экрана"
+            android:textSize="12sp"
+            android:textColor="@color/dark_tech_text"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/cast_card_status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:singleLine="true"
+            android:text="Ожидание"
+            android:textSize="11sp"
+            android:textColor="@color/pip_text_secondary_night" />
+
+        <TextView
+            android:id="@+id/cast_card_fullscreen"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:text="На весь экран"
+            android:textSize="11sp"
+            android:textColor="@color/pip_text_secondary_night"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/cast_card_close"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textSize="14sp"
+            android:textColor="@color/pip_text_secondary_night"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="#000000">
+
+        <TextureView
+            android:id="@+id/cast_card_texture"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <TextView
+            android:id="@+id/cast_card_fullscreen_exit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:background="@drawable/pip_card_background"
+            android:paddingStart="14dp"
+            android:paddingTop="8dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="8dp"
+            android:text="Выйти из полного экрана"
+            android:textSize="12sp"
+            android:textColor="@color/dark_tech_text"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/cast_card_resize"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="bottom|end"
+            android:padding="4dp"
+            android:src="@drawable/pip_resize_grip" />
+
+        <LinearLayout
+            android:id="@+id/cast_card_hint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingHorizontal="16dp">
+
+            <TextView
+                android:id="@+id/cast_card_hint_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Ожидание трансляции с телефона"
+                android:textSize="14sp"
+                android:textColor="@color/dark_tech_text" />
+
+            <TextView
+                android:id="@+id/cast_card_hint_desc"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:gravity="center"
+                android:text="Подключите телефон к точке доступа авто и запустите трансляцию"
+                android:textSize="12sp"
+                android:textColor="@color/dark_tech_text_secondary" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+窗口自定义面板（参考叁迪桌面的悬浮地图窗口自定义）：
+  ┌──────────────────────────────────────────┐
+  │ 悬浮地图窗口自定义                        │
+  │        顶部距离   [ - ]  50  [ + ]        │
+  │        左侧距离   [ - ]  55  [ + ]        │
+  │        窗口宽度   [ - ] 847  [ + ]        │
+  │        窗口高度   [ - ] 450  [ + ]        │
+  │        窗口圆角   [ - ]  20  [ + ]        │
+  │  ┌──────────── 预览区 ───────────────┐   │
+  │  │        悬浮地图模拟窗口            │   │
+  │  └──────────────────────────────────┘   │
+  │ [恢复默认]                        [确定] │
+  └──────────────────────────────────────────┘
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/customize_panel_bg"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/text_customize_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Настройка окна"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:textColor="@color/dark_tech_text" />
+
+    <!-- 步进器区 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="10dp">
+
+        <!-- 顶部距离 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_marginEnd="8dp"
+                android:text="Отступ сверху"
+                android:textColor="@color/dark_tech_text"
+                android:textSize="14sp" />
+            <include
+                android:id="@+id/stepper_top"
+                layout="@layout/layout_map_custom_stepper" />
+        </LinearLayout>
+
+        <!-- 左侧距离 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_marginEnd="8dp"
+                android:text="Отступ слева"
+                android:textColor="@color/dark_tech_text"
+                android:textSize="14sp" />
+            <include
+                android:id="@+id/stepper_left"
+                layout="@layout/layout_map_custom_stepper" />
+        </LinearLayout>
+
+        <!-- 窗口宽度 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_marginEnd="8dp"
+                android:text="Ширина"
+                android:textColor="@color/dark_tech_text"
+                android:textSize="14sp" />
+            <include
+                android:id="@+id/stepper_width"
+                layout="@layout/layout_map_custom_stepper" />
+        </LinearLayout>
+
+        <!-- 窗口高度 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_marginEnd="8dp"
+                android:text="Высота"
+                android:textColor="@color/dark_tech_text"
+                android:textSize="14sp" />
+            <include
+                android:id="@+id/stepper_height"
+                layout="@layout/layout_map_custom_stepper" />
+        </LinearLayout>
+
+        <!-- 窗口圆角 -->
+        <LinearLayout
+            android:id="@+id/row_corner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="4dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:layout_marginEnd="8dp"
+                android:text="Скругление"
+                android:textColor="@color/dark_tech_text"
+                android:textSize="14sp" />
+            <include
+                android:id="@+id/stepper_corner"
+                layout="@layout/layout_map_custom_stepper" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 模拟预览区：窗口位置/大小/圆角实时更新 -->
+    <FrameLayout
+        android:id="@+id/preview_container"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/customize_preview_bg"
+        android:clipChildren="true">
+
+        <TextView
+            android:id="@+id/text_preview_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:text="Предпросмотр окна"
+            android:textSize="28sp"
+            android:textColor="#26FFFFFF"
+            android:fontFamily="sans-serif-medium" />
+
+        <!-- 模拟悬浮窗口：position/size/corner 由 Java 动态更新 -->
+        <FrameLayout
+            android:id="@+id/frame_pip_preview"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </FrameLayout>
+
+    <!-- 底部按钮：竖排，保证窄边框（音乐卡片）里面板也不会被截断 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="16dp">
+
+        <Button
+            android:id="@+id/btn_reset"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:background="@drawable/button_background_dark"
+            android:paddingHorizontal="12dp"
+            android:text="Сбросить"
+            android:textColor="@color/dark_tech_text"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btn_cancel"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/button_background_dark"
+            android:paddingHorizontal="12dp"
+            android:text="Отмена"
+            android:textColor="@color/dark_tech_text"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/btn_ok"
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/button_primary_gradient"
+            android:paddingHorizontal="20dp"
+            android:text="Готово"
+            android:textColor="#FFFFFFFF"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

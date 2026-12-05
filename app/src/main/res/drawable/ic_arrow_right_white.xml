@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 这个 VectorDrawable 名字叫 _white 但实际 fillColor 引用语义色，
+         DayNight 自动切换：日间深色 #556272，夜间白色 #FFFFFF -->
+    <path
+        android:fillColor="@color/settings_caret_color"
+        android:pathData="M10,6L8.59,7.41 13.17,12l-4.58,4.59L10,18l6,-6z"/>
+</vector>
