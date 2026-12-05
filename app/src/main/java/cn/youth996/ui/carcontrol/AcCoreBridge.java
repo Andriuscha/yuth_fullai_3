@@ -13,7 +13,10 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -183,8 +186,13 @@ public final class AcCoreBridge {
         void onResult(boolean success, String message, AcState state);
     }
 
+    public interface FidWriteCallback {
+        void onResult(boolean success, int status, int ret, String message);
+    }
+
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final Object startLock = new Object();
     private volatile boolean serviceReady;
     /** 最近一次已知状态；语音兜底没有回读能力，用它做乐观更新 */
     private volatile AcState lastState;
@@ -447,10 +455,140 @@ public final class AcCoreBridge {
         return transportUnavailable || System.currentTimeMillis() < transportCooldownUntil;
     }
 
-    private void ensureStartedSync(Context context) throws Exception {
-        if (serviceReady || transportSkipped()) {
-            return;
+    public void resetTransportUnavailable() {
+        transportUnavailable = false;
+        transportCooldownUntil = 0L;
+        serviceReady = false;
+    }
+
+    public boolean ensureDaemonRunning(Context context) {
+        if (context == null) {
+            return false;
         }
+        try {
+            ensureStartedSync(context.getApplicationContext());
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка запуска демона телеметрии: " + e.getMessage());
+            return false;
+        }
+        return !transportUnavailable;
+    }
+
+    public String sendCommandSync(Context context, String command) {
+        if (context == null || command == null) {
+            return null;
+        }
+        if (!ensureDaemonRunning(context)) {
+            return null;
+        }
+        return requestWithRetry(command);
+    }
+
+    public List<String> sendMultiLineCommandSync(Context context, String command, String endMarker) {
+        if (context == null || command == null || endMarker == null) {
+            return null;
+        }
+        if (!ensureDaemonRunning(context)) {
+            return null;
+        }
+        Socket socket = null;
+        try {
+            socket = new Socket();
+            socket.connect(new InetSocketAddress("127.0.0.1", PORT), 2000);
+            socket.setSoTimeout(5000);
+            OutputStream out = socket.getOutputStream();
+            out.write((command + "\n").getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            List<String> lines = new ArrayList<>();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                if (endMarker.equals(line)) {
+                    break;
+                }
+                lines.add(line);
+            }
+            return lines;
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка многострочного Socket-запроса (" + command + "): " + e.getMessage());
+            return null;
+        } finally {
+            if (socket != null) {
+                try {
+                    socket.close();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
+    public Socket openPushSocket(Context context) {
+        if (context == null || !ensureDaemonRunning(context)) {
+            return null;
+        }
+        try {
+            Socket socket = new Socket();
+            socket.connect(new InetSocketAddress("127.0.0.1", PORT), 2000);
+            socket.setSoTimeout(15000);
+            return socket;
+        } catch (Exception e) {
+            Log.w(TAG, "Не удалось открыть поток push-телеметрии: " + e.getMessage());
+            return null;
+        }
+    }
+
+    public void setFid(Context context, int dev, int fid, int value, FidWriteCallback callback) {
+        final Context appContext = context.getApplicationContext();
+        io.execute(() -> {
+            String response = null;
+            if (!transportSkipped()) {
+                try {
+                    ensureStartedSync(appContext);
+                    response = requestWithRetry("SETFID " + dev + " " + fid + " " + value);
+                } catch (Exception e) {
+                    Log.w(TAG, "Ошибка отправки SETFID dev=" + dev + " fid=" + fid + ": " + e.getMessage());
+                }
+            }
+            boolean success = false;
+            int status = -1;
+            int ret = 0;
+            String message = response;
+            if (response != null && response.startsWith("OK SETFID")) {
+                String[] parts = response.split("\\s+");
+                for (int i = 2; i < parts.length; i++) {
+                    int eq = parts[i].indexOf('=');
+                    if (eq <= 0) {
+                        continue;
+                    }
+                    String k = parts[i].substring(0, eq);
+                    try {
+                        int v = Integer.parseInt(parts[i].substring(eq + 1));
+                        if ("status".equals(k)) {
+                            status = v;
+                        } else if ("ret".equals(k)) {
+                            ret = v;
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+                success = (status == 0 || status == 1);
+            }
+            final boolean fSuccess = success;
+            final int fStatus = status;
+            final int fRet = ret;
+            final String fMsg = message != null ? message : "Сервис телеметрии недоступен";
+            if (callback != null) {
+                main.post(() -> callback.onResult(fSuccess, fStatus, fRet, fMsg));
+            }
+        });
+    }
+
+    private void ensureStartedSync(Context context) throws Exception {
+        synchronized (startLock) {
+            if (serviceReady || transportSkipped()) {
+                return;
+            }
 
         // 先探测 ADB 通道；不可用就直接走语音兜底，避免长时间等待连接超时
         String running = runShellSync(context, "pgrep -f '" + PROCESS_TAG + "'; echo END");
@@ -500,6 +638,7 @@ public final class AcCoreBridge {
                 + " > " + REMOTE_LOG + " 2>&1 < /dev/null & sleep 1; echo AC_CORE_STARTED");
         serviceReady = true;
         Log.i(TAG, "Команда запуска сервиса климат-контроля отправлена");
+        }
     }
 
     private String requestWithRetry(String command) {

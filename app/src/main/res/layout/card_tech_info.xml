@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="260dp"
+    android:layout_height="100dp"
+    android:orientation="vertical"
+    android:background="@drawable/card_background_rounded"
+    android:padding="10dp"
+    android:layout_marginEnd="10dp"
+    android:elevation="4dp"
+    android:gravity="center_vertical">
+
+    <GridLayout
+        android:id="@+id/grid_tech_card_items"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:columnCount="2"
+        android:useDefaultMargins="false" />
+
+</LinearLayout>

@@ -76,7 +76,8 @@ public class SettingsBasicFragment extends Fragment {
         setSegmentSelection(prefs.getInt(KEY_TIME_MODE, 2), segTimeOff, segTimeDynamic, segTimeFixed);
         boolean timeRight = prefs.getBoolean(KEY_TIME_RIGHT, false);
         setSegmentSelection(timeRight ? 1 : 0, segTimeLeft, segTimeRight);
-        switchTireCard.setChecked(prefs.getBoolean(KEY_TIRE_VISIBLE, true));
+        switchTireCard.setChecked(cn.youth996.ui.core.CardPreferences.isCardEnabled(
+                requireContext(), cn.youth996.ui.core.CardPreferences.CARD_TIRE));
         switchWeather.setChecked(prefs.getBoolean(KEY_WEATHER_VISIBLE, true));
     }
 
@@ -93,7 +94,8 @@ public class SettingsBasicFragment extends Fragment {
         setupSegment(1, segTimeLeft, segTimeRight);
 
         switchTireCard.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            prefs.edit().putBoolean(KEY_TIRE_VISIBLE, isChecked).apply();
+            cn.youth996.ui.core.CardPreferences.setCardEnabled(
+                    requireContext(), cn.youth996.ui.core.CardPreferences.CARD_TIRE, isChecked);
             notifyDesktopChanged();
         });
         switchWeather.setOnCheckedChangeListener((buttonView, isChecked) -> {

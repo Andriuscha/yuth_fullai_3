@@ -21,11 +21,11 @@
             android:paddingStart="28dp"
             android:paddingEnd="28dp">
 
-            <!-- 卡片显示开关 -->
+            <!-- Общее управление и размеры карточек -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Управление карточками"
+                android:text="Нижние карточки и размеры"
                 android:textSize="16sp"
                 android:textColor="@color/dark_tech_accent"
                 android:textStyle="bold"
@@ -36,13 +36,13 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingVertical="12dp">
+                android:paddingVertical="10dp">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Показывать карточки экрана"
+                    android:text="Показывать нижние карточки"
                     android:textSize="17sp"
                     android:fontFamily="sans-serif-medium"
                     android:textColor="@color/dark_tech_text" />
@@ -55,59 +55,127 @@
                     android:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@color/settings_divider" />
-
-            <!-- 可用卡片列表 -->
-            <TextView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Доступные карточки"
-                android:textSize="16sp"
-                android:textColor="@color/dark_tech_accent"
-                android:textStyle="bold"
-                android:paddingTop="16dp"
-                android:paddingBottom="12dp" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp">
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_available_cards"
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Высота карточек"
+                        android:textSize="17sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_card_height_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100 dp"
+                        android:textSize="13sp"
+                        android:textColor="@color/dark_tech_text_secondary" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_card_height"
+                    android:layout_width="160dp"
+                    android:layout_height="wrap_content"
+                    android:max="96"
+                    android:progress="36"
+                    android:progressTint="@color/dark_tech_accent"
+                    android:thumbTint="@color/dark_tech_accent" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingVertical="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Общий масштаб ширины"
+                        android:textSize="17sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_card_width_scale_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100%"
+                        android:textSize="13sp"
+                        android:textColor="@color/dark_tech_text_secondary" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_card_width_scale"
+                    android:layout_width="160dp"
+                    android:layout_height="wrap_content"
+                    android:max="75"
+                    android:progress="25"
+                    android:progressTint="@color/dark_tech_accent"
+                    android:thumbTint="@color/dark_tech_accent" />
+            </LinearLayout>
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/settings_divider"
-                android:layout_marginVertical="16dp" />
+                android:layout_marginVertical="14dp" />
 
-            <!-- 已启用卡片 -->
+            <!-- Настройка каждой карточки -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Включённые карточки"
+                android:text="Карточки, ширина и выводимая информация"
                 android:textSize="16sp"
                 android:textColor="@color/dark_tech_accent"
                 android:textStyle="bold"
+                android:paddingBottom="4dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Также любую карточку можно настроить долгим нажатием на рабочем столе"
+                android:textSize="13sp"
+                android:textColor="@color/dark_tech_text_secondary"
                 android:paddingBottom="12dp" />
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_enabled_cards"
+                android:id="@+id/recycler_cards_config"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/settings_divider"
-                android:layout_marginVertical="16dp" />
+                android:layout_marginVertical="14dp" />
 
-            <!-- 卡片样式 -->
+            <!-- Стиль карточек -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Стиль карточек"
+                android:text="Оформление карточек"
                 android:textSize="16sp"
                 android:textColor="@color/dark_tech_accent"
                 android:textStyle="bold"
@@ -118,23 +186,37 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingVertical="12dp">
+                android:paddingVertical="10dp">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Скругление углов"
-                    android:textSize="17sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="@color/dark_tech_text" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Скругление углов"
+                        android:textSize="17sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_card_corner_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="14 dp"
+                        android:textSize="13sp"
+                        android:textColor="@color/dark_tech_text_secondary" />
+                </LinearLayout>
 
                 <SeekBar
                     android:id="@+id/seekbar_card_corner_radius"
-                    android:layout_width="120dp"
+                    android:layout_width="160dp"
                     android:layout_height="wrap_content"
                     android:max="30"
-                    android:progress="15"
+                    android:progress="14"
                     android:progressTint="@color/dark_tech_accent"
                     android:thumbTint="@color/dark_tech_accent" />
             </LinearLayout>
@@ -144,23 +226,37 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingVertical="12dp">
+                android:paddingVertical="10dp">
 
-                <TextView
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Прозрачность карточек"
-                    android:textSize="17sp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="@color/dark_tech_text" />
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Прозрачность карточек"
+                        android:textSize="17sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_card_alpha_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100%"
+                        android:textSize="13sp"
+                        android:textColor="@color/dark_tech_text_secondary" />
+                </LinearLayout>
 
                 <SeekBar
                     android:id="@+id/seekbar_card_alpha"
-                    android:layout_width="120dp"
+                    android:layout_width="160dp"
                     android:layout_height="wrap_content"
-                    android:max="100"
-                    android:progress="80"
+                    android:max="85"
+                    android:progress="85"
                     android:progressTint="@color/dark_tech_accent"
                     android:thumbTint="@color/dark_tech_accent" />
             </LinearLayout>
@@ -170,7 +266,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingVertical="12dp">
+                android:paddingVertical="10dp">
 
                 <TextView
                     android:layout_width="0dp"
@@ -188,6 +284,22 @@
                     android:thumbTint="@color/switch_thumb_tint"
                     android:trackTint="@color/switch_track_tint" />
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/btn_reset_cards"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:background="@drawable/card_control_button_background"
+                android:text="Сбросить размеры карточек"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/dark_tech_accent"
+                android:clickable="true"
+                android:focusable="true" />
 
         </LinearLayout>
     </ScrollView>

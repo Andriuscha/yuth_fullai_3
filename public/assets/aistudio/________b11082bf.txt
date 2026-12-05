@@ -1,0 +1,24 @@
+C:\Users\AndreiNBK\AndroidStudioProjects\BYDLauncher2\app\release\app-release.apk
+adb install -r "C:\Users\AndreiNBK\AndroidStudioProjects\BYDLauncher2\app\release\app-release.apk"
+adb install -r "C:\Users\AndreiNBK\AndroidStudioProjects\BYDLauncher2\app\release\yn.apk"
+adb uninstall com.ar.bydlauncher
+
+
+
+
+
+
+
+
+
+adb install -r "C:\Users\AndreiNBK\AndroidStudioProjects\BYDLauncher2\app\release\app-release.apk"
+
+
+
+adb install -r "C:\Users\AndreiNBK\AndroidStudioProjects\BYDLauncher2-claude_stubs\app\release\app-release.apk"
+
+
+
+adb uninstall com.ar.bydlauncher
+
+adb pull /storage/emulated/0/Android/data/com.ar.bydlauncher/files/Download/ C:\platform-tools\BYD_Backups\

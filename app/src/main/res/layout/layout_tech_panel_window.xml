@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Окно техпанели BYD на рабочем столе: заголовок с перетаскиванием, сетка параметров, уголок изменения размера -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@drawable/pip_card_background"
+    android:clipToOutline="true"
+    android:elevation="12dp"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:id="@+id/tech_panel_header"
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="12dp"
+        android:paddingEnd="4dp"
+        android:background="@color/pip_float_bg_night">
+
+        <TextView
+            android:id="@+id/tech_panel_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:text="Техпанель BYD"
+            android:textSize="13sp"
+            android:textColor="@color/dark_tech_text"
+            android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:id="@+id/tech_panel_config"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:gravity="center"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/card_control_button_background"
+            android:text="Поля"
+            android:textSize="12sp"
+            android:textColor="@color/dark_tech_accent"
+            android:fontFamily="sans-serif-medium"
+            android:clickable="true"
+            android:focusable="true" />
+
+        <TextView
+            android:id="@+id/tech_panel_close"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:text="✕"
+            android:textSize="14sp"
+            android:textColor="@color/pip_text_secondary_night"
+            android:clickable="true"
+            android:focusable="true" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ScrollView
+            android:id="@+id/tech_panel_scroll"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true"
+            android:scrollbars="vertical"
+            android:scrollbarStyle="insideOverlay">
+
+            <GridLayout
+                android:id="@+id/tech_panel_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:useDefaultMargins="false" />
+        </ScrollView>
+
+        <TextView
+            android:id="@+id/tech_panel_empty"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:padding="20dp"
+            android:text="Параметры не выбраны.\nНажмите «Поля», чтобы выбрать данные."
+            android:textSize="13sp"
+            android:textColor="@color/dark_tech_text_secondary"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/tech_panel_resize"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="bottom|end"
+            android:padding="4dp"
+            android:src="@drawable/pip_resize_grip" />
+    </FrameLayout>
+</LinearLayout>

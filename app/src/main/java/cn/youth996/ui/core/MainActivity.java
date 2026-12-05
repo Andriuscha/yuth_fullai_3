@@ -1,5 +1,6 @@
 package cn.youth996.ui.core;
 
+import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.app.ActivityManager;
 import android.bluetooth.BluetoothAdapter;
@@ -44,6 +45,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.RoundedBitmapDrawable;
@@ -73,6 +75,8 @@ import cn.youth996.ui.manager.ThemeManager;
 import cn.youth996.ui.manager.WeatherManager;
 import cn.youth996.ui.service.MediaNotificationListenerService;
 import cn.youth996.ui.settings.SettingsDialogFragment;
+import cn.youth996.ui.telemetry.BydTelemetryManager;
+import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 import cn.youth996.ui.view.BatteryView;
 import cn.youth996.ui.view.WindLevelView;
 
@@ -248,6 +252,13 @@ public class MainActivity extends AppCompatActivity {
     private boolean vehicleStatePolling = false;
     private Runnable vehicleStatePollRunnable;
 
+    private final BydTelemetryManager.TelemetryListener telemetryListener = (snapshot, changedField) -> {
+        if (cardManager != null) {
+            cardManager.updateTelemetry(snapshot);
+        }
+        TechPanelWindowManager.get().updateTelemetry(snapshot);
+    };
+
     // ==================== 应用数据管理 ====================
     private Set<String> pinnedApps = new HashSet<>();
     private List<AppInfo> installedApps = new ArrayList<>();
@@ -274,6 +285,7 @@ public class MainActivity extends AppCompatActivity {
         initViews();
         // 绑定多画中画管理器（画中画浮层挂在桌面根容器上）
         PipDisplayManager.get().attach(this, desktopContainer);
+        TechPanelWindowManager.get().attach(this, desktopContainer, showing -> refreshTechPanelButtonIcon());
         // 地图/音乐画中画被拖动或缩放后，把当前大小与位置记录为默认值
         PipDisplayManager.get().setBoundsChangeListener(this::savePipBoundsAsDefault);
         // 应用抽屉长按“画中画”进入时，可能冷启动直接携带包名
@@ -297,10 +309,13 @@ public class MainActivity extends AppCompatActivity {
 
         // 空调改为与千古桌面一致：app_process 特权服务内调用 BYD SDK
         AcCoreBridge.get().ensureStarted(this);
+        BydTelemetryManager.get().addListener(telemetryListener);
+        BydTelemetryManager.get().start(this);
         refreshAcStateFromCar();
 
         // 启动悬浮窗权限检查（参考BYD Launcher）
         checkOverlayPermission();
+        checkLocationPermission();
 
         // 初始化导航监控
 //        initNavigationMonitor();
@@ -400,11 +415,11 @@ public class MainActivity extends AppCompatActivity {
 
         // 第三栏画中画：仅三栏布局启用，占用中间栏
         String thirdPackage = DesktopCardSettings.getThirdPipPackage(this);
-        boolean castMode = threeColumn
-                && DesktopCardSettings.getThirdColumnSource(this)
-                == DesktopCardSettings.THIRD_SOURCE_CAST;
+        int thirdSource = DesktopCardSettings.getThirdColumnSource(this);
+        boolean castMode = threeColumn && thirdSource == DesktopCardSettings.THIRD_SOURCE_CAST;
+        boolean techColumnMode = threeColumn && thirdSource == DesktopCardSettings.THIRD_SOURCE_TECH;
         boolean thirdReady = threeColumn
-                && !castMode
+                && thirdSource == DesktopCardSettings.THIRD_SOURCE_APP
                 && DesktopCardSettings.isThirdPipMode(this)
                 && !thirdPackage.isEmpty()
                 && !thirdPackage.equals(getPackageName())
@@ -443,9 +458,18 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        // Окно техпанели BYD (самостоятельно или в 3-й колонке)
+        if (TechPanelPreferences.isVisible(this)) {
+            int[] techFallback = techColumnMode ? getPipRect(THIRD_PIP_RECT) : null;
+            TechPanelWindowManager.get().showFromPrefs(techFallback);
+        } else {
+            TechPanelWindowManager.get().hide();
+        }
+
         refreshFloatingMapButtonIcon();
         refreshCastButtonIcon();
         refreshMusicButtonIcon();
+        refreshTechPanelButtonIcon();
 
         // 音乐卡片位置/尺寸自定义（在非音乐画中画模式下生效）
         applyMusicCardCustomize();
@@ -532,7 +556,7 @@ public class MainActivity extends AppCompatActivity {
         updateWeatherWidgetPosition();
 
         if (cardManager != null) {
-            cardManager.setTireCardVisible(tireVisible);
+            cardManager.applyConfiguration();
         }
     }
 
@@ -788,6 +812,10 @@ public class MainActivity extends AppCompatActivity {
         cardScrollView.post(() -> cardScrollView.post(this::applyBottomSafeArea));
     }
 
+    public void refreshBottomSafeAreaDelayed() {
+        adjustMainLayoutBottomSafeArea();
+    }
+
     /**
      * 实际把"taskbar + 小卡片 + 间距"的总和写到外层 LinearLayout 的 paddingBottom 上。
      * 该方法在 cardScrollView 二次 post 后被调用，确保 minHeight 已生效。
@@ -799,7 +827,7 @@ public class MainActivity extends AppCompatActivity {
                 taskbarHeight = (int) (getResources().getDimension(R.dimen.taskbar_height));
             }
             int cardScrollMarginBottomPx = (int) (getResources().getDimension(R.dimen.card_container_margin_bottom));
-            int cardScrollHeight = cardScrollView.getHeight();
+            int cardScrollHeight = cardScrollView.getVisibility() == View.VISIBLE ? cardScrollView.getHeight() : 0;
             int extraPad = (int) (4 * getResources().getDisplayMetrics().density);
             int total = taskbarHeight + cardScrollMarginBottomPx + cardScrollHeight + extraPad;
             desktopMainLayout.setPadding(
@@ -878,6 +906,49 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private static final int REQUEST_OVERLAY_PERMISSION = 1001;
+    private static final int REQUEST_LOCATION_PERMISSION = 1002;
+    private boolean locationPermissionRequestedThisSession = false;
+
+    private void checkLocationPermission() {
+        boolean hasFine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+        if (hasFine || hasCoarse) {
+            return;
+        }
+        if (locationPermissionRequestedThisSession) {
+            return;
+        }
+        locationPermissionRequestedThisSession = true;
+        Log.i(TAG, "[Геолокация] Запрос разрешения на доступ к GPS для прогноза погоды");
+        requestPermissions(new String[]{
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+        }, REQUEST_LOCATION_PERMISSION);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_LOCATION_PERMISSION) {
+            boolean granted = false;
+            for (int result : grantResults) {
+                if (result == PackageManager.PERMISSION_GRANTED) {
+                    granted = true;
+                    break;
+                }
+            }
+            if (granted) {
+                Log.i(TAG, "[Геолокация] ✓ Разрешение на доступ к GPS предоставлено");
+                if (weatherManager != null) {
+                    weatherManager.forceRefresh(this::applyWeatherInfo);
+                }
+            } else {
+                Log.w(TAG, "[Геолокация] Доступ к GPS не предоставлен, используется геолокация по IP");
+            }
+        }
+    }
 
     /**
      * 悬浮窗权限授予结果处理
@@ -2489,10 +2560,17 @@ public class MainActivity extends AppCompatActivity {
             btnCastToggle.setOnClickListener(v -> toggleCastVisibility());
         }
 
+        // ==================== Кнопка переключения техпанели BYD ====================
+        View btnTechPanelToggle = findViewById(R.id.btn_tech_panel_toggle);
+        if (btnTechPanelToggle != null) {
+            btnTechPanelToggle.setOnClickListener(v -> toggleTechPanelVisibility());
+        }
+
         // 初始状态刷新按钮图标
         refreshFloatingMapButtonIcon();
         refreshCastButtonIcon();
         refreshMusicButtonIcon();
+        refreshTechPanelButtonIcon();
     }
 
     /**
@@ -2635,10 +2713,54 @@ public class MainActivity extends AppCompatActivity {
         applyCardPipWindows();
     }
 
+    /** Переключить видимость окна «Техпанель BYD» с нижней панели или карточки */
+    public void toggleTechPanelVisibility() {
+        boolean nextVisible = !TechPanelWindowManager.get().isShowing();
+        TechPanelPreferences.setVisible(this, nextVisible);
+        applyTechPanelCustomizeLive();
+    }
+
+    /** Открыть окно «Техпанель BYD», если оно сейчас скрыто */
+    public void openTechPanelIfHidden() {
+        if (!TechPanelWindowManager.get().isShowing()) {
+            TechPanelPreferences.setVisible(this, true);
+        }
+        applyTechPanelCustomizeLive();
+    }
+
+    /** Применить положение/размер и видимость окна «Техпанель BYD» в реальном времени */
+    public void applyTechPanelCustomizeLive() {
+        boolean threeColumn = DesktopCardSettings.getLayoutMode(this)
+                == DesktopCardSettings.LAYOUT_THREE_COLUMN;
+        boolean techThird = threeColumn
+                && DesktopCardSettings.getThirdColumnSource(this)
+                == DesktopCardSettings.THIRD_SOURCE_TECH;
+        int[] fallbackRect = techThird ? getPipRect(THIRD_PIP_RECT) : null;
+        if (TechPanelPreferences.isVisible(this)) {
+            TechPanelWindowManager.get().showFromPrefs(fallbackRect);
+        } else {
+            TechPanelWindowManager.get().hide();
+        }
+        refreshTechPanelButtonIcon();
+    }
+
+    private void refreshTechPanelButtonIcon() {
+        ImageView img = findViewById(R.id.img_tech_panel_state_icon);
+        if (img == null) return;
+        img.setImageResource(TechPanelWindowManager.get().isShowing()
+                ? R.drawable.ic_nav_tech_panel_off
+                : R.drawable.ic_nav_tech_panel);
+        int tint = isNightMode()
+                ? getResources().getColor(R.color.icon_tint_dark, getTheme())
+                : getResources().getColor(R.color.icon_tint_light, getTheme());
+        img.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
+    }
+
     /** 结束窗口自定义：恢复桌面卡片/画中画窗口的显隐状态 */
     public void restoreDesktopWindowsAfterCustomize() {
         applyCardPipWindows();
         refreshMusicButtonIcon();
+        refreshTechPanelButtonIcon();
     }
 
     /**
@@ -3176,8 +3298,13 @@ public class MainActivity extends AppCompatActivity {
         widgetHandler.removeCallbacks(timeWidgetAutoHideRunnable);
         // 只有仍是当前宿主时才释放，避免旧实例销毁误杀新实例重建的画中画
         PipDisplayManager.get().detach(this);
+        TechPanelWindowManager.get().detach(this);
         CastDisplayManager.get().hide();
         stopVehicleStatePolling();
+        BydTelemetryManager.get().removeListener(telemetryListener);
+        if (instance == this) {
+            BydTelemetryManager.get().stop();
+        }
         if (handler != null && timeUpdateRunnable != null) {
             handler.removeCallbacks(timeUpdateRunnable);
         }

@@ -41,9 +41,12 @@ import androidx.fragment.app.Fragment;
 
 import cn.youth996.ui.R;
 import cn.youth996.ui.adb.AdbProtocolClient;
+import cn.youth996.ui.core.CardConfigDialogs;
 import cn.youth996.ui.core.DesktopCardSettings;
 import cn.youth996.ui.core.FloatingWindowManager;
 import cn.youth996.ui.core.MainActivity;
+import cn.youth996.ui.core.TechPanelPreferences;
+import cn.youth996.ui.core.TechPanelWindowManager;
 import cn.youth996.ui.core.YouthAccessibilityService;
 import cn.youth996.ui.receiver.BootReceiver;
 import cn.youth996.ui.service.MediaNotificationListenerService;
@@ -84,12 +87,19 @@ public class SettingsSystemFragment extends Fragment {
     private RadioGroup radioGroupThirdSource;
     private RadioButton radioThirdApp;
     private RadioButton radioThirdCast;
+    private RadioButton radioThirdTech;
     private TextView textThirdCastHint;
     private LinearLayout layoutThirdPipApp;
     private ImageView imgThirdPipIcon;
     private TextView textThirdPipPackage;
     private LinearLayout layoutThirdPipSwitch;
     private Switch switchThirdPipMode;
+
+    private Switch switchTechPanelVisible;
+    private LinearLayout layoutTechPanelMetrics;
+    private TextView textTechPanelMetricsSummary;
+    private LinearLayout layoutTechPanelCustomize;
+    private TextView textTechPanelCustomStatus;
 
     private LinearLayout layoutMapFloatCustomize;
     private TextView textMapFloatCustomStatus;
@@ -155,12 +165,19 @@ public class SettingsSystemFragment extends Fragment {
         radioGroupThirdSource = view.findViewById(R.id.radio_group_third_source);
         radioThirdApp = view.findViewById(R.id.radio_third_app);
         radioThirdCast = view.findViewById(R.id.radio_third_cast);
+        radioThirdTech = view.findViewById(R.id.radio_third_tech);
         textThirdCastHint = view.findViewById(R.id.text_third_cast_hint);
         layoutThirdPipApp = view.findViewById(R.id.layout_third_pip_app);
         imgThirdPipIcon = view.findViewById(R.id.img_third_pip_icon);
         textThirdPipPackage = view.findViewById(R.id.text_third_pip_package);
         layoutThirdPipSwitch = view.findViewById(R.id.layout_third_pip_switch);
         switchThirdPipMode = view.findViewById(R.id.switch_third_pip_mode);
+
+        switchTechPanelVisible = view.findViewById(R.id.switch_tech_panel_visible);
+        layoutTechPanelMetrics = view.findViewById(R.id.layout_tech_panel_metrics);
+        textTechPanelMetricsSummary = view.findViewById(R.id.text_tech_panel_metrics_summary);
+        layoutTechPanelCustomize = view.findViewById(R.id.layout_tech_panel_customize);
+        textTechPanelCustomStatus = view.findViewById(R.id.text_tech_panel_custom_status);
 
         layoutMapFloatCustomize = view.findViewById(R.id.layout_map_float_customize);
         textMapFloatCustomStatus = view.findViewById(R.id.text_map_float_custom_status);
@@ -215,6 +232,12 @@ public class SettingsSystemFragment extends Fragment {
         if (radioThirdCast != null) {
             radioThirdCast.setChecked(thirdSource == DesktopCardSettings.THIRD_SOURCE_CAST);
         }
+        if (radioThirdTech != null) {
+            radioThirdTech.setChecked(thirdSource == DesktopCardSettings.THIRD_SOURCE_TECH);
+        }
+        if (switchTechPanelVisible != null && getContext() != null) {
+            switchTechPanelVisible.setChecked(TechPanelPreferences.isVisible(requireContext()));
+        }
         updateThirdSourceUi(thirdSource);
         updateLayoutModeUi(layoutMode);
         refreshThirdPipApp();
@@ -222,6 +245,7 @@ public class SettingsSystemFragment extends Fragment {
         refreshMusicCardCustomizeStatus();
         refreshMapPipCustomizeStatus();
         refreshMusicPipCustomizeStatus();
+        refreshTechPanelStatus();
         updatePipCustomizeVisibility();
     }
 
@@ -260,20 +284,24 @@ public class SettingsSystemFragment extends Fragment {
      * 第三栏内容切换：选「手机投屏」时隐藏应用选择与画中画开关，并显示投屏地址提示
      */
     private void updateThirdSourceUi(int source) {
+        boolean isApp = source == DesktopCardSettings.THIRD_SOURCE_APP;
         boolean cast = source == DesktopCardSettings.THIRD_SOURCE_CAST;
+        boolean tech = source == DesktopCardSettings.THIRD_SOURCE_TECH;
         if (layoutThirdPipApp != null) {
-            layoutThirdPipApp.setVisibility(cast ? View.GONE : View.VISIBLE);
+            layoutThirdPipApp.setVisibility(isApp ? View.VISIBLE : View.GONE);
         }
         if (layoutThirdPipSwitch != null) {
-            layoutThirdPipSwitch.setVisibility(cast ? View.GONE : View.VISIBLE);
+            layoutThirdPipSwitch.setVisibility(isApp ? View.VISIBLE : View.GONE);
         }
         if (textThirdCastHint != null) {
-            textThirdCastHint.setVisibility(cast ? View.VISIBLE : View.GONE);
+            textThirdCastHint.setVisibility((cast || tech) ? View.VISIBLE : View.GONE);
             if (cast) {
                 textThirdCastHint.setText("Подключите телефон и головное устройство к одной точке доступа, затем запустите трансляцию с телефона на "
                         + cn.youth996.ui.core.CastReceiverManager.getLocalIp() + ":"
                         + cn.youth996.ui.core.CastReceiverManager.PORT
                         + " (через приложение Youth Cast)");
+            } else if (tech) {
+                textThirdCastHint.setText("В 3-й колонке отображается окно техпанели BYD. Выбрать выводимые параметры и настроить размер можно в разделе «Окно техпанели BYD» ниже или кнопкой «Поля» в самом окне.");
             }
         }
     }
@@ -795,18 +823,60 @@ public class SettingsSystemFragment extends Fragment {
         if (radioGroupThirdSource != null) {
             radioGroupThirdSource.setOnCheckedChangeListener((group, checkedId) -> {
                 if (getContext() == null) return;
-                if (checkedId != R.id.radio_third_app && checkedId != R.id.radio_third_cast) {
+                int source;
+                if (checkedId == R.id.radio_third_cast) {
+                    source = DesktopCardSettings.THIRD_SOURCE_CAST;
+                } else if (checkedId == R.id.radio_third_tech) {
+                    source = DesktopCardSettings.THIRD_SOURCE_TECH;
+                } else if (checkedId == R.id.radio_third_app) {
+                    source = DesktopCardSettings.THIRD_SOURCE_APP;
+                } else {
                     return;
                 }
-                int source = checkedId == R.id.radio_third_cast
-                        ? DesktopCardSettings.THIRD_SOURCE_CAST
-                        : DesktopCardSettings.THIRD_SOURCE_APP;
                 updateThirdSourceUi(source);
                 if (DesktopCardSettings.getThirdColumnSource(requireContext()) != source) {
                     DesktopCardSettings.setThirdColumnSource(requireContext(), source);
+                    if (source == DesktopCardSettings.THIRD_SOURCE_TECH) {
+                        TechPanelPreferences.setVisible(requireContext(), true);
+                        if (switchTechPanelVisible != null) {
+                            switchTechPanelVisible.setChecked(true);
+                        }
+                    }
                     applyCardPipSettings();
                 }
             });
+        }
+
+        if (switchTechPanelVisible != null) {
+            switchTechPanelVisible.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (getContext() == null) return;
+                TechPanelPreferences.setVisible(requireContext(), isChecked);
+                MainActivity activity = mainActivity();
+                if (activity != null) {
+                    activity.applyTechPanelCustomizeLive();
+                }
+            });
+        }
+
+        if (layoutTechPanelMetrics != null) {
+            layoutTechPanelMetrics.setOnClickListener(v -> {
+                if (getContext() == null) return;
+                CardConfigDialogs.showMetricMultiPickerDialog(
+                        requireContext(),
+                        "Параметры техпанели BYD",
+                        TechPanelPreferences.getSelectedMetrics(requireContext()),
+                        0,
+                        TechPanelPreferences.DEFAULT_METRICS,
+                        selected -> {
+                            TechPanelPreferences.setSelectedMetrics(requireContext(), selected);
+                            refreshTechPanelStatus();
+                            TechPanelWindowManager.get().rebuildTilesAndBind();
+                        });
+            });
+        }
+
+        if (layoutTechPanelCustomize != null) {
+            layoutTechPanelCustomize.setOnClickListener(v -> showTechPanelCustomizeDialog());
         }
 
         if (layoutThirdPipApp != null) {
@@ -1305,6 +1375,151 @@ public class SettingsSystemFragment extends Fragment {
                 }
             }
             refreshMusicCardCustomizeStatus();
+            overlay.dialog.dismiss();
+        });
+    }
+
+    private void refreshTechPanelStatus() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+        if (textTechPanelMetricsSummary != null) {
+            int count = TechPanelPreferences.getSelectedMetrics(ctx).size();
+            textTechPanelMetricsSummary.setText("Выбрано параметров: " + count);
+        }
+        if (textTechPanelCustomStatus != null) {
+            if (TechPanelPreferences.isCustomizeEnabled(ctx)) {
+                FloatingWindowManager.MapCustomize c = TechPanelPreferences.getCustomize(ctx);
+                textTechPanelCustomStatus.setText("Вкл.: top=" + c.topDp + "dp  left=" + c.leftDp
+                        + "dp  " + c.widthDp + "x" + c.heightDp + "dp");
+            } else {
+                textTechPanelCustomStatus.setText("По умолчанию: перетаскивается за заголовок и угол");
+            }
+        }
+    }
+
+    private void showTechPanelCustomizeDialog() {
+        if (getContext() == null) return;
+        final Context ctx = requireContext();
+        final MainActivity activity = mainActivity();
+        LayoutInflater inflater = LayoutInflater.from(ctx);
+        View dialogView = inflater.inflate(R.layout.dialog_map_pip_customize, null);
+
+        final boolean wasShowing = TechPanelWindowManager.get().isShowing();
+        final boolean wasEnabled = TechPanelPreferences.isCustomizeEnabled(ctx);
+        final FloatingWindowManager.MapCustomize oldValue = TechPanelPreferences.getCustomize(ctx);
+        final boolean restoreFloatMap = floatMapWasShowingBeforeSettings();
+        final boolean[] confirmed = {false};
+
+        FloatingWindowManager.MapCustomize current = wasEnabled
+                ? oldValue
+                : TechPanelPreferences.getDefaultCustomize(ctx);
+
+        float density = ctx.getResources().getDisplayMetrics().density;
+        int screenWDp = Math.round(ctx.getResources().getDisplayMetrics().widthPixels / density);
+        int screenHDp = Math.round(ctx.getResources().getDisplayMetrics().heightPixels / density);
+
+        int maxLeft = Math.max(200, screenWDp - TechPanelPreferences.MIN_WIDTH_DP - 8);
+        int maxTop = Math.max(200, screenHDp - TechPanelPreferences.MIN_HEIGHT_DP - 8);
+
+        final int[] values = new int[] {
+                clamp(current.topDp, 0, maxTop),
+                clamp(current.leftDp, 0, maxLeft),
+                clamp(current.widthDp, TechPanelPreferences.MIN_WIDTH_DP, 2000),
+                clamp(current.heightDp, TechPanelPreferences.MIN_HEIGHT_DP, 2000),
+                clamp(current.cornerDp, 0, 60)
+        };
+
+        int[] step = new int[] { 4, 4, 4, 4, 2 };
+        int[] min = new int[] { 0, 0, TechPanelPreferences.MIN_WIDTH_DP, TechPanelPreferences.MIN_HEIGHT_DP, 0 };
+        int[] max = new int[] { maxTop, maxLeft, 2000, 2000, 60 };
+        int[] ids = new int[] {
+                R.id.stepper_top, R.id.stepper_left, R.id.stepper_width,
+                R.id.stepper_height, R.id.stepper_corner
+        };
+
+        final int[] containerBox = new int[] {
+                0, 0,
+                ctx.getResources().getDisplayMetrics().widthPixels,
+                ctx.getResources().getDisplayMetrics().heightPixels
+        };
+        if (activity != null) {
+            View container = activity.findViewById(R.id.desktop_container);
+            if (container != null && container.getWidth() > 0 && container.getHeight() > 0) {
+                int[] loc = new int[2];
+                container.getLocationOnScreen(loc);
+                containerBox[0] = loc[0];
+                containerBox[1] = loc[1];
+                containerBox[2] = container.getWidth();
+                containerBox[3] = container.getHeight();
+            }
+        }
+
+        final BorderOverlay overlay = createBorderOverlayDialog(dialogView, "Окно техпанели BYD");
+        final float densityForBorder = density;
+        Runnable applyLive = () -> {
+            int[] rect = TechPanelPreferences.getWindowRectPx(ctx,
+                    containerBox[2], containerBox[3], toCustomize(values));
+            rect[0] += containerBox[0];
+            rect[1] += containerBox[1];
+            overlay.updateBorder(rect, values[4], densityForBorder);
+        };
+
+        for (int i = 0; i < ids.length; i++) {
+            LinearLayout stepper = dialogView.findViewById(ids[i]);
+            bindStepperEditText(stepper, values, i, step[i], min[i], max[i], applyLive);
+        }
+
+        if (wasShowing) {
+            TechPanelWindowManager.get().hide();
+        }
+
+        dismissSettingsDialog();
+        applyLive.run();
+
+        overlay.dialog.setOnDismissListener(d -> {
+            if (!confirmed[0]) {
+                TechPanelPreferences.setCustomize(ctx,
+                        new FloatingWindowManager.MapCustomize(wasEnabled,
+                                oldValue.topDp, oldValue.leftDp, oldValue.widthDp,
+                                oldValue.heightDp, oldValue.cornerDp));
+                if (activity != null) {
+                    activity.applyTechPanelCustomizeLive();
+                }
+            }
+            if (restoreFloatMap) {
+                FloatingWindowManager.showAmapFloatMap(ctx);
+            }
+            refreshTechPanelStatus();
+        });
+
+        dialogView.findViewById(R.id.btn_cancel).setOnClickListener(v -> overlay.dialog.dismiss());
+
+        dialogView.findViewById(R.id.btn_reset).setOnClickListener(v -> {
+            FloatingWindowManager.MapCustomize def = TechPanelPreferences.getDefaultCustomize(ctx);
+            values[0] = clamp(def.topDp, 0, maxTop);
+            values[1] = clamp(def.leftDp, 0, maxLeft);
+            values[2] = clamp(def.widthDp, TechPanelPreferences.MIN_WIDTH_DP, 2000);
+            values[3] = clamp(def.heightDp, TechPanelPreferences.MIN_HEIGHT_DP, 2000);
+            values[4] = clamp(def.cornerDp, 0, 60);
+            for (int i = 0; i < ids.length; i++) {
+                LinearLayout stepper = dialogView.findViewById(ids[i]);
+                EditText edit = stepper.findViewById(R.id.text_value);
+                edit.setText(String.valueOf(values[i]));
+            }
+            applyLive.run();
+        });
+
+        dialogView.findViewById(R.id.btn_ok).setOnClickListener(v -> {
+            confirmed[0] = true;
+            TechPanelPreferences.setCustomize(ctx, toCustomize(values));
+            TechPanelPreferences.setVisible(ctx, true);
+            if (switchTechPanelVisible != null) {
+                switchTechPanelVisible.setChecked(true);
+            }
+            if (activity != null) {
+                activity.applyTechPanelCustomizeLive();
+            }
+            refreshTechPanelStatus();
             overlay.dialog.dismiss();
         });
     }

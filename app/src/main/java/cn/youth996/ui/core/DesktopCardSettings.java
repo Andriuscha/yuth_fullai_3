@@ -20,6 +20,8 @@ public final class DesktopCardSettings {
     public static final int THIRD_SOURCE_APP = 0;
     /** 第三栏内容：手机投屏 */
     public static final int THIRD_SOURCE_CAST = 1;
+    /** Содержимое 3-й колонки: Техпанель BYD */
+    public static final int THIRD_SOURCE_TECH = 2;
 
     private static final String PREFS_NAME = "desktop_card_settings";
     private static final String KEY_MUSIC_PACKAGE = "music_package";

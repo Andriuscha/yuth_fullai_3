@@ -2,6 +2,7 @@ package cn.youth996.car;
 
 import android.content.Context;
 import android.os.Looper;
+import android.os.Process;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -13,8 +14,13 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
+import cn.youth996.car.push.BydPushRegistry;
 
 /**
  * 空调核心服务
@@ -163,6 +169,8 @@ public final class AcCoreServer {
         initManager(context);
         initVehicleDevices(context);
         loadFeatureIds();
+        AutoserviceHelper.init();
+        BydPushRegistry.setSystemContext(context);
         Thread serverThread = new Thread(new Runnable() {
             @Override
             public void run() {
@@ -354,23 +362,122 @@ public final class AcCoreServer {
     }
 
     private static void handleClient(Socket socket) {
+        OutputStream out = null;
+        boolean pushStream = false;
         try {
             BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(socket.getInputStream(), "UTF-8"));
-            OutputStream out = socket.getOutputStream();
+                    new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            out = socket.getOutputStream();
             String line;
             while ((line = reader.readLine()) != null) {
-                String response = handleCommand(line.trim());
-                out.write((response + "\n").getBytes("UTF-8"));
-                out.flush();
+                String trimmed = line.trim();
+                if (trimmed.isEmpty()) {
+                    continue;
+                }
+                String upper = trimmed.toUpperCase();
+                if (upper.startsWith("SUB ")) {
+                    pushStream = true;
+                    handleSubscribeStream(trimmed, out, reader);
+                    break;
+                }
+                if ("FIDMAP".equals(upper)) {
+                    writeFidMap(out);
+                    continue;
+                }
+                if ("PUSH_STATUS".equals(upper)) {
+                    writePushStatus(out);
+                    continue;
+                }
+                String response = handleCommand(trimmed);
+                synchronized (out) {
+                    out.write((response + "\n").getBytes(StandardCharsets.UTF_8));
+                    out.flush();
+                }
             }
         } catch (Throwable e) {
             Log.w(TAG, "客户端连接结束: " + e);
         } finally {
+            if (pushStream && out != null) {
+                BydPushRegistry.detachIfStream(out);
+            }
             try {
                 socket.close();
             } catch (Exception ignored) {
             }
+        }
+    }
+
+    private static void handleSubscribeStream(String command, OutputStream out, BufferedReader reader)
+            throws Exception {
+        String[] parts = command.split("\\s+");
+        List<BydPushRegistry.SubSpec> specs = new ArrayList<>();
+        for (int i = 1; i < parts.length; i++) {
+            int at = parts[i].indexOf('@');
+            if (at <= 0 || at >= parts[i].length() - 1) {
+                continue;
+            }
+            try {
+                int fid = Integer.parseInt(parts[i].substring(0, at));
+                String[] devParts = parts[i].substring(at + 1).split(",");
+                List<Integer> devs = new ArrayList<>(devParts.length);
+                for (String dp : devParts) {
+                    if (!dp.isEmpty()) {
+                        devs.add(Integer.parseInt(dp));
+                    }
+                }
+                if (!devs.isEmpty()) {
+                    int[] arr = new int[devs.size()];
+                    for (int k = 0; k < devs.size(); k++) {
+                        arr[k] = devs.get(k);
+                    }
+                    specs.add(new BydPushRegistry.SubSpec(fid, arr));
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        BydPushRegistry.subscribe(specs, out);
+        // Keep connection open until client sends UNSUB/QUIT or closes socket
+        String nextLine;
+        while ((nextLine = reader.readLine()) != null) {
+            String t = nextLine.trim().toUpperCase();
+            if ("QUIT".equals(t) || "UNSUB".equals(t)) {
+                break;
+            }
+        }
+    }
+
+    private static void writeFidMap(OutputStream out) throws Exception {
+        String dump = AutoserviceHelper.getCachedFidDump();
+        int lineCount = 0;
+        if (!dump.isEmpty()) {
+            for (int i = 0; i < dump.length(); i++) {
+                if (dump.charAt(i) == '\n') {
+                    lineCount++;
+                }
+            }
+        }
+        StringBuilder sb = new StringBuilder(dump.length() + 48);
+        sb.append("FIDMAP_BEGIN ").append(lineCount).append('\n');
+        sb.append(dump);
+        if (!dump.isEmpty() && dump.charAt(dump.length() - 1) != '\n') {
+            sb.append('\n');
+        }
+        sb.append("FIDMAP_END\n");
+        synchronized (out) {
+            out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+            out.flush();
+        }
+    }
+
+    private static void writePushStatus(OutputStream out) throws Exception {
+        List<String> lines = BydPushRegistry.buildStatusLines();
+        StringBuilder sb = new StringBuilder();
+        for (String l : lines) {
+            sb.append(l).append('\n');
+        }
+        synchronized (out) {
+            out.write(sb.toString().getBytes(StandardCharsets.UTF_8));
+            out.flush();
         }
     }
 
@@ -383,11 +490,30 @@ public final class AcCoreServer {
             Log.d(TAG, "命令: " + command);
             return vehicleLine();
         }
+        String upper = command.toUpperCase();
+        if (upper.startsWith("BATCH ")) {
+            return handleBatch(command.substring(6).trim());
+        }
+        if ("PING".equals(upper)) {
+            return "PONG pid=" + Process.myPid()
+                    + " uid=" + Process.myUid()
+                    + " auto=" + (AutoserviceHelper.isAvailable() ? 1 : 0)
+                    + " iface=" + AutoserviceHelper.getInterfaceDescriptor();
+        }
         Log.i(TAG, "命令: " + command);
-        if ("STATE".equalsIgnoreCase(command)) {
+        if ("STATE".equals(upper)) {
             return stateLine();
         }
-        if (command.toUpperCase().startsWith("TRUNK ")) {
+        if ("UNSUB".equals(upper)) {
+            return "OK UNSUB " + BydPushRegistry.unsubscribe();
+        }
+        if (upper.startsWith("GETFID ")) {
+            return handleGetFid(command);
+        }
+        if (upper.startsWith("SETFID ")) {
+            return handleSetFid(command);
+        }
+        if (upper.startsWith("TRUNK ")) {
             String[] parts = command.split("\\s+");
             if (parts.length != 2) {
                 return "ERR FORMAT";
@@ -398,7 +524,7 @@ public final class AcCoreServer {
                 return "ERR VALUE";
             }
         }
-        if (command.toUpperCase().startsWith("SET ")) {
+        if (upper.startsWith("SET ")) {
             String[] parts = command.split("\\s+");
             if (parts.length != 3) {
                 return "ERR FORMAT";
@@ -410,6 +536,71 @@ public final class AcCoreServer {
             }
         }
         return "ERR UNKNOWN_CMD";
+    }
+
+    private static String handleBatch(String body) {
+        if (body.isEmpty()) {
+            return "BATCH 0";
+        }
+        String[] items = body.split(";");
+        int count = Math.min(items.length, AutoserviceHelper.MAX_BATCH_ITEMS);
+        StringBuilder sb = new StringBuilder(count * 16 + 16);
+        sb.append("BATCH ").append(count);
+        for (int i = 0; i < count; i++) {
+            String[] parts = items[i].split(",");
+            if (parts.length != 3) {
+                sb.append(" -999:0");
+                continue;
+            }
+            try {
+                int tx = Integer.parseInt(parts[0].trim());
+                int dev = Integer.parseInt(parts[1].trim());
+                int fid = Integer.parseInt(parts[2].trim());
+                int[] res = AutoserviceHelper.transact(tx, dev, fid, 0, false);
+                sb.append(' ').append(res[0]).append(':').append(res[1]);
+            } catch (Throwable t) {
+                sb.append(" -998:0");
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String handleGetFid(String command) {
+        String[] parts = command.split("\\s+");
+        if (parts.length != 4) {
+            return "ERR FORMAT";
+        }
+        try {
+            int tx = Integer.parseInt(parts[1]);
+            int dev = Integer.parseInt(parts[2]);
+            int fid = Integer.parseInt(parts[3]);
+            int[] res = AutoserviceHelper.transact(tx, dev, fid, 0, false);
+            return "GETFID " + res[0] + " " + res[1];
+        } catch (NumberFormatException e) {
+            return "ERR VALUE";
+        }
+    }
+
+    private static String handleSetFid(String command) {
+        String[] parts = command.split("\\s+");
+        if (parts.length != 4) {
+            return "ERR FORMAT";
+        }
+        try {
+            int dev = Integer.parseInt(parts[1]);
+            int fid = Integer.parseInt(parts[2]);
+            int val = Integer.parseInt(parts[3]);
+            ensureCallable();
+            int[] res = AutoserviceHelper.transact(6, dev, fid, val, true);
+            if (res[0] == -997 && autoManager != null && managerSetInt != null) {
+                Object r = managerSetInt.invoke(autoManager, dev, fid, val);
+                int status = r instanceof Number ? ((Number) r).intValue() : -1;
+                return "OK SETFID status=" + status + " ret=0";
+            }
+            return "OK SETFID status=" + res[0] + " ret=" + res[1];
+        } catch (Throwable e) {
+            return "ERR SETFID " + e.getClass().getSimpleName() + ":" + e.getMessage();
+        }
     }
 
     private static String stateLine() {

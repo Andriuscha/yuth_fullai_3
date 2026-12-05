@@ -288,7 +288,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 右侧：悬浮地图 / 音乐 / 设置 / 应用 -->
+    <!-- 右侧：悬浮地图 / 投屏 / 音乐 / Техпанель / 设置 / 应用 -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="match_parent"
@@ -298,83 +298,100 @@
 
         <LinearLayout
             android:id="@+id/btn_floating_map"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="4dp"
             android:background="@drawable/icon_background_selector">
 
             <ImageView
                 android:id="@+id/img_floating_state_icon"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:padding="8dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="6dp"
                 android:scaleType="fitCenter" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btn_cast_toggle"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="4dp"
             android:background="@drawable/icon_background_selector">
 
             <ImageView
                 android:id="@+id/img_cast_state_icon"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:padding="8dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="6dp"
                 android:scaleType="fitCenter" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btn_music_toggle"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="4dp"
             android:background="@drawable/icon_background_selector">
 
             <ImageView
                 android:id="@+id/img_music_state_icon"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:padding="8dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="6dp"
+                android:scaleType="fitCenter" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btn_tech_panel_toggle"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/icon_background_selector">
+
+            <ImageView
+                android:id="@+id/img_tech_panel_state_icon"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="6dp"
                 android:scaleType="fitCenter" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btn_desktop_settings"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="4dp"
             android:background="@drawable/icon_background_selector">
 
             <ImageView
                 android:id="@+id/img_settings"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:scaleType="fitCenter" />
         </LinearLayout>
 
         <LinearLayout
             android:id="@+id/btn_show_apps"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:orientation="vertical"
             android:gravity="center"
             android:background="@drawable/icon_background_selector">
 
             <ImageView
                 android:id="@+id/img_show_apps"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:scaleType="fitCenter" />
         </LinearLayout>
     </LinearLayout>

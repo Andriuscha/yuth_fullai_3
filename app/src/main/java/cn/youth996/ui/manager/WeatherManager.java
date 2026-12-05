@@ -1,7 +1,15 @@
 package cn.youth996.ui.manager;
 
+import android.Manifest;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.location.Address;
+import android.location.Geocoder;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -15,8 +23,12 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import cn.youth996.ui.R;
 
@@ -24,8 +36,9 @@ import cn.youth996.ui.R;
  * Менеджер погодного виджета рабочего стола (адаптация для Беларуси)
  *
  * Источники данных:
- *   1. Геолокация по IP: ipwho.is (основной), ip-api.com (резервный)
- *   2. Прогноз погоды: Open-Meteo (по координатам, основной), wttr.in (резервный)
+ *   1. Координаты: GPS / системная геолокация (основной), по IP ipwho.is / ip-api.com (резервные)
+ *   2. Название города по GPS: Android Geocoder (основной), OpenStreetMap Nominatim (резервный)
+ *   3. Прогноз погоды: Open-Meteo (по координатам, основной), wttr.in (резервный)
  *
  * Данные кэшируются локально и отображаются при отсутствии сети.
  */
@@ -58,6 +71,10 @@ public class WeatherManager {
     private static final String KEY_LAT = "weather_lat";
     private static final String KEY_LON = "weather_lon";
     private static final String KEY_GEO_TIME = "weather_geo_time";
+    private static final String KEY_GEO_SOURCE = "weather_geo_source";
+
+    private static final String GEO_SOURCE_GPS = "gps";
+    private static final String GEO_SOURCE_IP = "ip";
 
     /** Город и координаты по умолчанию (Минск, Беларусь) */
     private static final String DEFAULT_CITY = "Минск";
@@ -66,6 +83,11 @@ public class WeatherManager {
 
     /** Время жизни кэша геолокации (24 часа) */
     private static final long GEO_TTL = 24 * 60 * 60 * 1000L;
+
+    /** Максимальный возраст кэшированной позиции GPS и таймаут одиночного запроса */
+    private static final long GPS_FRESH_MAX_AGE_MS = 15 * 60 * 1000L;
+    private static final long GPS_SINGLE_FIX_TIMEOUT_MS = 6000L;
+    private static final double CITY_REUSE_DELTA_DEG = 0.03;
 
     /** Интервал и число повторных попыток при сбое сети */
     private static final long RETRY_DELAY_MS = 30 * 1000L;
@@ -174,18 +196,35 @@ public class WeatherManager {
     }
 
     /**
-     * Обновить погоду по сети, если кэш устарел или отсутствует
+     * Обновить погоду по сети, если кэш устарел, отсутствует или нужно переключиться с IP на GPS
      */
     public void fetchIfStale(long maxAgeMillis, Callback callback) {
         WeatherInfo cached = loadCached();
         long age = System.currentTimeMillis() - prefs.getLong(KEY_TIME, 0L);
-        if (cached != null && age < maxAgeMillis) {
+        String geoSource = prefs.getString(KEY_GEO_SOURCE, "");
+        boolean needGpsUpgrade = hasLocationPermission() && !GEO_SOURCE_GPS.equals(geoSource);
+        if (cached != null && age < maxAgeMillis && !needGpsUpgrade) {
             if (callback != null) {
                 callback.onWeather(cached);
             }
             return;
         }
         fetch(maxAgeMillis, callback);
+    }
+
+    /**
+     * Принудительно обновить погоду (например, после выдачи разрешения GPS)
+     */
+    public void forceRefresh(Callback callback) {
+        retryCount = 0;
+        fetch(0L, callback);
+    }
+
+    private boolean hasLocationPermission() {
+        return context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
     }
 
     private void fetch(long maxAgeMillis, Callback callback) {
@@ -294,8 +333,14 @@ public class WeatherManager {
         }
     }
 
-    /** Определить город и координаты: кэш (24 ч) -> IP-геолокация -> Минск */
+    /** Определить координаты и город: GPS (основной) -> кэш IP (24 ч) -> IP-геолокация -> Минск */
     private GeoLocation resolveLocation() {
+        // 1. Определение координат по GPS / системному LocationManager
+        GeoLocation gpsGeo = resolveGpsLocation();
+        if (gpsGeo != null) {
+            return gpsGeo;
+        }
+
         long geoAge = System.currentTimeMillis() - prefs.getLong(KEY_GEO_TIME, 0L);
         String cachedCity = prefs.getString(KEY_CITY, null);
         float cachedLat = prefs.getFloat(KEY_LAT, Float.NaN);
@@ -305,7 +350,7 @@ public class WeatherManager {
             return new GeoLocation(cachedCity, cachedLat, cachedLon);
         }
 
-        // 1. ipwho.is (HTTPS, содержит город и координаты)
+        // 2. Резерв: ipwho.is (HTTPS, содержит город и координаты)
         try {
             JSONObject json = new JSONObject(httpGet("https://ipwho.is/"));
             if (json.optBoolean("success", true)) {
@@ -317,14 +362,14 @@ public class WeatherManager {
                 double lon = json.optDouble("longitude", Double.NaN);
                 if (!rawCity.isEmpty() && !Double.isNaN(lat) && !Double.isNaN(lon)) {
                     String city = localizeCityName(rawCity);
-                    return saveLocation(city, lat, lon);
+                    return saveLocation(city, lat, lon, GEO_SOURCE_IP);
                 }
             }
         } catch (Exception e) {
             Log.w(TAG, "Ошибка геолокации ipwho.is: " + e.getMessage());
         }
 
-        // 2. ip-api.com (поддерживает lang=ru)
+        // 3. Резерв: ip-api.com (поддерживает lang=ru)
         try {
             JSONObject json = new JSONObject(httpGet("http://ip-api.com/json/?lang=ru"));
             if ("success".equalsIgnoreCase(json.optString("status", ""))) {
@@ -336,7 +381,7 @@ public class WeatherManager {
                 double lon = json.optDouble("lon", Double.NaN);
                 if (!rawCity.isEmpty() && !Double.isNaN(lat) && !Double.isNaN(lon)) {
                     String city = localizeCityName(rawCity);
-                    return saveLocation(city, lat, lon);
+                    return saveLocation(city, lat, lon, GEO_SOURCE_IP);
                 }
             }
         } catch (Exception e) {
@@ -349,14 +394,254 @@ public class WeatherManager {
         return new GeoLocation(DEFAULT_CITY, DEFAULT_LAT, DEFAULT_LON);
     }
 
-    private GeoLocation saveLocation(String city, double lat, double lon) {
+    /** Получить координаты через системный GPS / Network LocationManager */
+    @SuppressWarnings("MissingPermission")
+    private GeoLocation resolveGpsLocation() {
+        if (!hasLocationPermission()) {
+            return null;
+        }
+        try {
+            LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) {
+                return null;
+            }
+
+            long now = System.currentTimeMillis();
+            Location freshBest = null;
+            Location anyBest = null;
+
+            String[] providers = new String[]{
+                    LocationManager.GPS_PROVIDER,
+                    LocationManager.NETWORK_PROVIDER,
+                    LocationManager.PASSIVE_PROVIDER
+            };
+            for (String provider : providers) {
+                try {
+                    if (!lm.isProviderEnabled(provider)
+                            && !LocationManager.PASSIVE_PROVIDER.equals(provider)) {
+                        continue;
+                    }
+                    Location loc = lm.getLastKnownLocation(provider);
+                    if (!isValidLocation(loc)) {
+                        continue;
+                    }
+                    if (anyBest == null || loc.getTime() > anyBest.getTime()) {
+                        anyBest = loc;
+                    }
+                    long age = now - loc.getTime();
+                    if (age >= 0 && age <= GPS_FRESH_MAX_AGE_MS) {
+                        if (freshBest == null
+                                || LocationManager.GPS_PROVIDER.equals(provider)
+                                || (!LocationManager.GPS_PROVIDER.equals(freshBest.getProvider())
+                                && loc.getTime() > freshBest.getTime())) {
+                            freshBest = loc;
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+
+            Location chosen = freshBest;
+            if (chosen == null) {
+                chosen = requestSingleGpsFix(lm);
+            }
+            if (chosen == null) {
+                chosen = anyBest;
+            }
+            if (!isValidLocation(chosen)) {
+                return null;
+            }
+
+            double lat = chosen.getLatitude();
+            double lon = chosen.getLongitude();
+            String city = resolveCityNameForCoords(lat, lon);
+            Log.i(TAG, "Координаты получены по GPS (" + chosen.getProvider() + "): "
+                    + city + " (" + lat + ", " + lon + ")");
+            return saveLocation(city, lat, lon, GEO_SOURCE_GPS);
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка определения координат по GPS: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static boolean isValidLocation(Location loc) {
+        if (loc == null) {
+            return false;
+        }
+        double lat = loc.getLatitude();
+        double lon = loc.getLongitude();
+        return !Double.isNaN(lat) && !Double.isNaN(lon)
+                && (Math.abs(lat) > 0.0001 || Math.abs(lon) > 0.0001);
+    }
+
+    /** Запросить одиночное обновление координат GPS / сети с коротким таймаутом */
+    @SuppressWarnings("MissingPermission")
+    private Location requestSingleGpsFix(LocationManager lm) {
+        boolean gpsEnabled = false;
+        boolean netEnabled = false;
+        try {
+            gpsEnabled = lm.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        } catch (Exception ignored) {
+        }
+        try {
+            netEnabled = lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+        } catch (Exception ignored) {
+        }
+        if (!gpsEnabled && !netEnabled) {
+            return null;
+        }
+
+        AtomicReference<Location> resultRef = new AtomicReference<>();
+        CountDownLatch latch = new CountDownLatch(1);
+        LocationListener listener = new LocationListener() {
+            @Override
+            public void onLocationChanged(Location location) {
+                if (!isValidLocation(location)) {
+                    return;
+                }
+                Location current = resultRef.get();
+                if (current == null || LocationManager.GPS_PROVIDER.equals(location.getProvider())) {
+                    resultRef.set(location);
+                }
+                if (LocationManager.GPS_PROVIDER.equals(location.getProvider())) {
+                    latch.countDown();
+                }
+            }
+
+            @Override
+            public void onStatusChanged(String provider, int status, Bundle extras) {
+            }
+
+            @Override
+            public void onProviderEnabled(String provider) {
+            }
+
+            @Override
+            public void onProviderDisabled(String provider) {
+            }
+        };
+
+        boolean requested = false;
+        try {
+            final boolean useGps = gpsEnabled;
+            final boolean useNet = netEnabled;
+            main.post(() -> {
+                try {
+                    if (useGps) {
+                        lm.requestLocationUpdates(
+                                LocationManager.GPS_PROVIDER, 0L, 0f, listener, Looper.getMainLooper());
+                    }
+                    if (useNet) {
+                        lm.requestLocationUpdates(
+                                LocationManager.NETWORK_PROVIDER, 0L, 0f, listener, Looper.getMainLooper());
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "Не удалось запустить запрос GPS: " + e.getMessage());
+                    latch.countDown();
+                }
+            });
+            requested = true;
+            latch.await(GPS_SINGLE_FIX_TIMEOUT_MS, TimeUnit.MILLISECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } finally {
+            if (requested) {
+                main.post(() -> {
+                    try {
+                        lm.removeUpdates(listener);
+                    } catch (Exception ignored) {
+                    }
+                });
+            }
+        }
+        return resultRef.get();
+    }
+
+    /** Определить название города на русском языке по GPS-координатам */
+    private String resolveCityNameForCoords(double lat, double lon) {
+        long geoAge = System.currentTimeMillis() - prefs.getLong(KEY_GEO_TIME, 0L);
+        String cachedCity = prefs.getString(KEY_CITY, null);
+        float cachedLat = prefs.getFloat(KEY_LAT, Float.NaN);
+        float cachedLon = prefs.getFloat(KEY_LON, Float.NaN);
+        if (cachedCity != null && !cachedCity.isEmpty()
+                && !Float.isNaN(cachedLat) && !Float.isNaN(cachedLon)
+                && geoAge < GEO_TTL
+                && Math.abs(lat - cachedLat) < CITY_REUSE_DELTA_DEG
+                && Math.abs(lon - cachedLon) < CITY_REUSE_DELTA_DEG) {
+            return cachedCity;
+        }
+
+        // 1. Системный Android Geocoder
+        if (Geocoder.isPresent()) {
+            try {
+                Geocoder geocoder = new Geocoder(context, new Locale("ru"));
+                List<Address> addresses = geocoder.getFromLocation(lat, lon, 1);
+                if (addresses != null && !addresses.isEmpty()) {
+                    Address addr = addresses.get(0);
+                    String raw = firstNonEmpty(
+                            addr.getLocality(),
+                            addr.getSubAdminArea(),
+                            addr.getAdminArea());
+                    if (!raw.isEmpty()) {
+                        return localizeCityName(raw);
+                    }
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка Geocoder: " + e.getMessage());
+            }
+        }
+
+        // 2. Резервное обратное геокодирование OpenStreetMap Nominatim (для ГУ без Google-сервисов)
+        try {
+            String url = String.format(Locale.US,
+                    "https://nominatim.openstreetmap.org/reverse?format=jsonv2"
+                            + "&lat=%.5f&lon=%.5f&zoom=10&accept-language=ru",
+                    lat, lon);
+            JSONObject json = new JSONObject(httpGet(url, "YouthDesktop/1.0 (Android; BYD)"));
+            JSONObject address = json.optJSONObject("address");
+            if (address != null) {
+                String raw = firstNonEmpty(
+                        address.optString("city", ""),
+                        address.optString("town", ""),
+                        address.optString("village", ""),
+                        address.optString("municipality", ""),
+                        address.optString("county", ""),
+                        address.optString("state", ""));
+                if (!raw.isEmpty()) {
+                    return localizeCityName(raw);
+                }
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка обратного геокодирования Nominatim: " + e.getMessage());
+        }
+
+        return (cachedCity != null && !cachedCity.isEmpty()) ? cachedCity : DEFAULT_CITY;
+    }
+
+    private static String firstNonEmpty(String... values) {
+        if (values == null) {
+            return "";
+        }
+        for (String v : values) {
+            if (v != null) {
+                String trimmed = v.trim();
+                if (!trimmed.isEmpty()) {
+                    return trimmed;
+                }
+            }
+        }
+        return "";
+    }
+
+    private GeoLocation saveLocation(String city, double lat, double lon, String source) {
         prefs.edit()
                 .putString(KEY_CITY, city)
                 .putFloat(KEY_LAT, (float) lat)
                 .putFloat(KEY_LON, (float) lon)
                 .putLong(KEY_GEO_TIME, System.currentTimeMillis())
+                .putString(KEY_GEO_SOURCE, source)
                 .apply();
-        Log.i(TAG, "Определён город: " + city + " (" + lat + ", " + lon + ")");
+        Log.i(TAG, "Определён город [" + source + "]: " + city + " (" + lat + ", " + lon + ")");
         return new GeoLocation(city, lat, lon);
     }
 
@@ -373,10 +658,14 @@ public class WeatherManager {
     }
 
     private static String httpGet(String url) throws Exception {
+        return httpGet(url, "Mozilla/5.0");
+    }
+
+    private static String httpGet(String url, String userAgent) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(url).openConnection();
         connection.setConnectTimeout(8000);
         connection.setReadTimeout(12000);
-        connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+        connection.setRequestProperty("User-Agent", userAgent);
         try {
             if (connection.getResponseCode() != 200) {
                 throw new IllegalStateException("HTTP " + connection.getResponseCode());

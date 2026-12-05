@@ -550,11 +550,13 @@ public class GlobalBarService extends Service {
         bindButton(root.findViewById(R.id.btn_floating_map), this::toggleFloatingMap);
         bindButton(root.findViewById(R.id.btn_cast_toggle), this::toggleCast);
         bindButton(root.findViewById(R.id.btn_music_toggle), this::openMusicApp);
+        bindButton(root.findViewById(R.id.btn_tech_panel_toggle), this::toggleTechPanel);
         bindButton(root.findViewById(R.id.btn_desktop_settings), this::openDesktop);
         bindButton(root.findViewById(R.id.btn_show_apps), this::openAppDrawer);
         refreshFloatingMapButtonIcon(root);
         refreshCastButtonIcon(root);
         refreshMusicButtonIcon(root);
+        refreshTechPanelButtonIcon(root);
     }
 
     private void bindButton(View view, Runnable action) {
@@ -720,6 +722,25 @@ public class GlobalBarService extends Service {
         img.setImageResource(CastDisplayManager.get().isShowing()
                 ? R.drawable.ic_nav_cast_off
                 : R.drawable.ic_nav_cast);
+        img.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
+    }
+
+    private void toggleTechPanel() {
+        MainActivity activity = MainActivity.getInstance();
+        if (activity != null) {
+            activity.openTechPanelIfHidden();
+        } else {
+            cn.youth996.ui.core.TechPanelPreferences.setVisible(this, true);
+        }
+        openDesktop();
+    }
+
+    private void refreshTechPanelButtonIcon(View root) {
+        ImageView img = root.findViewById(R.id.img_tech_panel_state_icon);
+        if (img == null) {
+            return;
+        }
+        img.setImageResource(R.drawable.ic_nav_tech_panel);
         img.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
     }
 
