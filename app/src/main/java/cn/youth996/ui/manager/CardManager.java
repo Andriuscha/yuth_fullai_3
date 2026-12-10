@@ -68,10 +68,30 @@ public class CardManager {
     private BydVehicleSnapshot lastSnapshot;
     private float[] lastKnownTireKpa = new float[]{-1f, -1f, -1f, -1f};
 
-    // Кэшированные тайлы нижней карточки «Авто-телеметрия»
+    // Кэшированные тайлы нижней карточки «Авто-телеметрия» и карточек авто/шин
     private List<String> boundTechMetricIds = new ArrayList<>();
     private final List<TextView> techCardLabelViews = new ArrayList<>();
     private final List<TextView> techCardValueViews = new ArrayList<>();
+    private final List<String> techCardLastTexts = new ArrayList<>();
+    private final List<Integer> techCardLastTones = new ArrayList<>();
+
+    private TextView vcLabel1;
+    private TextView vcVal1;
+    private TextView vcLabel2;
+    private TextView vcVal2;
+    private String vcBoundMetric1;
+    private String vcBoundMetric2;
+    private final String[] vcLastTexts = new String[2];
+    private final int[] vcLastTones = new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE};
+
+    private final TextView[] tirePressViews = new TextView[4];
+    private final TextView[] tireTempViews = new TextView[4];
+    private final String[] tireLastPressTexts = new String[4];
+    private final int[] tireLastPressColors = new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+    private final String[] tireLastTempTexts = new String[4];
+
+    private Bitmap defaultMusicCoverBitmap;
+    private Bitmap lastMusicCardBitmap;
 
     public interface OnDoorLockClickListener {
         void onDoorLockClick(boolean locked);
@@ -190,8 +210,13 @@ public class CardManager {
         applyTechInfoCardConfig(targetHeightDp, textScale, density);
         applyFrequentAppsConfig(targetHeightDp, iconSizePx, textScale, density);
 
+        java.util.Arrays.fill(vcLastTones, Integer.MIN_VALUE);
+        java.util.Arrays.fill(tireLastPressColors, Integer.MIN_VALUE);
+        java.util.Collections.fill(techCardLastTones, Integer.MIN_VALUE);
         if (lastSnapshot != null) {
             updateTelemetry(lastSnapshot);
+        } else {
+            renderTireValues();
         }
         if (activity instanceof MainActivity) {
             ((MainActivity) activity).refreshBottomSafeAreaDelayed();
@@ -218,18 +243,31 @@ public class CardManager {
         }
 
         card.setPadding(paddingPx, paddingPx, paddingPx, paddingPx);
-        card.setElevation(elevationPx);
-        card.setBackground(buildCardBackgroundDrawable(cornerPx, alphaPct, density));
+        card.setElevation(alphaPct <= 0 ? 0f : elevationPx);
+        card.setBackground(buildCardBackgroundDrawable(activity, cornerPx, alphaPct, density));
         card.setClipToOutline(true);
     }
 
-    private GradientDrawable buildCardBackgroundDrawable(int cornerPx, int alphaPct, float density) {
-        int start = withScaledAlpha(ContextCompat.getColor(activity, R.color.card_gradient_start_night), alphaPct);
-        int center = withScaledAlpha(ContextCompat.getColor(activity, R.color.card_gradient_center_night), alphaPct);
-        int end = withScaledAlpha(ContextCompat.getColor(activity, R.color.card_gradient_end_night), alphaPct);
-        int stroke = ContextCompat.getColor(activity, R.color.card_frame_stroke);
+    public static GradientDrawable buildCardBackgroundDrawable(Context ctx, int cornerPx, int alphaPct, float density) {
+        int clampedPct = Math.max(0, Math.min(100, alphaPct));
+        GradientDrawable gd;
+        if (clampedPct <= 0) {
+            gd = new GradientDrawable();
+            gd.setShape(GradientDrawable.RECTANGLE);
+            gd.setCornerRadius(cornerPx);
+            gd.setColor(Color.TRANSPARENT);
+            gd.setStroke(0, Color.TRANSPARENT);
+            return gd;
+        }
+        int[] colors = ThemeManager.getSurfaceGradientColors(ctx, ThemeManager.SURFACE_CARD);
+        int start = withOpacityPct(colors[0], clampedPct);
+        int center = withOpacityPct(colors[1], clampedPct);
+        int end = withOpacityPct(colors[2], clampedPct);
+        int strokeBase = ThemeManager.getEffectiveStrokeColor(ctx);
+        int strokeAlpha = Math.round(Color.alpha(strokeBase) * (clampedPct / 100f));
+        int stroke = (strokeBase & 0x00FFFFFF) | (Math.max(0, Math.min(255, strokeAlpha)) << 24);
 
-        GradientDrawable gd = new GradientDrawable(
+        gd = new GradientDrawable(
                 GradientDrawable.Orientation.BOTTOM_TOP,
                 new int[]{start, center, end});
         gd.setShape(GradientDrawable.RECTANGLE);
@@ -238,11 +276,10 @@ public class CardManager {
         return gd;
     }
 
-    private static int withScaledAlpha(int color, int pct) {
-        int origA = Color.alpha(color);
-        if (origA == 0) origA = 255;
-        int scaled = Math.max(20, Math.min(255, Math.round(origA * (pct / 100f))));
-        return (color & 0x00FFFFFF) | (scaled << 24);
+    public static int withOpacityPct(int color, int pct) {
+        int clamped = Math.max(0, Math.min(100, pct));
+        int alpha = Math.round(255f * (clamped / 100f));
+        return (color & 0x00FFFFFF) | (Math.max(0, Math.min(255, alpha)) << 24);
     }
 
     private void applyNavigationConfig(int buttonSizePx, int iconSizePx) {
@@ -321,14 +358,29 @@ public class CardManager {
         if (slot1 != null) slot1.setVisibility(has1 ? View.VISIBLE : View.GONE);
         if (slot2 != null) slot2.setVisibility(has2 ? View.VISIBLE : View.GONE);
 
-        TextView l1 = vehicleControlCard.findViewById(R.id.text_vc_label_1);
-        TextView v1 = vehicleControlCard.findViewById(R.id.text_vc_val_1);
-        TextView l2 = vehicleControlCard.findViewById(R.id.text_vc_label_2);
-        TextView v2 = vehicleControlCard.findViewById(R.id.text_vc_val_2);
-        if (l1 != null) l1.setTextSize(9f * textScale);
-        if (v1 != null) v1.setTextSize(12.5f * textScale);
-        if (l2 != null) l2.setTextSize(9f * textScale);
-        if (v2 != null) v2.setTextSize(12.5f * textScale);
+        vcBoundMetric1 = m1;
+        vcBoundMetric2 = m2;
+        vcLabel1 = vehicleControlCard.findViewById(R.id.text_vc_label_1);
+        vcVal1 = vehicleControlCard.findViewById(R.id.text_vc_val_1);
+        vcLabel2 = vehicleControlCard.findViewById(R.id.text_vc_label_2);
+        vcVal2 = vehicleControlCard.findViewById(R.id.text_vc_val_2);
+        if (vcLabel1 != null) vcLabel1.setTextSize(9f * textScale);
+        if (vcVal1 != null) vcVal1.setTextSize(12.5f * textScale);
+        if (vcLabel2 != null) vcLabel2.setTextSize(9f * textScale);
+        if (vcVal2 != null) vcVal2.setTextSize(12.5f * textScale);
+
+        if (vcLabel1 != null && has1) {
+            BydMetricRegistry.MetricDef def1 = BydMetricRegistry.find(m1);
+            if (def1 != null) vcLabel1.setText(def1.shortLabel);
+        }
+        if (vcLabel2 != null && has2) {
+            BydMetricRegistry.MetricDef def2 = BydMetricRegistry.find(m2);
+            if (def2 != null) vcLabel2.setText(def2.shortLabel);
+        }
+        vcLastTexts[0] = null;
+        vcLastTexts[1] = null;
+        vcLastTones[0] = Integer.MIN_VALUE;
+        vcLastTones[1] = Integer.MIN_VALUE;
 
         if (heightDp < 78 && slot2 != null && has1) {
             slot2.setVisibility(View.GONE);
@@ -358,6 +410,11 @@ public class CardManager {
             TextView p = tirePressureCard.findViewById(pressIds[i]);
             TextView u = tirePressureCard.findViewById(unitIds[i]);
             TextView t = tirePressureCard.findViewById(tempIds[i]);
+            tirePressViews[i] = p;
+            tireTempViews[i] = t;
+            tireLastPressTexts[i] = null;
+            tireLastPressColors[i] = Integer.MIN_VALUE;
+            tireLastTempTexts[i] = null;
             if (p != null) p.setTextSize(14.5f * textScale);
             if (u != null) {
                 u.setText(unitLabel);
@@ -385,6 +442,8 @@ public class CardManager {
             boundTechMetricIds = new ArrayList<>(metrics);
             techCardLabelViews.clear();
             techCardValueViews.clear();
+            techCardLastTexts.clear();
+            techCardLastTones.clear();
             grid.removeAllViews();
             grid.setColumnCount(cols);
 
@@ -428,6 +487,8 @@ public class CardManager {
 
                 techCardLabelViews.add(lbl);
                 techCardValueViews.add(val);
+                techCardLastTexts.add("--");
+                techCardLastTones.add(Integer.MIN_VALUE);
             }
         }
 
@@ -493,16 +554,8 @@ public class CardManager {
 
         // 1. Карточка «Управление авто»: доп. параметры 1 и 2
         if (vehicleControlCard != null) {
-            bindMetricToPair(
-                    s,
-                    CardPreferences.getVehicleExtraMetric1(activity),
-                    vehicleControlCard.findViewById(R.id.text_vc_label_1),
-                    vehicleControlCard.findViewById(R.id.text_vc_val_1));
-            bindMetricToPair(
-                    s,
-                    CardPreferences.getVehicleExtraMetric2(activity),
-                    vehicleControlCard.findViewById(R.id.text_vc_label_2),
-                    vehicleControlCard.findViewById(R.id.text_vc_val_2));
+            bindVehicleSlotIfChanged(s, vcBoundMetric1, vcVal1, 0);
+            bindVehicleSlotIfChanged(s, vcBoundMetric2, vcVal2, 1);
         }
 
         // 2. Карточка «Шины»: температуры + давление (если пришло по фидам)
@@ -517,26 +570,42 @@ public class CardManager {
         // 3. Карточка «Авто-телеметрия»
         int count = Math.min(boundTechMetricIds.size(), techCardValueViews.size());
         for (int i = 0; i < count; i++) {
-            bindMetricToPair(s, boundTechMetricIds.get(i),
-                    techCardLabelViews.get(i), techCardValueViews.get(i));
+            BydMetricRegistry.MetricDef def = BydMetricRegistry.find(boundTechMetricIds.get(i));
+            if (def == null) continue;
+            BydMetricRegistry.FormattedValue fv = def.format(s);
+            TextView valView = techCardValueViews.get(i);
+            if (valView == null) continue;
+            if (!fv.text.equals(techCardLastTexts.get(i))) {
+                techCardLastTexts.set(i, fv.text);
+                valView.setText(fv.text);
+            }
+            if (fv.tone != techCardLastTones.get(i)) {
+                techCardLastTones.set(i, fv.tone);
+                valView.setTextColor(colorForTone(fv.tone));
+            }
         }
     }
 
-    private void bindMetricToPair(BydVehicleSnapshot s, String metricId,
-                                  TextView labelView, TextView valView) {
-        if (labelView == null || valView == null || metricId == null || metricId.isEmpty()) return;
+    private void bindVehicleSlotIfChanged(BydVehicleSnapshot s, String metricId,
+                                          TextView valView, int slotIndex) {
+        if (valView == null || metricId == null || metricId.isEmpty()) return;
         BydMetricRegistry.MetricDef def = BydMetricRegistry.find(metricId);
         if (def == null) return;
-        labelView.setText(def.shortLabel);
         BydMetricRegistry.FormattedValue fv = def.format(s);
-        valView.setText(fv.text);
-        valView.setTextColor(colorForTone(fv.tone));
+        if (!fv.text.equals(vcLastTexts[slotIndex])) {
+            vcLastTexts[slotIndex] = fv.text;
+            valView.setText(fv.text);
+        }
+        if (fv.tone != vcLastTones[slotIndex]) {
+            vcLastTones[slotIndex] = fv.tone;
+            valView.setTextColor(colorForTone(fv.tone));
+        }
     }
 
     public int colorForTone(int tone) {
         switch (tone) {
             case BydMetricRegistry.TONE_ACCENT:
-                return ContextCompat.getColor(activity, R.color.card_accent);
+                return ThemeManager.getEffectiveCardAccentColor(activity);
             case BydMetricRegistry.TONE_WARNING:
                 return ContextCompat.getColor(activity, R.color.card_warning);
             case BydMetricRegistry.TONE_ERROR:
@@ -675,11 +744,11 @@ public class CardManager {
         TextView textSongTitle = musicCard.findViewById(R.id.text_song_title);
         TextView textSongArtist = musicCard.findViewById(R.id.text_song_artist);
 
-        try {
-            InputStream is = activity.getAssets().open("webui/img/widget/music_cover.jpg");
-            Bitmap bitmap = BitmapFactory.decodeStream(is);
-            imgAlbumCover.setImageBitmap(bitmap);
-            is.close();
+        try (InputStream is = activity.getAssets().open("webui/img/widget/music_cover.jpg")) {
+            defaultMusicCoverBitmap = BitmapFactory.decodeStream(is);
+            if (defaultMusicCoverBitmap != null) {
+                imgAlbumCover.setImageBitmap(defaultMusicCoverBitmap);
+            }
         } catch (IOException ignored) {
         }
 
@@ -824,16 +893,6 @@ public class CardManager {
                 ((MainActivity) activity).toggleTechPanelVisibility();
             }
         });
-    }
-
-    private void updateTirePressureColor(TextView textView, float pressureBar) {
-        if (pressureBar < 2.0f) {
-            textView.setTextColor(ContextCompat.getColor(activity, R.color.card_error));
-        } else if (pressureBar > 2.7f) {
-            textView.setTextColor(ContextCompat.getColor(activity, R.color.card_warning));
-        } else {
-            textView.setTextColor(ContextCompat.getColor(activity, R.color.card_accent));
-        }
     }
 
     private void setupFrequentAppsCard() {
@@ -999,10 +1058,25 @@ public class CardManager {
         TextView textSongArtist = musicCard.findViewById(R.id.text_song_artist);
         ImageView imgAlbumCover = musicCard.findViewById(R.id.img_album_cover);
 
-        if (textSongTitle != null) textSongTitle.setText(title);
-        if (textSongArtist != null) textSongArtist.setText(artist);
-        if (imgAlbumCover != null && albumArt != null) {
-            imgAlbumCover.setImageBitmap(albumArt);
+        boolean hasTitle = title != null && !title.isEmpty();
+        if (textSongTitle != null) {
+            textSongTitle.setText(hasTitle ? title : "Нет трека");
+        }
+        if (textSongArtist != null) {
+            textSongArtist.setText(hasTitle ? (artist != null ? artist : "") : "Включите музыку");
+        }
+        if (imgAlbumCover != null) {
+            if (albumArt != null) {
+                if (albumArt != lastMusicCardBitmap) {
+                    lastMusicCardBitmap = albumArt;
+                    imgAlbumCover.setImageBitmap(albumArt);
+                }
+            } else if (lastMusicCardBitmap != null) {
+                lastMusicCardBitmap = null;
+                if (defaultMusicCoverBitmap != null) {
+                    imgAlbumCover.setImageBitmap(defaultMusicCoverBitmap);
+                }
+            }
         }
     }
 
@@ -1016,10 +1090,6 @@ public class CardManager {
 
     public void bindMusicCardControls(MusicPlayerManager manager) {
         if (musicCard == null || manager == null) return;
-        TextView textSongTitle = musicCard.findViewById(R.id.text_song_title);
-        TextView textSongArtist = musicCard.findViewById(R.id.text_song_artist);
-        if (textSongTitle != null) textSongTitle.setText("");
-        if (textSongArtist != null) textSongArtist.setText("");
 
         View btnPrevious = musicCard.findViewById(R.id.btn_previous);
         View btnPlayPause = musicCard.findViewById(R.id.btn_play_pause);
@@ -1045,30 +1115,48 @@ public class CardManager {
     private void renderTireValues() {
         if (tirePressureCard == null) return;
         boolean useKpa = CardPreferences.isTireUnitKpa(activity);
-        int[] pressIds = {R.id.text_tire_fl, R.id.text_tire_fr, R.id.text_tire_rl, R.id.text_tire_rr};
-        int[] tempIds = {R.id.text_tire_temp_fl, R.id.text_tire_temp_fr, R.id.text_tire_temp_rl, R.id.text_tire_temp_rr};
         Integer[] temps = lastSnapshot == null ? new Integer[]{null, null, null, null}
                 : new Integer[]{lastSnapshot.tyreTempFL, lastSnapshot.tyreTempFR, lastSnapshot.tyreTempRL, lastSnapshot.tyreTempRR};
 
         for (int i = 0; i < 4; i++) {
-            TextView tvP = tirePressureCard.findViewById(pressIds[i]);
+            TextView tvP = tirePressViews[i];
             if (tvP != null) {
                 float kpa = lastKnownTireKpa[i];
+                final String text;
+                final int color;
                 if (kpa < 0) {
-                    tvP.setText("--");
-                    tvP.setTextColor(ContextCompat.getColor(activity, R.color.dark_tech_text_secondary));
+                    text = "--";
+                    color = ContextCompat.getColor(activity, R.color.dark_tech_text_secondary);
                 } else {
                     float bar = kpa / 100f;
-                    tvP.setText(useKpa
+                    text = useKpa
                             ? String.valueOf(Math.round(kpa))
-                            : String.format(Locale.US, "%.1f", bar));
-                    updateTirePressureColor(tvP, bar);
+                            : String.format(Locale.US, "%.1f", bar);
+                    if (bar < 2.0f) {
+                        color = ContextCompat.getColor(activity, R.color.card_error);
+                    } else if (bar > 2.7f) {
+                        color = ContextCompat.getColor(activity, R.color.card_warning);
+                    } else {
+                        color = ThemeManager.getEffectiveCardAccentColor(activity);
+                    }
+                }
+                if (!text.equals(tireLastPressTexts[i])) {
+                    tireLastPressTexts[i] = text;
+                    tvP.setText(text);
+                }
+                if (color != tireLastPressColors[i]) {
+                    tireLastPressColors[i] = color;
+                    tvP.setTextColor(color);
                 }
             }
-            TextView tvT = tirePressureCard.findViewById(tempIds[i]);
+            TextView tvT = tireTempViews[i];
             if (tvT != null) {
                 Integer temp = temps[i];
-                tvT.setText(temp != null ? (temp + "°C") : "--°C");
+                String tempText = temp != null ? (temp + "°C") : "--°C";
+                if (!tempText.equals(tireLastTempTexts[i])) {
+                    tireLastTempTexts[i] = tempText;
+                    tvT.setText(tempText);
+                }
             }
         }
     }

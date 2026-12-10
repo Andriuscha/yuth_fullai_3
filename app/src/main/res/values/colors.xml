@@ -68,7 +68,7 @@
     <color name="frosted_glass">#CCFFFFFF</color>
     <color name="frosted_dark">#18000000</color>
 
-    <color name="desktop_wallpaper_default">#00000000</color>
+    <color name="desktop_wallpaper_default">#FF070B14</color>
 
     <!-- 壁纸上的半透明遮罩，保证所有覆盖元素有足够对比度 -->
     <color name="wallpaper_scrim_light">#4D000000</color>

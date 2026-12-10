@@ -17,7 +17,9 @@
     <string name="date_format">d MMMM, EEEE</string>
     <string name="no_apps">Нет приложений</string>
     <string name="loading">Загрузка...</string>
-    <string name="accessibility_service_description">Специальная служба Youth Desktop для быстрых действий и автоматизации приложений</string>
+    <string name="accessibility_service_label">Youth Desktop — кнопки руля и управление</string>
+    <string name="floating_service_label">Youth Desktop — плавающая карта</string>
+    <string name="accessibility_service_description">Специальная служба Youth Desktop для быстрых действий и перехвата кнопок руля</string>
     <string name="floating_service_description">Служба плавающей карты Youth Desktop для отображения навигации поверх экрана</string>
     <string name="lyrics_accessibility_service_description">Служба текстов песен Youth Desktop для чтения и отображения текста треков</string>
     <string name="wallpaper">Обои</string>

@@ -29,6 +29,7 @@ import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -37,6 +38,7 @@ import android.text.TextWatcher;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import cn.youth996.ui.R;
@@ -45,6 +47,9 @@ import cn.youth996.ui.core.CardConfigDialogs;
 import cn.youth996.ui.core.DesktopCardSettings;
 import cn.youth996.ui.core.FloatingWindowManager;
 import cn.youth996.ui.core.MainActivity;
+import cn.youth996.ui.core.StatusBarPreferences;
+import cn.youth996.ui.core.SteeringWheelKeyPreferences;
+import cn.youth996.ui.core.TaskbarPreferences;
 import cn.youth996.ui.core.TechPanelPreferences;
 import cn.youth996.ui.core.TechPanelWindowManager;
 import cn.youth996.ui.core.YouthAccessibilityService;
@@ -59,7 +64,15 @@ public class SettingsSystemFragment extends Fragment {
     private static final String KEY_KEEP_SCREEN_ON = "keep_screen_on";
 
     private Switch switchShowStatusbar;
+    private LinearLayout layoutStatusbarCustomize;
+    private TextView textStatusbarCustomStatus;
+    private SeekBar seekbarSystemStatusbarAlpha;
+    private TextView textSystemStatusbarAlphaValue;
     private Switch switchShowNavbar;
+    private LinearLayout layoutTaskbarCustomize;
+    private TextView textTaskbarCustomStatus;
+    private SeekBar seekbarSystemTaskbarAlpha;
+    private TextView textSystemTaskbarAlphaValue;
     private Switch switchKeepScreenOn;
     private LinearLayout layoutWakeAdbPage;
     private Switch switchAdbAuthorized;
@@ -70,6 +83,7 @@ public class SettingsSystemFragment extends Fragment {
     private TextView textNotificationStatus;
     /** 程序刷新开关状态时，跳过监听回调，避免与真实状态互相覆盖 */
     private boolean bindingPermissionSwitches;
+    private boolean steeringAutoRestoreRequested;
     private LinearLayout layoutFloatMapApp;
     private ImageView imgFloatMapIcon;
     private TextView textFloatMapPackage;
@@ -113,6 +127,12 @@ public class SettingsSystemFragment extends Fragment {
     private LinearLayout layoutMusicPipCustomize;
     private TextView textMusicPipCustomStatus;
 
+    private Switch switchSteeringEnabled;
+    private TextView textSteeringServiceHint;
+    private LinearLayout layoutRestartProcessRecovery;
+    private LinearLayout layoutSteeringAddBinding;
+    private LinearLayout layoutSteeringBindingsList;
+
     private SharedPreferences prefs;
 
     @Nullable
@@ -139,7 +159,15 @@ public class SettingsSystemFragment extends Fragment {
 
     private void initViews(View view) {
         switchShowStatusbar = view.findViewById(R.id.switch_show_statusbar);
+        layoutStatusbarCustomize = view.findViewById(R.id.layout_statusbar_customize);
+        textStatusbarCustomStatus = view.findViewById(R.id.text_statusbar_custom_status);
+        seekbarSystemStatusbarAlpha = view.findViewById(R.id.seekbar_system_statusbar_alpha);
+        textSystemStatusbarAlphaValue = view.findViewById(R.id.text_system_statusbar_alpha_value);
         switchShowNavbar = view.findViewById(R.id.switch_show_navbar);
+        layoutTaskbarCustomize = view.findViewById(R.id.layout_taskbar_customize);
+        textTaskbarCustomStatus = view.findViewById(R.id.text_taskbar_custom_status);
+        seekbarSystemTaskbarAlpha = view.findViewById(R.id.seekbar_system_taskbar_alpha);
+        textSystemTaskbarAlphaValue = view.findViewById(R.id.text_system_taskbar_alpha_value);
         switchKeepScreenOn = view.findViewById(R.id.switch_keep_screen_on);
         layoutWakeAdbPage = view.findViewById(R.id.layout_wake_adb_page);
         switchAdbAuthorized = view.findViewById(R.id.switch_adb_authorized);
@@ -190,6 +218,12 @@ public class SettingsSystemFragment extends Fragment {
 
         layoutMusicPipCustomize = view.findViewById(R.id.layout_music_pip_customize);
         textMusicPipCustomStatus = view.findViewById(R.id.text_music_pip_custom_status);
+
+        switchSteeringEnabled = view.findViewById(R.id.switch_steering_enabled);
+        textSteeringServiceHint = view.findViewById(R.id.text_steering_service_hint);
+        layoutRestartProcessRecovery = view.findViewById(R.id.layout_restart_process_recovery);
+        layoutSteeringAddBinding = view.findViewById(R.id.layout_steering_add_binding);
+        layoutSteeringBindingsList = view.findViewById(R.id.layout_steering_bindings_list);
     }
 
     private void loadSettings() {
@@ -246,7 +280,42 @@ public class SettingsSystemFragment extends Fragment {
         refreshMapPipCustomizeStatus();
         refreshMusicPipCustomizeStatus();
         refreshTechPanelStatus();
+        refreshStatusbarCustomStatus();
+        refreshTaskbarCustomStatus();
+        refreshBarAlphaSeekbars();
         updatePipCustomizeVisibility();
+        refreshSteeringWheelSection();
+    }
+
+    private void refreshStatusbarCustomStatus() {
+        if (getContext() == null || textStatusbarCustomStatus == null) return;
+        textStatusbarCustomStatus.setText(
+                StatusBarPreferences.getSummaryText(requireContext()));
+    }
+
+    private void refreshTaskbarCustomStatus() {
+        if (getContext() == null || textTaskbarCustomStatus == null) return;
+        textTaskbarCustomStatus.setText(
+                TaskbarPreferences.getSummaryText(requireContext()));
+    }
+
+    private void refreshBarAlphaSeekbars() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+        int sbAlpha = StatusBarPreferences.getStatusBarAlphaPct(ctx);
+        if (seekbarSystemStatusbarAlpha != null) {
+            seekbarSystemStatusbarAlpha.setProgress(sbAlpha);
+        }
+        if (textSystemStatusbarAlphaValue != null) {
+            textSystemStatusbarAlphaValue.setText(sbAlpha + "%");
+        }
+        int tbAlpha = StatusBarPreferences.getTaskbarAlphaPct(ctx);
+        if (seekbarSystemTaskbarAlpha != null) {
+            seekbarSystemTaskbarAlpha.setProgress(tbAlpha);
+        }
+        if (textSystemTaskbarAlphaValue != null) {
+            textSystemTaskbarAlphaValue.setText(tbAlpha + "%");
+        }
     }
 
     /**
@@ -311,6 +380,16 @@ public class SettingsSystemFragment extends Fragment {
         super.onResume();
         // 首次展示以及从系统设置页返回后，刷新两个权限开关的真实状态
         refreshPermissionSwitches();
+        refreshSteeringWheelSection();
+        refreshStatusbarCustomStatus();
+        refreshTaskbarCustomStatus();
+        refreshBarAlphaSeekbars();
+    }
+
+    @Override
+    public void onDestroyView() {
+        YouthAccessibilityService.stopLearnMode();
+        super.onDestroyView();
     }
 
     /**
@@ -705,6 +784,37 @@ public class SettingsSystemFragment extends Fragment {
                     applyBarSwitch(isChecked, KEY_SHOW_STATUSBAR));
         }
 
+        if (layoutStatusbarCustomize != null) {
+            layoutStatusbarCustomize.setOnClickListener(v -> {
+                if (getContext() == null) return;
+                CardConfigDialogs.showStatusBarConfigDialog(requireContext(), () -> {
+                    refreshStatusbarCustomStatus();
+                    refreshBarAlphaSeekbars();
+                });
+            });
+        }
+
+        if (seekbarSystemStatusbarAlpha != null) {
+            seekbarSystemStatusbarAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (textSystemStatusbarAlphaValue != null) {
+                        textSystemStatusbarAlphaValue.setText(progress + "%");
+                    }
+                    if (fromUser && getContext() != null) {
+                        StatusBarPreferences.setStatusBarAlphaPct(requireContext(), progress);
+                        CardConfigDialogs.notifyCardsAndWidgetsChanged(requireContext());
+                    }
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                    if (getContext() == null) return;
+                    StatusBarPreferences.setStatusBarAlphaPct(requireContext(), seekBar.getProgress());
+                    CardConfigDialogs.notifyCardsAndWidgetsChanged(requireContext());
+                }
+            });
+        }
+
         if (layoutWakeAdbPage != null) {
             layoutWakeAdbPage.setOnClickListener(v -> wakeAdbPage());
         }
@@ -716,6 +826,34 @@ public class SettingsSystemFragment extends Fragment {
         if (switchShowNavbar != null) {
             switchShowNavbar.setOnCheckedChangeListener((buttonView, isChecked) ->
                     applyBarSwitch(isChecked, KEY_SHOW_NAVBAR));
+        }
+
+        if (layoutTaskbarCustomize != null) {
+            layoutTaskbarCustomize.setOnClickListener(v -> {
+                if (getContext() == null) return;
+                CardConfigDialogs.showTaskbarConfigDialog(requireContext(), this::refreshTaskbarCustomStatus);
+            });
+        }
+
+        if (seekbarSystemTaskbarAlpha != null) {
+            seekbarSystemTaskbarAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    if (textSystemTaskbarAlphaValue != null) {
+                        textSystemTaskbarAlphaValue.setText(progress + "%");
+                    }
+                    if (fromUser && getContext() != null) {
+                        StatusBarPreferences.setTaskbarAlphaPct(requireContext(), progress);
+                        CardConfigDialogs.notifyCardsAndWidgetsChanged(requireContext());
+                    }
+                }
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                    if (getContext() == null) return;
+                    StatusBarPreferences.setTaskbarAlphaPct(requireContext(), seekBar.getProgress());
+                    CardConfigDialogs.notifyCardsAndWidgetsChanged(requireContext());
+                }
+            });
         }
 
         if (switchKeepScreenOn != null) {
@@ -911,6 +1049,39 @@ public class SettingsSystemFragment extends Fragment {
         if (layoutMusicPipCustomize != null) {
             layoutMusicPipCustomize.setOnClickListener(v -> showPipCustomizeDialog(false));
         }
+
+        if (switchSteeringEnabled != null) {
+            switchSteeringEnabled.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (bindingPermissionSwitches || getContext() == null) return;
+                SteeringWheelKeyPreferences.setEnabled(requireContext(), isChecked);
+                refreshSteeringWheelSection();
+            });
+        }
+
+        if (layoutRestartProcessRecovery != null) {
+            layoutRestartProcessRecovery.setOnClickListener(v -> triggerManualProcessRestartRecovery());
+        }
+
+        if (layoutSteeringAddBinding != null) {
+            layoutSteeringAddBinding.setOnClickListener(v -> showSteeringLearnDialog());
+        }
+    }
+
+    private void triggerManualProcessRestartRecovery() {
+        if (getContext() == null) return;
+        final Context appContext = requireContext().getApplicationContext();
+        Toast.makeText(requireContext(),
+                "Перезапуск процесса через ADB для восстановления спецвозможностей…",
+                Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            boolean sent = cn.youth996.ui.adb.AdbAuthorizationKeeper
+                    .triggerDetachedForceStopRecovery(appContext, true);
+            if (!sent && getActivity() != null) {
+                getActivity().runOnUiThread(() -> Toast.makeText(appContext,
+                        "Не удалось подключиться к ADB (127.0.0.1:5555). Включите отладку по ADB.",
+                        Toast.LENGTH_LONG).show());
+            }
+        }, "ManualAccProcessRestart").start();
     }
 
     /**
@@ -1125,7 +1296,28 @@ public class SettingsSystemFragment extends Fragment {
             public void onConnectionFailed(String error) {
                 Log.e("SettingsSystemFragment", "Ошибка подключения ADB: " + error);
                 if (getActivity() == null) return;
-                requireActivity().runOnUiThread(() -> refreshPermissionSwitches());
+                Context ctx = requireContext().getApplicationContext();
+                if (cn.youth996.ui.adb.AdbAuthorizationKeeper.hasWriteSecureSettings(ctx)) {
+                    new Thread(() -> {
+                        cn.youth996.ui.adb.AdbAuthorizationKeeper.setEnabled(ctx, true);
+                        cn.youth996.ui.adb.AdbAuthorizationKeeper.ensureNotificationListener(ctx);
+                        cn.youth996.ui.adb.AdbAuthorizationKeeper.ensureAccessibility(ctx);
+                        cn.youth996.ui.adb.AdbAuthorizationKeeper.forceRebindAccessibilityComponent(ctx, false);
+                        if (getActivity() != null) {
+                            getActivity().runOnUiThread(() -> {
+                                refreshPermissionSwitches();
+                                refreshSteeringWheelSection();
+                            });
+                        }
+                    }, "FallbackAccRestore").start();
+                    return;
+                }
+                requireActivity().runOnUiThread(() -> {
+                    Toast.makeText(requireContext(),
+                            "Не удалось подключиться к ADB (127.0.0.1:5555). Включите отладку по ADB или разрешите службу в настройках.",
+                            Toast.LENGTH_LONG).show();
+                    refreshPermissionSwitches();
+                });
             }
 
             @Override
@@ -2189,5 +2381,302 @@ public class SettingsSystemFragment extends Fragment {
         } catch (Exception e) {
             android.util.Log.e("SettingsSystemFragment", "Ошибка сохранения отметки ADB-доступа к спец. возможностям: " + e.getMessage());
         }
+    }
+
+    // ==================== Переназначение кнопок руля ====================
+
+    private void refreshSteeringWheelSection() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+
+        bindingPermissionSwitches = true;
+        if (switchSteeringEnabled != null) {
+            switchSteeringEnabled.setChecked(SteeringWheelKeyPreferences.isEnabled(ctx));
+        }
+        bindingPermissionSwitches = false;
+
+        if (textSteeringServiceHint != null) {
+            boolean serviceUp = YouthAccessibilityService.isServiceEnabled();
+            if (!serviceUp) {
+                if (!steeringAutoRestoreRequested
+                        && !cn.youth996.ui.adb.AdbAuthorizationKeeper.isUserDisabled(ctx)
+                        && cn.youth996.ui.adb.AdbAuthorizationKeeper.hasWriteSecureSettings(ctx)) {
+                    steeringAutoRestoreRequested = true;
+                    cn.youth996.ui.adb.AdbAuthorizationKeeper.ensureAccessibilityOnResume(ctx);
+                    textSteeringServiceHint.postDelayed(() -> {
+                        if (isAdded()) {
+                            refreshSteeringWheelSection();
+                        }
+                    }, 1200L);
+                }
+                textSteeringServiceHint.setText(
+                        "Служба спец. возможностей не запущена — включите «Доступ ADB» выше или нажмите здесь для открытия настроек");
+                textSteeringServiceHint.setTextColor(ContextCompat.getColor(ctx, R.color.card_warning));
+                textSteeringServiceHint.setOnClickListener(v -> {
+                    try {
+                        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(intent);
+                    } catch (Exception e) {
+                        Toast.makeText(ctx, "Откройте Настройки → Спец. возможности", Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } else if (SteeringWheelKeyPreferences.isBydMateSteeringServiceEnabled(ctx)) {
+                textSteeringServiceHint.setOnClickListener(null);
+                textSteeringServiceHint.setClickable(false);
+                textSteeringServiceHint.setText(
+                        "Служба активна. Включён BYDMate — не назначайте здесь те же кнопки");
+                textSteeringServiceHint.setTextColor(ContextCompat.getColor(ctx, R.color.dark_tech_text_secondary));
+            } else {
+                textSteeringServiceHint.setOnClickListener(null);
+                textSteeringServiceHint.setClickable(false);
+                textSteeringServiceHint.setText(
+                        "Служба спец. возможностей активна — перехват готов");
+                textSteeringServiceHint.setTextColor(ContextCompat.getColor(ctx, R.color.dark_tech_accent));
+            }
+        }
+
+        if (layoutSteeringBindingsList == null) return;
+        layoutSteeringBindingsList.removeAllViews();
+
+        java.util.List<SteeringWheelKeyPreferences.Binding> list =
+                SteeringWheelKeyPreferences.getAllBindings(ctx);
+        float density = ctx.getResources().getDisplayMetrics().density;
+        if (list.isEmpty()) {
+            TextView empty = new TextView(ctx);
+            empty.setText("Назначений пока нет — нажмите «Добавить / обучить кнопку»");
+            empty.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            empty.setTextColor(ContextCompat.getColor(ctx, R.color.dark_tech_text_secondary));
+            empty.setPadding(0, Math.round(6 * density), 0, Math.round(8 * density));
+            layoutSteeringBindingsList.addView(empty);
+            return;
+        }
+
+        for (int i = 0; i < list.size(); i++) {
+            final SteeringWheelKeyPreferences.Binding item = list.get(i);
+
+            View divider = new View(ctx);
+            LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 1);
+            divider.setLayoutParams(divLp);
+            divider.setBackgroundColor(ContextCompat.getColor(ctx, R.color.settings_divider));
+            layoutSteeringBindingsList.addView(divider);
+
+            LinearLayout row = new LinearLayout(ctx);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            int padV = Math.round(10 * density);
+            row.setPadding(0, padV, 0, padV);
+            android.content.res.TypedArray ta = ctx.obtainStyledAttributes(
+                    new int[]{android.R.attr.selectableItemBackground});
+            row.setBackground(ta.getDrawable(0));
+            ta.recycle();
+            row.setClickable(true);
+            row.setFocusable(true);
+            row.setOnClickListener(v -> showSteeringActionPickerDialog(item.keyCode));
+
+            LinearLayout texts = new LinearLayout(ctx);
+            texts.setOrientation(LinearLayout.VERTICAL);
+            texts.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView title = new TextView(ctx);
+            title.setText(SteeringWheelKeyPreferences.getKeyDisplayName(item.keyCode)
+                    + " (код " + item.keyCode + ")");
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            title.setTextColor(ContextCompat.getColor(ctx, R.color.dark_tech_text));
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+
+            TextView sub = new TextView(ctx);
+            sub.setText(SteeringWheelKeyPreferences.formatBindingSummary(item));
+            sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            sub.setTextColor(ContextCompat.getColor(ctx, R.color.dark_tech_accent));
+            sub.setPadding(0, Math.round(2 * density), 0, 0);
+
+            texts.addView(title);
+            texts.addView(sub);
+
+            TextView btnDelete = new TextView(ctx);
+            btnDelete.setText("Удалить");
+            btnDelete.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            btnDelete.setTextColor(ContextCompat.getColor(ctx, R.color.card_error));
+            int delPadH = Math.round(12 * density);
+            int delPadV = Math.round(6 * density);
+            btnDelete.setPadding(delPadH, delPadV, delPadH, delPadV);
+            btnDelete.setOnClickListener(v -> {
+                SteeringWheelKeyPreferences.removeBinding(ctx, item.keyCode);
+                refreshSteeringWheelSection();
+            });
+
+            row.addView(texts);
+            row.addView(btnDelete);
+            layoutSteeringBindingsList.addView(row);
+        }
+    }
+
+    private void showSteeringLearnDialog() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+        float density = ctx.getResources().getDisplayMetrics().density;
+
+        TextView msg = new TextView(ctx);
+        int padH = Math.round(24 * density);
+        int padV = Math.round(16 * density);
+        msg.setPadding(padH, padV, padH, padV);
+        msg.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        if (YouthAccessibilityService.isServiceEnabled()) {
+            msg.setTextColor(ContextCompat.getColor(ctx, R.color.dark_tech_text));
+            msg.setText("Нажмите нужную кнопку на руле автомобиля...\n\n"
+                    + "Приложение определит её код (KeyEvent) без запуска штатного действия.");
+        } else {
+            msg.setTextColor(ContextCompat.getColor(ctx, R.color.card_warning));
+            msg.setText("Служба спец. возможностей сейчас не активна — автоопределение с руля не сработает, пока не включён «Доступ ADB».\n\n"
+                    + "Вы можете выбрать известный код BYD вручную.");
+        }
+
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
+                .setTitle("Обучение кнопки руля")
+                .setView(msg)
+                .setNeutralButton("Выбрать код вручную", (d, w) -> {
+                    YouthAccessibilityService.stopLearnMode();
+                    showManualKeyCodeDialog();
+                })
+                .setNegativeButton("Отмена", null)
+                .create();
+
+        YouthAccessibilityService.startLearnMode((keyCode, assignable, displayName) -> {
+            if (getContext() == null || !dialog.isShowing()) {
+                return;
+            }
+            if (!assignable) {
+                msg.setTextColor(ContextCompat.getColor(requireContext(), R.color.card_error));
+                msg.setText("Кнопка «" + displayName + "» (код " + keyCode + ") защищена системой "
+                        + "и не может быть переназначена.\n\nНажмите другую кнопку на руле.");
+                return;
+            }
+            YouthAccessibilityService.stopLearnMode();
+            dialog.dismiss();
+            showSteeringActionPickerDialog(keyCode);
+        });
+
+        dialog.setOnDismissListener(d -> YouthAccessibilityService.stopLearnMode());
+        dialog.show();
+    }
+
+    private void showManualKeyCodeDialog() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+        final int[] presets = SteeringWheelKeyPreferences.KNOWN_PRESET_KEYCODES;
+        String[] labels = new String[presets.length + 1];
+        for (int i = 0; i < presets.length; i++) {
+            labels[i] = SteeringWheelKeyPreferences.getKeyDisplayName(presets[i])
+                    + " (код " + presets[i] + ")";
+        }
+        labels[presets.length] = "Ввести числовой код вручную...";
+
+        new AlertDialog.Builder(ctx)
+                .setTitle("Выберите кнопку руля")
+                .setItems(labels, (d, which) -> {
+                    if (which < presets.length) {
+                        showSteeringActionPickerDialog(presets[which]);
+                    } else {
+                        showCustomKeyCodeInputDialog();
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void showCustomKeyCodeInputDialog() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+        float density = ctx.getResources().getDisplayMetrics().density;
+        final EditText input = new EditText(ctx);
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        input.setHint("Например, 351");
+        int pad = Math.round(20 * density);
+        FrameLayout wrapper = new FrameLayout(ctx);
+        wrapper.setPadding(pad, Math.round(8 * density), pad, 0);
+        wrapper.addView(input);
+
+        new AlertDialog.Builder(ctx)
+                .setTitle("Введите keyCode кнопки")
+                .setView(wrapper)
+                .setPositiveButton("Далее", (d, w) -> {
+                    String raw = input.getText().toString().trim();
+                    int code;
+                    try {
+                        code = Integer.parseInt(raw);
+                    } catch (NumberFormatException e) {
+                        Toast.makeText(ctx, "Введите корректное число", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (!SteeringWheelKeyPreferences.isAssignableKeyCode(code)) {
+                        Toast.makeText(ctx, "Код " + code + " защищён или недопустим", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    showSteeringActionPickerDialog(code);
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private void showSteeringActionPickerDialog(final int keyCode) {
+        if (getContext() == null) return;
+        final Context ctx = requireContext();
+        final java.util.List<SteeringWheelKeyPreferences.ActionOption> options =
+                SteeringWheelKeyPreferences.getActionOptions();
+        final SteeringWheelKeyPreferences.Binding existing =
+                SteeringWheelKeyPreferences.getBinding(ctx, keyCode);
+
+        String[] items = new String[options.size()];
+        int checked = -1;
+        for (int i = 0; i < options.size(); i++) {
+            items[i] = options.get(i).title;
+            if (existing != null && options.get(i).id.equals(existing.action)) {
+                checked = i;
+            }
+        }
+
+        new AlertDialog.Builder(ctx)
+                .setTitle(SteeringWheelKeyPreferences.getKeyDisplayName(keyCode) + " (код " + keyCode + ")")
+                .setSingleChoiceItems(items, checked, (dialog, which) -> {
+                    final SteeringWheelKeyPreferences.ActionOption chosen = options.get(which);
+                    dialog.dismiss();
+                    if (chosen.requiresApp) {
+                        String currentPkg = existing != null ? existing.packageName : "";
+                        showAppPickerDialog(chosen.title, currentPkg, pkg -> {
+                            String appLabel = resolveAppLabel(ctx, pkg);
+                            SteeringWheelKeyPreferences.putBinding(ctx,
+                                    new SteeringWheelKeyPreferences.Binding(
+                                            keyCode, chosen.id, pkg, appLabel));
+                            refreshSteeringWheelSection();
+                            Toast.makeText(ctx, "Назначено: " + chosen.title + " (" + appLabel + ")",
+                                    Toast.LENGTH_SHORT).show();
+                        });
+                    } else {
+                        SteeringWheelKeyPreferences.putBinding(ctx,
+                                new SteeringWheelKeyPreferences.Binding(
+                                        keyCode, chosen.id, "", ""));
+                        refreshSteeringWheelSection();
+                        Toast.makeText(ctx, "Назначено: " + chosen.title,
+                                Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private String resolveAppLabel(Context ctx, String packageName) {
+        try {
+            PackageManager pm = ctx.getPackageManager();
+            android.content.pm.ApplicationInfo info = pm.getApplicationInfo(packageName, 0);
+            CharSequence label = pm.getApplicationLabel(info);
+            if (label != null && label.length() > 0) {
+                return label.toString();
+            }
+        } catch (Exception ignored) {
+        }
+        return packageName;
     }
 }

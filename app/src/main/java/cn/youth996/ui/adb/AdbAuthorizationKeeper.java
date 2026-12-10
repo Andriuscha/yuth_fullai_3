@@ -11,6 +11,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Process;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -20,6 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import cn.youth996.ui.core.YouthAccessibilityService;
 import cn.youth996.ui.service.MediaNotificationListenerService;
+import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 
 /**
  * ADB 授权持久化与重启恢复。
@@ -57,10 +59,30 @@ public final class AdbAuthorizationKeeper {
     /** 权限集合版本：新增权限时 +1，升级后自动补授权一次 */
     private static final int PERMISSION_SET_VERSION = 2;
     private static final String KEY_PERMISSION_VERSION = "adb_permission_version";
+    private static final String KEY_RECOVERY_PENDING_PID = "acc_recovery_pending_pid";
+    private static final String KEY_RECOVERY_PENDING_AT = "acc_recovery_pending_at";
+    private static final String KEY_RECOVERY_PENDING_MANUAL = "acc_recovery_pending_manual";
+    private static final String KEY_RECOVERY_QUICK_ATTEMPTS = "acc_recovery_quick_attempts";
+    private static final String KEY_RECOVERY_COOLDOWN_UNTIL = "acc_recovery_cooldown_until";
+
+    private static final int MAX_QUICK_RECOVERY_ATTEMPTS = 2;
+    private static final long RECOVERY_COOLDOWN_MS = 10 * 60_000L;
+    private static final long RECOVERY_PENDING_VALID_MS = 90_000L;
+    private static final long RECOVERY_STILL_ALIVE_CHECK_MS = 5_000L;
+    private static final String RECOVERY_LOG_PATH = "/data/local/tmp/a11y_recover.log";
 
     private static final AtomicBoolean restoring = new AtomicBoolean(false);
     private static final AtomicBoolean watcherRegistered = new AtomicBoolean(false);
+    private static final AtomicBoolean postBootRebindScheduled = new AtomicBoolean(false);
+    private static final AtomicBoolean immediateRestoring = new AtomicBoolean(false);
+    private static final AtomicBoolean processRecoveryChecked = new AtomicBoolean(false);
+    private static final AtomicBoolean detachedRecoveryInFlight = new AtomicBoolean(false);
+    private static final AtomicBoolean wakeCheckScheduled = new AtomicBoolean(false);
+    private static volatile boolean bootBroadcastReceived = false;
+    private static volatile int lastObservedAccStatus = -1;
+    private static volatile int lastObservedPowerState = -1;
     private static long lastWatchRepairAt = 0L;
+    private static long lastImmediateRestoreAt = 0L;
 
     private AdbAuthorizationKeeper() {
     }
@@ -68,6 +90,13 @@ public final class AdbAuthorizationKeeper {
     private static SharedPreferences prefs(Context context) {
         return context.getApplicationContext()
                 .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static boolean isUserDisabled(Context context) {
+        if (context == null) {
+            return false;
+        }
+        return prefs(context).getBoolean(KEY_USER_DISABLED, false);
     }
 
     /** 是否记住过 ADB 授权（兼容旧版本，并在特殊权限仍有效时自动补写标记） */
@@ -81,8 +110,8 @@ public final class AdbAuthorizationKeeper {
                 || p.getBoolean(KEY_ACCESSIBILITY_AUTHORIZED, false)) {
             return true;
         }
-        // 兼容旧版本：授权成功但没写标记时，只要特殊权限仍在，就自动记住
-        if (hasSecurePermissions(context)) {
+        // 兼容旧版本：授权成功但没写标记时，只要特殊权限仍在（或已有 WRITE_SECURE_SETTINGS），就自动记住
+        if (hasSecurePermissions(context) || hasWriteSecureSettings(context)) {
             Log.i(TAG, "Обнаружены действующие спецразрешения, автоматически сохраняем флаг ADB");
             setEnabled(context, true);
             return true;
@@ -127,6 +156,18 @@ public final class AdbAuthorizationKeeper {
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Ошибка проверки спецразрешений: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean hasWriteSecureSettings(Context context) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            return context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
+                    == PackageManager.PERMISSION_GRANTED;
+        } catch (Exception e) {
             return false;
         }
     }
@@ -185,6 +226,18 @@ public final class AdbAuthorizationKeeper {
                 && isAccessibilityServiceRunning();
     }
 
+    /** Диагностическая строка: какие из 6 условий восстановления ещё не выполнены */
+    private static String diagnoseMissing(Context context) {
+        StringBuilder sb = new StringBuilder();
+        if (!hasSecurePermissions(context)) sb.append("securePerms ");
+        if (!isNotificationListenerEnabled(context)) sb.append("notifSetting ");
+        if (!isAccessibilityEnabled(context)) sb.append("accSetting ");
+        if (!isAccessibilityFlagOn(context)) sb.append("accFlag ");
+        if (!isNotificationServiceRunning()) sb.append("notifRunning ");
+        if (!isAccessibilityServiceRunning()) sb.append("accRunning ");
+        return sb.length() == 0 ? "none" : sb.toString().trim();
+    }
+
     /** 追加通知监听（保留列表中已有条目） */
     public static void ensureNotificationListener(Context context) {
         String component = context.getPackageName() + "/" + NOTIFICATION_LISTENER_CLASS;
@@ -195,11 +248,13 @@ public final class AdbAuthorizationKeeper {
     public static void ensureAccessibility(Context context) {
         String component = context.getPackageName() + "/" + ACCESSIBILITY_SERVICE_CLASS;
         appendSecureList(context, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, component);
-        try {
-            Settings.Secure.putInt(context.getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-        } catch (Exception e) {
-            Log.w(TAG, "Ошибка включения переключателя спецвозможностей: " + e.getMessage());
+        if (!isAccessibilityFlagOn(context)) {
+            try {
+                Settings.Secure.putInt(context.getContentResolver(),
+                        Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка включения переключателя спецвозможностей: " + e.getMessage());
+            }
         }
     }
 
@@ -233,11 +288,466 @@ public final class AdbAuthorizationKeeper {
     }
 
     /**
+     * Мгновенное восстановление YouthAccessibilityService и слушателя уведомлений
+     * через WRITE_SECURE_SETTINGS без ожидания порта ADB 5555 и без 12-секундной задержки.
+     */
+    public static void ensureImmediateAccessibilityRestore(Context context) {
+        if (context == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        if (isUserDisabled(appContext) || !hasWriteSecureSettings(appContext)) {
+            return;
+        }
+        if (isAccessibilityServiceRunning()
+                && isNotificationServiceRunning()
+                && isAccessibilityEnabled(appContext)
+                && isNotificationListenerEnabled(appContext)
+                && isAccessibilityFlagOn(appContext)) {
+            return;
+        }
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastImmediateRestoreAt < 2_500L) {
+            return;
+        }
+        if (!immediateRestoring.compareAndSet(false, true)) {
+            return;
+        }
+        lastImmediateRestoreAt = now;
+        new Thread(() -> {
+            try {
+                boolean wroteSettings = false;
+                if (!isNotificationListenerEnabled(appContext)) {
+                    ensureNotificationListener(appContext);
+                    wroteSettings = true;
+                }
+                if (!isAccessibilityEnabled(appContext) || !isAccessibilityFlagOn(appContext)) {
+                    ensureAccessibility(appContext);
+                    wroteSettings = true;
+                }
+                if (wroteSettings && (!isAccessibilityServiceRunning() || !isNotificationServiceRunning())) {
+                    Thread.sleep(900L);
+                }
+                if (!isUserDisabled(appContext)) {
+                    if (isAccessibilityEnabled(appContext) && !isAccessibilityServiceRunning()) {
+                        forceToggleAccessibility(appContext);
+                    }
+                    if (isNotificationListenerEnabled(appContext) && !isNotificationServiceRunning()) {
+                        forceToggleNotificationListener(appContext);
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка быстрого восстановления спецвозможностей: " + e.getMessage());
+            } finally {
+                immediateRestoring.set(false);
+            }
+        }, "ImmediateAccRestore").start();
+    }
+
+    /** Вызывается при старте процесса: учитывает завершённый detached force-stop перезапуск */
+    public static void onProcessStarted(Context context) {
+        if (context == null || !processRecoveryChecked.compareAndSet(false, true)) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        SharedPreferences p = prefs(appContext);
+        int pendingPid = p.getInt(KEY_RECOVERY_PENDING_PID, -1);
+        long pendingAt = p.getLong(KEY_RECOVERY_PENDING_AT, 0L);
+        boolean pendingManual = p.getBoolean(KEY_RECOVERY_PENDING_MANUAL, false);
+        long now = System.currentTimeMillis();
+        if (pendingPid > 0) {
+            SharedPreferences.Editor ed = p.edit()
+                    .putInt(KEY_RECOVERY_PENDING_PID, -1)
+                    .putLong(KEY_RECOVERY_PENDING_AT, 0L)
+                    .putBoolean(KEY_RECOVERY_PENDING_MANUAL, false);
+            if (pendingPid != Process.myPid() && pendingAt > 0L && (now - pendingAt) <= RECOVERY_PENDING_VALID_MS) {
+                if (!pendingManual) {
+                    int attempts = p.getInt(KEY_RECOVERY_QUICK_ATTEMPTS, 0) + 1;
+                    ed.putInt(KEY_RECOVERY_QUICK_ATTEMPTS, attempts);
+                    if (attempts >= MAX_QUICK_RECOVERY_ATTEMPTS) {
+                        long cooldownUntil = now + RECOVERY_COOLDOWN_MS;
+                        ed.putLong(KEY_RECOVERY_COOLDOWN_UNTIL, cooldownUntil);
+                        Log.w(TAG, "[A11yRecovery] Процесс перезапущен (попытка #" + attempts
+                                + "), включается пауза 10 мин до следующей автопопытки");
+                    } else {
+                        Log.i(TAG, "[A11yRecovery] Процесс перезапущен (быстрая попытка #" + attempts + ")");
+                    }
+                } else {
+                    Log.i(TAG, "[A11yRecovery] Процесс перезапущен по ручному запросу");
+                }
+            }
+            ed.commit();
+        }
+    }
+
+    /** Вызывается из YouthAccessibilityService.onServiceConnected(): сбрасывает счётчик попыток */
+    public static void onAccessibilityServiceConnected(Context context) {
+        if (context == null) {
+            return;
+        }
+        prefs(context).edit()
+                .putInt(KEY_RECOVERY_PENDING_PID, -1)
+                .putLong(KEY_RECOVERY_PENDING_AT, 0L)
+                .putBoolean(KEY_RECOVERY_PENDING_MANUAL, false)
+                .putInt(KEY_RECOVERY_QUICK_ATTEMPTS, 0)
+                .putLong(KEY_RECOVERY_COOLDOWN_UNTIL, 0L)
+                .apply();
+        detachedRecoveryInFlight.set(false);
+        Log.i(TAG, "[A11yRecovery] Служба спецвозможностей подключена, счётчик автоперезапусков сброшен");
+    }
+
+    /** Отслеживает пробуждение питания / ACC (в т.ч. при открытии авто с брелока) */
+    public static void onTelemetryUpdate(Context context, BydVehicleSnapshot snapshot) {
+        if (context == null || snapshot == null) {
+            return;
+        }
+        boolean wakeTransition = false;
+        if (snapshot.accStatus != null) {
+            int prev = lastObservedAccStatus;
+            lastObservedAccStatus = snapshot.accStatus;
+            if (prev == 0 && snapshot.accStatus > 0) {
+                wakeTransition = true;
+            }
+        }
+        if (snapshot.powerState != null) {
+            int prev = lastObservedPowerState;
+            lastObservedPowerState = snapshot.powerState;
+            if (prev == 0 && snapshot.powerState > 0) {
+                wakeTransition = true;
+            }
+        }
+        if (wakeTransition) {
+            Context appContext = context.getApplicationContext();
+            Log.i(TAG, "[A11yRecovery] Обнаружено включение питания/ACC ("
+                    + "acc=" + snapshot.accStatus + ", power=" + snapshot.powerState + ")");
+            ensureImmediateAccessibilityRestore(appContext);
+            scheduleWakeAccessibilityCheck(appContext, "ACC/PowerState");
+        }
+    }
+
+    /** Вызывается при возврате в MainActivity или открытии системных настроек. */
+    public static void ensureAccessibilityOnResume(Context context) {
+        if (context == null) {
+            return;
+        }
+        Context appContext = context.getApplicationContext();
+        onProcessStarted(appContext);
+        if (isUserDisabled(appContext)) {
+            return;
+        }
+        ensureImmediateAccessibilityRestore(appContext);
+        if (!isAccessibilityServiceRunning() && !isEnabled(appContext)) {
+            return;
+        }
+        if (!isFullyRestored(appContext)) {
+            startRestore(appContext, 1_500L);
+        }
+    }
+
+    /**
      * 开机 / 进程启动后调用：若记住过授权，则在后台多轮尝试恢复。
      * 已有恢复流程在执行时直接返回，避免重复。
      */
     public static void restoreAfterBoot(Context context) {
-        startRestore(context, FIRST_DELAY_MS);
+        if (context == null) {
+            return;
+        }
+        Context appContext = context.getApplicationContext();
+        onProcessStarted(appContext);
+        ensureImmediateAccessibilityRestore(appContext);
+        if (bootBroadcastReceived || SystemClock.elapsedRealtime() < 180_000L) {
+            schedulePostBootAccessibilityCheck(appContext);
+        }
+        startRestore(appContext, FIRST_DELAY_MS);
+    }
+
+    public static void onBootCompleted(Context context) {
+        if (context == null) {
+            return;
+        }
+        bootBroadcastReceived = true;
+        Context appContext = context.getApplicationContext();
+        onProcessStarted(appContext);
+        startWatch(appContext);
+        ensureImmediateAccessibilityRestore(appContext);
+        schedulePostBootAccessibilityCheck(appContext);
+        if (isEnabled(appContext)) {
+            startRestore(appContext, 6_000L);
+        } else if (!isUserDisabled(appContext)
+                && hasWriteSecureSettings(appContext)
+                && !isAccessibilityServiceRunning()) {
+            new Thread(() -> forceRebindAccessibilityComponent(appContext, false),
+                    "BootAccRebind").start();
+        }
+    }
+
+    public static void onScreenOn(Context context) {
+        if (context == null) {
+            return;
+        }
+        Context appContext = context.getApplicationContext();
+        onProcessStarted(appContext);
+        ensureImmediateAccessibilityRestore(appContext);
+        if (bootBroadcastReceived || SystemClock.elapsedRealtime() < 180_000L) {
+            schedulePostBootAccessibilityCheck(appContext);
+        }
+        scheduleWakeAccessibilityCheck(appContext, "ScreenOn");
+        if (isAccessibilityServiceRunning() && isNotificationServiceRunning()) {
+            return;
+        }
+        if (isEnabled(appContext)) {
+            startRestore(appContext, 1_500L);
+        } else if (!isUserDisabled(appContext)
+                && hasWriteSecureSettings(appContext)
+                && !isAccessibilityServiceRunning()) {
+            new Thread(() -> forceRebindAccessibilityComponent(appContext, false),
+                    "ScreenOnAccRebind").start();
+        }
+    }
+
+    private static void scheduleWakeAccessibilityCheck(Context appContext, String reason) {
+        if (appContext == null || isUserDisabled(appContext) || !isEnabled(appContext)) {
+            return;
+        }
+        if (!wakeCheckScheduled.compareAndSet(false, true)) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                Thread.sleep(4_000L);
+                if (isUserDisabled(appContext) || !isEnabled(appContext) || isAccessibilityServiceRunning()) {
+                    return;
+                }
+                Log.i(TAG, "[A11yRecovery] Служба не активна после " + reason + ", попытка перепривязки...");
+                forceRebindAccessibilityComponent(appContext, true);
+                Thread.sleep(2_500L);
+                if (!isAccessibilityServiceRunning() && !isUserDisabled(appContext) && isEnabled(appContext)) {
+                    Log.w(TAG, "[A11yRecovery] Перепривязка не помогла после " + reason
+                            + ", запуск detached force-stop восстановления");
+                    triggerDetachedForceStopRecovery(appContext, false);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                Log.w(TAG, "[A11yRecovery] Ошибка проверки после пробуждения (" + reason + "): " + e.getMessage());
+            } finally {
+                wakeCheckScheduled.set(false);
+            }
+        }, "WakeAccCheck").start();
+    }
+
+    private static void schedulePostBootAccessibilityCheck(Context context) {
+        if (context == null) {
+            return;
+        }
+        final Context appContext = context.getApplicationContext();
+        if (isUserDisabled(appContext) || (!isEnabled(appContext) && !hasWriteSecureSettings(appContext))) {
+            return;
+        }
+        if (!postBootRebindScheduled.compareAndSet(false, true)) {
+            return;
+        }
+        new Thread(() -> {
+            try {
+                // Контрольная точка 1: ~25 с от старта системы (после инициализации BYD CarService/InputDispatcher)
+                long elapsed = SystemClock.elapsedRealtime();
+                long waitFirst = Math.max(8_000L, 25_000L - elapsed);
+                Thread.sleep(waitFirst);
+
+                if (YouthAccessibilityService.getLastKeyEventElapsedMs() > 0L
+                        && isAccessibilityServiceRunning()) {
+                    Log.i(TAG, "Кнопки руля уже активны после холодного старта, перепривязка не требуется");
+                    return;
+                }
+
+                long connectedAt = YouthAccessibilityService.getServiceConnectedElapsedMs();
+                if (!isAccessibilityServiceRunning() || connectedAt < 22_000L) {
+                    Log.i(TAG, "Холодный старт (точка 1): перепривязка YouthAccessibilityService"
+                            + " (running=" + isAccessibilityServiceRunning()
+                            + ", connectedAt=" + connectedAt + "ms)");
+                    forceRebindAccessibilityComponent(appContext, true);
+                    Thread.sleep(3_000L);
+                    if (!isAccessibilityServiceRunning() && isEnabled(appContext) && !isUserDisabled(appContext)) {
+                        Log.w(TAG, "[A11yRecovery] Холодный старт (точка 1): bind отклонён, запуск force-stop восстановления");
+                        if (triggerDetachedForceStopRecovery(appContext, false)) {
+                            return;
+                        }
+                    }
+                }
+
+                // Контрольная точка 2: ~50 с от старта системы, если служба так и не подключилась
+                long waitSecond = Math.max(18_000L, 50_000L - SystemClock.elapsedRealtime());
+                Thread.sleep(waitSecond);
+
+                if (YouthAccessibilityService.getLastKeyEventElapsedMs() > 0L
+                        && isAccessibilityServiceRunning()) {
+                    Log.i(TAG, "Кнопки руля работают на контрольной точке 2");
+                    return;
+                }
+
+                connectedAt = YouthAccessibilityService.getServiceConnectedElapsedMs();
+                if (!isAccessibilityServiceRunning() || connectedAt < 45_000L) {
+                    Log.i(TAG, "Холодный старт (точка 2): повторная перепривязка YouthAccessibilityService"
+                            + " (running=" + isAccessibilityServiceRunning()
+                            + ", connectedAt=" + connectedAt + "ms)");
+                    forceRebindAccessibilityComponent(appContext, true);
+                    Thread.sleep(3_000L);
+                    if (!isAccessibilityServiceRunning() && isEnabled(appContext) && !isUserDisabled(appContext)) {
+                        Log.w(TAG, "[A11yRecovery] Холодный старт (точка 2): запуск force-stop восстановления");
+                        triggerDetachedForceStopRecovery(appContext, false);
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка отложенной проверки спецвозможностей: " + e.getMessage());
+            }
+        }, "AdbPostBootAccCheck").start();
+    }
+
+    /**
+     * Отвязанный (setsid) перезапуск процесса через локальный ADB для обхода ssc_skip в BYD DiLink:
+     * снятие YouthAccessibilityService -> am force-stop -> am start MainActivity -> sleep 4 -> возврат в список.
+     * С ограничением: 2 быстрые попытки, затем не чаще 1 раза в 10 минут.
+     */
+    public static synchronized boolean triggerDetachedForceStopRecovery(
+            Context context, boolean manualBypassCooldown) {
+        if (context == null) {
+            return false;
+        }
+        final Context appContext = context.getApplicationContext();
+        if (!manualBypassCooldown && (isUserDisabled(appContext) || !isEnabled(appContext))) {
+            return false;
+        }
+
+        SharedPreferences p = prefs(appContext);
+        long now = System.currentTimeMillis();
+        if (!manualBypassCooldown) {
+            int attempts = p.getInt(KEY_RECOVERY_QUICK_ATTEMPTS, 0);
+            long cooldownUntil = p.getLong(KEY_RECOVERY_COOLDOWN_UNTIL, 0L);
+            if (attempts >= MAX_QUICK_RECOVERY_ATTEMPTS && now < cooldownUntil) {
+                long remainSec = Math.max(1L, (cooldownUntil - now) / 1000L);
+                Log.i(TAG, "[A11yRecovery] Ограничитель: следующая автопопытка через " + remainSec + " с");
+                return false;
+            }
+        }
+
+        if (!detachedRecoveryInFlight.compareAndSet(false, true)) {
+            Log.d(TAG, "[A11yRecovery] Перезапуск процесса уже выполняется, пропуск");
+            return false;
+        }
+
+        final int currentPid = Process.myPid();
+        p.edit()
+                .putInt(KEY_RECOVERY_PENDING_PID, currentPid)
+                .putLong(KEY_RECOVERY_PENDING_AT, now)
+                .putBoolean(KEY_RECOVERY_PENDING_MANUAL, manualBypassCooldown)
+                .commit();
+
+        if (hasWriteSecureSettings(appContext)) {
+            ensureAdbEnabled(appContext);
+        }
+
+        String pkg = appContext.getPackageName();
+        String targetComponent = pkg + "/" + ACCESSIBILITY_SERVICE_CLASS;
+        String shortComponent = pkg + "/.core.YouthAccessibilityService";
+        String mainActivity = pkg + "/cn.youth996.ui.core.MainActivity";
+
+        String script =
+                "echo \"=== A11yRecovery pid=" + currentPid + " ===\"; "
+                        + "sleep 1; "
+                        + "CUR=$(settings get secure enabled_accessibility_services); "
+                        + "BASE=\"\"; OLD_IFS=\"$IFS\"; IFS=\":\"; "
+                        + "for ITEM in $CUR; do case \"$ITEM\" in "
+                        + "\"\"|\"null\"|" + targetComponent + "|" + shortComponent + ") ;; "
+                        + "*) BASE=\"${BASE:+$BASE:}$ITEM\" ;; esac; done; IFS=\"$OLD_IFS\"; "
+                        + "settings put secure enabled_accessibility_services \"$BASE\"; "
+                        + "echo \"stripped=$BASE\"; "
+                        + "am force-stop " + pkg + "; "
+                        + "sleep 1; "
+                        + "am start -n " + mainActivity + "; "
+                        + "sleep 4; "
+                        + "CUR2=$(settings get secure enabled_accessibility_services); "
+                        + "BASE2=\"\"; OLD_IFS=\"$IFS\"; IFS=\":\"; "
+                        + "for ITEM in $CUR2; do case \"$ITEM\" in "
+                        + "\"\"|\"null\"|" + targetComponent + "|" + shortComponent + ") ;; "
+                        + "*) BASE2=\"${BASE2:+$BASE2:}$ITEM\" ;; esac; done; IFS=\"$OLD_IFS\"; "
+                        + "NEWVAL=\"${BASE2:+$BASE2:}" + targetComponent + "\"; "
+                        + "settings put secure enabled_accessibility_services \"$NEWVAL\"; "
+                        + "settings put secure accessibility_enabled 1; "
+                        + "echo \"restored=$NEWVAL\"";
+
+        String detachedCommand = "setsid sh -c '" + script + "' >" + RECOVERY_LOG_PATH + " 2>&1 </dev/null &";
+        Log.i(TAG, "[A11yRecovery] Отправка detached команды перезапуска (manual=" + manualBypassCooldown + ")");
+
+        AdbProtocolClient client = new AdbProtocolClient(appContext, "127.0.0.1", 5555);
+        boolean sent;
+        try {
+            sent = client.executeShellCommandDetached(detachedCommand);
+        } finally {
+            client.shutdown();
+        }
+
+        if (!sent) {
+            p.edit()
+                    .putInt(KEY_RECOVERY_PENDING_PID, -1)
+                    .putLong(KEY_RECOVERY_PENDING_AT, 0L)
+                    .putBoolean(KEY_RECOVERY_PENDING_MANUAL, false)
+                    .commit();
+            detachedRecoveryInFlight.set(false);
+            Log.w(TAG, "[A11yRecovery] Не удалось отправить команду через ADB (попытка не засчитана)");
+            return false;
+        }
+
+        // Проверка выполнения: если через 5 с тот же процесс всё ещё жив, force-stop не сработал
+        new Thread(() -> {
+            try {
+                Thread.sleep(RECOVERY_STILL_ALIVE_CHECK_MS);
+                SharedPreferences sp = prefs(appContext);
+                if (sp.getInt(KEY_RECOVERY_PENDING_PID, -1) == Process.myPid()) {
+                    sp.edit()
+                            .putInt(KEY_RECOVERY_PENDING_PID, -1)
+                            .putLong(KEY_RECOVERY_PENDING_AT, 0L)
+                            .putBoolean(KEY_RECOVERY_PENDING_MANUAL, false)
+                            .commit();
+                    Log.w(TAG, "[A11yRecovery] Процесс всё ещё жив через 5 с — force-stop не сработал, попытка не засчитывается");
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            } finally {
+                detachedRecoveryInFlight.set(false);
+            }
+        }, "A11yRecoveryAliveCheck").start();
+
+        return true;
+    }
+
+    public static synchronized boolean forceRebindAccessibilityComponent(Context context, boolean allowAdb) {
+        if (context == null) {
+            return false;
+        }
+        Context appContext = context.getApplicationContext();
+        if (hasWriteSecureSettings(appContext)) {
+            forceToggleAccessibility(appContext);
+            try {
+                Thread.sleep(1_200L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return isAccessibilityServiceRunning();
+            }
+            if (isAccessibilityServiceRunning()
+                    && YouthAccessibilityService.getServiceConnectedElapsedMs() > SystemClock.elapsedRealtime() - 5_000L) {
+                Log.i(TAG, "✓ YouthAccessibilityService перепривязана через Settings.Secure");
+                return true;
+            }
+        }
+        if (allowAdb && isEnabled(appContext)) {
+            Log.i(TAG, "Перепривязка YouthAccessibilityService через ADB...");
+            return grantViaAdb(appContext, true);
+        }
+        return isAccessibilityServiceRunning();
     }
 
     /** 启动恢复线程，firstDelayMs 后开始第一轮检查 */
@@ -267,18 +777,24 @@ public final class AdbAuthorizationKeeper {
                         Log.i(TAG, "✓ Разрешения ADB полностью восстановлены (проверка #" + round + ")");
                         return;
                     }
-                    Log.i(TAG, "Попытка восстановления " + round + "/" + MAX_ROUNDS);
+                    Log.i(TAG, "Попытка восстановления " + round + "/" + MAX_ROUNDS
+                            + " (не готово: " + diagnoseMissing(appContext) + ")");
                     repair(appContext);
+                    if (!isFullyRestored(appContext)) {
+                        Thread.sleep(600);
+                    }
                     if (isFullyRestored(appContext)) {
                         Log.i(TAG, "✓ Разрешения ADB восстановлены (попытка #" + round + ")");
                         return;
                     }
-                    Log.w(TAG, "Восстановление " + round + "/" + MAX_ROUNDS + " не завершено, повтор позже");
+                    Log.w(TAG, "Восстановление " + round + "/" + MAX_ROUNDS
+                            + " не завершено (осталось: " + diagnoseMissing(appContext) + ")");
                     if (round < MAX_ROUNDS) {
                         Thread.sleep(ROUND_INTERVAL_MS);
                     }
                 }
-                Log.e(TAG, "Не удалось восстановить разрешения ADB: не все службы запущены");
+                Log.e(TAG, "Не удалось восстановить разрешения ADB (осталось: "
+                        + diagnoseMissing(appContext) + ")");
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             } catch (Exception e) {
@@ -297,12 +813,33 @@ public final class AdbAuthorizationKeeper {
      * 否则系统不会重新绑定服务（这正是“授权在但服务没了”的原因）。
      */
     private static void repair(Context context) {
+        // Сначала моментально восстанавливаем через WRITE_SECURE_SETTINGS (работает и без открытого ADB 5555)
+        if (hasWriteSecureSettings(context)) {
+            boolean needAcc = !isAccessibilityEnabled(context) || !isAccessibilityFlagOn(context);
+            boolean needNotif = !isNotificationListenerEnabled(context);
+            if (needNotif) {
+                ensureNotificationListener(context);
+            }
+            if (needAcc) {
+                ensureAccessibility(context);
+            }
+            if ((needNotif || needAcc) && (!isAccessibilityServiceRunning() || !isNotificationServiceRunning())) {
+                try {
+                    Thread.sleep(900L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            if (isAccessibilityServiceRunning() && isNotificationServiceRunning() && hasSecurePermissions(context)) {
+                return;
+            }
+        }
+
         ensureAdbEnabled(context);
 
         boolean adbGranted = grantViaAdb(context);
 
-        if (!adbGranted) {
-            // ADB 不可用：退化为直接写 Settings.Secure
+        if (!adbGranted && hasWriteSecureSettings(context)) {
             ensureNotificationListener(context);
             ensureAccessibility(context);
 
@@ -316,15 +853,34 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 无障碍设置项在但服务未运行：切换 accessibility_enabled 强制重新绑定 */
+    /**
+     * Перепривязка собственной службы спецвозможностей без отключения глобального
+     * accessibility_enabled (чтобы не прерывать работу BYDMate и других служб).
+     */
     private static void forceToggleAccessibility(Context context) {
         try {
-            Log.i(TAG, "Служба спецвозможностей не запущена, переключение accessibility_enabled");
-            Settings.Secure.putInt(context.getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED, 0);
-            Thread.sleep(400);
-            Settings.Secure.putInt(context.getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED, 1);
+            Log.i(TAG, "Служба спецвозможностей не запущена, перепривязка компонента без сброса глобального флага");
+            String key = Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES;
+            String pkg = context.getPackageName();
+            String component = pkg + "/" + ACCESSIBILITY_SERVICE_CLASS;
+            String shortComponent = pkg + "/.core.YouthAccessibilityService";
+            String current = Settings.Secure.getString(context.getContentResolver(), key);
+            if (current != null) {
+                StringBuilder builder = new StringBuilder();
+                for (String item : current.split(":")) {
+                    String trimmed = item.trim();
+                    if (trimmed.isEmpty() || trimmed.equals(component) || trimmed.equals(shortComponent)) {
+                        continue;
+                    }
+                    if (builder.length() > 0) {
+                        builder.append(':');
+                    }
+                    builder.append(trimmed);
+                }
+                Settings.Secure.putString(context.getContentResolver(), key, builder.toString());
+                Thread.sleep(350);
+            }
+            ensureAccessibility(context);
         } catch (Exception e) {
             Log.w(TAG, "Ошибка перезапуска спецвозможностей: " + e.getMessage());
         }
@@ -417,11 +973,15 @@ public final class AdbAuthorizationKeeper {
 
     /** 通过本机 ADB（127.0.0.1:5555）重新授予权限并重新绑定服务，阻塞等待结果 */
     private static boolean grantViaAdb(Context context) {
+        return grantViaAdb(context, false);
+    }
+
+    private static boolean grantViaAdb(Context context, boolean forceRebindServices) {
         final CountDownLatch latch = new CountDownLatch(1);
         final boolean[] granted = {false};
         AdbProtocolClient client = new AdbProtocolClient(context, "127.0.0.1", 5555);
         try {
-            client.connectAndGrantPermission(context.getPackageName(),
+            client.connectAndGrantPermission(context.getPackageName(), forceRebindServices,
                     new AdbProtocolClient.AdbCallback() {
                         @Override
                         public void onConnectionSuccess() {

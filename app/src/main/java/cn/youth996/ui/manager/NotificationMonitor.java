@@ -32,6 +32,21 @@ public class NotificationMonitor {
     private Bitmap currentAlbumArt = null;
     private boolean isPlaying = false;
     private boolean isListeningForNotifications = false;
+    private String lastDeliveredPackage = null;
+    private String lastDeliveredTitle = null;
+    private String lastDeliveredArtist = null;
+    private Bitmap lastDeliveredArt = null;
+    private boolean lastDeliveredPlaying = false;
+
+    private final MediaNotificationListenerService.OnMediaInfoListener serviceObserver =
+            (pkg, title, artist, albumArt, playing) -> {
+                currentPackage = pkg != null ? pkg : "";
+                currentTitle = title != null ? title : "";
+                currentArtist = artist != null ? artist : "";
+                currentAlbumArt = albumArt;
+                isPlaying = playing;
+                dispatchMediaUpdate(false);
+            };
     
     private OnMediaInfoListener listener;
     
@@ -133,6 +148,7 @@ public class NotificationMonitor {
         Log.d(TAG, "[Проверка прав] Текущий статус: " + (hasPermission ? "✓ Разрешено" : "✗ Не разрешено"));
         
         if (hasPermission) {
+            MediaNotificationListenerService.addMediaObserver(serviceObserver);
             if (!isListeningForNotifications) {
                 Log.d(TAG, "[Проверка прав] Доступ есть, запуск мониторинга...");
                 registerBroadcastReceiver();
@@ -144,10 +160,11 @@ public class NotificationMonitor {
                         if (listener != null) {
                             listener.onNotificationServiceConnected();
                         }
+                        refreshFromNotificationService();
                     } else {
                         Log.d(TAG, "[Проверка прав] MediaNotificationListenerService ещё запускается...");
                     }
-                }, 3000);
+                }, 500);
             }
             return true;
         } else {
@@ -166,9 +183,9 @@ public class NotificationMonitor {
             }
             
             Log.d(TAG, "NotificationListenerService permission granted, starting monitoring...");
+            MediaNotificationListenerService.addMediaObserver(serviceObserver);
             registerBroadcastReceiver();
             
-            Toast.makeText(activity, "Отслеживание воспроизведения музыки...", Toast.LENGTH_SHORT).show();
             Log.d(TAG, "Broadcast receiver registered");
             
             handler.postDelayed(() -> {
@@ -177,10 +194,11 @@ public class NotificationMonitor {
                     if (listener != null) {
                         listener.onNotificationServiceConnected();
                     }
+                    refreshFromNotificationService();
                 } else {
                     Log.d(TAG, "NotificationListenerService not yet available, waiting...");
                 }
-            }, 3000);
+            }, 400);
             
         } catch (Exception e) {
             Log.e(TAG, "Error starting monitor: " + e.getMessage(), e);
@@ -214,6 +232,10 @@ public class NotificationMonitor {
         filter.addAction("fm.last.android.metachanged");
         filter.addAction("com.spotify.music.playbackstatechanged");
         filter.addAction("com.spotify.music.metadatachanged");
+        filter.addAction("ru.yandex.music.metachanged");
+        filter.addAction("ru.yandex.music.playstatechanged");
+        filter.addAction("com.badmanners2.metachanged");
+        filter.addAction("com.badmanners2.playstatechanged");
         
         try {
             ContextCompat.registerReceiver(activity, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
@@ -253,39 +275,60 @@ public class NotificationMonitor {
             currentTitle = title;
             currentArtist = artist;
 
-            updateUI();
+            dispatchMediaUpdate(true);
             
         } catch (Exception e) {
             Log.e(TAG, "Error handling music intent: " + e.getMessage());
         }
     }
     
-    private void updateUI() {
-        if (listener != null && !currentTitle.isEmpty()) {
-            handler.post(() -> {
-                listener.onMediaInfoChanged(currentPackage, currentTitle, currentArtist, 
-                                      currentAlbumArt, isPlaying);
-            });
+    private void dispatchMediaUpdate(boolean force) {
+        if (listener == null) return;
+        boolean changed = force
+                || !java.util.Objects.equals(currentPackage, lastDeliveredPackage)
+                || !java.util.Objects.equals(currentTitle, lastDeliveredTitle)
+                || !java.util.Objects.equals(currentArtist, lastDeliveredArtist)
+                || currentAlbumArt != lastDeliveredArt
+                || isPlaying != lastDeliveredPlaying;
+        if (!changed) {
+            return;
         }
+        lastDeliveredPackage = currentPackage;
+        lastDeliveredTitle = currentTitle;
+        lastDeliveredArtist = currentArtist;
+        lastDeliveredArt = currentAlbumArt;
+        lastDeliveredPlaying = isPlaying;
+
+        final String pkg = currentPackage;
+        final String title = currentTitle;
+        final String artist = currentArtist;
+        final Bitmap art = currentAlbumArt;
+        final boolean playing = isPlaying;
+        handler.post(() -> {
+            if (listener != null) {
+                listener.onMediaInfoChanged(pkg, title, artist, art, playing);
+            }
+        });
     }
     
     public void refreshFromNotificationService() {
         MediaNotificationListenerService service = MediaNotificationListenerService.getInstance();
         if (service != null) {
+            MediaNotificationListenerService.addMediaObserver(serviceObserver);
             String pkg = service.getCurrentPackage();
             String title = service.getCurrentTitle();
             String artist = service.getCurrentArtist();
             Bitmap art = service.getCurrentAlbumArt();
             boolean playing = service.isPlaying();
             
-            if (pkg != null && !pkg.isEmpty()) {
-                currentPackage = pkg;
-                currentTitle = title != null ? title : "";
-                currentArtist = artist != null ? artist : "";
-                currentAlbumArt = art;
-                isPlaying = playing;
-                
-                updateUI();
+            currentPackage = pkg != null ? pkg : "";
+            currentTitle = title != null ? title : "";
+            currentArtist = artist != null ? artist : "";
+            currentAlbumArt = art;
+            isPlaying = playing;
+
+            if (!currentPackage.isEmpty()) {
+                dispatchMediaUpdate(false);
             }
         }
     }
@@ -308,6 +351,7 @@ public class NotificationMonitor {
     }
     
     public void stopMonitoring() {
+        MediaNotificationListenerService.removeMediaObserver(serviceObserver);
         try {
             if (executor != null) {
                 executor.shutdownNow();

@@ -217,11 +217,23 @@ public final class TechPanelWindowManager {
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);
         bg.setCornerRadius(Math.max(0, cornerDp) * density);
-        bg.setColor(ContextCompat.getColor(host, R.color.pip_card_bg_night));
+        bg.setColor(cn.youth996.ui.manager.ThemeManager.getEffectiveFloatingBgColor(host));
         bg.setStroke(Math.max(1, Math.round(density)),
-                ContextCompat.getColor(host, R.color.pip_card_stroke_night));
+                cn.youth996.ui.manager.ThemeManager.getEffectiveStrokeColor(host));
         windowView.setBackground(bg);
         windowView.setClipToOutline(true);
+    }
+
+    public void refreshAppearance() {
+        if (host == null || windowView == null) {
+            return;
+        }
+        FloatingWindowManager.MapCustomize c = TechPanelPreferences.getCustomize(host);
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) windowView.getLayoutParams();
+        if (params != null) {
+            applyWindowRectAndCorner(params.leftMargin, params.topMargin, params.width, params.height, c.cornerDp);
+        }
+        rebuildTilesAndBind();
     }
 
     private void openMetricPicker() {
@@ -260,8 +272,8 @@ public final class TechPanelWindowManager {
         int tilePadV = Math.round(8 * d);
         int tileMargin = Math.round(4 * d);
 
-        int bgColor = ContextCompat.getColor(host, R.color.card_button_normal);
-        int strokeColor = ContextCompat.getColor(host, R.color.card_frame_stroke);
+        int bgColor = cn.youth996.ui.manager.ThemeManager.getEffectiveTileBgColor(host);
+        int strokeColor = cn.youth996.ui.manager.ThemeManager.getEffectiveStrokeColor(host);
         int labelColor = ContextCompat.getColor(host, R.color.dark_tech_text_secondary);
         int valueColor = ContextCompat.getColor(host, R.color.card_text_primary);
 
@@ -312,6 +324,7 @@ public final class TechPanelWindowManager {
             gp.width = 0;
             gp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
             gp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            gp.rowSpec = GridLayout.spec(GridLayout.UNDEFINED);
             gp.setMargins(tileMargin, tileMargin, tileMargin, tileMargin);
             tile.setLayoutParams(gp);
 
@@ -376,7 +389,7 @@ public final class TechPanelWindowManager {
     private static int resolveToneColor(Context ctx, int tone) {
         switch (tone) {
             case BydMetricRegistry.TONE_ACCENT:
-                return ContextCompat.getColor(ctx, R.color.card_accent);
+                return cn.youth996.ui.manager.ThemeManager.getEffectiveCardAccentColor(ctx);
             case BydMetricRegistry.TONE_WARNING:
                 return ContextCompat.getColor(ctx, R.color.card_warning);
             case BydMetricRegistry.TONE_ERROR:

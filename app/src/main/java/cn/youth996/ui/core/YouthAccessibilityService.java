@@ -2,16 +2,59 @@ package cn.youth996.ui.core;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
+import android.util.SparseLongArray;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+
+import cn.youth996.ui.service.QuickControlOverlayManager;
 
 public class YouthAccessibilityService extends AccessibilityService {
     private static final String TAG = "YouthAccessibilityService";
+    private static final long STEERING_BOUNCE_DEBOUNCE_MS = 350L;
     private static YouthAccessibilityService instance;
+    private static volatile LearnCallback learnCallback;
+    private static volatile long lastKeyEventElapsedMs = 0L;
+    private static volatile long serviceConnectedElapsedMs = 0L;
+    private static volatile int lastConsumedKeyCode = 0;
+    private static volatile long lastConsumedUptimeMs = 0L;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Set<Integer> consumedDownKeys = new HashSet<>();
+    private final Set<Integer> consumedPopupDownKeys = new HashSet<>();
+    private final SparseLongArray lastExecutedByKeyCode = new SparseLongArray();
+
+    public interface LearnCallback {
+        void onKeyCaptured(int keyCode, boolean assignable, String displayName);
+    }
+
+    public static void startLearnMode(LearnCallback callback) {
+        learnCallback = callback;
+    }
+
+    public static void stopLearnMode() {
+        learnCallback = null;
+    }
+
+    public static long getLastKeyEventElapsedMs() {
+        return lastKeyEventElapsedMs;
+    }
+
+    public static long getServiceConnectedElapsedMs() {
+        return serviceConnectedElapsedMs;
+    }
+
+    public static boolean wasKeyRecentlyConsumed(int keyCode) {
+        return keyCode > 0
+                && keyCode == lastConsumedKeyCode
+                && (SystemClock.uptimeMillis() - lastConsumedUptimeMs) < 300L;
+    }
     
     // 高德地图常量
     private static final String AMAP_PACKAGE = "com.autonavi.amapauto.chenmo";
@@ -75,7 +118,12 @@ public class YouthAccessibilityService extends AccessibilityService {
     @Override
     public void onDestroy() {
         Log.w(TAG, "[Спец. возможности] Служба уничтожается");
-        instance = null;
+        learnCallback = null;
+        consumedDownKeys.clear();
+        consumedPopupDownKeys.clear();
+        if (instance == this) {
+            instance = null;
+        }
         super.onDestroy();
         Log.w(TAG, "[Спец. возможности] Служба уничтожена, экземпляр очищен");
     }
@@ -83,115 +131,157 @@ public class YouthAccessibilityService extends AccessibilityService {
     @Override
     public void onServiceConnected() {
         super.onServiceConnected();
-        Log.i(TAG, "[Спец. возможности] Служба подключена");
+        instance = this;
+        serviceConnectedElapsedMs = SystemClock.elapsedRealtime();
+        Log.i(TAG, "[Спец. возможности] Служба подключена (elapsed=" + serviceConnectedElapsedMs + "ms)");
+        cn.youth996.ui.adb.AdbAuthorizationKeeper.onAccessibilityServiceConnected(this);
 
-        AccessibilityServiceInfo info = getServiceInfo();
-        if (info != null) {
-            Log.d(TAG, "[Спец. возможности] Параметры службы:");
-            Log.d(TAG, "  - eventTypes: TYPE_WINDOW_STATE_CHANGED | TYPE_WINDOW_CONTENT_CHANGED | TYPE_VIEW_CLICKED | TYPE_VIEW_LONG_CLICKED | TYPE_VIEW_TEXT_CHANGED");
-            Log.d(TAG, "  - feedbackType: FEEDBACK_GENERIC");
-            Log.d(TAG, "  - flags: DEFAULT | FLAG_INCLUDE_NOT_IMPORTANT_VIEWS | FLAG_REPORT_VIEW_IDS | FLAG_REQUEST_TOUCH_EXPLORATION_MODE");
-            Log.d(TAG, "  - notificationTimeout: 100ms");
+        applyServiceInfo("onServiceConnected");
+        // После холодного старта повторно подтверждаем FILTER_KEY_EVENTS, когда системный InputManager готов
+        mainHandler.postDelayed(() -> {
+            if (instance == this) {
+                applyServiceInfo("postConnectVerify");
+            }
+        }, 1500L);
+    }
 
-            info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED |
-                    AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED |
-                    AccessibilityEvent.TYPE_VIEW_CLICKED |
-                    AccessibilityEvent.TYPE_VIEW_LONG_CLICKED |
-                    AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED;
+    private void applyServiceInfo(String stage) {
+        try {
+            AccessibilityServiceInfo info = getServiceInfo();
+            if (info == null) {
+                info = new AccessibilityServiceInfo();
+            }
+            info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
             info.feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC;
-            info.flags = AccessibilityServiceInfo.DEFAULT |
-                    AccessibilityServiceInfo.FLAG_INCLUDE_NOT_IMPORTANT_VIEWS |
-                    AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS |
-                    AccessibilityServiceInfo.FLAG_REQUEST_TOUCH_EXPLORATION_MODE;
+            info.flags = AccessibilityServiceInfo.DEFAULT
+                    | AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+                    | AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
             info.notificationTimeout = 100;
-
             setServiceInfo(info);
-            Log.i(TAG, "[Спец. возможности] Служба настроена и готова к событиям");
-        } else {
-            Log.e(TAG, "[Спец. возможности] ServiceInfo пуст, настройка не удалась!");
+            Log.i(TAG, "[Спец. возможности] Конфигурация (" + stage + "): FILTER_KEY_EVENTS включён");
+        } catch (Throwable t) {
+            Log.e(TAG, "[Спец. возможности] Ошибка настройки (" + stage + "): " + t.getMessage());
         }
     }
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event == null) {
-            Log.w(TAG, "[Спец. возможности] Получено пустое событие");
             return;
         }
-
-        int eventType = event.getEventType();
-        String eventTypeName = getEventTypeName(eventType);
-
-        switch (eventType) {
-            case AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED:
-                handleWindowStateChanged(event);
-                break;
-            case AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED:
-                handleWindowContentChanged(event);
-                break;
-            case AccessibilityEvent.TYPE_VIEW_CLICKED:
-                handleViewClicked(event);
-                break;
-            case AccessibilityEvent.TYPE_VIEW_LONG_CLICKED:
-                handleViewLongClicked(event);
-                break;
-            case AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED:
-                handleViewTextChanged(event);
-                break;
-            default:
-                Log.v(TAG, "[Спец. возможности] Другое событие: " + eventTypeName);
-                break;
+        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            handleWindowStateChanged(event);
         }
     }
 
     @Override
     public void onInterrupt() {
-        Log.w(TAG, "[Спец. возможности] Служба прервана!");
-        Log.w(TAG, "[Спец. возможности] Проверьте системные настройки спец. возможностей");
+        Log.w(TAG, "[Спец. возможности] Служба прервана");
     }
 
     @Override
     public boolean onKeyEvent(KeyEvent event) {
-        if (event != null) {
-            Log.v(TAG, "[Спец. возможности] Клавиша: keyCode=" + event.getKeyCode() +
-                      ", action=" + event.getAction() +
-                      ", eventTime=" + event.getEventTime());
+        if (event == null) {
+            return false;
         }
-        return false;
+        lastKeyEventElapsedMs = SystemClock.elapsedRealtime();
+        int keyCode = event.getKeyCode();
+        int action = event.getAction();
+
+        if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+            Log.i(TAG, "[Клавиша] code=" + keyCode
+                    + " scan=" + event.getScanCode()
+                    + " device=" + event.getDeviceId()
+                    + " source=0x" + Integer.toHexString(event.getSource()));
+        }
+
+        LearnCallback cb = learnCallback;
+        if (cb != null) {
+            if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                boolean assignable = SteeringWheelKeyPreferences.isAssignableKeyCode(keyCode);
+                String displayName = SteeringWheelKeyPreferences.getKeyDisplayName(keyCode);
+                Log.i(TAG, "[Обучение кнопок] keyCode=" + keyCode
+                        + " (" + displayName + "), assignable=" + assignable);
+                if (assignable) {
+                    learnCallback = null;
+                }
+                mainHandler.post(() -> cb.onKeyCaptured(keyCode, assignable, displayName));
+            }
+            markConsumed(keyCode);
+            return true;
+        }
+
+        // Контекстное управление открытыми всплывающими окнами (климат / обогрев сидений)
+        if (QuickControlOverlayManager.get().isAnyPopupShown()) {
+            int popupControl = QuickControlOverlayManager.get().resolvePopupControl(this, event);
+            if (popupControl != 0) {
+                if (action == KeyEvent.ACTION_DOWN) {
+                    consumedPopupDownKeys.add(keyCode);
+                    if (!QuickControlOverlayManager.get().shouldThrottlePopupDown(event.getRepeatCount())) {
+                        QuickControlOverlayManager.get().handlePopupControl(this, popupControl);
+                    }
+                    markConsumed(keyCode);
+                    return true;
+                } else if (action == KeyEvent.ACTION_UP) {
+                    consumedPopupDownKeys.remove(keyCode);
+                    return true;
+                } else {
+                    return true;
+                }
+            }
+        }
+        if (action == KeyEvent.ACTION_UP && consumedPopupDownKeys.remove(keyCode)) {
+            return true;
+        }
+        if (action != KeyEvent.ACTION_DOWN && consumedPopupDownKeys.contains(keyCode)) {
+            return true;
+        }
+
+        SteeringWheelKeyPreferences.Binding binding =
+                SteeringWheelKeyPreferences.getBinding(this, keyCode);
+        if (action == KeyEvent.ACTION_DOWN) {
+            if (binding == null) {
+                return false;
+            }
+            if (event.getRepeatCount() == 0) {
+                consumedDownKeys.add(keyCode);
+                long now = SystemClock.uptimeMillis();
+                long prev = lastExecutedByKeyCode.get(keyCode, 0L);
+                if (now - prev >= STEERING_BOUNCE_DEBOUNCE_MS) {
+                    lastExecutedByKeyCode.put(keyCode, now);
+                    SteeringWheelActionExecutor.execute(this, binding);
+                } else {
+                    Log.d(TAG, "[Кнопка руля] Подавлен дребезг keyCode=" + keyCode);
+                }
+            }
+            markConsumed(keyCode);
+            return true;
+        } else if (action == KeyEvent.ACTION_UP) {
+            boolean wasConsumed = consumedDownKeys.remove(keyCode);
+            return wasConsumed || binding != null;
+        } else {
+            return consumedDownKeys.contains(keyCode) || binding != null;
+        }
     }
 
-    private String getEventTypeName(int eventType) {
-        switch (eventType) {
-            case AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED: return "WINDOW_STATE_CHANGED";
-            case AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED: return "WINDOW_CONTENT_CHANGED";
-            case AccessibilityEvent.TYPE_VIEW_CLICKED: return "VIEW_CLICKED";
-            case AccessibilityEvent.TYPE_VIEW_LONG_CLICKED: return "VIEW_LONG_CLICKED";
-            case AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED: return "VIEW_TEXT_CHANGED";
-            default: return "UNKNOWN_" + eventType;
-        }
+    private static void markConsumed(int keyCode) {
+        lastConsumedKeyCode = keyCode;
+        lastConsumedUptimeMs = SystemClock.uptimeMillis();
     }
 
     private void handleWindowStateChanged(AccessibilityEvent event) {
-        String className = event.getClassName() != null ?
-                          event.getClassName().toString() : "null";
-        String packageName = event.getPackageName() != null ?
-                            event.getPackageName().toString() : "null";
+        String className = event.getClassName() != null
+                ? event.getClassName().toString() : "null";
+        String packageName = event.getPackageName() != null
+                ? event.getPackageName().toString() : "null";
 
-        Log.i(TAG, "┌──────────────────────────────────────────────────────────────");
-        Log.i(TAG, "│ [Смена состояния окна]");
-        Log.i(TAG, "│   Пакет: " + packageName);
-        Log.i(TAG, "│   Класс: " + className);
-        Log.i(TAG, "└──────────────────────────────────────────────────────────────");
-        
-        // 检测高德地图画中画状态
-        detectAmapPipMode(packageName, className);
-        
-        // 触发应用切换监听器回调
+        if (amapPipListener != null) {
+            detectAmapPipMode(packageName, className);
+        }
+
         if (appChangeListener != null) {
-            Log.d(TAG, "[Спец. возможности] Вызов слушателя смены приложения");
             try {
                 appChangeListener.onAppChanged(packageName, className);
-                Log.d(TAG, "[Спец. возможности] Слушатель смены приложения выполнен");
             } catch (Exception e) {
                 Log.e(TAG, "[Спец. возможности] Ошибка слушателя смены приложения: " + e.getMessage());
             }
@@ -260,67 +350,6 @@ public class YouthAccessibilityService extends AccessibilityService {
             }
         }
     }
-
-    private void handleWindowContentChanged(AccessibilityEvent event) {
-        String packageName = event.getPackageName() != null ?
-                            event.getPackageName().toString() : "null";
-        AccessibilityNodeInfo source = event.getSource();
-        if (source != null) {
-            source.recycle();
-        } else {
-            Log.v(TAG, "[Изменение содержимого] Пакет: " + packageName + ", нет корневого узла");
-        }
-    }
-
-    private void handleViewClicked(AccessibilityEvent event) {
-        AccessibilityNodeInfo source = event.getSource();
-        if (source != null) {
-            CharSequence text = source.getText();
-            CharSequence contentDesc = source.getContentDescription();
-            String nodeInfo = "text=[" + (text != null ? text.toString() : "null") + "], " +
-                            "desc=[" + (contentDesc != null ? contentDesc.toString() : "null") + "]";
-
-            Log.d(TAG, "[Клик по элементу] " + nodeInfo);
-
-            if (contentDesc != null && contentDesc.toString().contains("空调")) {
-                Log.d(TAG, "[Клик по элементу] Нажата кнопка климата: " + contentDesc);
-            }
-
-            source.recycle();
-        }
-    }
-
-    private void handleViewLongClicked(AccessibilityEvent event) {
-        AccessibilityNodeInfo source = event.getSource();
-        if (source != null) {
-            CharSequence text = source.getText();
-            CharSequence contentDesc = source.getContentDescription();
-            String nodeInfo = "text=[" + (text != null ? text.toString() : "null") + "], " +
-                            "desc=[" + (contentDesc != null ? contentDesc.toString() : "null") + "]";
-
-            Log.d(TAG, "[Долгое нажатие] " + nodeInfo);
-            source.recycle();
-        }
-    }
-
-    private void handleViewTextChanged(AccessibilityEvent event) {
-        CharSequence beforeText = event.getBeforeText();
-        List<CharSequence> textList = event.getText();
-        
-        StringBuilder textBuilder = new StringBuilder();
-        if (textList != null && !textList.isEmpty()) {
-            for (int i = 0; i < textList.size(); i++) {
-                if (i > 0) textBuilder.append(", ");
-                textBuilder.append(textList.get(i));
-            }
-        }
-        
-        String changeInfo = "before=[" + (beforeText != null ? beforeText.toString() : "null") + "], " +
-                         "after=[" + textBuilder.toString() + "]";
-
-        Log.v(TAG, "[Изменение текста] " + changeInfo);
-    }
-
 
     public void removeOnAppChangeListener() {
         Log.i(TAG, "[Спец. возможности] Удаление слушателя смены приложения");

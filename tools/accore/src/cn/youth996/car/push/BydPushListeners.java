@@ -2,6 +2,7 @@ package cn.youth996.car.push;
 
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.content.pm.PackageManager;
 import android.hardware.bydauto.BYDAutoEventValue;
 import android.hardware.bydauto.ac.AbsBYDAutoAcListener;
 import android.hardware.bydauto.adas.AbsBYDAutoADASListener;
@@ -81,8 +82,38 @@ public final class BydPushListeners {
         }
 
         @Override
+        public Context getApplicationContext() {
+            return this;
+        }
+
+        @Override
+        public int checkCallingOrSelfPermission(String permission) {
+            return PackageManager.PERMISSION_GRANTED;
+        }
+
+        @Override
+        public int checkSelfPermission(String permission) {
+            return PackageManager.PERMISSION_GRANTED;
+        }
+
+        @Override
+        public int checkPermission(String permission, int pid, int uid) {
+            return PackageManager.PERMISSION_GRANTED;
+        }
+
+        @Override
         public void enforceCallingOrSelfPermission(String permission, String message) {
             // No-op: autoservice validates shell privilege server-side.
+        }
+
+        @Override
+        public void enforceCallingPermission(String permission, String message) {
+            // No-op
+        }
+
+        @Override
+        public void enforcePermission(String permission, int pid, int uid, String message) {
+            // No-op
         }
     }
 

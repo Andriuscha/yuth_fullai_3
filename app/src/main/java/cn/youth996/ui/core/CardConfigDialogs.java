@@ -51,6 +51,7 @@ public final class CardConfigDialogs {
         Intent intent = new Intent(MainActivity.ACTION_DESKTOP_WIDGETS_CHANGED);
         intent.setPackage(ctx.getPackageName());
         ctx.sendBroadcast(intent);
+        cn.youth996.ui.service.GlobalBarService.refreshStatusBarConfig();
     }
 
     public static void showSingleCardConfigDialog(Context ctx, String cardId, Runnable onChanged) {
@@ -122,14 +123,17 @@ public final class CardConfigDialogs {
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 if (!fromUser) return;
                 int w = minW + progress;
+                widthValueView.setText(w + " dp");
+            }
+
+            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+            @Override public void onStopTrackingTouch(SeekBar seekBar) {
+                int w = minW + seekBar.getProgress();
                 CardPreferences.setCustomCardWidthDp(ctx, cardId, w);
                 widthValueView.setText(w + " dp");
                 notifyCardsAndWidgetsChanged(ctx);
                 if (onChanged != null) onChanged.run();
             }
-
-            @Override public void onStartTrackingTouch(SeekBar seekBar) {}
-            @Override public void onStopTrackingTouch(SeekBar seekBar) {}
         });
 
         btnAutoWidth.setOnClickListener(v -> {
@@ -509,5 +513,579 @@ public final class CardConfigDialogs {
         }
         BydMetricRegistry.MetricDef def = BydMetricRegistry.find(metricId);
         return def != null ? def.title : "Не показывать";
+    }
+
+    public static void showStatusBarConfigDialog(Context ctx, Runnable onChanged) {
+        if (ctx == null) return;
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * d);
+
+        ScrollView scroll = new ScrollView(ctx);
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(pad, pad, pad, pad);
+        scroll.addView(root);
+
+        int textPrimary = ContextCompat.getColor(ctx, R.color.dark_tech_text);
+        int textSecondary = ContextCompat.getColor(ctx, R.color.dark_tech_text_secondary);
+        int accent = ContextCompat.getColor(ctx, R.color.dark_tech_accent);
+
+        // 1. Цифровая телеметрия в верхней панели
+        TextView telemetryHeader = new TextView(ctx);
+        telemetryHeader.setText("Телеметрия авто в верхней панели (из техпанели / пушей)");
+        telemetryHeader.setTextColor(accent);
+        telemetryHeader.setTextSize(14f);
+        telemetryHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        telemetryHeader.setPadding(0, 0, 0, Math.round(4 * d));
+        root.addView(telemetryHeader);
+
+        final TextView metricsBtn = addClickableOptionRow(ctx, root,
+                "Выводимые параметры (до " + StatusBarPreferences.MAX_BAR_METRICS + ")",
+                formatBarMetricsSummary(ctx), textPrimary, textSecondary);
+        metricsBtn.setOnClickListener(v -> showMetricMultiPickerDialog(ctx,
+                "Телеметрия в верхней панели (до " + StatusBarPreferences.MAX_BAR_METRICS + ")",
+                StatusBarPreferences.getSelectedMetrics(ctx),
+                StatusBarPreferences.MAX_BAR_METRICS,
+                StatusBarPreferences.PRESET_POWER_TEMPS,
+                selected -> {
+                    StatusBarPreferences.setSelectedMetrics(ctx, selected);
+                    metricsBtn.setText(formatBarMetricsSummary(ctx));
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                }));
+
+        final Switch swLabels = addSwitchRow(ctx, root, "Показывать подписи параметров",
+                StatusBarPreferences.isShowMetricLabels(ctx), textPrimary);
+        swLabels.setOnCheckedChangeListener((b, on) -> {
+            StatusBarPreferences.setShowMetricLabels(ctx, on);
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        });
+
+        final Switch swChips = addSwitchRow(ctx, root, "Фоновые плашки у значений",
+                StatusBarPreferences.isCompactChips(ctx), textPrimary);
+        swChips.setOnCheckedChangeListener((b, on) -> {
+            StatusBarPreferences.setCompactChips(ctx, on);
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        });
+
+        LinearLayout sizeRow = new LinearLayout(ctx);
+        sizeRow.setOrientation(LinearLayout.HORIZONTAL);
+        sizeRow.setGravity(Gravity.CENTER_VERTICAL);
+        sizeRow.setPadding(0, Math.round(6 * d), 0, Math.round(2 * d));
+        TextView sizeTitle = new TextView(ctx);
+        sizeTitle.setText("Размер текста телеметрии");
+        sizeTitle.setTextColor(textPrimary);
+        sizeTitle.setTextSize(15f);
+        sizeTitle.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        sizeRow.addView(sizeTitle);
+        final TextView sizeVal = new TextView(ctx);
+        sizeVal.setTextColor(accent);
+        sizeVal.setTextSize(14f);
+        int curSp = StatusBarPreferences.getMetricTextSp(ctx);
+        sizeVal.setText(curSp + " sp");
+        sizeRow.addView(sizeVal);
+        root.addView(sizeRow);
+
+        final SeekBar seekText = new SeekBar(ctx);
+        seekText.setMax(StatusBarPreferences.MAX_TEXT_SP - StatusBarPreferences.MIN_TEXT_SP);
+        seekText.setProgress(curSp - StatusBarPreferences.MIN_TEXT_SP);
+        root.addView(seekText);
+        seekText.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                sizeVal.setText((StatusBarPreferences.MIN_TEXT_SP + progress) + " sp");
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                StatusBarPreferences.setMetricTextSp(ctx, StatusBarPreferences.MIN_TEXT_SP + sb.getProgress());
+                notifyCardsAndWidgetsChanged(ctx);
+                if (onChanged != null) onChanged.run();
+            }
+        });
+
+        LinearLayout alphaRow = new LinearLayout(ctx);
+        alphaRow.setOrientation(LinearLayout.HORIZONTAL);
+        alphaRow.setGravity(Gravity.CENTER_VERTICAL);
+        alphaRow.setPadding(0, Math.round(10 * d), 0, Math.round(2 * d));
+        TextView alphaTitle = new TextView(ctx);
+        alphaTitle.setText("Непрозрачность верхней панели");
+        alphaTitle.setTextColor(textPrimary);
+        alphaTitle.setTextSize(15f);
+        alphaTitle.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        alphaRow.addView(alphaTitle);
+        final TextView alphaVal = new TextView(ctx);
+        alphaVal.setTextColor(accent);
+        alphaVal.setTextSize(14f);
+        int curAlpha = StatusBarPreferences.getStatusBarAlphaPct(ctx);
+        alphaVal.setText(curAlpha + "%");
+        alphaRow.addView(alphaVal);
+        root.addView(alphaRow);
+
+        final SeekBar seekAlpha = new SeekBar(ctx);
+        seekAlpha.setMax(100);
+        seekAlpha.setProgress(curAlpha);
+        root.addView(seekAlpha);
+        seekAlpha.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                alphaVal.setText(progress + "%");
+                if (fromUser) {
+                    StatusBarPreferences.setStatusBarAlphaPct(ctx, progress);
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                StatusBarPreferences.setStatusBarAlphaPct(ctx, sb.getProgress());
+                notifyCardsAndWidgetsChanged(ctx);
+                if (onChanged != null) onChanged.run();
+            }
+        });
+
+        // 2. Штатные значки верхней панели (можно убрать ненужные)
+        TextView builtInHeader = new TextView(ctx);
+        builtInHeader.setText("Штатные элементы верхней панели");
+        builtInHeader.setTextColor(accent);
+        builtInHeader.setTextSize(14f);
+        builtInHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        builtInHeader.setPadding(0, Math.round(14 * d), 0, Math.round(4 * d));
+        root.addView(builtInHeader);
+
+        final Switch swVoice = addBarToggle(ctx, root, "Голосовой помощник",
+                StatusBarPreferences.isShowVoice(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowVoice(ctx, on), onChanged);
+        final Switch swGear = addBarToggle(ctx, root, "Передачи (P R N D)",
+                StatusBarPreferences.isShowGear(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowGear(ctx, on), onChanged);
+        final Switch swBattery = addBarToggle(ctx, root, "Заряд батареи и запас хода",
+                StatusBarPreferences.isShowBattery(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowBattery(ctx, on), onChanged);
+        final Switch swIsland = addBarToggle(ctx, root, "Динамический остров (текст трека)",
+                StatusBarPreferences.isShowIsland(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowIsland(ctx, on), onChanged);
+        final Switch swWifi = addBarToggle(ctx, root, "Значок Wi-Fi",
+                StatusBarPreferences.isShowWifi(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowWifi(ctx, on), onChanged);
+        final Switch swBt = addBarToggle(ctx, root, "Значок Bluetooth",
+                StatusBarPreferences.isShowBluetooth(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowBluetooth(ctx, on), onChanged);
+        final Switch sw4g = addBarToggle(ctx, root, "Мобильная сеть (4G)",
+                StatusBarPreferences.isShow4g(ctx), textPrimary,
+                on -> StatusBarPreferences.setShow4g(ctx, on), onChanged);
+        final Switch swDvr = addBarToggle(ctx, root, "Видеорегистратор",
+                StatusBarPreferences.isShowDvr(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowDvr(ctx, on), onChanged);
+        final Switch swTime = addBarToggle(ctx, root, "Часы",
+                StatusBarPreferences.isShowTime(ctx), textPrimary,
+                on -> StatusBarPreferences.setShowTime(ctx, on), onChanged);
+
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
+                .setTitle("Настройка верхней панели")
+                .setView(scroll)
+                .setNeutralButton("Сбросить", null)
+                .setPositiveButton("Готово", null)
+                .create();
+        dialog.setOnShowListener(d1 -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            StatusBarPreferences.resetDefaults(ctx);
+            swVoice.setChecked(true);
+            swGear.setChecked(true);
+            swBattery.setChecked(true);
+            swIsland.setChecked(true);
+            swWifi.setChecked(true);
+            swBt.setChecked(true);
+            sw4g.setChecked(true);
+            swDvr.setChecked(true);
+            swTime.setChecked(true);
+            swLabels.setChecked(true);
+            swChips.setChecked(true);
+            seekText.setProgress(StatusBarPreferences.DEFAULT_TEXT_SP - StatusBarPreferences.MIN_TEXT_SP);
+            sizeVal.setText(StatusBarPreferences.DEFAULT_TEXT_SP + " sp");
+            seekAlpha.setProgress(StatusBarPreferences.DEFAULT_BAR_ALPHA_PCT);
+            alphaVal.setText(StatusBarPreferences.DEFAULT_BAR_ALPHA_PCT + "%");
+            metricsBtn.setText(formatBarMetricsSummary(ctx));
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        }));
+        dialog.show();
+    }
+
+    private interface BoolSetter {
+        void set(boolean value);
+    }
+
+    private static Switch addBarToggle(Context ctx, LinearLayout root, String label,
+                                       boolean initial, int textColor,
+                                       BoolSetter setter, Runnable onChanged) {
+        Switch sw = addSwitchRow(ctx, root, label, initial, textColor);
+        sw.setOnCheckedChangeListener((b, isChecked) -> {
+            setter.set(isChecked);
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        });
+        return sw;
+    }
+
+    private static String formatBarMetricsSummary(Context ctx) {
+        List<String> ids = StatusBarPreferences.getSelectedMetrics(ctx);
+        if (ids.isEmpty()) {
+            return "Не выбрано — нажмите, чтобы добавить вольтажи, температуры и др.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < ids.size(); i++) {
+            BydMetricRegistry.MetricDef def = BydMetricRegistry.find(ids.get(i));
+            if (def != null) {
+                if (sb.length() > 0) sb.append(" · ");
+                sb.append(def.barLabel);
+            }
+        }
+        return sb.length() > 0 ? sb.toString() : (ids.size() + " шт.");
+    }
+
+    public static void showTaskbarConfigDialog(Context ctx, Runnable onChanged) {
+        if (ctx == null) return;
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * d);
+
+        ScrollView scroll = new ScrollView(ctx);
+        LinearLayout root = new LinearLayout(ctx);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(pad, pad, pad, pad);
+        scroll.addView(root);
+
+        int textPrimary = ContextCompat.getColor(ctx, R.color.dark_tech_text);
+        int textSecondary = ContextCompat.getColor(ctx, R.color.dark_tech_text_secondary);
+        int accent = ContextCompat.getColor(ctx, R.color.dark_tech_accent);
+        int dividerColor = ContextCompat.getColor(ctx, R.color.settings_divider);
+
+        // Контейнеры для живого обновления
+        LinearLayout presetsRow = new LinearLayout(ctx);
+        presetsRow.setOrientation(LinearLayout.HORIZONTAL);
+        presetsRow.setPadding(0, 0, 0, Math.round(10 * d));
+        root.addView(presetsRow);
+
+        // Размер иконок
+        LinearLayout sizeRow = new LinearLayout(ctx);
+        sizeRow.setOrientation(LinearLayout.HORIZONTAL);
+        sizeRow.setGravity(Gravity.CENTER_VERTICAL);
+        sizeRow.setPadding(0, Math.round(4 * d), 0, Math.round(2 * d));
+        TextView sizeTitle = new TextView(ctx);
+        sizeTitle.setText("Единый размер иконок");
+        sizeTitle.setTextColor(textPrimary);
+        sizeTitle.setTextSize(15f);
+        sizeTitle.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        sizeRow.addView(sizeTitle);
+        final TextView sizeVal = new TextView(ctx);
+        sizeVal.setTextColor(accent);
+        sizeVal.setTextSize(14f);
+        sizeRow.addView(sizeVal);
+        root.addView(sizeRow);
+
+        final SeekBar seekIconSize = new SeekBar(ctx);
+        seekIconSize.setMax(TaskbarPreferences.MAX_ICON_SIZE_DP - TaskbarPreferences.MIN_ICON_SIZE_DP);
+        int curIconDp = TaskbarPreferences.getIconSizeDp(ctx);
+        seekIconSize.setProgress(curIconDp - TaskbarPreferences.MIN_ICON_SIZE_DP);
+        sizeVal.setText(curIconDp + " dp");
+        root.addView(seekIconSize);
+        seekIconSize.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                int dpVal = TaskbarPreferences.MIN_ICON_SIZE_DP + progress;
+                sizeVal.setText(dpVal + " dp");
+                if (fromUser) {
+                    TaskbarPreferences.setIconSizeDp(ctx, dpVal);
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar sb) {}
+            @Override public void onStopTrackingTouch(SeekBar sb) {
+                int dpVal = TaskbarPreferences.MIN_ICON_SIZE_DP + sb.getProgress();
+                TaskbarPreferences.setIconSizeDp(ctx, dpVal);
+                notifyCardsAndWidgetsChanged(ctx);
+                if (onChanged != null) onChanged.run();
+            }
+        });
+
+        final Switch swDividers = addSwitchRow(ctx, root, "Разделители между группами",
+                TaskbarPreferences.isShowDividers(ctx), textPrimary);
+        swDividers.setOnCheckedChangeListener((b, isChecked) -> {
+            TaskbarPreferences.setShowDividers(ctx, isChecked);
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        });
+
+        final Switch swSpread = addSwitchRow(ctx, root, "Распределить группы по ширине",
+                TaskbarPreferences.isSpreadGroups(ctx), textPrimary);
+        swSpread.setOnCheckedChangeListener((b, isChecked) -> {
+            TaskbarPreferences.setSpreadGroups(ctx, isChecked);
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        });
+
+        TextView groupsHeader = new TextView(ctx);
+        groupsHeader.setText("Порядок групп на панели");
+        groupsHeader.setTextColor(accent);
+        groupsHeader.setTextSize(14f);
+        groupsHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        groupsHeader.setPadding(0, Math.round(14 * d), 0, Math.round(4 * d));
+        root.addView(groupsHeader);
+
+        final LinearLayout groupsContainer = new LinearLayout(ctx);
+        groupsContainer.setOrientation(LinearLayout.VERTICAL);
+        root.addView(groupsContainer);
+
+        TextView itemsHeader = new TextView(ctx);
+        itemsHeader.setText("Кнопки, их группы и порядок");
+        itemsHeader.setTextColor(accent);
+        itemsHeader.setTextSize(14f);
+        itemsHeader.setTypeface(Typeface.DEFAULT_BOLD);
+        itemsHeader.setPadding(0, Math.round(14 * d), 0, Math.round(4 * d));
+        root.addView(itemsHeader);
+
+        final LinearLayout itemsContainer = new LinearLayout(ctx);
+        itemsContainer.setOrientation(LinearLayout.VERTICAL);
+        root.addView(itemsContainer);
+
+        final Runnable[] refreshGroupsHolder = new Runnable[1];
+        final Runnable[] refreshItemsHolder = new Runnable[1];
+
+        refreshGroupsHolder[0] = () -> {
+            groupsContainer.removeAllViews();
+            List<String> order = TaskbarPreferences.getGroupOrder(ctx);
+            for (int i = 0; i < order.size(); i++) {
+                final int idx = i;
+                String gid = order.get(i);
+                TaskbarPreferences.GroupDef gd = TaskbarPreferences.findGroup(gid);
+                String title = gd != null ? gd.title : gid;
+
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, Math.round(4 * d), 0, Math.round(4 * d));
+
+                TextView tv = new TextView(ctx);
+                tv.setText((i + 1) + ". " + title);
+                tv.setTextColor(textPrimary);
+                tv.setTextSize(14f);
+                tv.setLayoutParams(new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                row.addView(tv);
+
+                Button upBtn = createMiniMoveButton(ctx, "↑", i > 0);
+                upBtn.setOnClickListener(v -> {
+                    if (idx <= 0) return;
+                    List<String> next = TaskbarPreferences.getGroupOrder(ctx);
+                    String cur = next.remove(idx);
+                    next.add(idx - 1, cur);
+                    TaskbarPreferences.setGroupOrder(ctx, next);
+                    refreshGroupsHolder[0].run();
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                });
+                row.addView(upBtn);
+
+                Button downBtn = createMiniMoveButton(ctx, "↓", i < order.size() - 1);
+                downBtn.setOnClickListener(v -> {
+                    if (idx >= order.size() - 1) return;
+                    List<String> next = TaskbarPreferences.getGroupOrder(ctx);
+                    String cur = next.remove(idx);
+                    next.add(idx + 1, cur);
+                    TaskbarPreferences.setGroupOrder(ctx, next);
+                    refreshGroupsHolder[0].run();
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                });
+                row.addView(downBtn);
+
+                groupsContainer.addView(row);
+            }
+        };
+
+        refreshItemsHolder[0] = () -> {
+            itemsContainer.removeAllViews();
+            List<TaskbarPreferences.ItemConfig> items = TaskbarPreferences.getItems(ctx);
+            List<TaskbarPreferences.GroupDef> allGroups = TaskbarPreferences.getAllGroups();
+            String[] groupTitles = new String[allGroups.size()];
+            for (int g = 0; g < allGroups.size(); g++) {
+                groupTitles[g] = allGroups.get(g).title;
+            }
+
+            for (int i = 0; i < items.size(); i++) {
+                final int idx = i;
+                final TaskbarPreferences.ItemConfig cfg = items.get(i);
+                TaskbarPreferences.ItemDef def = TaskbarPreferences.findItemDef(cfg.id);
+                if (def == null) continue;
+                TaskbarPreferences.GroupDef grp = TaskbarPreferences.findGroup(cfg.groupId);
+                String grpTitle = grp != null ? grp.title : cfg.groupId;
+
+                LinearLayout row = new LinearLayout(ctx);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, Math.round(6 * d), 0, Math.round(6 * d));
+
+                LinearLayout textCol = new LinearLayout(ctx);
+                textCol.setOrientation(LinearLayout.VERTICAL);
+                textCol.setLayoutParams(new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+                TextView titleView = new TextView(ctx);
+                titleView.setText(def.title);
+                titleView.setTextColor(textPrimary);
+                titleView.setTextSize(14f);
+                textCol.addView(titleView);
+
+                TextView subView = new TextView(ctx);
+                subView.setText(def.subtitle);
+                subView.setTextColor(textSecondary);
+                subView.setTextSize(11f);
+                textCol.addView(subView);
+
+                Button grpBtn = new Button(ctx);
+                grpBtn.setText("Группа: " + grpTitle);
+                grpBtn.setTextSize(11f);
+                grpBtn.setAllCaps(false);
+                grpBtn.setPadding(Math.round(8 * d), 0, Math.round(8 * d), 0);
+                LinearLayout.LayoutParams grpLp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(28 * d));
+                grpLp.topMargin = Math.round(4 * d);
+                grpBtn.setLayoutParams(grpLp);
+                grpBtn.setOnClickListener(v -> {
+                    int checkedIdx = 0;
+                    for (int g = 0; g < allGroups.size(); g++) {
+                        if (allGroups.get(g).id.equals(cfg.groupId)) {
+                            checkedIdx = g;
+                            break;
+                        }
+                    }
+                    new AlertDialog.Builder(ctx)
+                            .setTitle("Группа для «" + def.title + "»")
+                            .setSingleChoiceItems(groupTitles, checkedIdx, (d2, which) -> {
+                                List<TaskbarPreferences.ItemConfig> updated = TaskbarPreferences.getItems(ctx);
+                                for (TaskbarPreferences.ItemConfig item : updated) {
+                                    if (item.id.equals(cfg.id)) {
+                                        item.groupId = allGroups.get(which).id;
+                                        break;
+                                    }
+                                }
+                                TaskbarPreferences.setItems(ctx, updated);
+                                d2.dismiss();
+                                refreshItemsHolder[0].run();
+                                notifyCardsAndWidgetsChanged(ctx);
+                                if (onChanged != null) onChanged.run();
+                            })
+                            .setNegativeButton("Отмена", null)
+                            .show();
+                });
+                textCol.addView(grpBtn);
+                row.addView(textCol);
+
+                Button upBtn = createMiniMoveButton(ctx, "↑", i > 0);
+                upBtn.setOnClickListener(v -> {
+                    if (idx <= 0) return;
+                    List<TaskbarPreferences.ItemConfig> updated = TaskbarPreferences.getItems(ctx);
+                    TaskbarPreferences.ItemConfig moved = updated.remove(idx);
+                    updated.add(idx - 1, moved);
+                    TaskbarPreferences.setItems(ctx, updated);
+                    refreshItemsHolder[0].run();
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                });
+                row.addView(upBtn);
+
+                Button downBtn = createMiniMoveButton(ctx, "↓", i < items.size() - 1);
+                downBtn.setOnClickListener(v -> {
+                    if (idx >= items.size() - 1) return;
+                    List<TaskbarPreferences.ItemConfig> updated = TaskbarPreferences.getItems(ctx);
+                    TaskbarPreferences.ItemConfig moved = updated.remove(idx);
+                    updated.add(idx + 1, moved);
+                    TaskbarPreferences.setItems(ctx, updated);
+                    refreshItemsHolder[0].run();
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                });
+                row.addView(downBtn);
+
+                Switch sw = new Switch(ctx);
+                sw.setChecked(cfg.enabled);
+                sw.setOnCheckedChangeListener((b, isChecked) -> {
+                    List<TaskbarPreferences.ItemConfig> updated = TaskbarPreferences.getItems(ctx);
+                    for (TaskbarPreferences.ItemConfig item : updated) {
+                        if (item.id.equals(cfg.id)) {
+                            item.enabled = isChecked;
+                            break;
+                        }
+                    }
+                    TaskbarPreferences.setItems(ctx, updated);
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                });
+                row.addView(sw);
+
+                itemsContainer.addView(row);
+
+                View div = new View(ctx);
+                div.setLayoutParams(new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 1));
+                div.setBackgroundColor(dividerColor);
+                itemsContainer.addView(div);
+            }
+        };
+
+        Runnable syncAllWidgets = () -> {
+            int dpVal = TaskbarPreferences.getIconSizeDp(ctx);
+            seekIconSize.setProgress(dpVal - TaskbarPreferences.MIN_ICON_SIZE_DP);
+            sizeVal.setText(dpVal + " dp");
+            swDividers.setChecked(TaskbarPreferences.isShowDividers(ctx));
+            swSpread.setChecked(TaskbarPreferences.isSpreadGroups(ctx));
+            refreshGroupsHolder[0].run();
+            refreshItemsHolder[0].run();
+            notifyCardsAndWidgetsChanged(ctx);
+            if (onChanged != null) onChanged.run();
+        };
+
+        addPresetButton(ctx, presetsRow, "Стандарт + ДХО", () -> {
+            TaskbarPreferences.applyPreset(ctx, false);
+            syncAllWidgets.run();
+        });
+        addPresetButton(ctx, presetsRow, "Расширенный авто", () -> {
+            TaskbarPreferences.applyPreset(ctx, true);
+            syncAllWidgets.run();
+        });
+
+        refreshGroupsHolder[0].run();
+        refreshItemsHolder[0].run();
+
+        AlertDialog dialog = new AlertDialog.Builder(ctx)
+                .setTitle("Нижняя панель: кнопки и группы")
+                .setView(scroll)
+                .setNeutralButton("Сбросить", null)
+                .setPositiveButton("Готово", null)
+                .create();
+        dialog.setOnShowListener(d1 -> dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
+            TaskbarPreferences.resetDefaults(ctx);
+            syncAllWidgets.run();
+        }));
+        dialog.show();
+    }
+
+    private static Button createMiniMoveButton(Context ctx, String text, boolean enabled) {
+        float d = ctx.getResources().getDisplayMetrics().density;
+        Button b = new Button(ctx);
+        b.setText(text);
+        b.setTextSize(13f);
+        b.setEnabled(enabled);
+        b.setAlpha(enabled ? 1f : 0.35f);
+        b.setPadding(0, 0, 0, 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                Math.round(34 * d), Math.round(32 * d));
+        lp.setMarginEnd(Math.round(4 * d));
+        b.setLayoutParams(lp);
+        return b;
     }
 }

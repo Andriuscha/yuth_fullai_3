@@ -144,11 +144,11 @@ public final class CardPreferences {
     }
 
     public static int getCardAlphaPct(Context ctx) {
-        return clamp(prefs(ctx).getInt(KEY_CARD_ALPHA, 85), 15, 100);
+        return clamp(prefs(ctx).getInt(KEY_CARD_ALPHA, 85), 0, 100);
     }
 
     public static void setCardAlphaPct(Context ctx, int alphaPct) {
-        prefs(ctx).edit().putInt(KEY_CARD_ALPHA, clamp(alphaPct, 15, 100)).apply();
+        prefs(ctx).edit().putInt(KEY_CARD_ALPHA, clamp(alphaPct, 0, 100)).apply();
     }
 
     public static boolean isCardShadow(Context ctx) {

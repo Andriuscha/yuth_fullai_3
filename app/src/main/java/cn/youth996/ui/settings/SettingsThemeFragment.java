@@ -6,9 +6,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ResolveInfo;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
 import android.view.Gravity;
@@ -22,6 +26,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -47,6 +52,7 @@ public class SettingsThemeFragment extends Fragment {
 
     private ImageView imgCurrentWallpaper;
     private RecyclerView recyclerWallpapers;
+    private RecyclerView recyclerDarkPalettes;
     private RadioGroup radioGroupThemeMode;
     private RadioButton radioLight;
     private RadioButton radioAuto;
@@ -64,6 +70,7 @@ public class SettingsThemeFragment extends Fragment {
 
     private ThemeManager themeManager;
     private WallpaperAdapter adapter;
+    private DarkPaletteAdapter darkPaletteAdapter;
     /** 已添加到壁纸列表的本地壁纸 */
     private List<Uri> customWallpapers = new ArrayList<>();
 
@@ -96,6 +103,7 @@ public class SettingsThemeFragment extends Fragment {
         customWallpapers = getThemeManager().getCustomWallpapers();
         initViews(view);
         setupWallpaperList();
+        setupDarkPaletteList();
         loadSettings();
         updateWallpaperPreview();
         setupListeners();
@@ -111,6 +119,7 @@ public class SettingsThemeFragment extends Fragment {
     private void initViews(View view) {
         imgCurrentWallpaper = view.findViewById(R.id.img_current_wallpaper);
         recyclerWallpapers = view.findViewById(R.id.recycler_wallpapers);
+        recyclerDarkPalettes = view.findViewById(R.id.recycler_dark_palettes);
         radioGroupThemeMode = view.findViewById(R.id.radio_group_theme_mode);
         radioLight = view.findViewById(R.id.radio_light);
         radioAuto = view.findViewById(R.id.radio_auto);
@@ -130,6 +139,16 @@ public class SettingsThemeFragment extends Fragment {
             new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
         adapter = new WallpaperAdapter();
         recyclerWallpapers.setAdapter(adapter);
+    }
+
+    private void setupDarkPaletteList() {
+        if (recyclerDarkPalettes == null) {
+            return;
+        }
+        recyclerDarkPalettes.setLayoutManager(
+                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
+        darkPaletteAdapter = new DarkPaletteAdapter();
+        recyclerDarkPalettes.setAdapter(darkPaletteAdapter);
     }
 
     /**
@@ -655,6 +674,122 @@ public class SettingsThemeFragment extends Fragment {
                 super(container);
                 this.container = container;
                 this.image = image;
+                this.check = check;
+            }
+        }
+    }
+
+    private class DarkPaletteAdapter extends RecyclerView.Adapter<DarkPaletteAdapter.Holder> {
+
+        private final List<ThemeManager.DarkStylePreset> presets = ThemeManager.getDarkStylePresets();
+
+        @NonNull
+        @Override
+        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            Context ctx = parent.getContext();
+
+            FrameLayout card = new FrameLayout(ctx);
+            RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(dp(168), dp(84));
+            lp.setMarginEnd(dp(10));
+            card.setLayoutParams(lp);
+
+            LinearLayout content = new LinearLayout(ctx);
+            content.setOrientation(LinearLayout.VERTICAL);
+            content.setGravity(Gravity.CENTER_VERTICAL);
+            content.setPadding(dp(12), dp(10), dp(12), dp(10));
+            content.setLayoutParams(new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+            View accentBar = new View(ctx);
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(dp(42), dp(4));
+            barLp.bottomMargin = dp(8);
+            accentBar.setLayoutParams(barLp);
+            content.addView(accentBar);
+
+            TextView title = new TextView(ctx);
+            title.setTextColor(Color.WHITE);
+            title.setTextSize(13f);
+            title.setTypeface(Typeface.DEFAULT_BOLD);
+            title.setSingleLine(true);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+            content.addView(title);
+
+            TextView sub = new TextView(ctx);
+            sub.setTextColor(0xB3FFFFFF);
+            sub.setTextSize(11f);
+            sub.setSingleLine(true);
+            sub.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = dp(2);
+            sub.setLayoutParams(subLp);
+            content.addView(sub);
+
+            ImageView check = new ImageView(ctx);
+            FrameLayout.LayoutParams checkLp = new FrameLayout.LayoutParams(
+                    dp(18), dp(18), Gravity.TOP | Gravity.END);
+            checkLp.setMargins(0, dp(8), dp(8), 0);
+            check.setLayoutParams(checkLp);
+            check.setImageResource(R.drawable.ic_check_circle_white);
+
+            card.addView(content);
+            card.addView(check);
+            return new Holder(card, accentBar, title, sub, check);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull Holder holder, int position) {
+            ThemeManager.DarkStylePreset preset = presets.get(position);
+            String activeId = ThemeManager.getDarkStyleId(requireContext());
+            boolean selected = preset.id.equals(activeId);
+
+            GradientDrawable bg = new GradientDrawable(
+                    GradientDrawable.Orientation.TL_BR,
+                    new int[]{preset.surfaceStart, preset.surfaceCenter, preset.surfaceEnd});
+            bg.setCornerRadius(dp(12));
+            bg.setStroke(dp(selected ? 2 : 1), selected ? preset.accentColor : preset.strokeColor);
+            holder.card.setBackground(bg);
+
+            GradientDrawable barBg = new GradientDrawable();
+            barBg.setCornerRadius(dp(2));
+            barBg.setColor(preset.accentColor);
+            holder.accentBar.setBackground(barBg);
+
+            holder.title.setText(preset.name);
+            holder.sub.setText(preset.subtitle);
+            holder.check.setColorFilter(preset.accentColor);
+            holder.check.setVisibility(selected ? View.VISIBLE : View.GONE);
+
+            holder.card.setOnClickListener(v -> {
+                ThemeManager.setDarkStyleId(requireContext(), preset.id);
+                if (getThemeManager().getThemeMode() == ThemeManager.ThemeMode.LIGHT && radioDark != null) {
+                    radioDark.setChecked(true);
+                } else {
+                    cn.youth996.ui.core.CardConfigDialogs.notifyCardsAndWidgetsChanged(requireContext());
+                    notifyDataSetChanged();
+                    Toast.makeText(requireContext(), "Палитра: " + preset.name, Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @Override
+        public int getItemCount() {
+            return presets.size();
+        }
+
+        class Holder extends RecyclerView.ViewHolder {
+            final FrameLayout card;
+            final View accentBar;
+            final TextView title;
+            final TextView sub;
+            final ImageView check;
+
+            Holder(FrameLayout card, View accentBar, TextView title, TextView sub, ImageView check) {
+                super(card);
+                this.card = card;
+                this.accentBar = accentBar;
+                this.title = title;
+                this.sub = sub;
                 this.check = check;
             }
         }

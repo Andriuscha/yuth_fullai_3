@@ -25,13 +25,19 @@ import android.net.wifi.WifiManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.util.Log;
+import android.util.SparseLongArray;
+import android.util.TypedValue;
 import android.view.GestureDetector;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -74,11 +80,11 @@ import cn.youth996.ui.manager.NotificationMonitor;
 import cn.youth996.ui.manager.ThemeManager;
 import cn.youth996.ui.manager.WeatherManager;
 import cn.youth996.ui.service.MediaNotificationListenerService;
+import cn.youth996.ui.service.QuickControlOverlayManager;
 import cn.youth996.ui.settings.SettingsDialogFragment;
 import cn.youth996.ui.telemetry.BydTelemetryManager;
 import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 import cn.youth996.ui.view.BatteryView;
-import cn.youth996.ui.view.WindLevelView;
 
 /**
  * 主桌面Activity - Youth桌面系统的主入口
@@ -97,15 +103,16 @@ public class MainActivity extends AppCompatActivity {
     
     private static final String TAG = "MainActivity";
     private static MainActivity instance;
+    private final Set<Integer> fallbackSteeringDownKeys = new HashSet<>();
+    private final SparseLongArray fallbackSteeringLastExecMs = new SparseLongArray();
 
     // ==================== 视图组件声明 ====================
     private FrameLayout desktopContainer;
     private LinearLayout statusBar;
-    private LinearLayout navButtonGroup;
+    private StatusBarViewController statusBarController;
     private LinearLayout taskbar;
+    private TaskbarController taskbarController;
     private GridLayout iconGrid;
-    private LinearLayout homeButton;
-    private TextView acTempText;
     private LinearLayout cardContainer;
     private HorizontalScrollView cardScrollView;
     private CardManager cardManager;
@@ -123,19 +130,6 @@ public class MainActivity extends AppCompatActivity {
 
     // 三栏投屏模式下，用户通过 taskbar 按钮手动隐藏了投屏卡片
     private boolean castCardHidden = false;
-    
-    // ImageView 组件声明
-    private ImageView imgBack;
-    private ImageView imgHome;
-    private ImageView imgRecent;
-    private ImageView imgAcPower;
-    private ImageView imgAcMinus;
-    private ImageView imgAcPlus;
-    private ImageView imgDefrostFront;
-    private ImageView imgDefrostRear;
-    private ImageView imgAirDirection;
-    private WindLevelView imgWindLevel;
-    private ImageView imgSettings;
     
     // 状态栏组件声明
     private ImageView imgVoiceAssistant;
@@ -167,17 +161,6 @@ public class MainActivity extends AppCompatActivity {
     private boolean isAutoNaviFloating = false;
     private Runnable navMonitorRunnable;
 
-    // ==================== 空调状态 ====================
-    private boolean isAcOn = false;
-    private int currentTemp = 26;
-    private static final int MIN_TEMP = 17;
-    private static final int MAX_TEMP = 33;
-
-    // 除霜和风向状态
-    private boolean isFrontDefrostOn = false;
-    private boolean isRearDefrostOn = false;
-    private int airDirection = 0; // BYD 风向 1-7：1=吹脸 2=脸+脚 3=吹脚 4=脚+玻璃 5=吹玻璃 6=脸+脚+玻璃 7=脸+玻璃
-    private int windLevel = 0; // 风速档位 0-7，0 为关闭
     // 空调命令下发后的短暂冷却：期间丢弃轮询回读，避免旧状态覆盖刚下发的指令
     private long acStateCooldownUntil = 0L;
 
@@ -188,27 +171,40 @@ public class MainActivity extends AppCompatActivity {
     /** 基本设置变更广播：设置页修改组件开关后通知桌面实时应用 */
     public static final String ACTION_DESKTOP_WIDGETS_CHANGED =
             "cn.youth996.ui.action.DESKTOP_WIDGETS_CHANGED";
+    public static final String EXTRA_STEERING_ACTION = "extra_steering_action";
+    public static final String EXTRA_OPEN_TASKBAR_CONFIG = "extra_open_taskbar_config";
     /** 与 SettingsBasicFragment 共用的偏好文件名 */
-    private static final String BASIC_PREFS_NAME = "basic_settings";
-    private static final String KEY_TIME_WIDGET_MODE = "time_widget_mode";
-    private static final String KEY_TIME_WIDGET_RIGHT = "time_widget_right";
-    private static final String KEY_TIRE_CARD_VISIBLE = "tire_card_visible";
-    private static final String KEY_WEATHER_VISIBLE = "weather_visible";
+    private static final String BASIC_PREFS_NAME = DesktopWidgetPreferences.PREFS_NAME;
+    private static final String KEY_TIME_WIDGET_MODE = DesktopWidgetPreferences.KEY_TIME_MODE;
+    private static final String KEY_WEATHER_VISIBLE = DesktopWidgetPreferences.KEY_WEATHER_VISIBLE;
 
     /** 时间组件显示模式：0=一直隐藏 1=动态显示（闲置后淡出） 2=固定显示 */
     private int timeWidgetMode = 2;
+    private boolean weatherWidgetVisible = true;
+    private boolean isDraggingTimeWidget = false;
+    private volatile boolean launcherVisible = false;
     private BroadcastReceiver desktopWidgetsReceiver;
+    private BroadcastReceiver packageChangeReceiver;
     private final Handler widgetHandler = new Handler(Looper.getMainLooper());
-    /** 动态显示模式下，桌面闲置一段时间后自动隐藏时间组件 */
+    /** 动态显示模式下，桌面闲置一段时间后自动隐藏时间组件（若天气开启则保留天气） */
     private final Runnable timeWidgetAutoHideRunnable = new Runnable() {
         @Override
         public void run() {
-            if (timeWidgetMode != 1) {
+            if (timeWidgetMode != 1 || isDraggingTimeWidget) {
                 return;
             }
-            View timeWidget = findViewById(R.id.layout_time_widget);
-            if (timeWidget != null) {
-                timeWidget.setVisibility(View.INVISIBLE);
+            if (weatherWidgetVisible) {
+                if (textWidgetTime != null) {
+                    textWidgetTime.setVisibility(View.INVISIBLE);
+                }
+                if (textWidgetDate != null) {
+                    textWidgetDate.setVisibility(View.INVISIBLE);
+                }
+            } else {
+                View timeWidget = findViewById(R.id.layout_time_widget);
+                if (timeWidget != null) {
+                    timeWidget.setVisibility(View.INVISIBLE);
+                }
             }
         }
     };
@@ -257,7 +253,20 @@ public class MainActivity extends AppCompatActivity {
             cardManager.updateTelemetry(snapshot);
         }
         TechPanelWindowManager.get().updateTelemetry(snapshot);
+        if (statusBarController != null) {
+            statusBarController.updateTelemetry(snapshot);
+        }
+        if (taskbarController != null) {
+            taskbarController.applyTelemetry(snapshot);
+        }
+        cn.youth996.ui.adb.AdbAuthorizationKeeper.onTelemetryUpdate(this, snapshot);
+        if (weatherManager != null) {
+            weatherManager.onTelemetryUpdated(snapshot, this::applyWeatherInfo);
+        }
     };
+
+    private final QuickControlOverlayManager.SeatStateListener seatStateListener =
+            (driverStage, passengerStage) -> refreshSeatHeatingButtonIcon();
 
     // ==================== 应用数据管理 ====================
     private Set<String> pinnedApps = new HashSet<>();
@@ -293,6 +302,14 @@ public class MainActivity extends AppCompatActivity {
         if (pipPackage != null) {
             getWindow().getDecorView().post(() -> openInPip(pipPackage));
         }
+        String steeringAction = getIntent().getStringExtra(EXTRA_STEERING_ACTION);
+        if (steeringAction != null) {
+            getWindow().getDecorView().post(() -> handleSteeringShortcutAction(steeringAction, null));
+        }
+        if (getIntent().getBooleanExtra(EXTRA_OPEN_TASKBAR_CONFIG, false)) {
+            getWindow().getDecorView().post(() ->
+                    CardConfigDialogs.showTaskbarConfigDialog(this, null));
+        }
         initCardManager();
         // 底部音乐小卡片接管真实播放控制（必须在 CardManager 创建后绑定）
         if (cardManager != null && musicPlayerManager != null) {
@@ -305,7 +322,9 @@ public class MainActivity extends AppCompatActivity {
         registerDesktopWidgetsReceiver();
         applyDesktopWidgetSettings();
         setupClickListeners();
-        updateAcTempDisplay();
+        if (taskbarController != null) {
+            taskbarController.applyAcState(null);
+        }
 
         // 空调改为与千古桌面一致：app_process 特权服务内调用 BYD SDK
         AcCoreBridge.get().ensureStarted(this);
@@ -474,24 +493,111 @@ public class MainActivity extends AppCompatActivity {
         // 音乐卡片位置/尺寸自定义（在非音乐画中画模式下生效）
         applyMusicCardCustomize();
 
-        // 天气组件避开音乐卡片，卡片隐藏时贴近右上角
-        updateWeatherWidgetPosition();
+        // Позиционирование единого блока «Часы + Дата + Погода» с учётом границ и музыки
+        updateTimeAndWeatherWidgetPosition();
     }
 
     /**
-     * 天气组件固定在桌面水平居中位置，不再随音乐卡片或时间组件的位置移动。
+     * Вычисляет безопасные границы экрана для блока «Часы + Дата + Погода»:
+     * возвращается массив [minX, minY, maxRight, maxBottom].
      */
-    private void updateWeatherWidgetPosition() {
-        View widget = findViewById(R.id.layout_weather_widget);
-        if (widget == null) {
+    private int[] getTimeWidgetSafeBounds(int preset) {
+        int containerW = desktopContainer != null ? desktopContainer.getWidth() : 0;
+        int containerH = desktopContainer != null ? desktopContainer.getHeight() : 0;
+        float density = getResources().getDisplayMetrics().density;
+
+        int minX = Math.round(16 * density);
+        int maxRight = containerW - Math.round(16 * density);
+        if (preset == DesktopWidgetPreferences.POS_RIGHT) {
+            View musicCard = findViewById(R.id.music_player_card);
+            if (musicCard != null && musicCard.getVisibility() == View.VISIBLE) {
+                int musicLeft = musicCard.getLeft() + Math.round(musicCard.getTranslationX());
+                if (musicLeft <= 0) {
+                    int cardWidth = musicCard.getWidth() > 0
+                            ? musicCard.getWidth()
+                            : getResources().getDimensionPixelSize(R.dimen.music_card_width);
+                    musicLeft = containerW - cardWidth - Math.round(16 * density);
+                }
+                if (musicLeft > containerW / 2) {
+                    maxRight = Math.min(maxRight, musicLeft - Math.round(24 * density));
+                }
+            }
+        }
+
+        int minY = Math.round(16 * density);
+        if (statusBar != null && statusBar.getVisibility() == View.VISIBLE) {
+            int sbBottom = statusBar.getBottom();
+            minY = (sbBottom > 0 ? sbBottom : Math.round(48 * density)) + Math.round(8 * density);
+        }
+
+        int maxBottom = containerH - Math.round(160 * density);
+        if (cardScrollView != null && cardScrollView.getVisibility() == View.VISIBLE
+                && cardScrollView.getTop() > 0) {
+            maxBottom = cardScrollView.getTop() - Math.round(8 * density);
+        } else if (taskbar != null && taskbar.getTop() > 0) {
+            maxBottom = taskbar.getTop() - Math.round(8 * density);
+        }
+        if (maxRight < minX) maxRight = minX;
+        if (maxBottom < minY) maxBottom = minY;
+        return new int[]{minX, minY, maxRight, maxBottom};
+    }
+
+    /**
+     * Обновляет позицию блока «Часы + Дата + Погода» в безопасных пределах экрана
+     * по выбранному пресету или сохранённым процентам (X/Y).
+     */
+    private void updateTimeAndWeatherWidgetPosition() {
+        View timeWidget = findViewById(R.id.layout_time_widget);
+        if (timeWidget == null || timeWidget.getVisibility() == View.GONE || isDraggingTimeWidget) {
             return;
         }
-        FrameLayout.LayoutParams params =
-                (FrameLayout.LayoutParams) widget.getLayoutParams();
-        params.gravity = Gravity.CENTER;
-        params.setMarginStart(0);
-        params.setMarginEnd(0);
-        widget.setLayoutParams(params);
+        if (desktopContainer == null || desktopContainer.getWidth() <= 0 || desktopContainer.getHeight() <= 0) {
+            if (desktopContainer != null) {
+                desktopContainer.post(this::updateTimeAndWeatherWidgetPosition);
+            }
+            return;
+        }
+
+        float density = getResources().getDisplayMetrics().density;
+        int maxAvailW = Math.max(100, desktopContainer.getWidth() - Math.round(32 * density));
+        int maxAvailH = Math.max(100, desktopContainer.getHeight() - Math.round(32 * density));
+        timeWidget.measure(
+                View.MeasureSpec.makeMeasureSpec(maxAvailW, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(maxAvailH, View.MeasureSpec.AT_MOST)
+        );
+        int widgetW = timeWidget.getMeasuredWidth();
+        int widgetH = timeWidget.getMeasuredHeight();
+
+        int preset = DesktopWidgetPreferences.getPositionPreset(this);
+        int[] bounds = getTimeWidgetSafeBounds(preset);
+        int minX = bounds[0];
+        int minY = bounds[1];
+        int maxRight = bounds[2];
+        int maxBottom = bounds[3];
+
+        int spanX = Math.max(0, maxRight - minX - widgetW);
+        int spanY = Math.max(0, maxBottom - minY - widgetH);
+        int xPct = DesktopWidgetPreferences.getPosXPct(this);
+        int yPct = DesktopWidgetPreferences.getPosYPct(this);
+
+        int targetLeft = minX + Math.round(spanX * (xPct / 100f));
+        int targetTop = minY + Math.round(spanY * (yPct / 100f));
+
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) timeWidget.getLayoutParams();
+        if (params.gravity != (Gravity.TOP | Gravity.START)
+                || params.leftMargin != targetLeft
+                || params.topMargin != targetTop
+                || params.rightMargin != 0
+                || params.bottomMargin != 0) {
+            params.gravity = Gravity.TOP | Gravity.START;
+            params.leftMargin = targetLeft;
+            params.topMargin = targetTop;
+            params.rightMargin = 0;
+            params.bottomMargin = 0;
+            params.setMarginStart(targetLeft);
+            params.setMarginEnd(0);
+            timeWidget.setLayoutParams(params);
+        }
     }
 
     /** 注册「基本设置」组件开关的变更广播 */
@@ -508,56 +614,197 @@ public class MainActivity extends AppCompatActivity {
         IntentFilter filter = new IntentFilter(ACTION_DESKTOP_WIDGETS_CHANGED);
         ContextCompat.registerReceiver(this, desktopWidgetsReceiver, filter,
                 ContextCompat.RECEIVER_NOT_EXPORTED);
+
+        if (packageChangeReceiver == null) {
+            packageChangeReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    AppCache.invalidate();
+                    loadInstalledApps();
+                }
+            };
+            IntentFilter pkgFilter = new IntentFilter();
+            pkgFilter.addAction(Intent.ACTION_PACKAGE_ADDED);
+            pkgFilter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+            pkgFilter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+            pkgFilter.addDataScheme("package");
+            ContextCompat.registerReceiver(this, packageChangeReceiver, pkgFilter,
+                    ContextCompat.RECEIVER_EXPORTED);
+        }
     }
 
     /**
-     * 应用「基本设置」中的桌面组件开关：
-     * 时间组件显隐/左右、天气组件显隐、车控卡片与胎压卡片显隐/位置
+     * Применяет настройки блока «Часы + Дата + Погода»:
+     * видимость, размеры (sp/dp), шрифт часов и позицию на экране.
      */
     private void applyDesktopWidgetSettings() {
         SharedPreferences prefs = getSharedPreferences(BASIC_PREFS_NAME, MODE_PRIVATE);
         timeWidgetMode = prefs.getInt(KEY_TIME_WIDGET_MODE, 2);
-        boolean timeRight = prefs.getBoolean(KEY_TIME_WIDGET_RIGHT, false);
-        boolean tireVisible = prefs.getBoolean(KEY_TIRE_CARD_VISIBLE, true);
-        boolean weatherVisible = prefs.getBoolean(KEY_WEATHER_VISIBLE, true);
+        weatherWidgetVisible = prefs.getBoolean(KEY_WEATHER_VISIBLE, true);
+
+        float density = getResources().getDisplayMetrics().density;
+        int clockSp = DesktopWidgetPreferences.getClockSizeSp(this);
+        int dateSp = DesktopWidgetPreferences.getDateSizeSp(this);
+        int forecastSp = DesktopWidgetPreferences.getWeatherForecastSizeSp(this);
+        int locationSp = DesktopWidgetPreferences.getWeatherLocationSizeSp(this);
+        int iconDp = DesktopWidgetPreferences.getWeatherIconSizeDp(this);
+        DesktopWidgetPreferences.FontOption fontOpt = DesktopWidgetPreferences.getFontOption(
+                DesktopWidgetPreferences.getClockFontId(this));
+
+        if (textWidgetTime != null) {
+            textWidgetTime.setTextSize(TypedValue.COMPLEX_UNIT_SP, clockSp);
+            if (fontOpt != null && fontOpt.typeface != null) {
+                textWidgetTime.setTypeface(fontOpt.typeface);
+            }
+            textWidgetTime.setVisibility(timeWidgetMode == 0 ? View.GONE : View.VISIBLE);
+        }
+        if (textWidgetDate != null) {
+            textWidgetDate.setTextSize(TypedValue.COMPLEX_UNIT_SP, dateSp);
+            textWidgetDate.setVisibility(timeWidgetMode == 0 ? View.GONE : View.VISIBLE);
+        }
+        if (textWeatherCity != null) {
+            textWeatherCity.setTextSize(TypedValue.COMPLEX_UNIT_SP, locationSp);
+        }
+        if (textWeatherDesc != null) {
+            textWeatherDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, forecastSp);
+        }
+        if (textWeatherTemp != null) {
+            textWeatherTemp.setTextSize(TypedValue.COMPLEX_UNIT_SP, forecastSp);
+        }
+        if (imgWeatherIcon != null) {
+            int iconPx = Math.round(iconDp * density);
+            ViewGroup.LayoutParams iconLp = imgWeatherIcon.getLayoutParams();
+            if (iconLp != null && (iconLp.width != iconPx || iconLp.height != iconPx)) {
+                iconLp.width = iconPx;
+                iconLp.height = iconPx;
+                imgWeatherIcon.setLayoutParams(iconLp);
+            }
+        }
+
+        View weatherWidget = findViewById(R.id.layout_weather_widget);
+        if (weatherWidget != null) {
+            weatherWidget.setVisibility(weatherWidgetVisible ? View.VISIBLE : View.GONE);
+        }
 
         View timeWidget = findViewById(R.id.layout_time_widget);
         if (timeWidget != null) {
-            timeWidget.setVisibility(timeWidgetMode == 0 ? View.GONE : View.VISIBLE);
-            FrameLayout.LayoutParams params =
-                    (FrameLayout.LayoutParams) timeWidget.getLayoutParams();
-            float density = getResources().getDisplayMetrics().density;
-            int margin = Math.round(96 * density);
-            int marginEnd = margin;
-            // 放在右侧时避开右侧音乐卡片，卡片隐藏/画中画时直接贴右
-            View musicCard = findViewById(R.id.music_player_card);
-            if (timeRight && musicCard != null && musicCard.getVisibility() == View.VISIBLE) {
-                int cardWidth = musicCard.getWidth();
-                if (cardWidth <= 0) {
-                    cardWidth = getResources().getDimensionPixelSize(R.dimen.music_card_width);
-                }
-                marginEnd = cardWidth + Math.round(40 * density);
-            }
-            params.gravity = (timeRight ? Gravity.END : Gravity.START) | Gravity.CENTER_VERTICAL;
-            params.setMarginStart(timeRight ? 0 : margin);
-            params.setMarginEnd(timeRight ? marginEnd : 0);
-            timeWidget.setLayoutParams(params);
+            boolean showContainer = timeWidgetMode != 0 || weatherWidgetVisible;
+            timeWidget.setVisibility(showContainer ? View.VISIBLE : View.GONE);
         }
+
         if (timeWidgetMode == 1) {
             scheduleTimeWidgetAutoHide();
         } else {
             widgetHandler.removeCallbacks(timeWidgetAutoHideRunnable);
         }
 
-        View weatherWidget = findViewById(R.id.layout_weather_widget);
-        if (weatherWidget != null) {
-            weatherWidget.setVisibility(weatherVisible ? View.VISIBLE : View.GONE);
-        }
-        updateWeatherWidgetPosition();
+        updateTimeAndWeatherWidgetPosition();
 
         if (cardManager != null) {
             cardManager.applyConfiguration();
         }
+        applyStatusBarConfig();
+    }
+
+    /** Включает перетаскивание блока «Часы + Дата + Погода» долгим нажатием на рабочем столе */
+    private void setupTimeWidgetDrag() {
+        View timeWidget = findViewById(R.id.layout_time_widget);
+        if (timeWidget == null) {
+            return;
+        }
+        final int touchSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+        final long longPressTimeout = ViewConfiguration.getLongPressTimeout();
+
+        final float[] downRaw = new float[2];
+        final int[] startMargins = new int[2];
+        final int[] widgetSize = new int[2];
+
+        final Runnable longPressTrigger = () -> {
+            isDraggingTimeWidget = true;
+            widgetHandler.removeCallbacks(timeWidgetAutoHideRunnable);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) timeWidget.getLayoutParams();
+            startMargins[0] = lp.leftMargin;
+            startMargins[1] = lp.topMargin;
+            widgetSize[0] = timeWidget.getWidth();
+            widgetSize[1] = timeWidget.getHeight();
+            if (timeWidget.getParent() != null) {
+                timeWidget.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+            timeWidget.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+            timeWidget.animate().scaleX(1.03f).scaleY(1.03f).alpha(0.9f).setDuration(120).start();
+        };
+
+        timeWidget.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    isDraggingTimeWidget = false;
+                    downRaw[0] = event.getRawX();
+                    downRaw[1] = event.getRawY();
+                    widgetHandler.removeCallbacks(longPressTrigger);
+                    widgetHandler.postDelayed(longPressTrigger, longPressTimeout);
+                    if (gestureDetector != null) {
+                        gestureDetector.onTouchEvent(event);
+                    }
+                    return true;
+
+                case MotionEvent.ACTION_MOVE:
+                    float dx = event.getRawX() - downRaw[0];
+                    float dy = event.getRawY() - downRaw[1];
+                    if (!isDraggingTimeWidget) {
+                        if (Math.hypot(dx, dy) > touchSlop) {
+                            widgetHandler.removeCallbacks(longPressTrigger);
+                        }
+                        if (gestureDetector != null) {
+                            gestureDetector.onTouchEvent(event);
+                        }
+                        return true;
+                    }
+
+                    int[] bounds = getTimeWidgetSafeBounds(DesktopWidgetPreferences.POS_CUSTOM);
+                    int minX = bounds[0];
+                    int minY = bounds[1];
+                    int maxLeft = Math.max(minX, bounds[2] - widgetSize[0]);
+                    int maxTop = Math.max(minY, bounds[3] - widgetSize[1]);
+
+                    int nextLeft = Math.max(minX, Math.min(maxLeft, startMargins[0] + Math.round(dx)));
+                    int nextTop = Math.max(minY, Math.min(maxTop, startMargins[1] + Math.round(dy)));
+
+                    FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) v.getLayoutParams();
+                    lp.gravity = Gravity.TOP | Gravity.START;
+                    lp.leftMargin = nextLeft;
+                    lp.topMargin = nextTop;
+                    lp.rightMargin = 0;
+                    lp.bottomMargin = 0;
+                    lp.setMarginStart(nextLeft);
+                    lp.setMarginEnd(0);
+                    v.setLayoutParams(lp);
+                    return true;
+
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    widgetHandler.removeCallbacks(longPressTrigger);
+                    if (isDraggingTimeWidget) {
+                        isDraggingTimeWidget = false;
+                        v.animate().scaleX(1f).scaleY(1f).alpha(1f).setDuration(120).start();
+                        int[] endBounds = getTimeWidgetSafeBounds(DesktopWidgetPreferences.POS_CUSTOM);
+                        int spanX = endBounds[2] - endBounds[0] - widgetSize[0];
+                        int spanY = endBounds[3] - endBounds[1] - widgetSize[1];
+                        FrameLayout.LayoutParams endLp = (FrameLayout.LayoutParams) v.getLayoutParams();
+                        int xPct = spanX <= 0 ? 0 : Math.round(((endLp.leftMargin - endBounds[0]) * 100f) / spanX);
+                        int yPct = spanY <= 0 ? 0 : Math.round(((endLp.topMargin - endBounds[1]) * 100f) / spanY);
+                        DesktopWidgetPreferences.setCustomPositionPct(MainActivity.this, xPct, yPct);
+                        if (timeWidgetMode == 1) {
+                            scheduleTimeWidgetAutoHide();
+                        }
+                        Toast.makeText(MainActivity.this, "Позиция часов сохранена", Toast.LENGTH_SHORT).show();
+                    } else if (gestureDetector != null) {
+                        gestureDetector.onTouchEvent(event);
+                    }
+                    return true;
+                default:
+                    return false;
+            }
+        });
     }
 
     /** 动态显示模式：重置计时，闲置 30 秒后隐藏时间组件 */
@@ -573,6 +820,12 @@ public class MainActivity extends AppCompatActivity {
             View timeWidget = findViewById(R.id.layout_time_widget);
             if (timeWidget != null && timeWidget.getVisibility() != View.VISIBLE) {
                 timeWidget.setVisibility(View.VISIBLE);
+            }
+            if (textWidgetTime != null && textWidgetTime.getVisibility() != View.VISIBLE) {
+                textWidgetTime.setVisibility(View.VISIBLE);
+            }
+            if (textWidgetDate != null && textWidgetDate.getVisibility() != View.VISIBLE) {
+                textWidgetDate.setVisibility(View.VISIBLE);
             }
             scheduleTimeWidgetAutoHide();
         }
@@ -639,6 +892,7 @@ public class MainActivity extends AppCompatActivity {
                 musicCard.setTranslationX(0);
                 musicCard.setTranslationY(0);
             }
+            applyMusicCardAppearance(musicCard, CardPreferences.getCardCornerRadiusDp(this));
             return;
         }
 
@@ -658,36 +912,40 @@ public class MainActivity extends AppCompatActivity {
         int widthPx = rect[2];
         int heightPx = rect[3];
 
-        // 方案：FrameLayout 里用 gravity=TOP|START 锁死左上角锚点，
-        // 然后 setMargins(leftPx, topPx, 0, 0) —— 这在 FrameLayout 里能正确工作
-        // （gravity=START 不参与左对齐计算时 marginLeft 就生效）。
-        // 但实测发现：FrameLayout.LayoutParams 的 gravity 会"吃掉"方向对应的 margin，
-        // 导致 setMargins(left, top, ...) 里的 left 被 gravity=START 忽略。
-        //
-        // 解决方案：用 setX()/setY()（translationX/Y）绝对定位，完全绕过 FrameLayout 的 gravity-margin 机制。
-        // 这等价于 CSS position:absolute + top/left，叁迪UI 的实现思路。
         mlp.width = widthPx;
         mlp.height = heightPx;
-        mlp.gravity = Gravity.TOP | Gravity.START;   // 锚点固定在左上角，translation 从这里算起
-        mlp.setMargins(0, 0, 0, 0);                 // 清掉所有 margin，让 translation 绝对控制
+        mlp.gravity = Gravity.TOP | Gravity.START;
+        mlp.setMargins(0, 0, 0, 0);
         musicCard.setLayoutParams(mlp);
-        musicCard.setTranslationX(leftPx);           // 绝对 X 坐标
-        musicCard.setTranslationY(topPx);           // 绝对 Y 坐标
-        musicCard.requestLayout();                   // 强制重新布局
+        musicCard.setTranslationX(leftPx);
+        musicCard.setTranslationY(topPx);
+        musicCard.requestLayout();
 
         Log.i(TAG, "[MusicCustomize] applied: left=" + leftPx + "px(" + c.leftDp + "dp) top=" + topPx
                 + "px width=" + widthPx + "px(" + c.widthDp + "dp) height=" + heightPx + "px("
                 + c.heightDp + "dp) corner=" + c.cornerDp + "dp translationX=" + musicCard.getTranslationX()
                 + " translationY=" + musicCard.getTranslationY());
 
-        // 动态圆角
-        int cornerPx = Math.max(0, Math.round(c.cornerDp * density));
-        GradientDrawable gd = new GradientDrawable();
-        gd.setShape(GradientDrawable.RECTANGLE);
-        gd.setCornerRadius(cornerPx);
-        gd.setColor(Color.TRANSPARENT);
-        musicCard.setBackground(gd);
+        applyMusicCardAppearance(musicCard, c.cornerDp);
+    }
+
+    /** Применяет фон, скругление и 0-100% непрозрачность к центральной карточке музыки. */
+    private void applyMusicCardAppearance(View musicCard, int cornerDp) {
+        if (musicCard == null) return;
+        float density = getResources().getDisplayMetrics().density;
+        int alphaPct = CardPreferences.getCardAlphaPct(this);
+        int cornerPx = Math.max(0, Math.round(cornerDp * density));
+        musicCard.setBackground(CardManager.buildCardBackgroundDrawable(this, cornerPx, alphaPct, density));
         musicCard.setClipToOutline(true);
+
+        float factor = Math.max(0f, Math.min(1f, alphaPct / 100f));
+        if (imgMusicBlurBg != null) {
+            imgMusicBlurBg.setAlpha(0.5f * factor);
+        }
+        View scrim = findViewById(R.id.view_music_blur_scrim);
+        if (scrim != null) {
+            scrim.setAlpha(factor);
+        }
     }
 
     /**
@@ -840,6 +1098,7 @@ public class MainActivity extends AppCompatActivity {
                     " (taskbar=" + taskbarHeight +
                     ", cardScrollMargin=" + cardScrollMarginBottomPx +
                     ", cardScrollHeight=" + cardScrollHeight + ")");
+            updateTimeAndWeatherWidgetPosition();
         } catch (Exception e) {
             android.util.Log.e(TAG, "[Адаптация макета] Ошибка расчёта нижней безопасной зоны: " + e.getMessage());
         }
@@ -942,6 +1201,7 @@ public class MainActivity extends AppCompatActivity {
             if (granted) {
                 Log.i(TAG, "[Геолокация] ✓ Разрешение на доступ к GPS предоставлено");
                 if (weatherManager != null) {
+                    weatherManager.restartPassiveMovementMonitor();
                     weatherManager.forceRefresh(this::applyWeatherInfo);
                 }
             } else {
@@ -1046,32 +1306,11 @@ public class MainActivity extends AppCompatActivity {
         desktopMainLayout = findViewById(R.id.desktop_main_layout);
         centerArea = findViewById(R.id.center_area);
         statusBar = findViewById(R.id.status_bar);
-        navButtonGroup = findViewById(R.id.nav_button_group);
         taskbar = findViewById(R.id.taskbar);
 
-        homeButton = findViewById(R.id.btn_home);
-        acTempText = findViewById(R.id.ac_temp_text);
-
-        // 图标网格已移除
-        // iconGrid.setColumnCount(DESKTOP_COLUMNS);
-        // iconGrid.setRowCount(DESKTOP_ROWS);
-        
         // 初始化中间区域组件
         initCenterArea();
-        
-        // 初始化 ImageView 组件
-        imgBack = findViewById(R.id.img_back);
-        imgHome = findViewById(R.id.img_home);
-        imgRecent = findViewById(R.id.img_recent);
-        imgAcPower = findViewById(R.id.img_ac_power);
-        imgAcMinus = findViewById(R.id.img_ac_minus);
-        imgAcPlus = findViewById(R.id.img_ac_plus);
-        imgDefrostFront = findViewById(R.id.img_defrost_front);
-        imgDefrostRear = findViewById(R.id.img_defrost_rear);
-        imgAirDirection = findViewById(R.id.img_air_direction);
-        imgWindLevel = findViewById(R.id.img_wind_level);
-        imgSettings = findViewById(R.id.img_settings);
-        
+
         // 初始化状态栏组件
         imgVoiceAssistant = findViewById(R.id.img_voice_assistant);
         imgWifi = findViewById(R.id.img_wifi);
@@ -1090,20 +1329,20 @@ public class MainActivity extends AppCompatActivity {
         textWeatherTemp = findViewById(R.id.text_weather_temp);
         textWeatherDesc = findViewById(R.id.text_weather_desc);
         batteryView = findViewById(R.id.battery_view);
-        
-        // 档位 / 续航由车机实时数据刷新（见 refreshVehicleState）
-        
-        // 从 assets 加载图片
-        loadIconsFromAssets();
+
         loadStatusBarIcons();
         updateGearDisplay();
         updateTimeDisplay();
-        
-        // 设置导航栏按钮文字为白色
-        setNavigationBarTextColorWhite();
-        
+        statusBarController = new StatusBarViewController(statusBar, false);
+        statusBarController.setOnMetricsClickListener(v ->
+                CardConfigDialogs.showStatusBarConfigDialog(this, null));
+        initTaskbarController();
+        applyStatusBarConfig();
+
         // 初始化壁纸
         initWallpaper();
+        // Настройка перетаскивания блока «Часы + Дата + Погода» долгим нажатием
+        setupTimeWidgetDrag();
     }
     
     /**
@@ -1142,10 +1381,15 @@ public class MainActivity extends AppCompatActivity {
         musicPlayerManager.bindIslandViews(islandContainer, imgIslandWave, textIslandTitle, textIslandLyric);
         // 封面模糊氛围背景（参考叁迪UI player_blur）
         musicPlayerManager.bindBlurBackground(imgMusicBlurBg);
-        // 圆角裁剪卡片内容（模糊背景不溢出圆角）
-        if (musicPlayerCard != null) {
-            musicPlayerCard.setClipToOutline(true);
-        }
+        musicPlayerManager.setOnIslandVisibilityChangedListener(() -> {
+            if (statusBarController != null) {
+                statusBarController.refreshLeftGroupLayout();
+            }
+        });
+        int initialCornerDp = cn.youth996.ui.core.FloatingWindowManager.isMusicCustomizeEnabled(this)
+                ? cn.youth996.ui.core.FloatingWindowManager.getMusicCustomize(this).cornerDp
+                : CardPreferences.getCardCornerRadiusDp(this);
+        applyMusicCardAppearance(musicPlayerCard, initialCornerDp);
         // 歌名超长时跑马灯滚动
         if (textSongTitle != null) {
             textSongTitle.setSelected(true);
@@ -1302,53 +1546,140 @@ public class MainActivity extends AppCompatActivity {
             imgDiscPointer.animate().rotation(isPlaying ? 0f : -15f).setDuration(300).start();
         }
     }
-    
-    /**
-     * 设置导航栏按钮文字颜色为白色
-     */
-    private void setNavigationBarTextColorWhite() {
-        int whiteColor = Color.WHITE;
-        
-        // 获取导航栏中的所有 TextView 并设置文字颜色
-        findTextViewsInLinearLayout(taskbar, whiteColor);
-        
-        // 获取 btn_home 中的文字
-        View btnHome = findViewById(R.id.btn_home);
-        if (btnHome != null && btnHome instanceof LinearLayout) {
-            LinearLayout btnHomeLayout = (LinearLayout) btnHome;
-            for (int i = 0; i < btnHomeLayout.getChildCount(); i++) {
-                View child = btnHomeLayout.getChildAt(i);
-                if (child instanceof TextView) {
-                    ((TextView) child).setTextColor(whiteColor);
+
+    private void initTaskbarController() {
+        if (taskbar == null) {
+            return;
+        }
+        taskbarController = new TaskbarController(this, taskbar, new TaskbarController.Host() {
+            @Override
+            public boolean isNightMode() {
+                return MainActivity.this.isNightMode();
+            }
+
+            @Override
+            public boolean isNavGroupVisible() {
+                SharedPreferences sysPrefs = getSharedPreferences("system_settings", Context.MODE_PRIVATE);
+                return sysPrefs.getBoolean("show_navbar", true);
+            }
+
+            @Override
+            public void onBack() {
+                finish();
+            }
+
+            @Override
+            public void onHome() {
+                Intent intent = new Intent(Intent.ACTION_MAIN);
+                intent.addCategory(Intent.CATEGORY_HOME);
+                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            }
+
+            @Override
+            public void onRecents() {
+                if (!YouthAccessibilityService.openRecents()) {
+                    Toast.makeText(MainActivity.this, "Сначала включите службу спец. возможностей", Toast.LENGTH_SHORT).show();
                 }
             }
-        }
-        
-        // 获取 btn_settings 中的文字
-        View btnSettings = findViewById(R.id.btn_desktop_settings);
-        if (btnSettings != null && btnSettings instanceof LinearLayout) {
-            LinearLayout btnSettingsLayout = (LinearLayout) btnSettings;
-            for (int i = 0; i < btnSettingsLayout.getChildCount(); i++) {
-                View child = btnSettingsLayout.getChildAt(i);
-                if (child instanceof TextView) {
-                    ((TextView) child).setTextColor(whiteColor);
+
+            @Override
+            public void onToggleFloatingMap() {
+                toggleNavigatorWindow();
+            }
+
+            @Override
+            public boolean isFloatingMapActive() {
+                return FloatingWindowManager.isAmapFloatShowing()
+                        || PipDisplayManager.get().isShowing(getMapPackage());
+            }
+
+            @Override
+            public void onToggleCast() {
+                toggleCastVisibility();
+            }
+
+            @Override
+            public boolean isCastActive() {
+                return CastDisplayManager.get().isShowing();
+            }
+
+            @Override
+            public void onToggleMusic() {
+                toggleMusicVisibility();
+            }
+
+            @Override
+            public boolean isMusicActive() {
+                String musicPackage = DesktopCardSettings.getMusicPackage(MainActivity.this);
+                boolean musicPip = DesktopCardSettings.isMusicPipMode(MainActivity.this)
+                        && !musicPackage.isEmpty()
+                        && !musicPackage.equals(getPackageName());
+                if (musicPip) {
+                    return PipDisplayManager.get().isShowing(musicPackage);
+                }
+                View card = findViewById(R.id.music_player_card);
+                return card != null && card.getVisibility() == View.VISIBLE;
+            }
+
+            @Override
+            public void onToggleTechPanel() {
+                toggleTechPanelVisibility();
+            }
+
+            @Override
+            public boolean isTechPanelActive() {
+                return TechPanelWindowManager.get().isShowing();
+            }
+
+            @Override
+            public void onOpenSettings() {
+                showSettingsDialog();
+            }
+
+            @Override
+            public void onOpenApps() {
+                try {
+                    Log.i(TAG, "[Список приложений] Запуск AppDrawerActivity");
+                    Intent drawerIntent = new Intent(MainActivity.this, cn.youth996.ui.ui.AppDrawerActivity.class);
+                    drawerIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(drawerIntent);
+                } catch (Exception e) {
+                    Log.e(TAG, "Ошибка запуска AppDrawerActivity: " + e.getMessage(), e);
+                    Toast.makeText(MainActivity.this, "Не удалось открыть список приложений", Toast.LENGTH_SHORT).show();
                 }
             }
-        }
-    }
-    
-    /**
-     * 递归查找 LinearLayout 中的所有 TextView
-     */
-    private void findTextViewsInLinearLayout(ViewGroup parent, int color) {
-        for (int i = 0; i < parent.getChildCount(); i++) {
-            View child = parent.getChildAt(i);
-            if (child instanceof TextView) {
-                ((TextView) child).setTextColor(color);
-            } else if (child instanceof ViewGroup) {
-                findTextViewsInLinearLayout((ViewGroup) child, color);
+
+            @Override
+            public void onWakeVoice() {
+                wakeVoiceAssistant();
             }
-        }
+
+            @Override
+            public void onAcCommand(String key, int value) {
+                sendAcCommand(key, value);
+            }
+
+            @Override
+            public void onTrunkStateChanged(boolean open) {
+                if (cardManager != null) {
+                    cardManager.updateTrunkState(open);
+                }
+            }
+
+            @Override
+            public void onDoorLockChanged(boolean locked) {
+                doorLockOverrideUntil = System.currentTimeMillis() + 3000L;
+                if (cardManager != null) {
+                    cardManager.updateDoorLock(locked ? 1 : 0);
+                }
+            }
+
+            @Override
+            public void onOpenTaskbarCustomize() {
+                CardConfigDialogs.showTaskbarConfigDialog(MainActivity.this, null);
+            }
+        }, false);
     }
     
     /**
@@ -1877,60 +2208,6 @@ public class MainActivity extends AppCompatActivity {
     /**
      * 从 assets 目录加载图标图片并设置到对应的 ImageView
      */
-    private void loadIconsFromAssets() {
-        // 导航按钮图标
-        loadUiIcon("webui/img/navbar/sys_nav_bar_back.png", imgBack);
-        loadUiIcon("webui/img/navbar/sys_nav_bar_home.png", imgHome);
-        loadUiIcon("webui/img/navbar/sys_nav_bar_recents.png", imgRecent);
-        
-        // 空调控制图标
-        loadUiIcon("webui/img/navbar/ac_bar_power0.png", imgAcPower);
-        loadUiIcon("webui/img/navbar/air_control_jian.png", imgAcMinus);
-        loadUiIcon("webui/img/navbar/air_control_jia.png", imgAcPlus);
-        loadUiIcon("webui/img/navbar/ac_bar_front_defrost0.png", imgDefrostFront);
-        
-        // 风向图标 - 初始化时设置默认状态
-        updateAirDirectionIcon();
-
-        // 风速图标 - 初始化时设置默认状态
-        updateWindLevelIcon();
-        
-        // 设置图标（使用汽车 logo 图标）
-        loadUiIcon("webui/img/navbar/sys_nav_bar_car.png", imgSettings);
-
-        // 显示应用图标（九宫格）
-        ImageView imgShowApps = findViewById(R.id.img_show_apps);
-        if (imgShowApps != null) {
-            loadUiIcon("webui/img/navbar/sys_nav_bar_apps.png", imgShowApps);
-        }
-
-        // 后除霜图标
-        loadUiIcon("webui/img/navbar/ac_bar_back_defrost0.png", imgDefrostRear);
-
-        // 风速加减按钮图标
-        ImageView imgWindMinus = findViewById(R.id.img_wind_minus);
-        ImageView imgWindPlus = findViewById(R.id.img_wind_plus);
-        loadUiIcon("webui/img/navbar/air_control_jian.png", imgWindMinus);
-        loadUiIcon("webui/img/navbar/air_control_jia.png", imgWindPlus);
-    }
-
-    /**
-     * 更新风量档位显示：虚线中点亮前 windLevel 段
-     */
-    private void updateWindLevelIcon() {
-        imgWindLevel.setLevel(windLevel);
-    }
-    
-    /**
-     * 更新风向图标，根据当前风向状态显示对应的图片
-     * 风向状态: 0-7 对应 ac_bar_wind_mode_0 到 ac_bar_wind_mode_7
-     */
-    private void updateAirDirectionIcon() {
-        // 风向图标用颜色区分出风区域（蓝=出风、灰=不出风），不能再套单色染色
-        String assetPath = String.format("webui/img/navbar/ac_bar_wind_mode_%d.png", airDirection);
-        loadImageFromAssets(assetPath, imgAirDirection);
-    }
-    
     /**
      * 从 assets 目录加载状态栏图标
      */
@@ -2117,33 +2394,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void loadInstalledApps() {
-        Intent intent = new Intent(Intent.ACTION_MAIN, null);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-
-        PackageManager pm = getPackageManager();
-        List<ResolveInfo> resolveInfos = pm.queryIntentActivities(intent, 0);
-
-        for (ResolveInfo resolveInfo : resolveInfos) {
-            AppInfo appInfo = new AppInfo();
-            appInfo.label = resolveInfo.loadLabel(pm).toString();
-            appInfo.packageName = resolveInfo.activityInfo.packageName;
-            appInfo.className = resolveInfo.activityInfo.name;
-            appInfo.icon = resolveInfo.loadIcon(pm);
-            appInfo.intent = pm.getLaunchIntentForPackage(appInfo.packageName);
-
-            installedApps.add(appInfo);
-
-            if (pinnedApps.contains(appInfo.packageName)) {
-                desktopIcons.add(appInfo);
+        AppCache.loadAsync(this, true, apps -> {
+            if (isDestroyed() || isFinishing()) {
+                return;
             }
-        }
-
-        Collections.sort(desktopIcons, (a1, a2) -> a1.label.compareToIgnoreCase(a2.label));
-        // displayDesktopIcons(); // 图标网格已移除
-        
-        if (cardManager != null) {
-            cardManager.setInstalledApps(installedApps);
-        }
+            installedApps.clear();
+            desktopIcons.clear();
+            installedApps.addAll(apps);
+            for (AppInfo appInfo : apps) {
+                if (pinnedApps.contains(appInfo.packageName)) {
+                    desktopIcons.add(appInfo);
+                }
+            }
+            Collections.sort(desktopIcons, (a1, a2) -> a1.label.compareToIgnoreCase(a2.label));
+            if (cardManager != null) {
+                cardManager.setInstalledApps(installedApps);
+            }
+        });
     }
 
     private void displayDesktopIcons() {
@@ -2288,7 +2555,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void addToRecentApps(AppInfo appInfo) {
-        updateTaskbar();
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
+        }
     }
 
     private void setupTimeUpdater() {
@@ -2334,6 +2603,7 @@ public class MainActivity extends AppCompatActivity {
         }
         applyWeatherInfo(weatherManager.loadCached());
         weatherManager.fetchIfStale(WEATHER_REFRESH_INTERVAL_MS, this::applyWeatherInfo);
+        weatherManager.startDrivingWeatherUpdates(this::applyWeatherInfo);
     }
 
     private void applyWeatherInfo(WeatherManager.WeatherInfo info) {
@@ -2356,6 +2626,7 @@ public class MainActivity extends AppCompatActivity {
         if (imgWeatherIcon != null) {
             imgWeatherIcon.setImageResource(info.iconRes);
         }
+        updateTimeAndWeatherWidgetPosition();
     }
 
     /**
@@ -2383,194 +2654,19 @@ public class MainActivity extends AppCompatActivity {
         if (gearDisplay != null) {
             gearDisplay.setOnClickListener(v -> refreshVehicleState());
         }
-        
-        // WiFi / 蓝牙 / 移动数据 / 行车记录仪为真实状态显示，不再通过点击模拟切换
 
-        // 返回按钮
-        View btnBack = findViewById(R.id.btn_back);
-        if (btnBack != null) {
-            btnBack.setOnClickListener(v -> finish());
-        }
-
-        // 首页按钮
-        if (homeButton != null) {
-            homeButton.setOnClickListener(v -> {
-                Intent intent = new Intent(Intent.ACTION_MAIN);
-                intent.addCategory(Intent.CATEGORY_HOME);
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
+        if (statusBar != null) {
+            statusBar.setOnLongClickListener(v -> {
+                CardConfigDialogs.showStatusBarConfigDialog(this, null);
+                return true;
             });
         }
 
-        // 最近任务按钮
-        View btnRecent = findViewById(R.id.btn_recent);
-        if (btnRecent != null) {
-            btnRecent.setOnClickListener(v -> {
-                if (!YouthAccessibilityService.openRecents()) {
-                    Toast.makeText(this, "Сначала включите службу спец. возможностей", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
+        QuickControlOverlayManager.get().addSeatStateListener(seatStateListener);
 
-        // 空调开关
-        View btnAcPower = findViewById(R.id.btn_ac_power);
-        if (btnAcPower != null) {
-            btnAcPower.setOnClickListener(v -> sendAcCommand("power", isAcOn ? 0 : 1));
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
         }
-
-        // 温度减小
-        View btnAcMinus = findViewById(R.id.btn_ac_minus);
-        if (btnAcMinus != null) {
-            btnAcMinus.setOnClickListener(v -> {
-                if (!isAcOn) {
-                    Toast.makeText(this, "Сначала включите климат-контроль", Toast.LENGTH_SHORT).show();
-                } else if (currentTemp <= MIN_TEMP) {
-                    Toast.makeText(this, "Достигнута минимальная температура", Toast.LENGTH_SHORT).show();
-                } else {
-                    sendAcCommand("temp", currentTemp - 1);
-                }
-            });
-        }
-
-        // 温度增大
-        View btnAcPlus = findViewById(R.id.btn_ac_plus);
-        if (btnAcPlus != null) {
-            btnAcPlus.setOnClickListener(v -> {
-                if (!isAcOn) {
-                    Toast.makeText(this, "Сначала включите климат-контроль", Toast.LENGTH_SHORT).show();
-                } else if (currentTemp >= MAX_TEMP) {
-                    Toast.makeText(this, "Достигнута максимальная температура", Toast.LENGTH_SHORT).show();
-                } else {
-                    sendAcCommand("temp", currentTemp + 1);
-                }
-            });
-        }
-
-        // 前挡风除霜
-        View btnDefrostFront = findViewById(R.id.btn_defrost_front);
-        if (btnDefrostFront != null) {
-            btnDefrostFront.setOnClickListener(v ->
-                    sendAcCommand("frontDefrost", isFrontDefrostOn ? 0 : 1));
-        }
-
-        // 后挡风玻璃除霜
-        View btnDefrostRear = findViewById(R.id.btn_defrost_rear);
-        if (btnDefrostRear != null) {
-            btnDefrostRear.setOnClickListener(v ->
-                    sendAcCommand("rearDefrost", isRearDefrostOn ? 0 : 1));
-        }
-
-        // 空调吹风角度调节
-        View btnAirDirection = findViewById(R.id.btn_air_direction);
-        if (btnAirDirection != null) {
-            btnAirDirection.setOnClickListener(v -> {
-                int next = airDirection >= 1 && airDirection < 7 ? airDirection + 1 : 1;
-                sendAcCommand("mode", next);
-            });
-        }
-
-        // 空调风速调节（左减右加）
-        View btnWindMinus = findViewById(R.id.btn_wind_minus);
-        if (btnWindMinus != null) {
-            btnWindMinus.setOnClickListener(v -> {
-                if (windLevel <= 0) {
-                    Toast.makeText(this, "Вентилятор выключен", Toast.LENGTH_SHORT).show();
-                } else {
-                    sendAcCommand("wind", windLevel - 1);
-                }
-            });
-        }
-
-        View btnWindPlus = findViewById(R.id.btn_wind_plus);
-        if (btnWindPlus != null) {
-            btnWindPlus.setOnClickListener(v -> {
-                if (windLevel >= 7) {
-                    Toast.makeText(this, "Достигнута максимальная скорость", Toast.LENGTH_SHORT).show();
-                } else {
-                    sendAcCommand("wind", windLevel + 1);
-                }
-            });
-        }
-
-        applyPressScale(findViewById(R.id.btn_ac_power), 1.2f);
-        applyPressScale(findViewById(R.id.btn_ac_minus), 1.5f);
-        applyPressScale(findViewById(R.id.btn_ac_plus), 1.5f);
-        applyPressScale(findViewById(R.id.btn_wind_minus), 1.5f);
-        applyPressScale(findViewById(R.id.btn_wind_plus), 1.5f);
-        applyPressScale(findViewById(R.id.btn_air_direction), 1.2f);
-        applyPressScale(findViewById(R.id.btn_defrost_front), 1.2f);
-        applyPressScale(findViewById(R.id.btn_defrost_rear), 1.2f);
-
-        // 桌面设置
-        View btnDesktopSettings = findViewById(R.id.btn_desktop_settings);
-        if (btnDesktopSettings != null) {
-            btnDesktopSettings.setOnClickListener(v -> showSettingsDialog());
-        }
-
-        // 显示应用弹窗（点击启动 AppDrawerActivity）
-        View btnShowApps = findViewById(R.id.btn_show_apps);
-        if (btnShowApps != null) {
-            btnShowApps.setOnClickListener(v -> {
-                try {
-                    Log.i(TAG, "[Список приложений] Запуск AppDrawerActivity");
-                    Intent drawerIntent = new Intent(this, cn.youth996.ui.ui.AppDrawerActivity.class);
-                    drawerIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(drawerIntent);
-                } catch (Exception e) {
-                    Log.e(TAG, "Ошибка запуска AppDrawerActivity: " + e.getMessage(), e);
-                    Toast.makeText(this, "Не удалось открыть список приложений", Toast.LENGTH_SHORT).show();
-                }
-            });
-        }
-        
-        View btnFloatingMap = findViewById(R.id.btn_floating_map);
-        if (btnFloatingMap != null) {
-            btnFloatingMap.setOnClickListener(v -> {
-                if (cn.youth996.ui.core.FloatingWindowManager.isMapPipMode(this)) {
-                    toggleEmbeddedPipMap();
-                } else if (cn.youth996.ui.core.FloatingWindowManager.isAmapFloatShowing()) {
-                    Log.i(TAG, "[Плавающая карта] Закрытие");
-                    cn.youth996.ui.core.FloatingWindowManager.hideAmapFloatMap(this);
-                    Toast.makeText(this, "Плавающая карта закрыта", Toast.LENGTH_SHORT).show();
-                } else {
-                    Log.i(TAG, "[Плавающая карта] Открытие");
-                    if (!cn.youth996.ui.core.FloatingWindowManager.isAmapInstalled(this)) {
-                        Log.w(TAG, "[Плавающая карта] Навигатор не установлен");
-                        Toast.makeText(this, "Сначала установите приложение навигации", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    cn.youth996.ui.core.FloatingWindowManager.showAmapFloatMap(this);
-                    Toast.makeText(this, "Плавающая карта открыта", Toast.LENGTH_SHORT).show();
-                }
-                refreshFloatingMapButtonIcon();
-            });
-        }
-
-        // ==================== 音乐显示/隐藏切换按钮 ====================
-        // 音乐卡片模式：切换音乐卡片显隐
-        // 音乐画中画模式：切换音乐画中画窗口显隐
-        View btnMusicToggle = findViewById(R.id.btn_music_toggle);
-        if (btnMusicToggle != null) {
-            btnMusicToggle.setOnClickListener(v -> toggleMusicVisibility());
-        }
-
-        // ==================== 投屏显示/隐藏切换按钮 ====================
-        View btnCastToggle = findViewById(R.id.btn_cast_toggle);
-        if (btnCastToggle != null) {
-            btnCastToggle.setOnClickListener(v -> toggleCastVisibility());
-        }
-
-        // ==================== Кнопка переключения техпанели BYD ====================
-        View btnTechPanelToggle = findViewById(R.id.btn_tech_panel_toggle);
-        if (btnTechPanelToggle != null) {
-            btnTechPanelToggle.setOnClickListener(v -> toggleTechPanelVisibility());
-        }
-
-        // 初始状态刷新按钮图标
-        refreshFloatingMapButtonIcon();
-        refreshCastButtonIcon();
-        refreshMusicButtonIcon();
-        refreshTechPanelButtonIcon();
     }
 
     /**
@@ -2599,7 +2695,7 @@ public class MainActivity extends AppCompatActivity {
             if (card != null) {
                 musicCardHidden = card.getVisibility() == View.VISIBLE;
                 card.setVisibility(musicCardHidden ? View.GONE : View.VISIBLE);
-                updateWeatherWidgetPosition();
+                updateTimeAndWeatherWidgetPosition();
                 if (!musicCardHidden) {
                     applyMusicCardCustomize();
                 }
@@ -2649,43 +2745,15 @@ public class MainActivity extends AppCompatActivity {
      *   - 已隐藏   → 投屏（点击显示）
      */
     private void refreshCastButtonIcon() {
-        ImageView img = findViewById(R.id.img_cast_state_icon);
-        if (img == null) return;
-        img.setImageResource(CastDisplayManager.get().isShowing()
-                ? R.drawable.ic_nav_cast_off
-                : R.drawable.ic_nav_cast);
-        int tint = isNightMode()
-                ? getResources().getColor(R.color.icon_tint_dark, getTheme())
-                : getResources().getColor(R.color.icon_tint_light, getTheme());
-        img.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
+        }
     }
 
-    /**
-     * 刷新音乐显隐按钮图标：
-     *   - 正在显示（卡片/画中画） → 音符+斜杠（点击隐藏）
-     *   - 已隐藏                  → 音符（点击显示）
-     */
     private void refreshMusicButtonIcon() {
-        ImageView img = findViewById(R.id.img_music_state_icon);
-        if (img == null) return;
-        boolean showing;
-        String musicPackage = DesktopCardSettings.getMusicPackage(this);
-        boolean musicPip = DesktopCardSettings.isMusicPipMode(this)
-                && !musicPackage.isEmpty()
-                && !musicPackage.equals(getPackageName());
-        if (musicPip) {
-            showing = PipDisplayManager.get().isShowing(musicPackage);
-        } else {
-            View card = findViewById(R.id.music_player_card);
-            showing = card != null && card.getVisibility() == View.VISIBLE;
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
         }
-        img.setImageResource(showing
-                ? R.drawable.ic_nav_music_off
-                : R.drawable.ic_nav_music);
-        int tint = isNightMode()
-                ? getResources().getColor(R.color.icon_tint_dark, getTheme())
-                : getResources().getColor(R.color.icon_tint_light, getTheme());
-        img.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
     }
 
     // ==================== 窗口自定义实时预览 ====================
@@ -2745,15 +2813,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void refreshTechPanelButtonIcon() {
-        ImageView img = findViewById(R.id.img_tech_panel_state_icon);
-        if (img == null) return;
-        img.setImageResource(TechPanelWindowManager.get().isShowing()
-                ? R.drawable.ic_nav_tech_panel_off
-                : R.drawable.ic_nav_tech_panel);
-        int tint = isNightMode()
-                ? getResources().getColor(R.color.icon_tint_dark, getTheme())
-                : getResources().getColor(R.color.icon_tint_light, getTheme());
-        img.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
+        }
+    }
+
+    private void refreshSeatHeatingButtonIcon() {
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
+        }
     }
 
     /** 结束窗口自定义：恢复桌面卡片/画中画窗口的显隐状态 */
@@ -2763,23 +2831,10 @@ public class MainActivity extends AppCompatActivity {
         refreshTechPanelButtonIcon();
     }
 
-    /**
-     * 根据当前悬浮地图显示状态，刷新 taskbar 中状态按钮的图标。
-     *   - 未显示 → 地图图标（开启悬浮）
-     *   - 已显示 → 关闭图标（关闭悬浮）
-     */
     private void refreshFloatingMapButtonIcon() {
-        ImageView img = findViewById(R.id.img_floating_state_icon);
-        if (img == null) return;
-        boolean showing = cn.youth996.ui.core.FloatingWindowManager.isAmapFloatShowing()
-                || PipDisplayManager.get().isShowing(getMapPackage());
-        img.setImageResource(showing
-                ? R.drawable.ic_nav_floating_map_close
-                : R.drawable.ic_nav_floating_map);
-        int tint = isNightMode()
-                ? getResources().getColor(R.color.icon_tint_dark, getTheme())
-                : getResources().getColor(R.color.icon_tint_light, getTheme());
-        img.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
+        }
     }
 
     /**
@@ -2934,6 +2989,9 @@ public class MainActivity extends AppCompatActivity {
                 cardManager.updateDoorLock(state.lock);
             }
         }
+        if (taskbarController != null) {
+            taskbarController.applyVehicleState(state);
+        }
     }
 
     /**
@@ -2961,49 +3019,9 @@ public class MainActivity extends AppCompatActivity {
      * 把车机返回的空调状态同步到本地字段与界面
      */
     private void applyAcState(AcCoreBridge.AcState state) {
-        // 每秒轮询时只有状态变化才刷新图标，避免反复解码图片
-        boolean displayChanged = false;
-        if (state.power >= 0) {
-            boolean on = state.power != 0;
-            if (on != isAcOn) {
-                isAcOn = on;
-                displayChanged = true;
-            }
-        }
-        if (state.temp >= MIN_TEMP && state.temp <= MAX_TEMP && state.temp != currentTemp) {
-            currentTemp = state.temp;
-            displayChanged = true;
-        }
-        if (state.wind >= 0 && state.wind != windLevel) {
-            windLevel = state.wind;
-            updateWindLevelIcon();
-        }
-        if (state.mode >= 0) {
-            int direction = state.mode % 8;
-            if (direction != airDirection) {
-                airDirection = direction;
-                updateAirDirectionIcon();
-            }
-        }
-        if (state.frontDefrost >= 0) {
-            boolean on = state.frontDefrost != 0;
-            if (on != isFrontDefrostOn) {
-                isFrontDefrostOn = on;
-                loadUiIcon(on
-                        ? "webui/img/navbar/ac_bar_front_defrost1.png"
-                        : "webui/img/navbar/ac_bar_front_defrost0.png", imgDefrostFront);
-                setAcIconActive(imgDefrostFront, on);
-            }
-        }
-        if (state.rearDefrost >= 0) {
-            boolean on = state.rearDefrost != 0;
-            if (on != isRearDefrostOn) {
-                isRearDefrostOn = on;
-                setAcIconActive(imgDefrostRear, on);
-            }
-        }
-        if (displayChanged) {
-            updateAcTempDisplay();
+        QuickControlOverlayManager.get().syncAcStateFromHost(state);
+        if (taskbarController != null) {
+            taskbarController.applyAcState(state);
         }
     }
 
@@ -3014,9 +3032,10 @@ public class MainActivity extends AppCompatActivity {
         // 命令期间暂停轮询回读，避免旧状态把刚切换的界面又刷回去
         acStateCooldownUntil = System.currentTimeMillis() + 2500L;
         // 电源开关先本地反馈，车机回读有延迟时也不会出现"点了没反应"
-        if ("power".equals(key)) {
-            isAcOn = value != 0;
-            updateAcTempDisplay();
+        if ("power".equals(key) && taskbarController != null) {
+            AcCoreBridge.AcState opt = new AcCoreBridge.AcState();
+            opt.power = value != 0 ? 1 : 0;
+            taskbarController.applyAcState(opt);
         }
         AcCoreBridge.get().setValue(this, key, value, (success, message, state) -> {
             if (!success) {
@@ -3032,79 +3051,9 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private void updateAcTempDisplay() {
-        if (acTempText != null) {
-            if (isAcOn) {
-                acTempText.setText(String.valueOf(currentTemp));
-                acTempText.setTextColor(getResources().getColor(R.color.dark_tech_text, getTheme()));
-            } else {
-                acTempText.setText("--");
-                acTempText.setTextColor(getResources().getColor(R.color.text_hint, getTheme()));
-            }
-        }
-        // 空调开关图标：开启时切换高亮图标并叠加青色（参考叁迪UI的滤镜激活态）
-        if (imgAcPower != null) {
-            loadUiIcon(isAcOn
-                    ? "webui/img/navbar/ac_bar_power1.png"
-                    : "webui/img/navbar/ac_bar_power0.png", imgAcPower);
-            setAcIconActive(imgAcPower, isAcOn);
-        }
-    }
-
-    /**
-     * 空调类图标激活态：叠加青色（对应叁迪UI激活时的青色 CSS 滤镜）
-     */
-    private void setAcIconActive(ImageView imageView, boolean active) {
-        if (imageView == null) {
-            return;
-        }
-        if (active) {
-            // 激活态：统一青色高亮，日/夜模式都够醒目
-            imageView.setColorFilter(
-                getResources().getColor(R.color.dark_tech_accent, getTheme()),
-                PorterDuff.Mode.SRC_IN);
-        } else {
-            // 非激活态：恢复日/夜模式下对应的中性图标色，而不是清除 PorterDuff
-            imageView.setColorFilter(
-                isNightMode()
-                    ? getResources().getColor(R.color.icon_tint_dark, getTheme())
-                    : getResources().getColor(R.color.icon_tint_light, getTheme()),
-                PorterDuff.Mode.SRC_IN);
-        }
-    }
-
-    /**
-     * 按下缩放反馈（对应叁迪UI :active 时的 scale 效果）
-     */
-    private void applyPressScale(View view, float scale) {
-        if (view == null) {
-            return;
-        }
-        view.setOnTouchListener((v, event) -> {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    v.animate().scaleX(scale).scaleY(scale).setDuration(120).start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
-                    break;
-                default:
-                    break;
-            }
-            return false;
-        });
-    }
-
     private void showSettingsDialog() {
         SettingsDialogFragment settingsDialog = new SettingsDialogFragment();
         settingsDialog.show(getSupportFragmentManager(), "settings");
-    }
-
-    private void updateTaskbar() {
-        if (homeButton != null) {
-            homeButton.setSelected(true);
-        }
     }
 
     private int dpToPx(int dp) {
@@ -3168,21 +3117,42 @@ public class MainActivity extends AppCompatActivity {
         android.content.SharedPreferences prefs =
                 getSharedPreferences("system_settings", Context.MODE_PRIVATE);
         boolean showStatus = prefs.getBoolean("show_statusbar", true);
-        boolean showNav = prefs.getBoolean("show_navbar", true);
         if (statusBar != null) {
             statusBar.setVisibility(showStatus ? View.VISIBLE : View.GONE);
         }
-        if (navButtonGroup != null) {
-            // 用 INVISIBLE 保持 taskbar 左右区域布局平衡
-            navButtonGroup.setVisibility(showNav ? View.VISIBLE : View.INVISIBLE);
+        if (taskbarController != null) {
+            taskbarController.rebuild();
         }
+    }
+
+    /** Применяет видимость элементов, прозрачность панелей и телеметрию BYD. */
+    private void applyStatusBarConfig() {
+        if (statusBarController != null) {
+            statusBarController.applyConfig();
+        }
+        if (taskbarController != null) {
+            taskbarController.rebuild();
+        } else {
+            StatusBarViewController.applyTaskbarBackground(taskbar);
+        }
+        View musicCard = findViewById(R.id.music_player_card);
+        int cornerDp = cn.youth996.ui.core.FloatingWindowManager.isMusicCustomizeEnabled(this)
+                ? cn.youth996.ui.core.FloatingWindowManager.getMusicCustomize(this).cornerDp
+                : CardPreferences.getCardCornerRadiusDp(this);
+        applyMusicCardAppearance(musicCard, cornerDp);
+        if (musicPlayerManager != null) {
+            musicPlayerManager.refreshIslandVisibility();
+        }
+        TechPanelWindowManager.get().refreshAppearance();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        launcherVisible = true;
         // 显示设置里的「状态栏 / 导航栏」同时控制桌面内与全局悬浮栏
         applyBarVisibilitySettings();
+        applyStatusBarConfig();
         // 回到桌面时同步基本设置里的组件显隐/位置
         applyDesktopWidgetSettings();
         // 桌面前台时隐藏全局栏；同时确保开关已开启时服务在运行
@@ -3197,15 +3167,21 @@ public class MainActivity extends AppCompatActivity {
         startVehicleStatePolling();
         startNavMonitor();
         scheduleWallpaperRotation();
+        BydTelemetryManager.get().refreshSeatHeating(this);
+        refreshSeatHeatingButtonIcon();
         if (weatherManager != null) {
-            weatherManager.fetchIfStale(WEATHER_REFRESH_INTERVAL_MS, this::applyWeatherInfo);
+            long refreshInterval = weatherManager.isVehicleMoving()
+                    ? WeatherManager.DRIVING_REFRESH_INTERVAL_MS
+                    : WEATHER_REFRESH_INTERVAL_MS;
+            weatherManager.fetchIfStale(refreshInterval, this::applyWeatherInfo);
         }
         
         // 回到桌面时，如果用户开启了悬浮地图，自动恢复显示
         cn.youth996.ui.core.FloatingWindowManager.resumeAmapFloatMap(this);
         // 画中画地图/音乐：重新绑定画面，并把被系统挪回主屏的应用任务拉回虚拟屏
         PipDisplayManager.get().resumeAll(this);
-        
+        cn.youth996.ui.adb.AdbAuthorizationKeeper.ensureAccessibilityOnResume(this);
+
         handler.postDelayed(() -> {
             checkNotificationPermissionOnResume();
         }, 1000);
@@ -3213,6 +3189,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onPause() {
+        launcherVisible = false;
         super.onPause();
         // 离开桌面（切到其它应用）时显示全局状态栏/导航栏
         cn.youth996.ui.service.GlobalBarService.setDesktopForeground(false);
@@ -3295,18 +3272,26 @@ public class MainActivity extends AppCompatActivity {
             unregisterReceiver(desktopWidgetsReceiver);
             desktopWidgetsReceiver = null;
         }
+        if (packageChangeReceiver != null) {
+            unregisterReceiver(packageChangeReceiver);
+            packageChangeReceiver = null;
+        }
         widgetHandler.removeCallbacks(timeWidgetAutoHideRunnable);
         // 只有仍是当前宿主时才释放，避免旧实例销毁误杀新实例重建的画中画
         PipDisplayManager.get().detach(this);
         TechPanelWindowManager.get().detach(this);
         CastDisplayManager.get().hide();
         stopVehicleStatePolling();
+        QuickControlOverlayManager.get().removeSeatStateListener(seatStateListener);
         BydTelemetryManager.get().removeListener(telemetryListener);
-        if (instance == this) {
+        if (instance == this && !BydTelemetryManager.get().hasListeners()) {
             BydTelemetryManager.get().stop();
         }
         if (handler != null && timeUpdateRunnable != null) {
             handler.removeCallbacks(timeUpdateRunnable);
+        }
+        if (weatherManager != null) {
+            weatherManager.stopDrivingWeatherUpdates();
         }
         stopNavMonitor();
         instance = null;
@@ -3323,6 +3308,102 @@ public class MainActivity extends AppCompatActivity {
         if (packageName != null) {
             getWindow().getDecorView().post(() -> openInPip(packageName));
         }
+        String steeringAction = intent.getStringExtra(EXTRA_STEERING_ACTION);
+        if (steeringAction != null) {
+            getWindow().getDecorView().post(() -> handleSteeringShortcutAction(steeringAction, null));
+        }
+        if (intent.getBooleanExtra(EXTRA_OPEN_TASKBAR_CONFIG, false)) {
+            getWindow().getDecorView().post(() ->
+                    CardConfigDialogs.showTaskbarConfigDialog(this, null));
+        }
+    }
+
+    public boolean isLauncherVisible() {
+        return launcherVisible && !isFinishing() && !isDestroyed();
+    }
+
+    public void handleSteeringShortcutAction(String action, String packageName) {
+        if (action == null) {
+            return;
+        }
+        switch (action) {
+            case SteeringWheelKeyPreferences.ACTION_OPEN_PIP:
+                if (packageName != null && !packageName.isEmpty()) {
+                    openInPip(packageName);
+                }
+                break;
+            case SteeringWheelKeyPreferences.ACTION_TOGGLE_NAVI:
+                toggleNavigatorWindow();
+                break;
+            case SteeringWheelKeyPreferences.ACTION_TOGGLE_TECH:
+                toggleTechPanelVisibility();
+                break;
+            case SteeringWheelKeyPreferences.ACTION_TOGGLE_MUSIC_CARD:
+                toggleMusicVisibility();
+                break;
+            case SteeringWheelKeyPreferences.ACTION_TOGGLE_CLIMATE_POPUP:
+                QuickControlOverlayManager.get().toggleClimate(this);
+                break;
+            case SteeringWheelKeyPreferences.ACTION_TOGGLE_SEAT_HEATING_POPUP:
+                QuickControlOverlayManager.get().toggleSeatHeating(this);
+                break;
+            default:
+                break;
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (QuickControlOverlayManager.get().handleFallbackKeyEvent(this, event)) {
+            return true;
+        }
+        if (event != null) {
+            int keyCode = event.getKeyCode();
+            int action = event.getAction();
+            SteeringWheelKeyPreferences.Binding binding =
+                    SteeringWheelKeyPreferences.getBinding(this, keyCode);
+            if (action == KeyEvent.ACTION_DOWN) {
+                if (binding != null && !YouthAccessibilityService.wasKeyRecentlyConsumed(keyCode)) {
+                    if (event.getRepeatCount() == 0) {
+                        fallbackSteeringDownKeys.add(keyCode);
+                        long now = SystemClock.uptimeMillis();
+                        long prev = fallbackSteeringLastExecMs.get(keyCode, 0L);
+                        if (now - prev >= 350L) {
+                            fallbackSteeringLastExecMs.put(keyCode, now);
+                            SteeringWheelActionExecutor.executeForFallback(this, binding);
+                        }
+                    }
+                    return true;
+                }
+            } else if (action == KeyEvent.ACTION_UP) {
+                if (fallbackSteeringDownKeys.remove(keyCode)) {
+                    return true;
+                }
+            } else if (fallbackSteeringDownKeys.contains(keyCode)) {
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void toggleNavigatorWindow() {
+        if (cn.youth996.ui.core.FloatingWindowManager.isMapPipMode(this)) {
+            toggleEmbeddedPipMap();
+        } else if (cn.youth996.ui.core.FloatingWindowManager.isAmapFloatShowing()) {
+            Log.i(TAG, "[Плавающая карта] Закрытие");
+            cn.youth996.ui.core.FloatingWindowManager.hideAmapFloatMap(this);
+            Toast.makeText(this, "Плавающая карта закрыта", Toast.LENGTH_SHORT).show();
+        } else {
+            Log.i(TAG, "[Плавающая карта] Открытие");
+            if (!cn.youth996.ui.core.FloatingWindowManager.isAmapInstalled(this)) {
+                Log.w(TAG, "[Плавающая карта] Навигатор не установлен");
+                Toast.makeText(this, "Сначала установите приложение навигации", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            cn.youth996.ui.core.FloatingWindowManager.showAmapFloatMap(this);
+            Toast.makeText(this, "Плавающая карта открыта", Toast.LENGTH_SHORT).show();
+        }
+        refreshFloatingMapButtonIcon();
     }
 
     @Override

@@ -141,6 +141,37 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
+            <!-- Цветовые решения (тёмные тона) -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Цветовые решения (тёмные тона)"
+                android:textSize="16sp"
+                android:textColor="@color/dark_tech_text"
+                android:textStyle="bold"
+                android:paddingBottom="4dp" />
+
+            <TextView
+                android:id="@+id/text_dark_style_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Оттенки карточек, панелей, техпанели и акцентов в тёмной теме"
+                android:textSize="13sp"
+                android:textColor="@color/dark_tech_text_secondary"
+                android:paddingBottom="12dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recycler_dark_palettes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/settings_divider"
+                android:layout_marginVertical="16dp" />
+
             <!-- 壁纸来源 -->
             <TextView
                 android:layout_width="match_parent"

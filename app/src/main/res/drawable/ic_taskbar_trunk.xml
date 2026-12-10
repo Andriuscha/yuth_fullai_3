@@ -1,0 +1,27 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Авто с поднятой крышкой багажника -->
+    <path
+        android:pathData="M3.5,16.5 H5.5 M9.5,16.5 H16.0 M19.5,16.5 H20.8 V12.5 C20.8,11.5 20.1,10.7 19.0,10.5 L15.5,7.2 H8.8 L6.2,10.8"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <!-- Поднятая пятая дверь -->
+    <path
+        android:pathData="M6.2,10.8 L3.2,6.4"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round" />
+    <!-- Колёса -->
+    <path
+        android:pathData="M7.5,15.0 A1.5,1.5 0 1 1 7.5,18.0 A1.5,1.5 0 1 1 7.5,15.0 Z M17.7,15.0 A1.5,1.5 0 1 1 17.7,18.0 A1.5,1.5 0 1 1 17.7,15.0 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.6" />
+</vector>

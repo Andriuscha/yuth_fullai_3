@@ -107,6 +107,7 @@
         <service
             android:name="cn.youth996.ui.core.YouthAccessibilityService"
             android:exported="false"
+            android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
                 <action android:name="android.accessibilityservice.AccessibilityService" />
@@ -131,6 +132,7 @@
         <service
             android:name="cn.youth996.ui.service.FloatingMapService"
             android:exported="false"
+            android:label="@string/floating_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
             android:foregroundServiceType="mediaPlayback">
             <intent-filter>
@@ -170,7 +172,9 @@
             android:directBootAware="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
                 <action android:name="android.intent.action.SCREEN_ON" />
+                <action android:name="android.intent.action.USER_PRESENT" />
             </intent-filter>
         </receiver>
 

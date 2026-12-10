@@ -15,8 +15,10 @@ import android.view.accessibility.AccessibilityManager;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import cn.youth996.ui.adb.AdbAuthorizationKeeper;
 import cn.youth996.ui.core.MainActivity;
 import cn.youth996.ui.core.YouthAccessibilityService;
+import cn.youth996.ui.service.FloatingMapService;
 
 public class PermissionManager {
     private static final String TAG = "PermissionManager";
@@ -38,6 +40,12 @@ public class PermissionManager {
 
     public static class AccessibilityHelper {
         public static boolean isServiceRunning(Context context, Class<?> serviceClass) {
+            if (YouthAccessibilityService.class.equals(serviceClass)) {
+                return YouthAccessibilityService.getInstance() != null;
+            }
+            if (FloatingMapService.class.equals(serviceClass)) {
+                return FloatingMapService.getInstance() != null;
+            }
             AccessibilityManager am = (AccessibilityManager) context.getSystemService(Context.ACCESSIBILITY_SERVICE);
             if (am == null) return false;
 
@@ -79,18 +87,33 @@ public class PermissionManager {
         public static void enableAccessibilityService(Context context, Class<?> serviceClass, String packageName) {
             try {
                 String serviceId = packageName + "/" + serviceClass.getName();
+                if (YouthAccessibilityService.class.equals(serviceClass)) {
+                    AdbAuthorizationKeeper.ensureAccessibility(context);
+                    Log.d(TAG, "Служба спецвозможностей включена: " + serviceId);
+                    return;
+                }
+
+                String current = Settings.Secure.getString(
+                    context.getContentResolver(),
+                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+                );
+                String updated = (current == null || current.trim().isEmpty() || "null".equalsIgnoreCase(current.trim()))
+                    ? serviceId
+                    : (current.contains(serviceId) ? current : current + ":" + serviceId);
 
                 Settings.Secure.putString(
                     context.getContentResolver(),
                     Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                    serviceId
+                    updated
                 );
 
-                Settings.Secure.putInt(
-                    context.getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED,
-                    1
-                );
+                if (Settings.Secure.getInt(context.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0) != 1) {
+                    Settings.Secure.putInt(
+                        context.getContentResolver(),
+                        Settings.Secure.ACCESSIBILITY_ENABLED,
+                        1
+                    );
+                }
 
                 Log.d(TAG, "Служба спецвозможностей включена: " + serviceId);
             } catch (Exception e) {
@@ -324,18 +347,7 @@ public class PermissionManager {
             try {
                 Log.d(TAG, "Попытка включения спецвозможностей (" + (retryCount + 1) + ")...");
 
-                Settings.Secure.putString(
-                    context.getContentResolver(),
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                    serviceId
-                );
-
-                Settings.Secure.putInt(
-                    context.getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED,
-                    1
-                );
-
+                AdbAuthorizationKeeper.ensureAccessibility(context);
                 Thread.sleep(500);
 
                 if (AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
@@ -356,26 +368,19 @@ public class PermissionManager {
             }
         }
 
-        Log.w(TAG, "Не удалось включить спецвозможности, выполняется сброс...");
+        Log.w(TAG, "Служба не привязана, выполняется безопасная перепривязка компонента...");
 
         try {
-            Settings.Secure.putInt(context.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0);
-            Thread.sleep(300);
-            Settings.Secure.putString(context.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, serviceId);
-            Thread.sleep(300);
-            Settings.Secure.putInt(context.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-
-            Thread.sleep(500);
-
-            if (AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-                Log.d(TAG, "Служба спецвозможностей включена после сброса");
+            boolean ok = AdbAuthorizationKeeper.forceRebindAccessibilityComponent(context, true);
+            if (ok || AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
+                Log.d(TAG, "Служба спецвозможностей включена после перепривязки");
                 handler.post(() -> {
                     if (callback != null) {
                         callback.onAccessibilityServiceReady(true);
                     }
                 });
             } else {
-                Log.e(TAG, "Служба спецвозможностей не запущена после сброса");
+                Log.e(TAG, "Служба спецвозможностей не запущена после перепривязки");
                 handler.post(() -> {
                     if (callback != null) {
                         callback.onAccessibilityServiceReady(false);
@@ -384,7 +389,7 @@ public class PermissionManager {
             }
 
         } catch (Exception e) {
-            Log.e(TAG, "Ошибка сброса спецвозможностей: " + e.getMessage());
+            Log.e(TAG, "Ошибка перепривязки спецвозможностей: " + e.getMessage());
             handler.post(() -> {
                 if (callback != null) {
                     callback.onAccessibilityServiceReady(false);
@@ -412,39 +417,25 @@ public class PermissionManager {
     public void forceRestartAccessibilityService() {
         new Thread(() -> {
             try {
-                Log.d(TAG, "Принудительный перезапуск спецвозможностей...");
-
-                String packageName = context.getPackageName();
-                String serviceClassName = YouthAccessibilityService.class.getName();
-                String serviceId = packageName + "/" + serviceClassName;
+                Log.d(TAG, "Безопасная перепривязка спецвозможностей...");
 
                 for (int round = 0; round < 3; round++) {
-                    Log.d(TAG, "Попытка перезапуска спецвозможностей (раунд " + (round + 1) + ")...");
+                    Log.d(TAG, "Попытка перепривязки спецвозможностей (раунд " + (round + 1) + ")...");
 
-                    Settings.Secure.putInt(context.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 0);
-                    Thread.sleep(500);
-
-                    Settings.Secure.putString(context.getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, serviceId);
-                    Thread.sleep(300);
-
-                    Settings.Secure.putInt(context.getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-
-                    for (int i = 0; i < 8; i++) {
-                        if (AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-                            Log.d(TAG, "Служба спецвозможностей перезапущена");
-                            return;
-                        }
-                        Thread.sleep(500);
+                    if (AdbAuthorizationKeeper.forceRebindAccessibilityComponent(context, true)
+                            || AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
+                        Log.d(TAG, "Служба спецвозможностей перезапущена");
+                        return;
                     }
 
-                    Log.w(TAG, "Раунд перезапуска " + (round + 1) + " не удался, следующая попытка...");
+                    Log.w(TAG, "Раунд перепривязки " + (round + 1) + " не удался, следующая попытка...");
+                    Thread.sleep(1000);
                 }
 
-                Log.e(TAG, "Превышено число попыток перезапуска спецвозможностей");
+                Log.e(TAG, "Превышено число попыток перепривязки спецвозможностей");
 
             } catch (Exception e) {
-                Log.e(TAG, "Ошибка принудительного перезапуска спецвозможностей: " + e.getMessage());
-                e.printStackTrace();
+                Log.e(TAG, "Ошибка перепривязки спецвозможностей: " + e.getMessage());
             }
         }, "AccessibilityRestart").start();
     }

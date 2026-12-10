@@ -3,6 +3,7 @@ package cn.youth996.ui.telemetry;
 import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.BufferedReader;
@@ -38,7 +39,8 @@ public final class BydTelemetryManager {
     private static final String TAG = "BydTelemetryManager";
 
     private static final long SLOW_POLL_INTERVAL_MS = 10_000L;
-    private static final long FALLBACK_POLL_INTERVAL_MS = 3_000L;
+    private static final long FALLBACK_POLL_INTERVAL_MS = 2_400L;
+    private static final long PUSH_STALE_MS = 6_000L;
     private static final long PUSH_RECONNECT_INITIAL_MS = 2_000L;
     private static final long PUSH_RECONNECT_MAX_MS = 15_000L;
 
@@ -59,9 +61,12 @@ public final class BydTelemetryManager {
         return sInstance;
     }
 
+    private static final long UI_NOTIFY_THROTTLE_MS = 300L;
+
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final CopyOnWriteArrayList<TelemetryListener> listeners = new CopyOnWriteArrayList<>();
     private final Object snapshotLock = new Object();
+    private final Object uiNotifyLock = new Object();
     private final BydVehicleSnapshot snapshot = new BydVehicleSnapshot();
 
     private volatile Context appContext;
@@ -77,6 +82,13 @@ public final class BydTelemetryManager {
     private volatile Socket activePushSocket;
     private ScheduledExecutorService pollExecutor;
     private volatile long lastPollMs;
+    private volatile long lastSlowPollMs;
+
+    private BydVehicleSnapshot pendingUiSnapshot;
+    private String pendingUiChangedField;
+    private boolean uiNotifyScheduled;
+    private long lastUiDispatchMs;
+    private final Runnable uiDispatchRunnable = this::flushUiNotification;
 
     private BydTelemetryManager() {
     }
@@ -117,6 +129,12 @@ public final class BydTelemetryManager {
             pollExecutor.shutdownNow();
             pollExecutor = null;
         }
+        synchronized (uiNotifyLock) {
+            pendingUiSnapshot = null;
+            pendingUiChangedField = null;
+            uiNotifyScheduled = false;
+        }
+        mainHandler.removeCallbacks(uiDispatchRunnable);
         Log.i(TAG, "BydTelemetryManager остановлен");
     }
 
@@ -130,6 +148,10 @@ public final class BydTelemetryManager {
         if (listener != null) {
             listeners.remove(listener);
         }
+    }
+
+    public boolean hasListeners() {
+        return !listeners.isEmpty();
     }
 
     public BydVehicleSnapshot getSnapshot() {
@@ -156,6 +178,34 @@ public final class BydTelemetryManager {
                     executeBatchPoll(ctx, resolvedTable.initialPollList, "MANUAL_BATCH");
                 }
             });
+        }
+    }
+
+    /** Быстрый опрос состояния обогрева сидений (водитель + пассажир, в т.ч. без push). */
+    public void refreshSeatHeating(Context context) {
+        if (context == null) {
+            return;
+        }
+        final Context ctx = context.getApplicationContext();
+        final ScheduledExecutorService exec = pollExecutor;
+        Runnable task = () -> {
+            ensureCatalogLoaded(ctx);
+            List<BydFidSpec.Resolved> list = new ArrayList<>(4);
+            String[] fields = {"seatDriverState", "seatPassengerState", "seatHeatDriver", "seatHeatPassenger"};
+            for (String f : fields) {
+                BydFidSpec.Resolved r = resolvedTable.byField.get(f);
+                if (r != null) {
+                    list.add(r);
+                }
+            }
+            if (!list.isEmpty()) {
+                executeBatchPoll(ctx, list, "SEAT_POLL");
+            }
+        };
+        if (running && exec != null && !exec.isShutdown()) {
+            exec.execute(task);
+        } else {
+            new Thread(task, "byd-seat-poll").start();
         }
     }
 
@@ -271,13 +321,18 @@ public final class BydTelemetryManager {
                 backoffMs = PUSH_RECONNECT_INITIAL_MS;
 
                 int okCount = 0;
-                for (String o : outcomes.values()) {
-                    if ("OK".equals(o) || "SENT".equals(o)) {
+                List<String> failedSamples = new ArrayList<>();
+                for (Map.Entry<Integer, String> entry : outcomes.entrySet()) {
+                    String o = entry.getValue();
+                    if (isOutcomeSuccess(o)) {
                         okCount++;
+                    } else if (failedSamples.size() < 8) {
+                        failedSamples.add(entry.getKey() + "=" + o);
                     }
                 }
                 Log.i(TAG, "Push-подписка активна: ok=" + okCount + "/" + outcomes.size()
-                        + " (catalogMoved=" + resolvedTable.catalogMovedCount + ")");
+                        + " (catalogMoved=" + resolvedTable.catalogMovedCount + ")"
+                        + (failedSamples.isEmpty() ? "" : " failed=" + failedSamples));
 
                 String line;
                 while (running && (line = reader.readLine()) != null) {
@@ -395,6 +450,14 @@ public final class BydTelemetryManager {
 
     // ==================== Поток пакетного опроса (Batch Poll) ====================
 
+    private static boolean isOutcomeSuccess(String outcome) {
+        if (outcome == null) {
+            return false;
+        }
+        return "OK".equals(outcome) || "SENT".equals(outcome)
+                || outcome.endsWith(":OK") || outcome.endsWith(":SENT");
+    }
+
     private void pollTick() {
         if (!running) {
             return;
@@ -404,8 +467,7 @@ public final class BydTelemetryManager {
             return;
         }
         long now = System.currentTimeMillis();
-        long interval = pushStreamAlive ? SLOW_POLL_INTERVAL_MS : FALLBACK_POLL_INTERVAL_MS;
-        if (now - lastPollMs < interval) {
+        if (now - lastPollMs < FALLBACK_POLL_INTERVAL_MS) {
             return;
         }
         lastPollMs = now;
@@ -415,25 +477,60 @@ public final class BydTelemetryManager {
         }
         ensureCatalogLoaded(ctx);
 
-        List<BydFidSpec.Resolved> list = pushStreamAlive
-                ? resolvedTable.slowPollList
-                : resolvedTable.initialPollList;
-
         if (!hybridChecked) {
             hybridChecked = true;
             detectHybridIfPresent(ctx);
         }
-        if (hybridDetected) {
-            List<BydFidSpec.Resolved> withHybrid = new ArrayList<>(list);
-            for (BydFidSpec.Resolved r : resolvedTable.byField.values()) {
-                if (r.spec.hybridOnly) {
-                    withHybrid.add(r);
+
+        List<BydFidSpec.Resolved> list;
+        String reason;
+        if (!pushStreamAlive) {
+            list = new ArrayList<>(resolvedTable.initialPollList);
+            reason = "FALLBACK_POLL";
+        } else {
+            boolean doSlow = (now - lastSlowPollMs >= SLOW_POLL_INTERVAL_MS);
+            if (doSlow) {
+                lastSlowPollMs = now;
+            }
+            LinkedHashMap<String, BydFidSpec.Resolved> due = new LinkedHashMap<>();
+            if (doSlow) {
+                for (BydFidSpec.Resolved r : resolvedTable.slowPollList) {
+                    due.put(r.spec.field, r);
                 }
             }
-            list = withHybrid;
+            Map<Integer, String> outcomes = pushSubOutcomes;
+            Map<String, Long> tsCopy;
+            synchronized (snapshotLock) {
+                tsCopy = new LinkedHashMap<>(snapshot.fieldTimestamps);
+            }
+            for (BydFidSpec.Resolved r : resolvedTable.pushList) {
+                if (due.containsKey(r.spec.field)) {
+                    continue;
+                }
+                String outcome = outcomes.get(r.fid);
+                boolean subFailed = !outcomes.isEmpty() && !isOutcomeSuccess(outcome);
+                Long fieldTs = tsCopy.get(r.spec.field);
+                boolean stale = fieldTs == null || (now - fieldTs >= PUSH_STALE_MS);
+                if (subFailed || stale) {
+                    due.put(r.spec.field, r);
+                }
+            }
+            if (due.isEmpty() && !hybridDetected) {
+                return;
+            }
+            list = new ArrayList<>(due.values());
+            reason = doSlow ? "SLOW_POLL" : "PUSH_GAP_POLL";
         }
 
-        executeBatchPoll(ctx, list, pushStreamAlive ? "SLOW_POLL" : "FALLBACK_POLL");
+        if (hybridDetected) {
+            for (BydFidSpec.Resolved r : resolvedTable.byField.values()) {
+                if (r.spec.hybridOnly) {
+                    list.add(r);
+                }
+            }
+        }
+
+        executeBatchPoll(ctx, list, reason);
     }
 
     private void detectHybridIfPresent(Context ctx) {
@@ -457,7 +554,7 @@ public final class BydTelemetryManager {
         }
     }
 
-    private void ensureCatalogLoaded(Context ctx) {
+    private synchronized void ensureCatalogLoaded(Context ctx) {
         if (catalogLoaded) {
             return;
         }
@@ -684,15 +781,49 @@ public final class BydTelemetryManager {
         if (listeners.isEmpty()) {
             return;
         }
-        mainHandler.post(() -> {
-            for (TelemetryListener l : listeners) {
-                try {
-                    l.onTelemetryUpdated(copy, changedField);
-                } catch (Throwable t) {
-                    Log.w(TAG, "Ошибка в слушателе телеметрии: " + t.getMessage());
-                }
+        long delayMs;
+        synchronized (uiNotifyLock) {
+            pendingUiSnapshot = copy;
+            if (pendingUiChangedField == null) {
+                pendingUiChangedField = changedField;
+            } else if (changedField != null && !pendingUiChangedField.equals(changedField)) {
+                pendingUiChangedField = "BATCH";
             }
-        });
+            if (uiNotifyScheduled) {
+                return;
+            }
+            long elapsed = SystemClock.uptimeMillis() - lastUiDispatchMs;
+            delayMs = elapsed >= UI_NOTIFY_THROTTLE_MS ? 0L : (UI_NOTIFY_THROTTLE_MS - elapsed);
+            uiNotifyScheduled = true;
+        }
+        if (delayMs == 0L) {
+            mainHandler.post(uiDispatchRunnable);
+        } else {
+            mainHandler.postDelayed(uiDispatchRunnable, delayMs);
+        }
+    }
+
+    private void flushUiNotification() {
+        final BydVehicleSnapshot copy;
+        final String changedField;
+        synchronized (uiNotifyLock) {
+            uiNotifyScheduled = false;
+            copy = pendingUiSnapshot;
+            changedField = pendingUiChangedField;
+            pendingUiSnapshot = null;
+            pendingUiChangedField = null;
+            if (copy == null) {
+                return;
+            }
+            lastUiDispatchMs = SystemClock.uptimeMillis();
+        }
+        for (TelemetryListener l : listeners) {
+            try {
+                l.onTelemetryUpdated(copy, changedField);
+            } catch (Throwable t) {
+                Log.w(TAG, "Ошибка в слушателе телеметрии: " + t.getMessage());
+            }
+        }
     }
 
     private static void closeQuietly(Socket socket) {

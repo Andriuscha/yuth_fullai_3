@@ -1,0 +1,690 @@
+--------- beginning of crash
+--------- beginning of system
+2026-12-08 07:32:03.434  4444-4444  AndroidRuntime          pid-4444                             E  FATAL EXCEPTION: main (Fix with AI)
+                                                                                                    Process: cn.youth996.ui, PID: 4444
+                                                                                                    java.lang.NullPointerException: Attempt to invoke virtual method 'int java.lang.Integer.intValue()' on a null object reference
+                                                                                                    	at cn.youth996.ui.telemetry.BydMetricRegistry.lambda$static$49(BydMetricRegistry.java:277)
+                                                                                                    	at cn.youth996.ui.telemetry.BydMetricRegistry$$ExternalSyntheticLambda43.format(D8$$SyntheticClass:0)
+                                                                                                    	at cn.youth996.ui.telemetry.BydMetricRegistry$MetricDef.format(BydMetricRegistry.java:65)
+                                                                                                    	at cn.youth996.ui.core.TechPanelWindowManager.updateTelemetry(TechPanelWindowManager.java:364)
+                                                                                                    	at cn.youth996.ui.core.TechPanelWindowManager.rebuildTilesAndBind(TechPanelWindowManager.java:325)
+                                                                                                    	at cn.youth996.ui.core.TechPanelWindowManager.show(TechPanelWindowManager.java:159)
+                                                                                                    	at cn.youth996.ui.core.TechPanelWindowManager.showFromPrefs(TechPanelWindowManager.java:113)
+                                                                                                    	at cn.youth996.ui.core.MainActivity.applyCardPipWindows(MainActivity.java:464)
+                                                                                                    	at cn.youth996.ui.core.MainActivity$2.lambda$onLayoutChange$0(MainActivity.java:348)
+                                                                                                    	at cn.youth996.ui.core.MainActivity$2.$r8$lambda$yO6swGxuu9dMIO_qtY4M3ReKHaM(Unknown Source:0)
+                                                                                                    	at cn.youth996.ui.core.MainActivity$2$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+                                                                                                    	at android.os.Handler.handleCallback(Handler.java:883)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:100)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-08 07:51:52.744 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 12 lines
+2026-12-08 07:52:29.094 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 12 lines
+2026-12-08 07:52:54.395 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 07:53:11.513 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 07:53:29.697 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 07:53:58.116 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 11 lines
+2026-12-08 07:54:38.378 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 20 lines
+2026-12-08 07:55:39.377 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 21 lines
+2026-12-08 07:56:43.877 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 07:57:14.478 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 20 lines
+2026-12-08 07:58:15.428 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 20 lines
+2026-12-08 07:59:15.962 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 15 lines
+2026-12-08 08:00:01.317 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 34 lines
+2026-12-08 08:01:44.961 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:02:15.447 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 51 lines
+2026-12-08 08:04:49.732 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 21 lines
+2026-12-08 08:05:53.264 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:06:23.513 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 20 lines
+2026-12-08 08:07:24.030 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:07:54.263 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:08:24.497 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:08:54.713 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 31 lines
+2026-12-08 08:10:28.412 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 61 lines
+2026-12-08 08:13:33.396 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 11 lines
+2026-12-08 08:14:06.696 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:14:37.035 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:15:07.362 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:15:37.628 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:16:07.928 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:16:38.300 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 11 lines
+2026-12-08 08:17:11.579 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:17:41.816 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 11 lines
+2026-12-08 08:18:15.115 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:18:45.449 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:19:15.813 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 11 lines
+2026-12-08 08:19:49.113 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 12 lines
+2026-12-08 08:20:25.414 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:20:55.732 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:21:26.029 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:21:56.298 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:22:26.577 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:22:45.761 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:23:16.213 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:23:46.513 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:24:16.764 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:24:47.013 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 13 lines
+2026-12-08 08:25:26.297 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:25:56.547 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 11 lines
+2026-12-08 08:26:29.797 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:26:59.996 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:27:30.234 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:28:00.513 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:28:30.800 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:29:01.036 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:29:31.296 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:30:01.563 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 10 lines
+2026-12-08 08:30:31.813 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) expire 2 lines
+2026-12-08 08:30:37.880 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:40.896 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:43.914 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:46.928 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:49.928 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:52.997 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:56.014 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:30:59.030 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:02.044 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:05.045 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:08.130 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:11.151 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:14.180 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:17.196 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:20.232 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:23.248 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:26.263 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:29.300 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:32.314 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:35.347 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:38.363 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:41.380 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:44.413 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:47.446 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:50.466 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:53.477 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:56.530 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:31:59.551 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:02.580 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:05.613 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:08.632 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:11.645 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:14.678 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:17.730 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:20.747 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:23.777 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:26.831 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:29.847 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:32.863 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:35.882 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:38.897 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:41.930 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:44.946 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:47.965 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:50.996 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:54.046 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:32:57.063 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:00.084 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:03.094 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:06.110 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:09.111 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:12.180 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:15.197 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:18.211 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:21.263 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:24.280 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:27.301 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:30.330 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:33.347 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:36.380 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:39.399 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:42.413 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:45.430 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:48.464 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:51.480 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:54.498 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:33:57.513 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:00.546 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:03.579 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:06.596 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:09.629 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:12.647 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:15.680 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:18.696 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:21.713 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:24.730 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:27.747 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:30.761 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:33.819 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:36.834 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:39.844 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:42.879 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:45.914 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:48.930 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:51.944 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:54.944 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:34:57.961 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:00.961 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:04.080 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:07.098 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:10.115 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:13.148 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:16.161 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:19.177 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:22.240 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:25.247 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:28.263 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:31.278 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:34.332 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:37.346 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:40.364 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:43.377 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:46.429 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:49.447 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:52.463 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:55.478 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:35:58.530 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:01.546 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:04.563 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:07.577 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:10.594 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:13.647 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:16.663 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:19.680 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:22.696 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:25.730 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:28.757 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:31.780 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:34.795 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:37.849 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:40.864 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:43.880 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:46.917 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:49.946 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:52.963 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:55.980 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:36:59.013 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:02.029 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:05.047 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:08.072 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:11.100 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:14.113 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:17.147 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:20.163 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:23.197 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:26.213 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:29.232 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:32.245 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:35.297 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:38.314 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:41.348 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:44.361 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:47.397 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:50.430 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:53.446 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:56.464 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:37:59.498 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:02.513 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:05.548 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:08.561 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:11.577 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:14.578 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:17.680 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:20.697 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:23.730 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:26.746 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:29.763 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:32.778 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:35.813 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:38.848 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:41.863 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:44.880 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:47.930 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:50.948 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:53.979 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:38:56.994 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:00.030 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:03.064 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:06.100 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:09.130 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:12.148 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:15.179 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:18.194 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:21.247 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:24.311 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:27.411 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:30.411 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:33.428 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:36.445 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:39.534 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:42.644 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:45.727 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:48.728 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:51.761 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:54.795 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:39:57.861 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:00.862 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:03.961 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:07.061 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:10.161 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:13.261 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:16.361 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:19.444 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:22.461 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:25.561 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:28.678 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:31.761 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:34.777 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:37.829 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:40.863 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:43.880 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:46.915 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:49.931 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:52.946 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:55.980 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:40:59.014 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:02.030 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:05.047 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:08.080 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:11.094 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:14.111 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:17.179 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:20.197 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:23.247 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:26.263 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:29.301 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:32.329 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:35.346 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:38.364 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:41.397 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:44.431 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:47.447 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:50.463 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:53.495 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:56.564 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:41:59.579 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:02.581 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:05.611 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:08.663 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:11.680 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:14.696 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:17.711 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:20.711 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:23.797 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:26.814 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:29.828 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:32.879 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:35.896 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:38.913 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:41.950 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:44.961 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:47.963 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:50.995 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:54.067 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:42:57.082 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:00.114 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:03.130 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:06.146 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:09.164 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:12.213 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:15.232 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:18.249 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:21.263 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:24.280 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:27.315 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:30.331 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:33.347 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:36.381 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:39.396 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:42.432 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:45.449 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:48.463 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:51.481 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:43:54.037 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 134ms main h=android.os.Handler c=cn.youth996.ui.service.GlobalBarService$$ExternalSyntheticLambda2@5beb2a1 m=0
+2026-12-08 08:43:54.115 11702-11702 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{26a3487 V.E...... ......ID 0,0-1920,72 #7f090293 app:id/taskbar} of cn.youth996.ui
+2026-12-08 08:43:54.140 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 102ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@3e04a88 m=0
+2026-12-08 08:43:54.148 11702-11702 Looper                  cn.youth996.ui                       W  Slow delivery took 240ms main h=android.view.ViewRootImpl$ViewRootHandler c=null m=6
+2026-12-08 08:43:54.237 11702-11702 Looper                  cn.youth996.ui                       W  Drained
+2026-12-08 08:46:06.185 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:06.256 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 188ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@3e04a88 m=0
+2026-12-08 08:46:06.263 11702-11702 Looper                  cn.youth996.ui                       W  Slow delivery took 239ms main h=android.service.notification.NotificationListenerService$MyHandler c=null m=2
+2026-12-08 08:46:06.429 11702-11702 Looper                  cn.youth996.ui                       W  Drained
+2026-12-08 08:46:09.195 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:12.213 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:15.244 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:18.261 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:21.361 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:24.461 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:27.561 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:30.564 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:33.663 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:36.805 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 139ms main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.View$PerformClick@c6d9e28 m=0
+2026-12-08 08:46:36.845 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:36.871 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:39.864 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:39.962 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:42.978 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:42.994 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:46.094 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:46.211 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:49.199 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:49.578 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:52.279 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:52.845 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:55.283 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:55.861 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:58.346 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:46:58.879 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:01.366 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:02.144 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@bd24f66[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:04.378 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:07.385 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:10.394 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:13.396 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:16.495 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:19.594 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:22.594 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:25.627 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:28.711 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:31.727 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:34.811 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:37.894 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:40.911 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:43.122 11702-11702 ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{5949cdb V.E...... ......ID 0,0-398,95} of cn.youth996.ui
+2026-12-08 08:47:44.503 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:48.497 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:51.513 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:54.611 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:47:57.615 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:00.616 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:04.597 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:07.613 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:11.612 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:13.293 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:15.630 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:16.961 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:19.637 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:20.244 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:22.664 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:24.482 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:25.679 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:27.495 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:28.680 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:30.512 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:31.696 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:33.529 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:34.858 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 129ms main h=android.os.Handler c=androidx.fragment.app.FragmentManager$5@36e238c m=0
+2026-12-08 08:48:35.697 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:36.545 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:38.713 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:39.399 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3d875f8[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:39.415 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 104ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@3e04a88 m=0
+2026-12-08 08:48:41.716 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:42.711 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3d875f8[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:44.766 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:45.712 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3d875f8[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:47.773 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:48.994 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3d875f8[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:49.430 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@3127a59[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:49.483 11702-11702 ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{2029565 V.E...... ......ID 0,0-670,95} of cn.youth996.ui
+2026-12-08 08:48:50.780 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:53.796 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:56.798 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:48:59.813 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:02.831 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:05.848 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:08.864 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:11.881 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:14.897 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:17.899 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:20.916 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:23.931 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:26.932 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:29.933 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:32.948 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:35.966 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:38.969 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:41.982 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:44.998 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:48.015 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:51.049 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:54.065 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:49:57.081 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:00.100 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:03.115 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:06.131 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:09.147 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:12.148 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:15.167 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:18.168 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:21.181 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:24.198 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:27.213 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:30.214 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:33.231 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:36.251 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:39.264 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:42.265 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:45.282 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:48.284 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:51.298 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:54.314 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:50:57.330 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:00.336 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:03.347 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:06.366 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:09.380 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:12.390 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:15.398 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:18.398 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:21.399 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:24.415 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:27.430 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:30.448 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:33.464 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:36.481 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:39.482 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:42.497 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:45.497 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:48.497 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:51.514 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:54.530 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:51:57.546 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:00.547 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:03.548 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:06.565 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:09.566 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:12.580 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:15.580 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:18.580 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:21.599 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:24.607 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:27.613 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:30.614 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:33.631 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:36.648 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:39.649 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:42.663 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:45.665 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:48.682 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:52:51.113 11702-11702 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{dceb4e2 V.E...... ......ID 0,0-1920,72 #7f090293 app:id/taskbar} of cn.youth996.ui
+2026-12-08 08:53:39.898 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:53:42.916 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:53:45.931 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:53:48.932 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:53:51.947 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:53:54.948 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:53:57.965 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:00.981 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:03.999 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:06.999 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:10.015 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:13.031 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:16.031 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:19.054 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:22.064 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:25.082 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:28.083 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:31.097 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:34.116 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:37.118 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:40.130 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:43.136 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:46.150 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:49.164 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:52.165 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:55.181 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:54:58.198 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:01.215 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:04.230 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:07.231 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:10.251 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:13.264 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:16.264 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:19.282 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:22.297 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:25.298 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:28.315 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:31.332 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:34.347 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:37.348 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:40.348 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:43.366 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:46.380 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:49.381 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:52.381 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:55.399 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:55:58.413 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:01.430 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:04.449 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:07.466 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:10.479 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:13.482 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:16.484 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:19.497 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:21.186 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:22.497 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:24.199 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:25.516 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:27.213 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:28.530 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:30.230 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:31.531 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:33.233 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:34.536 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:36.697 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:37.547 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:39.947 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@267697a[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:40.548 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:43.565 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:46.572 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:49.581 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:52.598 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:55.614 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:56:58.614 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:01.615 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:04.631 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:07.649 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:10.664 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:13.682 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:16.697 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:19.698 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:22.714 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:25.732 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:28.747 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:31.748 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:34.763 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:37.772 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:40.782 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:43.798 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:46.814 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:49.815 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:52.832 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:55.848 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:57:58.865 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:01.881 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:04.898 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:07.914 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:10.915 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:13.933 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:16.947 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:19.947 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:22.948 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:25.964 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:28.965 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+--------- beginning of main
+2026-12-08 08:58:31.980 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:34.981 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:37.998 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:40.100 11702-11748 BydTelemetryManager     cn.youth996.ui                       W  Push не обновляет 59 полей дольше 4 с, опрашиваю сам: soc, batteryRemainKwh, totalElecConsumption, evRangeKm, maxCellVoltage, minCellVoltage, hvVoltage, hvCurrent, insulationKohm, bmsMaxChargeKw
+2026-12-08 08:58:41.020 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:44.032 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:47.048 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:50.050 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:53.064 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:56.083 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:58:59.097 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:59:02.098 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:59:05.115 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:59:08.131 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:59:10.344 11702-11748 BydTelemetryManager     cn.youth996.ui                       W  Push не обновляет 59 полей дольше 4 с, опрашиваю сам: soc, batteryRemainKwh, totalElecConsumption, evRangeKm, maxCellVoltage, minCellVoltage, hvVoltage, hvCurrent, insulationKohm, bmsMaxChargeKw
+2026-12-08 08:59:11.131 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:59:13.700 11702-11702 GlobalBarService        cn.youth996.ui                       I  Глобальная панель навигации показана
+2026-12-08 08:59:13.700 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 107ms main h=android.os.Handler c=cn.youth996.ui.service.GlobalBarService$$ExternalSyntheticLambda2@7d2f37b m=0
+2026-12-08 08:59:13.726 11702-11702 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{9aff1f1 V.E...... ......ID 0,0-1920,72 #7f090293 app:id/taskbar} of cn.youth996.ui
+2026-12-08 08:59:13.771 11702-11702 YouthAcces...ityService cn.youth996.ui                       D  [Клик по элементу] text=[null], desc=[null]
+2026-12-08 08:59:13.780 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:13.781 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:13.831 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  ┌──────────────────────────────────────────────────────────────
+2026-12-08 08:59:13.831 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  │ [Смена состояния окна]
+2026-12-08 08:59:13.831 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  │   Пакет: cn.youth996.ui
+2026-12-08 08:59:13.831 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  │   Класс: android.widget.LinearLayout
+2026-12-08 08:59:13.831 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  └──────────────────────────────────────────────────────────────
+2026-12-08 08:59:14.152 11702-11702 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@db13759[HomeAlias] of cn.youth996.ui
+2026-12-08 08:59:14.794 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: cn.youth996.ui, нет корневого узла
+2026-12-08 08:59:15.780 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 475ms main h=com.android.internal.os.HandlerCaller$MyHandler c=null m=3
+2026-12-08 08:59:15.780 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  ┌──────────────────────────────────────────────────────────────
+2026-12-08 08:59:15.780 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  │ [Смена состояния окна]
+2026-12-08 08:59:15.781 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  │   Пакет: com.lonelycatgames.Xplore
+2026-12-08 08:59:15.781 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  │   Класс: com.lonelycatgames.Xplore.Browser
+2026-12-08 08:59:15.781 11702-11702 YouthAcces...ityService cn.youth996.ui                       I  └──────────────────────────────────────────────────────────────
+2026-12-08 08:59:15.781 11702-11702 Looper                  cn.youth996.ui                       W  Slow delivery took 475ms main h=com.android.internal.os.HandlerCaller$MyHandler c=null m=3
+2026-12-08 08:59:15.912 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 117ms main h=com.android.internal.os.HandlerCaller$MyHandler c=null m=3
+2026-12-08 08:59:16.089 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.092 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.140 11702-11702 chatty                  cn.youth996.ui                       I  uid=10095(cn.youth996.ui) identical 65 lines
+2026-12-08 08:59:16.141 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.143 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.182 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.452 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.453 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.487 11702-11702 Choreographer           cn.youth996.ui                       I  Skipped 40 frames!  The application may be doing too much work on its main thread.
+2026-12-08 08:59:16.813 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.821 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.892 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.925 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.959 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:16.996 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.060 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.240 11702-11702 Looper                  cn.youth996.ui                       W  Slow dispatch took 131ms main h=com.android.internal.os.HandlerCaller$MyHandler c=null m=3
+2026-12-08 08:59:17.243 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.254 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.262 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.309 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.320 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.323 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.334 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.335 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.339 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.344 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.349 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.352 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.357 11702-11702 YouthAcces...ityService cn.youth996.ui                       V  [Изменение содержимого] Пакет: com.lonelycatgames.Xplore, нет корневого узла
+2026-12-08 08:59:17.586 11702-11702 Choreographer           cn.youth996.ui                       I  Skipped 65 frames!  The application may be doing too much work on its main thread.
+2026-12-08 08:59:17.613 11702-11702 YouthAcces...ityService cn.youth996.ui                       D  [Клик по элементу] text=[null], desc=[null]
+2026-12-08 08:59:17.693 11702-11702 Looper                  cn.youth996.ui                       W  Drained
+2026-12-08 08:59:40.587 11702-11748 BydTelemetryManager     cn.youth996.ui                       W  Push не обновляет 59 полей дольше 4 с, опрашиваю сам: soc, batteryRemainKwh, totalElecConsumption, evRangeKm, maxCellVoltage, minCellVoltage, hvVoltage, hvCurrent, insulationKohm, bmsMaxChargeKw
+2026-12-08 09:00:10.890 11702-11748 BydTelemetryManager     cn.youth996.ui                       W  Push не обновляет 59 полей дольше 4 с, опрашиваю сам: soc, batteryRemainKwh, totalElecConsumption, evRangeKm, maxCellVoltage, minCellVoltage, hvVoltage, hvCurrent, insulationKohm, bmsMaxChargeKw
+2026-12-08 09:00:41.152 11702-11748 BydTelemetryManager     cn.youth996.ui                       W  Push не обновляет 59 полей дольше 4 с, опрашиваю сам: soc, batteryRemainKwh, totalElecConsumption, evRangeKm, maxCellVoltage, minCellVoltage, hvVoltage, hvCurrent, insulationKohm, bmsMaxChargeKw
+2026-12-08 09:01:11.362 11702-11748 BydTelemetryManager     cn.youth996.ui                       W  Push не обновляет 59 полей дольше 4 с, опрашиваю сам: soc, batteryRemainKwh, totalElecConsumption, evRangeKm, maxCellVoltage, minCellVoltage, hvVoltage, hvCurrent, insulationKohm, bmsMaxChargeKw

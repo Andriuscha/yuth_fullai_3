@@ -9,12 +9,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-
 import cn.youth996.ui.adb.AdbAuthorizationKeeper;
 import cn.youth996.ui.core.MainActivity;
-import cn.youth996.ui.core.YouthAccessibilityService;
-import cn.youth996.ui.permission.PermissionManager;
 import cn.youth996.ui.service.GlobalBarService;
 import cn.youth996.ui.service.MediaNotificationListenerService;
 
@@ -23,8 +19,6 @@ public class BootReceiver extends BroadcastReceiver {
     private static final String PREFS_NAME = "launcher_prefs";
     private static final String KEY_OEM_STATUSBAR_ENABLED = "oem_statusbar_enabled";
     private static final String KEY_FIRST_BOOT = "first_boot";
-
-    private static final AtomicBoolean isInitializing = new AtomicBoolean(false);
 
     public static void requestNotificationListenerSetup(Context context) {
         BootReceiver receiver = new BootReceiver();
@@ -35,11 +29,13 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         String action = intent.getAction();
 
-        if ("android.intent.action.BOOT_COMPLETED".equals(action)) {
-            Log.d(TAG, "Получен broadcast завершения загрузки");
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action)
+                || "android.intent.action.QUICKBOOT_POWERON".equals(action)) {
+            Log.d(TAG, "Получен broadcast загрузки: " + action);
             handleBootCompleted(context);
-        } else if ("android.intent.action.SCREEN_ON".equals(action)) {
-            Log.d(TAG, "Получен broadcast включения экрана");
+        } else if (Intent.ACTION_SCREEN_ON.equals(action)
+                || Intent.ACTION_USER_PRESENT.equals(action)) {
+            Log.d(TAG, "Получен broadcast пробуждения: " + action);
             handleScreenOn(context);
         }
     }
@@ -60,27 +56,16 @@ public class BootReceiver extends BroadcastReceiver {
         // 恢复全局状态栏/导航栏开关
         GlobalBarService.sync(context);
 
-        // 注册授权设置变化监听，并主动恢复 ADB / 通知监听 / 无障碍
-        AdbAuthorizationKeeper.startWatch(context);
-        AdbAuthorizationKeeper.restoreAfterBoot(context);
-
-        if (!PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-            Log.d(TAG, "Служба спецвозможностей не запущена, запуск инициализации...");
-            initializeAccessibilityService(context);
-        } else {
-            Log.d(TAG, "Служба спецвозможностей уже работает");
-        }
+        // Единая точка восстановления ADB / уведомлений / спецвозможностей и отложенного ребинда после холодного старта
+        AdbAuthorizationKeeper.onBootCompleted(context);
 
         initializeNotificationListenerService(context);
     }
 
     private void handleScreenOn(Context context) {
-        Log.d(TAG, "Экран включён, проверка статуса спецвозможностей...");
+        Log.d(TAG, "Экран включён, проверка статуса служб...");
 
-        if (!PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-            Log.w(TAG, "Служба спецвозможностей не запущена, попытка запуска...");
-            initializeAccessibilityService(context);
-        }
+        AdbAuthorizationKeeper.onScreenOn(context);
 
         if (MainActivity.getInstance() == null) {
             Log.d(TAG, "MainActivity не запущена, выполняется запуск...");
@@ -150,96 +135,6 @@ public class BootReceiver extends BroadcastReceiver {
         }
     }
 
-    private void initializeAccessibilityService(Context context) {
-        if (isInitializing.compareAndSet(false, true)) {
-            new Thread(() -> {
-                try {
-                    Log.d(TAG, "Начало инициализации службы спецвозможностей...");
-
-                    String packageName = context.getPackageName();
-                    String serviceClassName = YouthAccessibilityService.class.getName();
-                    String serviceId = packageName + "/" + serviceClassName;
-
-                    if (PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-                        Log.d(TAG, "Служба спецвозможностей уже запущена");
-                        isInitializing.set(false);
-                        return;
-                    }
-
-                    boolean success = enableAccessibilityService(context, serviceId);
-
-                    if (success) {
-                        Log.d(TAG, "Служба спецвозможностей включена");
-                    } else {
-                        Log.w(TAG, "Не удалось включить спецвозможности, попытка сброса...");
-                        resetAccessibilityService(context, serviceId);
-                    }
-
-                    Thread.sleep(1000);
-
-                    if (!PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-                        Log.w(TAG, "Служба спецвозможностей не запущена, принудительный перезапуск...");
-                        forceRestartAccessibilityService(context);
-                    }
-
-                } catch (Exception e) {
-                    Log.e(TAG, "Ошибка инициализации службы спецвозможностей: " + e.getMessage());
-                    e.printStackTrace();
-                } finally {
-                    isInitializing.set(false);
-                }
-            }, "AccessibilityInit").start();
-        } else {
-            Log.d(TAG, "Служба спецвозможностей уже инициализируется");
-        }
-    }
-
-    private boolean enableAccessibilityService(Context context, String serviceId) {
-        try {
-            Log.d(TAG, "Включение службы спецвозможностей: " + serviceId);
-
-            android.provider.Settings.Secure.putString(
-                context.getContentResolver(),
-                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                buildAccessibilityList(context, serviceId)
-            );
-
-            android.provider.Settings.Secure.putInt(
-                context.getContentResolver(),
-                android.provider.Settings.Secure.ACCESSIBILITY_ENABLED,
-                1
-            );
-
-            Thread.sleep(500);
-
-            return PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class);
-
-        } catch (Exception e) {
-            Log.e(TAG, "Ошибка включения спецвозможностей: " + e.getMessage());
-            return false;
-        }
-    }
-
-    /** 在现有无障碍服务列表中追加本服务，避免覆盖其它无障碍服务 */
-    private String buildAccessibilityList(Context context, String serviceId) {
-        try {
-            String current = android.provider.Settings.Secure.getString(
-                context.getContentResolver(),
-                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            );
-            if (current == null || current.trim().isEmpty()
-                    || "null".equalsIgnoreCase(current.trim())) {
-                return serviceId;
-            }
-            if (current.contains(serviceId)) {
-                return current;
-            }
-            return current + ":" + serviceId;
-        } catch (Exception e) {
-            return serviceId;
-        }
-    }
-
     /** 在现有通知监听列表中追加本服务，避免覆盖其它监听器 */
     private String buildNotificationListenerList(Context context, String listenerService) {
         try {
@@ -257,110 +152,6 @@ public class BootReceiver extends BroadcastReceiver {
             return current + ":" + listenerService;
         } catch (Exception e) {
             return listenerService;
-        }
-    }
-
-    private void resetAccessibilityService(Context context, String serviceId) {
-        try {
-            Log.d(TAG, "Сброс службы спецвозможностей...");
-
-            for (int round = 0; round < 3; round++) {
-                Log.d(TAG, "Попытка сброса #" + (round + 1));
-
-                android.provider.Settings.Secure.putInt(
-                    context.getContentResolver(),
-                    android.provider.Settings.Secure.ACCESSIBILITY_ENABLED,
-                    0
-                );
-                Thread.sleep(300);
-
-                android.provider.Settings.Secure.putString(
-                    context.getContentResolver(),
-                    android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                    buildAccessibilityList(context, serviceId)
-                );
-                Thread.sleep(300);
-
-                android.provider.Settings.Secure.putInt(
-                    context.getContentResolver(),
-                    android.provider.Settings.Secure.ACCESSIBILITY_ENABLED,
-                    1
-                );
-
-                Thread.sleep(500);
-
-                if (PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-                    Log.d(TAG, "Служба спецвозможностей запущена после сброса");
-                    return;
-                }
-            }
-
-            Log.w(TAG, "Не удалось сбросить службу спецвозможностей");
-
-        } catch (Exception e) {
-            Log.e(TAG, "Ошибка сброса службы спецвозможностей: " + e.getMessage());
-        }
-    }
-
-    private void forceRestartAccessibilityService(Context context) {
-        try {
-            Log.d(TAG, "Принудительный перезапуск службы спецвозможностей...");
-
-            String packageName = context.getPackageName();
-            String serviceId = packageName + "/" + YouthAccessibilityService.class.getName();
-
-            for (int attempt = 0; attempt < 6; attempt++) {
-                Log.d(TAG, "Попытка принудительного перезапуска " + (attempt + 1) + "/6");
-
-                android.provider.Settings.Secure.putInt(
-                    context.getContentResolver(),
-                    android.provider.Settings.Secure.ACCESSIBILITY_ENABLED,
-                    0
-                );
-                Thread.sleep(500);
-
-                android.provider.Settings.Secure.putString(
-                    context.getContentResolver(),
-                    android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES,
-                    buildAccessibilityList(context, serviceId)
-                );
-                Thread.sleep(300);
-
-                android.provider.Settings.Secure.putInt(
-                    context.getContentResolver(),
-                    android.provider.Settings.Secure.ACCESSIBILITY_ENABLED,
-                    1
-                );
-
-                for (int i = 0; i < 8; i++) {
-                    Thread.sleep(500);
-                    if (PermissionManager.AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
-                        Log.d(TAG, "Принудительный перезапуск успешен");
-                        return;
-                    }
-                }
-
-                Log.w(TAG, "Попытка #" + (attempt + 1) + " не удалась");
-            }
-
-            Log.e(TAG, "Слишком много неудачных попыток перезапуска спецвозможностей");
-
-            // 已记住 ADB 授权时，交给 AdbAuthorizationKeeper 后台重试，避免反复弹设置页
-            if (!AdbAuthorizationKeeper.isEnabled(context)) {
-                new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                    try {
-                        Intent intent = new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                        context.startActivity(intent);
-                        Log.d(TAG, "Открыты настройки спецвозможностей");
-                    } catch (Exception e) {
-                        Log.e(TAG, "Не удалось открыть настройки спецвозможностей: " + e.getMessage());
-                    }
-                }, 2000);
-            }
-
-        } catch (Exception e) {
-            Log.e(TAG, "Ошибка принудительного перезапуска: " + e.getMessage());
         }
     }
 
@@ -397,8 +188,9 @@ public class BootReceiver extends BroadcastReceiver {
                     if (MediaNotificationListenerService.getInstance() != null) {
                         Log.i(TAG, "[Слушатель уведомлений] ✓ MediaNotificationListenerService уже запущена");
                     } else {
-                        if (AdbAuthorizationKeeper.isEnabled(context)) {
-                            Log.w(TAG, "[Слушатель уведомлений] ADB запомнен, передано на фоновое восстановление");
+                        if (AdbAuthorizationKeeper.isEnabled(context)
+                                || AdbAuthorizationKeeper.hasWriteSecureSettings(context)) {
+                            Log.w(TAG, "[Слушатель уведомлений] Спецразрешения есть, передано на фоновое восстановление");
                         } else {
                             Log.w(TAG, "[Слушатель уведомлений] ⚠️ Права ADB заданы, но служба не запущена");
                             Log.w(TAG, "[Слушатель уведомлений] ⚠️ Возможно ограничение системы BYD, требуется ручное разрешение");
@@ -594,18 +386,6 @@ public class BootReceiver extends BroadcastReceiver {
                 Thread.sleep(500);
                 if (checkNotificationListenerEnabled(context, listenerService)) {
                     Log.d(TAG, "[Слушатель-Раунд 3] ✓ Слушатель включён");
-
-                    Log.d(TAG, "[Слушатель-Раунд 3] Перезапуск приложения для активации службы...");
-                    String packageName = context.getPackageName();
-
-                    Runtime.getRuntime().exec("am force-stop " + packageName);
-                    Thread.sleep(1000);
-
-                    Intent intent = new Intent(context, MainActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startActivity(intent);
-                    Log.d(TAG, "[Слушатель-Раунд 3] ✓ MainActivity перезапущена");
-
                     return true;
                 }
             }

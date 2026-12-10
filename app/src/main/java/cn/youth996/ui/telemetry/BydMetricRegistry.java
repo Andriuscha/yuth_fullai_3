@@ -47,13 +47,20 @@ public final class BydMetricRegistry {
         public final String id;
         public final String categoryId;
         public final String shortLabel;
+        public final String barLabel;
         public final String title;
         public final Formatter formatter;
 
         MetricDef(String id, String categoryId, String shortLabel, String title, Formatter formatter) {
+            this(id, categoryId, shortLabel, shortLabel, title, formatter);
+        }
+
+        MetricDef(String id, String categoryId, String shortLabel, String barLabel,
+                  String title, Formatter formatter) {
             this.id = id;
             this.categoryId = categoryId;
             this.shortLabel = shortLabel;
+            this.barLabel = barLabel != null ? barLabel : shortLabel;
             this.title = title;
             this.formatter = formatter;
         }
@@ -90,87 +97,89 @@ public final class BydMetricRegistry {
 
     static {
         // ---- Батарея и ВВБ ----
-        reg("soc", CAT_BATTERY, "Заряд ВВБ", "Уровень заряда ВВБ (SOC), %", s -> {
+        reg("soc", CAT_BATTERY, "Заряд ВВБ", "SOC", "Уровень заряда ВВБ (SOC), %", s -> {
             if (s.soc == null) return dash();
             int tone = s.soc <= 15 ? TONE_ERROR : (s.soc <= 25 ? TONE_WARNING : TONE_ACCENT);
-            return val(s.soc + " %", tone);
+            return val(s.soc + "%", tone);
         });
-        reg("soh", CAT_BATTERY, "Здоровье ВВБ", "Состояние батареи (SOH), %", s -> {
+        reg("soh", CAT_BATTERY, "Здоровье ВВБ", "SOH", "Состояние батареи (SOH), %", s -> {
             if (s.soh == null) return dash();
             int tone = s.soh < 80 ? TONE_ERROR : (s.soh < 90 ? TONE_WARNING : TONE_ACCENT);
-            return val(s.soh + " %", tone);
+            return val(s.soh + "%", tone);
         });
-        reg("battery_remain_kwh", CAT_BATTERY, "Остаток ВВБ", "Остаток энергии в ВВБ, кВт·ч", s ->
+        reg("battery_remain_kwh", CAT_BATTERY, "Остаток ВВБ", "Ост.", "Остаток энергии в ВВБ, кВт·ч", s ->
                 s.batteryRemainKwh == null ? dash() : accent(fmt1(s.batteryRemainKwh) + " кВт·ч"));
-        reg("soc_remain_kwh", CAT_BATTERY, "Заряд / кВт·ч", "Заряд ВВБ (% и кВт·ч)", s -> {
+        reg("soc_remain_kwh", CAT_BATTERY, "Заряд / кВт·ч", "ВВБ", "Заряд ВВБ (% и кВт·ч)", s -> {
             if (s.soc == null && s.batteryRemainKwh == null) return dash();
             String p = s.soc != null ? (s.soc + "%") : "--";
             String k = s.batteryRemainKwh != null ? (fmt1(s.batteryRemainKwh) + " кВт·ч") : "--";
             return accent(p + " · " + k);
         });
-        reg("hv_voltage", CAT_BATTERY, "Напр. ВВБ", "Напряжение ВВБ, В", s ->
+        reg("hv_voltage", CAT_BATTERY, "Напр. ВВБ", "ВВБ", "Напряжение ВВБ, В", s ->
                 s.hvVoltage == null ? dash() : accent(s.hvVoltage + " В"));
-        reg("hv_current", CAT_BATTERY, "Ток ВВБ", "Ток ВВБ, А (+ расход / − заряд)", s -> {
+        reg("hv_current", CAT_BATTERY, "Ток ВВБ", "Ток", "Ток ВВБ, А (+ расход / − заряд)", s -> {
             if (s.hvCurrent == null) return dash();
             int tone = s.hvCurrent < -1.0 ? TONE_ACCENT : (s.hvCurrent > 150 ? TONE_WARNING : TONE_NORMAL);
             return val(fmt1(s.hvCurrent) + " А", tone);
         });
-        reg("battery_power_kw", CAT_BATTERY, "Мощн. ВВБ", "Мгновенная мощность ВВБ, кВт", s -> {
+        reg("battery_power_kw", CAT_BATTERY, "Мощн. ВВБ", "Мощн.", "Мгновенная мощность ВВБ, кВт", s -> {
             Double kw = s.getBatteryPowerKw();
             if (kw == null) return dash();
             int tone = kw < -1.0 ? TONE_ACCENT : (kw > 80.0 ? TONE_WARNING : TONE_NORMAL);
             return val(fmt1(kw) + " кВт", tone);
         });
-        reg("cell_max", CAT_BATTERY, "Макс. ячейка", "Макс. напряжение ячейки, В", s ->
+        reg("cell_max", CAT_BATTERY, "Макс. ячейка", "Яч+", "Макс. напряжение ячейки, В", s ->
                 s.maxCellVoltage == null ? dash() : accent(fmt3(s.maxCellVoltage) + " В"));
-        reg("cell_min", CAT_BATTERY, "Мин. ячейка", "Мин. напряжение ячейки, В", s ->
+        reg("cell_min", CAT_BATTERY, "Мин. ячейка", "Яч−", "Мин. напряжение ячейки, В", s ->
                 s.minCellVoltage == null ? dash() : accent(fmt3(s.minCellVoltage) + " В"));
-        reg("cell_max_min", CAT_BATTERY, "Ячейки ВВБ", "Макс / Мин ячейка, В", s -> {
+        reg("cell_max_min", CAT_BATTERY, "Ячейки ВВБ", "Яч.", "Макс / Мин ячейка, В", s -> {
             if (s.maxCellVoltage == null && s.minCellVoltage == null) return dash();
             String maxS = s.maxCellVoltage != null ? fmt3(s.maxCellVoltage) : "--";
             String minS = s.minCellVoltage != null ? fmt3(s.minCellVoltage) : "--";
-            return accent(maxS + " / " + minS + " В");
+            return accent(maxS + "/" + minS + " В");
         });
-        reg("cell_delta_mv", CAT_BATTERY, "Разброс Δ", "Разбалансировка ячеек Δ, мВ", s -> {
+        reg("cell_delta_mv", CAT_BATTERY, "Разброс Δ", "Δяч", "Разбалансировка ячеек Δ, мВ", s -> {
             Integer delta = s.getCellDeltaMv();
             if (delta == null) return dash();
             int tone = delta >= 60 ? TONE_ERROR : (delta >= 30 ? TONE_WARNING : TONE_ACCENT);
             return val(delta + " мВ", tone);
         });
-        reg("bat_temp_max", CAT_BATTERY, "Т бат. макс", "Макс. температура батареи, °C", s -> {
+        reg("bat_temp_max", CAT_BATTERY, "Т бат. макс", "Тбат+", "Макс. температура батареи, °C", s -> {
             if (s.maxBatTemp == null) return dash();
             int tone = s.maxBatTemp >= 52 ? TONE_ERROR : (s.maxBatTemp >= 44 ? TONE_WARNING : TONE_NORMAL);
-            return val(s.maxBatTemp + " °C", tone);
+            return val(s.maxBatTemp + "°C", tone);
         });
-        reg("bat_temp_min", CAT_BATTERY, "Т бат. мин", "Мин. температура батареи, °C", s -> {
+        reg("bat_temp_min", CAT_BATTERY, "Т бат. мин", "Тбат−", "Мин. температура батареи, °C", s -> {
             if (s.minBatTemp == null) return dash();
             int tone = s.minBatTemp <= -15 ? TONE_WARNING : TONE_NORMAL;
-            return val(s.minBatTemp + " °C", tone);
+            return val(s.minBatTemp + "°C", tone);
         });
-        reg("bat_temp_avg", CAT_BATTERY, "Т бат. средн.", "Средняя температура батареи, °C", s ->
-                s.avgBatTemp == null ? dash() : norm(s.avgBatTemp + " °C"));
-        reg("bat_temp_min_max", CAT_BATTERY, "Т батареи", "Температура батареи (мин..макс), °C", s -> {
+        reg("bat_temp_avg", CAT_BATTERY, "Т бат. средн.", "Тбат~", "Средняя температура батареи, °C", s ->
+                s.avgBatTemp == null ? dash() : norm(s.avgBatTemp + "°C"));
+        reg("bat_temp_min_max", CAT_BATTERY, "Т батареи", "Тбат", "Температура батареи (мин..макс), °C", s -> {
             if (s.minBatTemp == null && s.maxBatTemp == null && s.avgBatTemp == null) return dash();
             if (s.minBatTemp != null && s.maxBatTemp != null) {
                 int tone = s.maxBatTemp >= 52 ? TONE_ERROR : (s.maxBatTemp >= 44 ? TONE_WARNING : TONE_NORMAL);
-                return val(s.minBatTemp + ".." + s.maxBatTemp + " °C", tone);
+                return val(s.minBatTemp + ".." + s.maxBatTemp + "°C", tone);
             }
             Integer t = s.avgBatTemp != null ? s.avgBatTemp : (s.maxBatTemp != null ? s.maxBatTemp : s.minBatTemp);
-            return norm(t + " °C");
+            return norm(t + "°C");
         });
-        reg("insulation_kohm", CAT_BATTERY, "Изоляция", "Сопротивление изоляции ВВБ, кОм", s -> {
+        reg("insulation_kohm", CAT_BATTERY, "Изоляция", "Изол.", "Сопротивление изоляции ВВБ, кОм", s -> {
             if (s.insulationKohm == null) return dash();
             int tone = s.insulationKohm < 150 ? TONE_ERROR : (s.insulationKohm < 500 ? TONE_WARNING : TONE_ACCENT);
             return val(s.insulationKohm + " кОм", tone);
         });
-        reg("voltage_12v", CAT_BATTERY, "Бортсеть 12В", "Напряжение АКБ 12В, В", s -> {
+        reg("voltage_12v", CAT_BATTERY, "Бортсеть 12В", "12В", "Напряжение АКБ 12В, В", s -> {
             if (s.voltage12v == null) return dash();
             int tone = s.voltage12v < 11.8 ? TONE_ERROR : (s.voltage12v < 12.3 ? TONE_WARNING : TONE_ACCENT);
             return val(fmt1(s.voltage12v) + " В", tone);
         });
-        reg("bms_max_charge_kw", CAT_BATTERY, "Лимит заряда", "Макс. мощность заряда BMS, кВт", s ->
+        reg("bms_max_charge_kw", CAT_BATTERY, "Лимит заряда", "Зар.макс", "Макс. мощность заряда BMS, кВт", s ->
                 s.bmsMaxChargeKw == null ? dash() : norm(fmt1(s.bmsMaxChargeKw) + " кВт"));
-        reg("bms_max_discharge_kw", CAT_BATTERY, "Лимит отдачи", "Макс. мощность разряда BMS, кВт", s -> {
+        reg("max_charge_current_allow", CAT_BATTERY, "Лимит тока зар.", "Iзар.макс", "Макс. допустимый ток зарядки BMS, А", s ->
+                s.maxChargeCurrentAllow == null ? dash() : norm(fmt1(s.maxChargeCurrentAllow) + " А"));
+        reg("bms_max_discharge_kw", CAT_BATTERY, "Лимит отдачи", "Отд.макс", "Макс. мощность разряда BMS, кВт", s -> {
             if (s.bmsMaxDischargeAllowKw != null) return norm(fmt1(s.bmsMaxDischargeAllowKw) + " кВт");
             if (s.bmsMaxDischargeKw != null) return norm(s.bmsMaxDischargeKw + " кВт");
             return dash();
@@ -217,43 +226,47 @@ public final class BydMetricRegistry {
             boolean on = s.cruiseMode >= 3;
             return val(on ? "Активен" : "Выкл", on ? TONE_ACCENT : TONE_NORMAL);
         });
-        reg("pedals", CAT_DRIVE, "Газ / Тормоз", "Нажатие педалей газ / тормоз, %", s -> {
+        reg("pedals", CAT_DRIVE, "Газ / Тормоз", "Г/Т", "Нажатие педалей газ / тормоз, %", s -> {
             if (s.pedalAccel == null && s.pedalBrake == null) return dash();
             String a = s.pedalAccel != null ? (s.pedalAccel + "%") : "--";
             String b = s.pedalBrake != null ? (s.pedalBrake + "%") : "--";
             return norm(a + " / " + b);
         });
+        reg("steering_angle", CAT_DRIVE, "Угол руля", "Руль", "Угол поворота рулевого колеса, °", s ->
+                s.steeringAngle == null ? dash() : norm(s.steeringAngle + "°"));
 
         // ---- Моторы и инверторы ----
-        reg("motor_temp_front", CAT_MOTORS, "Т пер. мотора", "Температура переднего мотора, °C", s ->
+        reg("motor_temp_front", CAT_MOTORS, "Т пер. мотора", "Мот1", "Температура переднего мотора, °C", s ->
                 formatHotTemp(s.motorTempFront, 95, 120));
-        reg("motor_temp_rear", CAT_MOTORS, "Т зад. мотора", "Температура заднего мотора, °C", s ->
+        reg("motor_temp_rear", CAT_MOTORS, "Т зад. мотора", "Мот2", "Температура заднего мотора, °C", s ->
                 formatHotTemp(s.motorTempRear, 95, 120));
-        reg("inv_temp_front", CAT_MOTORS, "Т пер. инверт.", "Температура переднего инвертора, °C", s ->
+        reg("inv_temp_front", CAT_MOTORS, "Т пер. инверт.", "Инв1", "Температура переднего инвертора, °C", s ->
                 formatHotTemp(s.inverterTempFront, 75, 95));
-        reg("inv_temp_rear", CAT_MOTORS, "Т зад. инверт.", "Температура заднего инвертора, °C", s ->
+        reg("inv_temp_rear", CAT_MOTORS, "Т зад. инверт.", "Инв2", "Температура заднего инвертора, °C", s ->
                 formatHotTemp(s.inverterTempRear, 75, 95));
-        reg("motor_rpm_front", CAT_MOTORS, "Об/м пер. мот.", "Обороты переднего мотора", s ->
+        reg("motor_rpm_front", CAT_MOTORS, "Об/м пер. мот.", "Об1", "Обороты переднего мотора", s ->
                 s.motorRpmFront == null ? dash() : norm(s.motorRpmFront + " об/м"));
-        reg("motor_rpm_rear", CAT_MOTORS, "Об/м зад. мот.", "Обороты заднего мотора", s ->
+        reg("motor_rpm_rear", CAT_MOTORS, "Об/м зад. мот.", "Об2", "Обороты заднего мотора", s ->
                 s.motorRpmRear == null ? dash() : norm(s.motorRpmRear + " об/м"));
-        reg("motor_curr_front", CAT_MOTORS, "Ток пер. мот.", "Ток переднего мотора, А", s ->
+        reg("motor_curr_front", CAT_MOTORS, "Ток пер. мот.", "Iм1", "Ток переднего мотора, А", s ->
                 s.motorCurrentFront == null ? dash() : norm(fmt1(s.motorCurrentFront) + " А"));
-        reg("motor_curr_rear", CAT_MOTORS, "Ток зад. мот.", "Ток заднего мотора, А", s ->
+        reg("motor_curr_rear", CAT_MOTORS, "Ток зад. мот.", "Iм2", "Ток заднего мотора, А", s ->
                 s.motorCurrentRear == null ? dash() : norm(fmt1(s.motorCurrentRear) + " А"));
 
         // ---- Климат и салон ----
-        reg("inside_temp", CAT_CLIMATE, "Т в салоне", "Температура в салоне, °C", s ->
+        reg("inside_temp", CAT_CLIMATE, "Т в салоне", "Салон", "Температура в салоне, °C", s ->
                 s.insideTemp == null ? dash() : norm(formatSignedTemp(s.insideTemp)));
-        reg("exterior_temp", CAT_CLIMATE, "Т снаружи", "Температура за бортом, °C", s ->
+        reg("exterior_temp", CAT_CLIMATE, "Т снаружи", "Улица", "Температура за бортом, °C", s ->
                 s.exteriorTemp == null ? dash() : norm(formatSignedTemp(s.exteriorTemp)));
-        reg("temp_in_out", CAT_CLIMATE, "Салон / Улица", "Температура салон / улица, °C", s -> {
+        reg("temp_in_out", CAT_CLIMATE, "Салон / Улица", "Т С/У", "Температура салон / улица, °C", s -> {
             if (s.insideTemp == null && s.exteriorTemp == null) return dash();
             String inS = s.insideTemp != null ? formatSignedTemp(s.insideTemp) : "--";
             String outS = s.exteriorTemp != null ? formatSignedTemp(s.exteriorTemp) : "--";
             return norm(inS + " / " + outS);
         });
-        reg("compressor_w", CAT_CLIMATE, "Компрессор", "Потребление компрессора климата, Вт", s ->
+        reg("ac_temp", CAT_CLIMATE, "Уставка клим.", "Уст.", "Заданная температура климата, °C", s ->
+                s.acTemp == null ? dash() : accent(s.acTemp + "°C"));
+        reg("compressor_w", CAT_CLIMATE, "Компрессор", "Компр.", "Потребление компрессора климата, Вт", s ->
                 s.compressorW == null ? dash() : norm(s.compressorW + " Вт"));
         reg("pm25_in", CAT_CLIMATE, "PM2.5 салон", "Качество воздуха PM2.5 в салоне", s -> {
             if (s.pm25In == null) return dash();
@@ -369,16 +382,29 @@ public final class BydMetricRegistry {
         });
 
         // ---- Гибрид DM-i ----
-        reg("fuel_percent", CAT_HYBRID, "Топливо", "Уровень топлива в баке, %", s ->
-                s.fuelPercent == null ? dash() : norm(s.fuelPercent + " %"));
-        reg("fuel_range_km", CAT_HYBRID, "Запас топливо", "Запас хода на топливе, км", s ->
+        reg("fuel_percent", CAT_HYBRID, "Топливо", "Бак", "Уровень топлива в баке, %", s ->
+                s.fuelPercent == null ? dash() : norm(s.fuelPercent + "%"));
+        reg("fuel_range_km", CAT_HYBRID, "Запас топливо", "Бенз.", "Запас хода на топливе, км", s ->
                 s.fuelRangeKm == null ? dash() : norm(s.fuelRangeKm + " км"));
-        reg("engine_rpm", CAT_HYBRID, "Обороты ДВС", "Обороты двигателя (DM-i)", s ->
+        reg("engine_rpm", CAT_HYBRID, "Обороты ДВС", "ДВС", "Обороты двигателя (DM-i)", s ->
                 s.engineRpm == null ? dash() : norm(s.engineRpm + " об/м"));
+        reg("fuel_total_l", CAT_HYBRID, "Расход топл.", "Топл.", "Суммарный расход топлива (DM-i), л", s ->
+                s.fuelTotalL == null ? dash() : norm(fmt1(s.fuelTotalL) + " л"));
+        reg("mileage_ev_km", CAT_HYBRID, "Пробег EV", "EV км", "Пробег на электротяге (DM-i), км", s ->
+                s.mileageEvKm == null ? dash() : norm(s.mileageEvKm + " км"));
+        reg("mileage_hev_km", CAT_HYBRID, "Пробег HEV", "HEV км", "Пробег в гибридном режиме (DM-i), км", s ->
+                s.mileageHevKm == null ? dash() : norm(s.mileageHevKm + " км"));
     }
 
     private static void reg(String id, String catId, String shortLabel, String title, Formatter formatter) {
         MetricDef def = new MetricDef(id, catId, shortLabel, title, formatter);
+        METRICS.add(def);
+        METRIC_MAP.put(id, def);
+    }
+
+    private static void reg(String id, String catId, String shortLabel, String barLabel,
+                            String title, Formatter formatter) {
+        MetricDef def = new MetricDef(id, catId, shortLabel, barLabel, title, formatter);
         METRICS.add(def);
         METRIC_MAP.put(id, def);
     }
@@ -439,7 +465,8 @@ public final class BydMetricRegistry {
         return val(t + " °C", tone);
     }
 
-    private static int normalizeSeatSetting(int settingVal) {
+    public static Integer normalizeSeatSetting(Integer settingVal) {
+        if (settingVal == null) return null;
         if (settingVal <= 1) return 0;
         return settingVal - 1;
     }

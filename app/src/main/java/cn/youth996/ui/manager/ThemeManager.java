@@ -3,11 +3,16 @@ package cn.youth996.ui.manager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
 
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
+
+import java.util.Collections;
+import cn.youth996.ui.R;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
@@ -73,6 +78,13 @@ public class ThemeManager {
 
     /** 内置壁纸资源路径 */
     public static final String[] BUILT_IN_WALLPAPERS = {
+        "webui/wallpaper/0.jpg",
+        "webui/wallpaper/0_cockpit.jpg",
+        "webui/wallpaper/11.jpg",
+        "webui/wallpaper/12.jpg",
+        "webui/wallpaper/13.jpg",
+        "webui/wallpaper/14.jpg",
+        "webui/wallpaper/15.jpg",
         "webui/wallpaper/1.jpg",
         "webui/wallpaper/2.jpg",
         "webui/wallpaper/3.jpg",
@@ -99,6 +111,14 @@ public class ThemeManager {
 
     /** 强调色键 - 存储主题强调色 */
     private static final String KEY_ACCENT_COLOR = "accent_color";
+
+    /** Выбранная цветовая палитра для тёмной темы */
+    private static final String KEY_DARK_STYLE_ID = "dark_style_id";
+    public static final String DEFAULT_DARK_STYLE_ID = "cyber_cyan";
+
+    public static final int SURFACE_CARD = 0;
+    public static final int SURFACE_STATUSBAR = 1;
+    public static final int SURFACE_TASKBAR = 2;
 
     /** 图标样式键 - 存储图标样式偏好 */
     private static final String KEY_ICON_STYLE = "icon_style";
@@ -758,5 +778,179 @@ public class ThemeManager {
 
         /** 自适应图标 - 根据系统配置自动选择 */
         public static final int ADAPTIVE = 2;
+    }
+
+    // ==================== Стильные тёмные цветовые решения ====================
+
+    public static final class DarkStylePreset {
+        public final String id;
+        public final String name;
+        public final String subtitle;
+        public final int accentColor;
+        public final int surfaceStart;
+        public final int surfaceCenter;
+        public final int surfaceEnd;
+        public final int floatingBg;
+        public final int strokeColor;
+        public final int tileBg;
+
+        DarkStylePreset(String id, String name, String subtitle,
+                        int accentColor, int surfaceStart, int surfaceCenter, int surfaceEnd,
+                        int floatingBg, int strokeColor, int tileBg) {
+            this.id = id;
+            this.name = name;
+            this.subtitle = subtitle;
+            this.accentColor = accentColor;
+            this.surfaceStart = surfaceStart;
+            this.surfaceCenter = surfaceCenter;
+            this.surfaceEnd = surfaceEnd;
+            this.floatingBg = floatingBg;
+            this.strokeColor = strokeColor;
+            this.tileBg = tileBg;
+        }
+    }
+
+    private static final List<DarkStylePreset> DARK_STYLE_PRESETS;
+
+    static {
+        List<DarkStylePreset> styles = new ArrayList<>();
+        styles.add(new DarkStylePreset(
+                "cyber_cyan", "Кибер-циан", "Индиго + неоновый циан",
+                0xFF00D4FF, 0xFF1A1A2E, 0xFF0D0D1F, 0xFF1A1A2E,
+                0xE60E131B, 0x3300D4FF, 0x1A00D4FF));
+        styles.add(new DarkStylePreset(
+                "obsidian_platinum", "Обсидиан и платина", "Графит + холодная сталь",
+                0xFFDCE6F2, 0xFF181A20, 0xFF0B0C10, 0xFF181A20,
+                0xEB0E1015, 0x3DFFFFFF, 0x1ADCE6F2));
+        styles.add(new DarkStylePreset(
+                "emerald_night", "Изумрудная ночь", "Ночной нефрит + изумруд",
+                0xFF14E89E, 0xFF0F241D, 0xFF07120E, 0xFF0F241D,
+                0xE8091712, 0x3814E89E, 0x1A14E89E));
+        styles.add(new DarkStylePreset(
+                "amber_titanium", "Янтарный титан", "Тёмный титан + тёплый янтарь",
+                0xFFFFB020, 0xFF241B13, 0xFF120D08, 0xFF241B13,
+                0xE816110B, 0x3DFFAA20, 0x1AFFB020));
+        styles.add(new DarkStylePreset(
+                "amethyst_velvet", "Аметист и индиго", "Глубокий бархат + аметист",
+                0xFFBA7BFF, 0xFF1E152E, 0xFF0F091A, 0xFF1E152E,
+                0xE8130D20, 0x3DBA7BFF, 0x1ABA7BFF));
+        styles.add(new DarkStylePreset(
+                "carbon_ruby", "Карбоновый рубин", "Матовый уголь + рубин",
+                0xFFFF4D6D, 0xFF261318, 0xFF12080B, 0xFF261318,
+                0xE8170B0E, 0x3DFF4D6D, 0x1AFF4D6D));
+        styles.add(new DarkStylePreset(
+                "cobalt_ice", "Кобальт и лёд", "Ночной кобальт + ледяной синий",
+                0xFF4D9EFF, 0xFF111E36, 0xFF080F1D, 0xFF111E36,
+                0xE80A1324, 0x3D4D9EFF, 0x1A4D9EFF));
+        styles.add(new DarkStylePreset(
+                "moss_stealth", "Тёмный стелс", "Тактический хаки + лайм",
+                0xFFA6E22E, 0xFF171E14, 0xFF0B0F09, 0xFF171E14,
+                0xE80E140C, 0x38A6E22E, 0x1AA6E22E));
+        DARK_STYLE_PRESETS = Collections.unmodifiableList(styles);
+    }
+
+    public static List<DarkStylePreset> getDarkStylePresets() {
+        return DARK_STYLE_PRESETS;
+    }
+
+    public static DarkStylePreset findDarkStyle(String id) {
+        if (id != null) {
+            for (DarkStylePreset p : DARK_STYLE_PRESETS) {
+                if (p.id.equals(id)) {
+                    return p;
+                }
+            }
+        }
+        return DARK_STYLE_PRESETS.get(0);
+    }
+
+    public static String getDarkStyleId(Context ctx) {
+        if (ctx == null) return DEFAULT_DARK_STYLE_ID;
+        String id = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_DARK_STYLE_ID, DEFAULT_DARK_STYLE_ID);
+        return findDarkStyle(id).id;
+    }
+
+    public static void setDarkStyleId(Context ctx, String id) {
+        if (ctx == null) return;
+        DarkStylePreset preset = findDarkStyle(id);
+        ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_DARK_STYLE_ID, preset.id)
+                .putInt(KEY_ACCENT_COLOR, preset.accentColor)
+                .apply();
+    }
+
+    public static DarkStylePreset getActiveDarkStyle(Context ctx) {
+        return findDarkStyle(getDarkStyleId(ctx));
+    }
+
+    public static boolean isNightModeActive(Context ctx) {
+        if (ctx == null) return true;
+        return (ctx.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    public static int getEffectiveAccentColor(Context ctx) {
+        if (isNightModeActive(ctx)) {
+            return getActiveDarkStyle(ctx).accentColor;
+        }
+        return ContextCompat.getColor(ctx, R.color.dark_tech_accent);
+    }
+
+    public static int getEffectiveCardAccentColor(Context ctx) {
+        if (isNightModeActive(ctx)) {
+            return getActiveDarkStyle(ctx).accentColor;
+        }
+        return ContextCompat.getColor(ctx, R.color.card_accent);
+    }
+
+    public static int getEffectiveStrokeColor(Context ctx) {
+        if (isNightModeActive(ctx)) {
+            return getActiveDarkStyle(ctx).strokeColor;
+        }
+        return ContextCompat.getColor(ctx, R.color.card_frame_stroke);
+    }
+
+    public static int getEffectiveFloatingBgColor(Context ctx) {
+        if (isNightModeActive(ctx)) {
+            return getActiveDarkStyle(ctx).floatingBg;
+        }
+        return ContextCompat.getColor(ctx, R.color.pip_card_bg_night);
+    }
+
+    public static int getEffectiveTileBgColor(Context ctx) {
+        if (isNightModeActive(ctx)) {
+            return getActiveDarkStyle(ctx).tileBg;
+        }
+        return ContextCompat.getColor(ctx, R.color.card_button_normal);
+    }
+
+    public static int[] getSurfaceGradientColors(Context ctx, int surfaceType) {
+        if (isNightModeActive(ctx)) {
+            DarkStylePreset p = getActiveDarkStyle(ctx);
+            return new int[]{p.surfaceStart, p.surfaceCenter, p.surfaceEnd};
+        }
+        switch (surfaceType) {
+            case SURFACE_STATUSBAR:
+                return new int[]{
+                        ContextCompat.getColor(ctx, R.color.statusbar_gradient_start_night),
+                        ContextCompat.getColor(ctx, R.color.statusbar_gradient_center_night),
+                        ContextCompat.getColor(ctx, R.color.statusbar_gradient_end_night)
+                };
+            case SURFACE_TASKBAR:
+                return new int[]{
+                        ContextCompat.getColor(ctx, R.color.taskbar_gradient_start_night),
+                        ContextCompat.getColor(ctx, R.color.taskbar_gradient_center_night),
+                        ContextCompat.getColor(ctx, R.color.taskbar_gradient_end_night)
+                };
+            case SURFACE_CARD:
+            default:
+                return new int[]{
+                        ContextCompat.getColor(ctx, R.color.card_gradient_start_night),
+                        ContextCompat.getColor(ctx, R.color.card_gradient_center_night),
+                        ContextCompat.getColor(ctx, R.color.card_gradient_end_night)
+                };
+        }
     }
 }

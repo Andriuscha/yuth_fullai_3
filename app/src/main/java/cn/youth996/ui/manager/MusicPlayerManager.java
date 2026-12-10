@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import cn.youth996.ui.R;
+import cn.youth996.ui.core.StatusBarPreferences;
 
 public class MusicPlayerManager {
     private static final String TAG = "MusicPlayerManager";
@@ -65,6 +66,8 @@ public class MusicPlayerManager {
     // 封面模糊氛围背景（参考叁迪UI player_blur）
     private ImageView imgBlurBackground;
     private Bitmap lastCoverBitmap = null;
+    private Bitmap defaultCoverBitmap = null;
+    private String lastTrackKey = "";
 
     // 状态栏灵动岛歌词
     private View islandContainer;
@@ -75,6 +78,7 @@ public class MusicPlayerManager {
     private Bitmap[] waveFrames;
     private int waveFrameIndex = 0;
     private Runnable waveAnimRunnable;
+    private Runnable onIslandVisibilityChangedListener;
     
     private String currentPackageName = "";
     private String currentTitle = "";
@@ -97,6 +101,15 @@ public class MusicPlayerManager {
         this.activity = activity;
         this.handler = new Handler(Looper.getMainLooper());
         loadControlButtonBitmaps();
+        loadDefaultCoverBitmap();
+    }
+
+    private void loadDefaultCoverBitmap() {
+        try (java.io.InputStream is = activity.getAssets().open("webui/img/widget/music_cover.jpg")) {
+            defaultCoverBitmap = BitmapFactory.decodeStream(is);
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка загрузки стандартной обложки: " + e.getMessage());
+        }
     }
 
     /**
@@ -214,11 +227,31 @@ public class MusicPlayerManager {
         }
     }
 
+    public void setOnIslandVisibilityChangedListener(Runnable listener) {
+        this.onIslandVisibilityChangedListener = listener;
+    }
+
+    public void refreshIslandVisibility() {
+        updateIslandVisibility();
+    }
+
     private void updateIslandVisibility() {
         if (islandContainer == null) return;
+        int oldVis = islandContainer.getVisibility();
+        if (activity != null && !StatusBarPreferences.isShowIsland(activity)) {
+            islandContainer.setVisibility(View.GONE);
+            if (oldVis != View.GONE && onIslandVisibilityChangedListener != null) {
+                onIslandVisibilityChangedListener.run();
+            }
+            return;
+        }
         boolean hasTitle = currentTitle != null && !currentTitle.isEmpty();
         boolean hasLyric = islandLyric != null && islandLyric.getText().length() > 0;
-        islandContainer.setVisibility(hasTitle || hasLyric ? View.VISIBLE : View.GONE);
+        int newVis = (hasTitle || hasLyric) ? View.VISIBLE : View.GONE;
+        islandContainer.setVisibility(newVis);
+        if (oldVis != newVis && onIslandVisibilityChangedListener != null) {
+            onIslandVisibilityChangedListener.run();
+        }
     }
 
     private void startWaveAnimation() {
@@ -252,15 +285,12 @@ public class MusicPlayerManager {
                 @Override
                 public void onMediaInfoChanged(String packageName, String title, String artist, Bitmap albumArt, boolean playing) {
                     handler.post(() -> {
-                        if (!packageName.isEmpty()) {
-                            currentPackageName = packageName;
-                            currentTitle = title;
-                            currentArtist = artist;
-                            currentAlbumArt = albumArt;
-                            isPlaying = playing;
-                            
-                            updateMusicUI();
-                        }
+                        currentPackageName = packageName != null ? packageName : "";
+                        currentTitle = title != null ? title : "";
+                        currentArtist = artist != null ? artist : "";
+                        currentAlbumArt = albumArt;
+                        isPlaying = playing;
+                        updateMusicUI();
                     });
                 }
                 
@@ -293,10 +323,19 @@ public class MusicPlayerManager {
     private void updateMusicUI() {
         boolean hasTitle = currentTitle != null && !currentTitle.isEmpty();
         boolean hasArtist = currentArtist != null && !currentArtist.isEmpty();
+        String newTrackKey = currentPackageName + "\u0000" + currentTitle + "\u0000" + currentArtist;
+        boolean trackChanged = !newTrackKey.equals(lastTrackKey);
+        if (trackChanged) {
+            lastTrackKey = newTrackKey;
+        }
 
-        setTextIfChanged(textSongTitle, currentTitle);
+        setTextIfChanged(textSongTitle, hasTitle ? currentTitle : "Нет воспроизведения");
         setTextIfChanged(islandTitle, currentTitle);
-        updateIslandVisibility();
+        if (lyricTexts.isEmpty()) {
+            updateIslandLyric(hasTitle && hasArtist ? currentArtist : null);
+        } else {
+            updateIslandVisibility();
+        }
 
         setTextIfChanged(textSongArtist, currentArtist);
         // 未读取到有效歌曲信息时，不展示歌手占位
@@ -304,15 +343,29 @@ public class MusicPlayerManager {
             textSongArtist.setVisibility(hasTitle && hasArtist ? View.VISIBLE : View.GONE);
         }
         
-        if (imgAlbumCover != null && currentAlbumArt != null && currentAlbumArt != lastCoverBitmap) {
-            lastCoverBitmap = currentAlbumArt;
-            // 圆形封面（黑胶唱片中心，参考叁迪UI）
-            RoundedBitmapDrawable circular = RoundedBitmapDrawableFactory.create(
-                    activity.getResources(), currentAlbumArt);
-            circular.setCircular(true);
-            imgAlbumCover.setImageDrawable(circular);
-            // 同步更新封面模糊氛围背景
-            updateBlurBackground(currentAlbumArt);
+        if (imgAlbumCover != null) {
+            if (currentAlbumArt != null && currentAlbumArt != lastCoverBitmap) {
+                lastCoverBitmap = currentAlbumArt;
+                RoundedBitmapDrawable circular = RoundedBitmapDrawableFactory.create(
+                        activity.getResources(), currentAlbumArt);
+                circular.setCircular(true);
+                imgAlbumCover.setImageDrawable(circular);
+                updateBlurBackground(currentAlbumArt);
+            } else if (currentAlbumArt == null && (trackChanged || !hasTitle) && lastCoverBitmap != null) {
+                lastCoverBitmap = null;
+                if (defaultCoverBitmap != null) {
+                    RoundedBitmapDrawable circular = RoundedBitmapDrawableFactory.create(
+                            activity.getResources(), defaultCoverBitmap);
+                    circular.setCircular(true);
+                    imgAlbumCover.setImageDrawable(circular);
+                    updateBlurBackground(defaultCoverBitmap);
+                } else {
+                    imgAlbumCover.setImageDrawable(null);
+                    if (imgBlurBackground != null) {
+                        imgBlurBackground.setImageDrawable(null);
+                    }
+                }
+            }
         }
         
         // 未读取到有效歌曲信息时，不展示来源图标和名称（避免露出默认占位）
@@ -367,7 +420,9 @@ public class MusicPlayerManager {
             lastRenderedIndex = -1;
             lastRenderedLyrics = null;
             lastRenderedLineCount = -1;
-            updateIslandLyric(null);
+            boolean hasTitle = currentTitle != null && !currentTitle.isEmpty();
+            boolean hasArtist = currentArtist != null && !currentArtist.isEmpty();
+            updateIslandLyric(hasTitle && hasArtist ? currentArtist : null);
             return;
         }
 
@@ -449,7 +504,7 @@ public class MusicPlayerManager {
     private void renderLyricLines(int lineCount) {
         lyricsContainer.removeAllViews();
 
-        int accentColor = ContextCompat.getColor(activity, R.color.dark_tech_accent);
+        int accentColor = cn.youth996.ui.manager.ThemeManager.getEffectiveAccentColor(activity);
         int secondaryColor = ContextCompat.getColor(activity, R.color.dark_tech_text_secondary);
         Typeface mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
 
@@ -722,6 +777,8 @@ public class MusicPlayerManager {
         if (targetPkg == null || targetPkg.isEmpty()) {
             String[] belarusMusicPackages = {
                     "ru.yandex.music",
+                    "com.badmanners2",
+                    "com.badmanners.murglar",
                     "com.vk.music",
                     "com.vkontakte.android",
                     "com.spotify.music",
@@ -798,15 +855,12 @@ public class MusicPlayerManager {
                 @Override
                 public void onMediaInfoChanged(String packageName, String title, String artist, Bitmap albumArt, boolean playing) {
                     handler.post(() -> {
-                        if (!packageName.isEmpty()) {
-                            currentPackageName = packageName;
-                            currentTitle = title;
-                            currentArtist = artist;
-                            currentAlbumArt = albumArt;
-                            isPlaying = playing;
-                            
-                            updateMusicUI();
-                        }
+                        currentPackageName = packageName != null ? packageName : "";
+                        currentTitle = title != null ? title : "";
+                        currentArtist = artist != null ? artist : "";
+                        currentAlbumArt = albumArt;
+                        isPlaying = playing;
+                        updateMusicUI();
                     });
                 }
                 

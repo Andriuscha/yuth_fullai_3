@@ -206,18 +206,7 @@ public class AdbEnhancedClient {
             "android.permission.READ_PHONE_STATE",
             "android.permission.READ_EXTERNAL_STORAGE",
             "android.permission.WRITE_EXTERNAL_STORAGE",
-            "android.permission.BLUETOOTH",
-            "android.permission.BLUETOOTH_ADMIN",
-            "android.permission.INTERNET",
-            "android.permission.ACCESS_NETWORK_STATE",
-            "android.permission.ACCESS_WIFI_STATE",
-            "android.permission.CHANGE_NETWORK_STATE",
-            "android.permission.RECEIVE_BOOT_COMPLETED",
-            "android.permission.WAKE_LOCK",
             "android.permission.READ_LOGS",
-            "android.permission.FORCE_STOP_PACKAGES",
-            "android.permission.KILL_BACKGROUND_PROCESSES",
-            "android.permission.GET_TASKS",
             "android.permission.BYDAUTO_SETTING_COMMON",
             "android.permission.BYDAUTO_TYRE_COMMON",
             "android.permission.BYDAUTO_DOOR_LOCK_COMMON",
@@ -237,36 +226,47 @@ public class AdbEnhancedClient {
     private void grantAccessibilityPermissions(String packageName, StringBuilder output, AdbEnhancedCallback callback) {
         output.append("\n[Настройка спецвозможностей]\n");
 
-        String serviceId = packageName + "/" + packageName + "$YouthAccessibilityService";
-
-        executeCommandAndReport(
-            "settings put secure enabled_accessibility_services " + serviceId,
-            "Конфигурация спецвозможностей",
-            output,
-            callback
-        );
-
-        executeCommandAndReport(
-            "settings put secure accessibility_enabled 1",
-            "Включение спецвозможностей",
-            output,
-            callback
-        );
+        String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
+        try {
+            String existing = executeCommand("settings get secure enabled_accessibility_services").trim();
+            String merged = (existing.isEmpty() || "null".equalsIgnoreCase(existing))
+                    ? serviceId
+                    : (existing.contains(serviceId) ? existing : (existing + ":" + serviceId));
+            executeCommandAndReport(
+                "settings put secure enabled_accessibility_services '" + merged + "'",
+                "Конфигурация спецвозможностей",
+                output,
+                callback
+            );
+            String enabled = executeCommand("settings get secure accessibility_enabled").trim();
+            if (!"1".equals(enabled)) {
+                executeCommandAndReport(
+                    "settings put secure accessibility_enabled 1",
+                    "Включение спецвозможностей",
+                    output,
+                    callback
+                );
+            }
+        } catch (Exception e) {
+            output.append("⚠ Спецвозможности: ").append(e.getMessage()).append("\n");
+        }
     }
 
     private void grantNotificationPermissions(String packageName, StringBuilder output, AdbEnhancedCallback callback) {
         output.append("\n[Доступ к уведомлениям]\n");
 
-        executeCommandAndReport(
-            "appops set " + packageName + " POST_NOTIFICATION allow",
-            "Разрешение на уведомления",
-            output,
-            callback
-        );
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            executeCommandAndReport(
+                "appops set " + packageName + " POST_NOTIFICATION allow",
+                "Разрешение на уведомления",
+                output,
+                callback
+            );
+        }
 
-        String listenerService = packageName + "/" + packageName + "$MediaNotificationListenerService";
+        String listenerService = packageName + "/" + packageName + ".service.MediaNotificationListenerService";
         executeCommandAndReport(
-            "settings put secure enabled_notification_listeners " + listenerService,
+            "cmd notification allow_listener " + listenerService,
             "Слушатель уведомлений",
             output,
             callback
@@ -278,9 +278,7 @@ public class AdbEnhancedClient {
 
         String[] appOps = {
             "REQUEST_INSTALL_PACKAGES",
-            "INSTALL_GRANTED_PERMISSIONS",
-            "GET_TOP_APP_INFO",
-            " RECORD_AUDIO"
+            "RECORD_AUDIO"
         };
 
         for (String appOp : appOps) {
@@ -515,11 +513,18 @@ public class AdbEnhancedClient {
                 executeCommand("settings put secure home_launcher_component \"" + launcher + "\"");
                 output.append("✓ Лаунчер по умолчанию установлен\n");
 
-                String serviceId = packageName + "/" + packageName + "$YouthAccessibilityService";
-                executeCommand("settings put secure enabled_accessibility_services " + serviceId);
+                String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
+                String existingAcc = executeCommand("settings get secure enabled_accessibility_services").trim();
+                String mergedAcc = (existingAcc.isEmpty() || "null".equalsIgnoreCase(existingAcc))
+                        ? serviceId
+                        : (existingAcc.contains(serviceId) ? existingAcc : (existingAcc + ":" + serviceId));
+                executeCommand("settings put secure enabled_accessibility_services '" + mergedAcc + "'");
                 output.append("✓ Служба спецвозможностей настроена\n");
 
-                executeCommand("settings put secure accessibility_enabled 1");
+                String accFlag = executeCommand("settings get secure accessibility_enabled").trim();
+                if (!"1".equals(accFlag)) {
+                    executeCommand("settings put secure accessibility_enabled 1");
+                }
                 output.append("✓ Спецвозможности включены\n");
 
                 executeCommand("pm disable-user --user 0 com.android.launcher3");

@@ -11,8 +11,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.ConnectException;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
@@ -201,6 +203,19 @@ public final class AcCoreBridge {
     /** 服务进程异常时的冷却时间，期间直接走语音兜底 */
     private volatile long transportCooldownUntil;
     private static final long TRANSPORT_COOLDOWN_MS = 15_000L;
+    /** Через сколько повторить проверку канала ADB, если он был недоступен */
+    private static final long UNAVAILABLE_RETRY_MS = 30_000L;
+    private static final long START_BACKOFF_MIN_MS = 5_000L;
+    private static final long START_BACKOFF_MAX_MS = 60_000L;
+    /** Сколько ждать, пока запущенная служба откроет порт */
+    private static final long PORT_WAIT_MS = 8_000L;
+    /** Была ошибка соединения с портом: перед следующим запросом проверить службу */
+    private volatile boolean serviceSuspect;
+    private volatile long transportUnavailableSince;
+    /** Раньше этого момента не пытаться перезапускать службу (нарастающая пауза) */
+    private volatile long nextStartAttemptAt;
+    private long startBackoffMs = START_BACKOFF_MIN_MS;
+    private int aliveButClosedRounds;
 
     private AcCoreBridge() {
     }
@@ -452,13 +467,93 @@ public final class AcCoreBridge {
     // ==================== 服务部署 ====================
 
     private boolean transportSkipped() {
-        return transportUnavailable || System.currentTimeMillis() < transportCooldownUntil;
+        if (transportUnavailable) {
+            if (System.currentTimeMillis() - transportUnavailableSince < UNAVAILABLE_RETRY_MS) {
+                return true;
+            }
+            transportUnavailable = false;
+            serviceReady = false;
+            Log.i(TAG, "Повторная проверка канала ADB после паузы");
+        }
+        return System.currentTimeMillis() < transportCooldownUntil;
     }
 
     public void resetTransportUnavailable() {
         transportUnavailable = false;
         transportCooldownUntil = 0L;
         serviceReady = false;
+        serviceSuspect = false;
+        nextStartAttemptAt = 0L;
+    }
+
+    private void markTransportUnavailable(String message) {
+        transportUnavailable = true;
+        transportUnavailableSince = System.currentTimeMillis();
+        Log.w(TAG, message);
+    }
+
+    private void markServiceReady(String how) {
+        serviceReady = true;
+        serviceSuspect = false;
+        aliveButClosedRounds = 0;
+        startBackoffMs = START_BACKOFF_MIN_MS;
+        nextStartAttemptAt = 0L;
+        Log.i(TAG, "Сервис климат-контроля " + how + ", порт " + PORT + " открыт");
+    }
+
+    private void scheduleNextStartAttempt() {
+        nextStartAttemptAt = System.currentTimeMillis() + startBackoffMs;
+        Log.w(TAG, "Следующая попытка запуска службы через " + (startBackoffMs / 1000L) + " с");
+        startBackoffMs = Math.min(startBackoffMs * 2L, START_BACKOFF_MAX_MS);
+    }
+
+    private void noteConnectFailure(Exception e) {
+        if (e instanceof ConnectException || e instanceof SocketTimeoutException) {
+            serviceSuspect = true;
+        }
+    }
+
+    private static boolean isPortOpen(int timeoutMs) {
+        Socket probe = new Socket();
+        try {
+            probe.connect(new InetSocketAddress("127.0.0.1", PORT), timeoutMs);
+            return true;
+        } catch (Exception e) {
+            return false;
+        } finally {
+            try {
+                probe.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static boolean waitForPort(long timeoutMs) {
+        long deadline = System.currentTimeMillis() + timeoutMs;
+        while (true) {
+            if (isPortOpen(300)) {
+                return true;
+            }
+            if (System.currentTimeMillis() >= deadline) {
+                return false;
+            }
+            try {
+                Thread.sleep(400);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return false;
+            }
+        }
+    }
+
+    private String readRemoteLogTail(Context context) {
+        try {
+            String out = runShellSync(context, "tail -n 25 " + REMOTE_LOG
+                    + " 2>&1; echo PID:; pgrep -f '" + PROCESS_TAG + "'; echo END");
+            return out == null ? "(нет ответа ADB)" : out.trim();
+        } catch (Exception e) {
+            return "(не удалось прочитать: " + e.getMessage() + ")";
+        }
     }
 
     public boolean ensureDaemonRunning(Context context) {
@@ -511,7 +606,9 @@ public final class AcCoreBridge {
             }
             return lines;
         } catch (Exception e) {
-            Log.w(TAG, "Ошибка многострочного Socket-запроса (" + command + "): " + e.getMessage());
+            serviceReady = false;
+            noteConnectFailure(e);
+            Log.w(TAG, "Ошибка многострочного Socket-запроса (" + shortCommand(command) + "): " + e.getMessage());
             return null;
         } finally {
             if (socket != null) {
@@ -533,6 +630,8 @@ public final class AcCoreBridge {
             socket.setSoTimeout(15000);
             return socket;
         } catch (Exception e) {
+            serviceReady = false;
+            noteConnectFailure(e);
             Log.w(TAG, "Не удалось открыть поток push-телеметрии: " + e.getMessage());
             return null;
         }
@@ -586,58 +685,86 @@ public final class AcCoreBridge {
 
     private void ensureStartedSync(Context context) throws Exception {
         synchronized (startLock) {
-            if (serviceReady || transportSkipped()) {
+            if (transportSkipped()) {
+                return;
+            }
+            if (serviceReady) {
+                if (!serviceSuspect) {
+                    return;
+                }
+                if (isPortOpen(500)) {
+                    serviceSuspect = false;
+                    return;
+                }
+                serviceReady = false;
+                Log.w(TAG, "Сервис климат-контроля не отвечает на порту " + PORT + ", проверяю и перезапускаю");
+            }
+            if (System.currentTimeMillis() < nextStartAttemptAt) {
                 return;
             }
 
-        // 先探测 ADB 通道；不可用就直接走语音兜底，避免长时间等待连接超时
-        String running = runShellSync(context, "pgrep -f '" + PROCESS_TAG + "'; echo END");
-        if (running == null) {
-            transportUnavailable = true;
-            serviceReady = true;
-            Log.w(TAG, "Канал ADB недоступен, климат-контроль переключён на голосовой резерв");
-            return;
-        }
-        boolean runningAlready = hasPid(running);
-
-        // 再校验远端 jar 是否与当前 assets 一致，避免旧进程继续跑旧实现
-        byte[] jarBytes = readAsset(context, ASSET);
-        String expectedMd5 = md5Hex(jarBytes);
-        String remoteMd5 = runShellSync(context, "md5sum " + REMOTE_JAR + " 2>/dev/null; echo END");
-        if (remoteMd5 == null) {
-            transportUnavailable = true;
-            serviceReady = true;
-            Log.w(TAG, "Ошибка проверки канала ADB, климат-контроль переключён на голосовой резерв");
-            return;
-        }
-        boolean jarReady = remoteMd5.trim().startsWith(expectedMd5);
-        if (runningAlready && jarReady) {
-            Log.i(TAG, "Сервис климат-контроля уже запущен");
-            serviceReady = true;
-            return;
-        }
-
-        if (!jarReady) {
-            String base64 = Base64.encodeToString(jarBytes, Base64.NO_WRAP);
-            int chunkSize = 900;
-            for (int i = 0; i < base64.length(); i += chunkSize) {
-                String part = base64.substring(i, Math.min(i + chunkSize, base64.length()));
-                String redirect = (i == 0) ? ">" : ">>";
-                runShellSync(context, "echo -n " + part + " " + redirect
-                        + " /data/local/tmp/accore.b64; echo OK");
+            // Сначала зондируем канал ADB; если он недоступен, пробуем снова через UNAVAILABLE_RETRY_MS
+            String running = runShellSync(context, "pgrep -f '" + PROCESS_TAG + "'; echo END");
+            if (running == null) {
+                markTransportUnavailable(
+                        "Канал ADB недоступен, климат-контроль переключён на голосовой резерв");
+                return;
             }
-            runShellSync(context, "base64 -d /data/local/tmp/accore.b64 > " + REMOTE_JAR
-                    + "; rm -f /data/local/tmp/accore.b64; echo AC_CORE_PUSHED");
-            Log.i(TAG, "JAR-файл сервиса климат-контроля скопирован");
-        }
+            boolean runningAlready = hasPid(running);
 
-        // kill 与 start 分两条命令执行，避免 pgrep 匹配到自身命令行
-        runShellSync(context, KILL_CMD + "; echo AC_CORE_KILLED");
-        runShellSync(context, "CLASSPATH=" + REMOTE_JAR
-                + " setsid app_process /system/bin cn.youth996.car.AcCoreServer"
-                + " > " + REMOTE_LOG + " 2>&1 < /dev/null & sleep 1; echo AC_CORE_STARTED");
-        serviceReady = true;
-        Log.i(TAG, "Команда запуска сервиса климат-контроля отправлена");
+            // Проверяем совпадение accore.jar в /data/local/tmp и в assets
+            byte[] jarBytes = readAsset(context, ASSET);
+            String expectedMd5 = md5Hex(jarBytes);
+            String remoteMd5 = runShellSync(context, "md5sum " + REMOTE_JAR + " 2>/dev/null; echo END");
+            if (remoteMd5 == null) {
+                markTransportUnavailable(
+                        "Ошибка проверки канала ADB, климат-контроль переключён на голосовой резерв");
+                return;
+            }
+            boolean jarReady = remoteMd5.trim().startsWith(expectedMd5);
+            if (runningAlready && jarReady) {
+                if (waitForPort(PORT_WAIT_MS)) {
+                    markServiceReady("уже запущен");
+                    return;
+                }
+                aliveButClosedRounds++;
+                Log.w(TAG, "Процесс службы жив, но порт " + PORT + " закрыт (проверка "
+                        + aliveButClosedRounds + " из 3)");
+                if (aliveButClosedRounds < 3) {
+                    scheduleNextStartAttempt();
+                    return;
+                }
+                Log.w(TAG, "Процесс службы завис, перезапускаю принудительно");
+            }
+            aliveButClosedRounds = 0;
+
+            if (!jarReady) {
+                String base64 = Base64.encodeToString(jarBytes, Base64.NO_WRAP);
+                int chunkSize = 900;
+                for (int i = 0; i < base64.length(); i += chunkSize) {
+                    String part = base64.substring(i, Math.min(i + chunkSize, base64.length()));
+                    String redirect = (i == 0) ? ">" : ">>";
+                    runShellSync(context, "echo -n " + part + " " + redirect
+                            + " /data/local/tmp/accore.b64; echo OK");
+                }
+                runShellSync(context, "base64 -d /data/local/tmp/accore.b64 > " + REMOTE_JAR
+                        + "; rm -f /data/local/tmp/accore.b64; echo AC_CORE_PUSHED");
+                Log.i(TAG, "JAR-файл сервиса климат-контроля скопирован");
+            }
+
+            runShellSync(context, KILL_CMD + "; echo AC_CORE_KILLED");
+            runShellSync(context, "CLASSPATH=" + REMOTE_JAR
+                    + " setsid app_process /system/bin cn.youth996.car.AcCoreServer"
+                    + " > " + REMOTE_LOG + " 2>&1 < /dev/null & sleep 1; echo AC_CORE_STARTED");
+            Log.i(TAG, "Команда запуска сервиса климат-контроля отправлена");
+
+            if (waitForPort(PORT_WAIT_MS)) {
+                markServiceReady("запущен");
+                return;
+            }
+            Log.w(TAG, "Сервис климат-контроля не открыл порт " + PORT + " за " + (PORT_WAIT_MS / 1000L)
+                    + " с. Конец accore.log и PID:\n" + readRemoteLogTail(context));
+            scheduleNextStartAttempt();
         }
     }
 
@@ -670,7 +797,9 @@ public final class AcCoreBridge {
                     new InputStreamReader(socket.getInputStream(), "UTF-8"));
             return reader.readLine();
         } catch (Exception e) {
-            Log.w(TAG, "Ошибка Socket-запроса (" + command + "): " + e.getMessage());
+            serviceReady = false;
+            noteConnectFailure(e);
+            Log.w(TAG, "Ошибка Socket-запроса (" + shortCommand(command) + "): " + e.getMessage());
             return null;
         } finally {
             if (socket != null) {
@@ -680,6 +809,14 @@ public final class AcCoreBridge {
                 }
             }
         }
+    }
+
+    /** Длинные команды (BATCH) в лог целиком не пишем */
+    private static String shortCommand(String command) {
+        if (command == null) {
+            return "null";
+        }
+        return command.length() > 60 ? command.substring(0, 60) + "…" : command;
     }
 
     private static String describeError(String response) {

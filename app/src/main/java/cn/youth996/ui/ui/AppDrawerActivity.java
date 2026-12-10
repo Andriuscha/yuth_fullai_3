@@ -5,8 +5,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
 import android.animation.ObjectAnimator;
 import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
@@ -18,11 +16,11 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import cn.youth996.ui.R;
 import cn.youth996.ui.adapter.AppDrawerAdapter;
+import cn.youth996.ui.core.AppCache;
 import cn.youth996.ui.core.AppInfo;
 
 /**
@@ -94,10 +92,10 @@ public class AppDrawerActivity extends AppCompatActivity {
 
         // 初始化视图组件
         initViews();
+        // 设置RecyclerView（先绑定适配器，再由缓存/后台异步填充）
+        setupRecyclerView();
         // 加载所有应用
         loadApps();
-        // 设置RecyclerView
-        setupRecyclerView();
         // 设置点击事件
         setupClickListeners();
         // 播放滑入动画
@@ -135,44 +133,15 @@ public class AppDrawerActivity extends AppCompatActivity {
      * - 只保留有启动图标的应用
      */
     private void loadApps() {
-        // 创建查询Intent,查找所有LAUNCHER类型的Activity
-        Intent intent = new Intent(Intent.ACTION_MAIN, null);
-        intent.addCategory(Intent.CATEGORY_LAUNCHER);
-
-        // 获取包管理器
-        PackageManager pm = getPackageManager();
-        // 查询所有匹配Intent的应用
-        List<ResolveInfo> resolveInfos = pm.queryIntentActivities(intent, 0);
-
-        // 遍历所有查询到的应用
-        for (ResolveInfo resolveInfo : resolveInfos) {
-            // 排除当前桌面应用自身,避免显示自己
-            if (resolveInfo.activityInfo.packageName.equals(getPackageName())) {
-                continue;
+        AppCache.loadAsync(this, false, apps -> {
+            if (isDestroyed() || isFinishing()) {
+                return;
             }
-
-            // 创建新的AppInfo对象
-            AppInfo appInfo = new AppInfo();
-            // 设置应用名称
-            appInfo.label = resolveInfo.loadLabel(pm).toString();
-            // 设置应用包名
-            appInfo.packageName = resolveInfo.activityInfo.packageName;
-            // 设置Activity类名
-            appInfo.className = resolveInfo.activityInfo.name;
-            // 设置应用图标
-            appInfo.icon = resolveInfo.loadIcon(pm);
-            // 设置启动Intent
-            appInfo.intent = pm.getLaunchIntentForPackage(appInfo.packageName);
-
-            // 添加到所有应用列表
-            allApps.add(appInfo);
-        }
-
-        // 按应用名称排序(忽略大小写)
-        Collections.sort(allApps, (a1, a2) -> a1.label.compareToIgnoreCase(a2.label));
-
-        // 初始时筛选列表包含所有应用
-        filteredApps.addAll(allApps);
+            allApps.clear();
+            allApps.addAll(apps);
+            String query = searchBox != null ? searchBox.getText().toString() : "";
+            filterApps(query);
+        });
     }
 
     /**

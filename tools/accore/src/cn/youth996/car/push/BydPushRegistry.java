@@ -142,7 +142,9 @@ public final class BydPushRegistry {
 
     public static void setSystemContext(Context rawSystemContext) {
         if (rawSystemContext != null) {
-            sContext = new BydPushListeners.PermissiveContext(rawSystemContext);
+            sContext = (rawSystemContext instanceof BydPushListeners.PermissiveContext)
+                    ? rawSystemContext
+                    : new BydPushListeners.PermissiveContext(rawSystemContext);
         }
     }
 

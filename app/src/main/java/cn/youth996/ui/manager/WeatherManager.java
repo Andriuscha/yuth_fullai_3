@@ -12,6 +12,7 @@ import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -31,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import cn.youth996.ui.R;
+import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 
 /**
  * Менеджер погодного виджета рабочего стола (адаптация для Беларуси)
@@ -84,10 +86,16 @@ public class WeatherManager {
     /** Время жизни кэша геолокации (24 часа) */
     private static final long GEO_TTL = 24 * 60 * 60 * 1000L;
 
+    /** Интервал обновления GPS и погоды при движении (15 минут) */
+    public static final long DRIVING_REFRESH_INTERVAL_MS = 15 * 60 * 1000L;
+    private static final long DRIVING_CHECK_INTERVAL_MS = 60 * 1000L;
+    private static final long MOVING_GRACE_MS = 3 * 60 * 1000L;
+
     /** Максимальный возраст кэшированной позиции GPS и таймаут одиночного запроса */
     private static final long GPS_FRESH_MAX_AGE_MS = 15 * 60 * 1000L;
+    private static final long GPS_FRESH_DRIVING_MAX_AGE_MS = 60 * 1000L;
     private static final long GPS_SINGLE_FIX_TIMEOUT_MS = 6000L;
-    private static final double CITY_REUSE_DELTA_DEG = 0.03;
+    private static final double CITY_REUSE_DELTA_DEG = 0.015;
 
     /** Интервал и число повторных попыток при сбое сети */
     private static final long RETRY_DELAY_MS = 30 * 1000L;
@@ -169,8 +177,25 @@ public class WeatherManager {
     private final SharedPreferences prefs;
     private final Handler main = new Handler(Looper.getMainLooper());
 
-    private boolean fetching;
+    private volatile boolean fetching;
     private int retryCount;
+    private Callback drivingCallback;
+    private boolean drivingMonitorRunning;
+    private volatile long lastMovingElapsedMs;
+    private long lastDrivingTriggerElapsedMs;
+    private Location lastPassiveLocation;
+    private LocationListener passiveMovementListener;
+
+    private final Runnable drivingCheckRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!drivingMonitorRunning) {
+                return;
+            }
+            maybeRefreshWhileDriving(drivingCallback);
+            main.postDelayed(this, DRIVING_CHECK_INTERVAL_MS);
+        }
+    };
 
     public WeatherManager(Context context) {
         this.context = context.getApplicationContext();
@@ -209,7 +234,7 @@ public class WeatherManager {
             }
             return;
         }
-        fetch(maxAgeMillis, callback);
+        fetch(maxAgeMillis, isVehicleMoving(), callback);
     }
 
     /**
@@ -217,7 +242,140 @@ public class WeatherManager {
      */
     public void forceRefresh(Callback callback) {
         retryCount = 0;
-        fetch(0L, callback);
+        fetch(0L, true, callback);
+    }
+
+    /** Запустить отслеживание движения и обновление GPS + погоды каждые 15 минут в пути */
+    public void startDrivingWeatherUpdates(Callback callback) {
+        this.drivingCallback = callback;
+        if (!drivingMonitorRunning) {
+            drivingMonitorRunning = true;
+            main.removeCallbacks(drivingCheckRunnable);
+            main.postDelayed(drivingCheckRunnable, DRIVING_CHECK_INTERVAL_MS);
+        }
+        startPassiveMovementMonitor();
+    }
+
+    /** Остановить фоновый цикл обновления погоды в движении (при уничтожении Activity) */
+    public void stopDrivingWeatherUpdates() {
+        drivingMonitorRunning = false;
+        drivingCallback = null;
+        main.removeCallbacks(drivingCheckRunnable);
+        stopPassiveMovementMonitor();
+    }
+
+    public void restartPassiveMovementMonitor() {
+        stopPassiveMovementMonitor();
+        if (drivingMonitorRunning) {
+            startPassiveMovementMonitor();
+        }
+    }
+
+    /** Обработка телеметрии BYD для определения движения авто */
+    public void onTelemetryUpdated(BydVehicleSnapshot snapshot, Callback callback) {
+        if (callback != null) {
+            this.drivingCallback = callback;
+        }
+        if (snapshot == null) {
+            return;
+        }
+        boolean movingSpeed = snapshot.speed != null && snapshot.speed >= 3;
+        boolean movingGear = snapshot.gear != null && snapshot.gear != 1
+                && snapshot.speed != null && snapshot.speed > 0;
+        if (movingSpeed || movingGear) {
+            markVehicleMoving();
+            maybeRefreshWhileDriving(callback != null ? callback : drivingCallback);
+        }
+    }
+
+    public boolean isVehicleMoving() {
+        return lastMovingElapsedMs > 0L
+                && (SystemClock.elapsedRealtime() - lastMovingElapsedMs) <= MOVING_GRACE_MS;
+    }
+
+    private void markVehicleMoving() {
+        lastMovingElapsedMs = SystemClock.elapsedRealtime();
+    }
+
+    private void maybeRefreshWhileDriving(Callback callback) {
+        if (!isVehicleMoving() || callback == null) {
+            return;
+        }
+        long age = System.currentTimeMillis() - prefs.getLong(KEY_TIME, 0L);
+        if (age < DRIVING_REFRESH_INTERVAL_MS) {
+            return;
+        }
+        long nowElapsed = SystemClock.elapsedRealtime();
+        if (nowElapsed - lastDrivingTriggerElapsedMs < 60_000L) {
+            return;
+        }
+        lastDrivingTriggerElapsedMs = nowElapsed;
+        Log.i(TAG, "В движении прошло >= 15 мин: обновление координат по GPS и прогноза погоды");
+        retryCount = 0;
+        fetch(DRIVING_REFRESH_INTERVAL_MS, true, callback);
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void startPassiveMovementMonitor() {
+        if (passiveMovementListener != null || !hasLocationPermission()) {
+            return;
+        }
+        try {
+            LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+            if (lm == null) {
+                return;
+            }
+            passiveMovementListener = new LocationListener() {
+                @Override
+                public void onLocationChanged(Location location) {
+                    if (!isValidLocation(location)) {
+                        return;
+                    }
+                    boolean moved = location.hasSpeed() && location.getSpeed() >= 1.5f;
+                    Location prev = lastPassiveLocation;
+                    if (!moved && prev != null) {
+                        long dtMs = Math.max(1_000L, location.getTime() - prev.getTime());
+                        float distM = location.distanceTo(prev);
+                        if (distM >= 150f && dtMs <= 180_000L) {
+                            moved = true;
+                        }
+                    }
+                    lastPassiveLocation = location;
+                    if (moved) {
+                        markVehicleMoving();
+                        maybeRefreshWhileDriving(drivingCallback);
+                    }
+                }
+
+                @Override public void onStatusChanged(String provider, int status, Bundle extras) {}
+                @Override public void onProviderEnabled(String provider) {}
+                @Override public void onProviderDisabled(String provider) {}
+            };
+            lm.requestLocationUpdates(
+                    LocationManager.PASSIVE_PROVIDER,
+                    15_000L,
+                    50f,
+                    passiveMovementListener,
+                    Looper.getMainLooper());
+        } catch (Exception e) {
+            Log.w(TAG, "Не удалось запустить пассивный монитор движения GPS: " + e.getMessage());
+            passiveMovementListener = null;
+        }
+    }
+
+    private void stopPassiveMovementMonitor() {
+        if (passiveMovementListener == null) {
+            return;
+        }
+        try {
+            LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+            if (lm != null) {
+                lm.removeUpdates(passiveMovementListener);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            passiveMovementListener = null;
+        }
     }
 
     private boolean hasLocationPermission() {
@@ -227,13 +385,13 @@ public class WeatherManager {
                 == PackageManager.PERMISSION_GRANTED;
     }
 
-    private void fetch(long maxAgeMillis, Callback callback) {
+    private void fetch(long maxAgeMillis, boolean preferFreshGps, Callback callback) {
         if (fetching) {
             return;
         }
         fetching = true;
         new Thread(() -> {
-            WeatherInfo info = fetchFromNetwork();
+            WeatherInfo info = fetchFromNetwork(preferFreshGps);
             fetching = false;
             if (info != null) {
                 retryCount = 0;
@@ -245,7 +403,7 @@ public class WeatherManager {
                 retryCount++;
                 Log.w(TAG, "Не удалось получить погоду, повтор через "
                         + (RETRY_DELAY_MS / 1000) + " с (попытка " + retryCount + ")");
-                main.postDelayed(() -> fetch(maxAgeMillis, callback), RETRY_DELAY_MS);
+                main.postDelayed(() -> fetch(maxAgeMillis, preferFreshGps, callback), RETRY_DELAY_MS);
             }
         }).start();
     }
@@ -262,8 +420,8 @@ public class WeatherManager {
     }
 
     /** Получить актуальную погоду из сети; при ошибке вернуть null */
-    private WeatherInfo fetchFromNetwork() {
-        GeoLocation geo = resolveLocation();
+    private WeatherInfo fetchFromNetwork(boolean preferFreshGps) {
+        GeoLocation geo = resolveLocation(preferFreshGps);
 
         // 1. Основной источник: Open-Meteo (быстрый, надёжный, без API-ключа)
         WeatherInfo info = fetchFromOpenMeteo(geo);
@@ -334,9 +492,9 @@ public class WeatherManager {
     }
 
     /** Определить координаты и город: GPS (основной) -> кэш IP (24 ч) -> IP-геолокация -> Минск */
-    private GeoLocation resolveLocation() {
+    private GeoLocation resolveLocation(boolean preferFreshGps) {
         // 1. Определение координат по GPS / системному LocationManager
-        GeoLocation gpsGeo = resolveGpsLocation();
+        GeoLocation gpsGeo = resolveGpsLocation(preferFreshGps);
         if (gpsGeo != null) {
             return gpsGeo;
         }
@@ -396,7 +554,7 @@ public class WeatherManager {
 
     /** Получить координаты через системный GPS / Network LocationManager */
     @SuppressWarnings("MissingPermission")
-    private GeoLocation resolveGpsLocation() {
+    private GeoLocation resolveGpsLocation(boolean preferFreshFix) {
         if (!hasLocationPermission()) {
             return null;
         }
@@ -407,7 +565,9 @@ public class WeatherManager {
             }
 
             long now = System.currentTimeMillis();
+            long maxFreshAge = preferFreshFix ? GPS_FRESH_DRIVING_MAX_AGE_MS : GPS_FRESH_MAX_AGE_MS;
             Location freshBest = null;
+            Location recentBest = null;
             Location anyBest = null;
 
             String[] providers = new String[]{
@@ -430,6 +590,14 @@ public class WeatherManager {
                     }
                     long age = now - loc.getTime();
                     if (age >= 0 && age <= GPS_FRESH_MAX_AGE_MS) {
+                        if (recentBest == null
+                                || LocationManager.GPS_PROVIDER.equals(provider)
+                                || (!LocationManager.GPS_PROVIDER.equals(recentBest.getProvider())
+                                && loc.getTime() > recentBest.getTime())) {
+                            recentBest = loc;
+                        }
+                    }
+                    if (age >= 0 && age <= maxFreshAge) {
                         if (freshBest == null
                                 || LocationManager.GPS_PROVIDER.equals(provider)
                                 || (!LocationManager.GPS_PROVIDER.equals(freshBest.getProvider())
@@ -444,6 +612,9 @@ public class WeatherManager {
             Location chosen = freshBest;
             if (chosen == null) {
                 chosen = requestSingleGpsFix(lm);
+            }
+            if (chosen == null) {
+                chosen = recentBest;
             }
             if (chosen == null) {
                 chosen = anyBest;
@@ -561,9 +732,11 @@ public class WeatherManager {
     private String resolveCityNameForCoords(double lat, double lon) {
         long geoAge = System.currentTimeMillis() - prefs.getLong(KEY_GEO_TIME, 0L);
         String cachedCity = prefs.getString(KEY_CITY, null);
+        String geoSource = prefs.getString(KEY_GEO_SOURCE, "");
         float cachedLat = prefs.getFloat(KEY_LAT, Float.NaN);
         float cachedLon = prefs.getFloat(KEY_LON, Float.NaN);
-        if (cachedCity != null && !cachedCity.isEmpty()
+        if (GEO_SOURCE_GPS.equals(geoSource)
+                && cachedCity != null && !cachedCity.isEmpty()
                 && !Float.isNaN(cachedLat) && !Float.isNaN(cachedLon)
                 && geoAge < GEO_TTL
                 && Math.abs(lat - cachedLat) < CITY_REUSE_DELTA_DEG

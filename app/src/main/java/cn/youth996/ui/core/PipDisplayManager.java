@@ -499,8 +499,8 @@ public final class PipDisplayManager {
 
             @Override
             public boolean onSurfaceTextureDestroyed(SurfaceTexture surfaceTexture) {
-                detachSurface(session);
-                return true;
+                detachSurfaceAndReleaseLater(session, surfaceTexture);
+                return false;
             }
 
             @Override
@@ -523,7 +523,9 @@ public final class PipDisplayManager {
                     Math.max(1, session.width), contentHeight(session));
             if (session.surface != null) {
                 session.display.setSurface(null);
-                session.surface.release();
+                final Surface oldSurface = session.surface;
+                session.surface = null;
+                main.postDelayed(() -> releaseSurfaceQuietly(oldSurface), 150L);
             }
             session.surface = new Surface(surfaceTexture);
             session.display.setSurface(session.surface);
@@ -533,18 +535,37 @@ public final class PipDisplayManager {
     }
 
     private void detachSurface(Session session) {
+        detachSurfaceAndReleaseLater(session, null);
+    }
+
+    private void detachSurfaceAndReleaseLater(Session session, final SurfaceTexture destroyedTexture) {
         try {
             if (session.display != null) {
                 session.display.setSurface(null);
             }
         } catch (Exception ignored) {
         }
-        if (session.surface != null) {
+        final Surface oldSurface = session.surface;
+        session.surface = null;
+        if (oldSurface != null || destroyedTexture != null) {
+            main.postDelayed(() -> {
+                releaseSurfaceQuietly(oldSurface);
+                if (destroyedTexture != null) {
+                    try {
+                        destroyedTexture.release();
+                    } catch (Exception ignored) {
+                    }
+                }
+            }, 150L);
+        }
+    }
+
+    private static void releaseSurfaceQuietly(Surface surface) {
+        if (surface != null) {
             try {
-                session.surface.release();
+                surface.release();
             } catch (Exception ignored) {
             }
-            session.surface = null;
         }
     }
 
@@ -737,9 +758,11 @@ public final class PipDisplayManager {
         if (session.displayId < 0) {
             return;
         }
+        String watchdog = buildWatchdogCommand(session.packageName, session.displayId);
         String command = "am start --display " + session.displayId
                 + " -n " + session.component + " > /dev/null 2>&1"
-                + "; " + buildWatchdogCommand(session.packageName, session.displayId);
+                + "; setsid sh -c '" + watchdog.replace("'", "'\\''") + "'"
+                + " > /dev/null 2>&1 < /dev/null & echo PIP_WATCH_STARTED";
         Log.i(TAG, "Запуск приложения на виртуальном экране: " + session.component + " -> display " + session.displayId);
         runShell(command, error -> toast("Ошибка запуска PiP: проверьте, включён ли локальный ADB"));
     }
@@ -806,12 +829,14 @@ public final class PipDisplayManager {
             }
             try {
                 byte[] jarBytes = readAsset(TOUCH_JAR_ASSET);
-                String remoteMd5 = runShellSync("md5sum " + TOUCH_JAR_REMOTE + " 2>/dev/null; echo END");
-                boolean jarReady = remoteMd5 != null && remoteMd5.trim().startsWith(md5Hex(jarBytes));
+                String localMd5 = md5Hex(jarBytes);
+                String check = runShellSync("MD5=$(md5sum " + TOUCH_JAR_REMOTE
+                        + " 2>/dev/null | cut -d' ' -f1); PID=$(pgrep -f 'cn.youth996.pip.TouchServe[r]');"
+                        + " echo \"MD5=${MD5};PID=${PID};END\"");
+                boolean jarReady = check != null && check.contains("MD5=" + localMd5 + ";");
+                boolean running = check != null && check.contains("PID=") && !check.contains("PID=;END");
 
-                // 先校验远端 jar 版本，避免旧进程继续使用旧实现
-                String running = runShellSync("pgrep -f 'cn.youth996.pip.TouchServe[r]'; echo END");
-                if (hasPid(running) && jarReady) {
+                if (running && jarReady) {
                     Log.i(TAG, "Служба касаний уже запущена");
                     touchServerReady = true;
                     return;
@@ -847,14 +872,6 @@ public final class PipDisplayManager {
                 Log.e(TAG, "Ошибка развёртывания службы касаний: " + e.getMessage());
             }
         });
-    }
-
-    private static boolean hasPid(String output) {
-        if (output == null) {
-            return false;
-        }
-        int end = output.indexOf("END");
-        return end > 0 && output.substring(0, end).trim().length() > 0;
     }
 
     private static String md5Hex(byte[] data) throws Exception {

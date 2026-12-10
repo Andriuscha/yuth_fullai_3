@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.PorterDuff;
 import android.net.ConnectivityManager;
@@ -51,10 +52,14 @@ import cn.youth996.ui.core.DesktopCardSettings;
 import cn.youth996.ui.core.CastDisplayManager;
 import cn.youth996.ui.core.FloatingWindowManager;
 import cn.youth996.ui.core.MainActivity;
+import cn.youth996.ui.core.StatusBarPreferences;
+import cn.youth996.ui.core.StatusBarViewController;
+import cn.youth996.ui.core.TaskbarController;
+import cn.youth996.ui.core.TechPanelWindowManager;
 import cn.youth996.ui.core.YouthAccessibilityService;
+import cn.youth996.ui.telemetry.BydTelemetryManager;
 import cn.youth996.ui.ui.AppDrawerActivity;
 import cn.youth996.ui.view.BatteryView;
-import cn.youth996.ui.view.WindLevelView;
 
 /**
  * 全局状态栏 / 任务栏悬浮窗服务。
@@ -109,6 +114,55 @@ public class GlobalBarService extends Service {
     private ImageView imgDrivingRecorder;
     private TextView textTime;
     private BatteryView batteryView;
+    private StatusBarViewController statusBarController;
+    private TaskbarController taskbarController;
+    private View islandContainer;
+    private ImageView imgIslandWave;
+    private TextView textIslandTitle;
+    private TextView textIslandLyric;
+    private Bitmap waveIdleFrame;
+    private Bitmap[] waveFrames;
+    private int waveFrameIndex = 0;
+    private Runnable waveAnimRunnable;
+    private String islandTrackTitle = "";
+    private String islandTrackArtist = "";
+    private String islandCurrentLyric = "";
+    private boolean islandPlaying = false;
+
+    private final BydTelemetryManager.TelemetryListener telemetryListener = (snapshot, changedField) -> {
+        if (statusBarController != null) {
+            statusBarController.updateTelemetry(snapshot);
+        }
+        if (taskbarController != null) {
+            taskbarController.applyTelemetry(snapshot);
+        }
+        cn.youth996.ui.adb.AdbAuthorizationKeeper.onTelemetryUpdate(this, snapshot);
+    };
+
+    private final MediaNotificationListenerService.OnMediaInfoListener overlayMediaListener =
+            (pkg, title, artist, albumArt, playing) -> {
+                if (handler == null) return;
+                handler.post(() -> {
+                    islandTrackTitle = title != null ? title : "";
+                    islandTrackArtist = artist != null ? artist : "";
+                    islandPlaying = playing;
+                    updateOverlayIslandUi();
+                });
+            };
+
+    private final MediaNotificationListenerService.OnLyricsUpdateListener overlayLyricsListener =
+            (lyrics, index) -> {
+                if (handler == null) return;
+                handler.post(() -> {
+                    if (lyrics == null || lyrics.isEmpty()) {
+                        islandCurrentLyric = "";
+                    } else {
+                        int idx = Math.max(0, Math.min(index, lyrics.size() - 1));
+                        islandCurrentLyric = lyrics.get(idx) != null ? lyrics.get(idx) : "";
+                    }
+                    updateOverlayIslandUi();
+                });
+            };
 
     private boolean isBluetoothOn;
     private boolean isDrivingRecorderOn;
@@ -117,20 +171,13 @@ public class GlobalBarService extends Service {
     private boolean dvrDirectReadTried;
     private int currentGear = -1;
 
-    // ==================== 任务栏控件 ====================
-    private TextView acTempText;
-    private ImageView imgAcPower;
-    private ImageView imgDefrostFront;
-    private ImageView imgDefrostRear;
-    private ImageView imgAirDirection;
-    private WindLevelView imgWindLevel;
+    private final QuickControlOverlayManager.SeatStateListener seatStateListener =
+            (driverStage, passengerStage) -> {
+                if (taskbarController != null) {
+                    taskbarController.refreshDynamicIcons();
+                }
+            };
 
-    private boolean isAcOn = false;
-    private boolean isFrontDefrostOn;
-    private boolean isRearDefrostOn;
-    private int currentTemp = 26;
-    private int windLevel = 0;
-    private int airDirection = 0;
     private long acCooldownUntil = 0L;
 
     private final Runnable statusTicker = new Runnable() {
@@ -185,12 +232,71 @@ public class GlobalBarService extends Service {
         }
     }
 
+    /** Обновляет конфигурацию верхней/нижней панели (видимость иконок, прозрачность и телеметрию) поверх приложений. */
+    public static void refreshStatusBarConfig() {
+        GlobalBarService service = instance;
+        if (service != null && service.handler != null) {
+            service.handler.post(() -> {
+                if (service.statusBarAdded && service.statusBarController != null) {
+                    service.statusBarController.applyConfig();
+                    service.updateOverlayIslandUi();
+                }
+                if (service.navBarAdded && service.taskbarController != null) {
+                    service.taskbarController.rebuild();
+                }
+            });
+        }
+    }
+
     /** 桌面 Activity 前台状态，用于在桌面时隐藏全局栏 */
     public static void setDesktopForeground(boolean foreground) {
         desktopForeground = foreground;
         GlobalBarService service = instance;
         if (service != null) {
             service.handler.post(service::updateBars);
+        }
+    }
+
+    /** Внешняя команда управления глобальной панелью и всплывающими окнами */
+    public static boolean runCommand(String command) {
+        GlobalBarService service = instance;
+        if (service == null || command == null) {
+            return false;
+        }
+        switch (command) {
+            case "climate":
+                service.handler.post(() -> QuickControlOverlayManager.get().toggleClimate(service));
+                return true;
+            case "seat_heating":
+                service.handler.post(() -> QuickControlOverlayManager.get().toggleSeatHeating(service));
+                return true;
+            case "map":
+                service.handler.post(service::toggleFloatingMap);
+                return true;
+            case "tech":
+                service.handler.post(service::toggleTechPanel);
+                return true;
+            case "music":
+                service.handler.post(service::openMusicApp);
+                return true;
+            case "cast":
+                service.handler.post(service::toggleCast);
+                return true;
+            case "apps":
+                service.handler.post(service::openAppDrawer);
+                return true;
+            case "desktop":
+            case "home":
+                service.handler.post(service::handleHome);
+                return true;
+            case "back":
+                service.handler.post(service::handleBack);
+                return true;
+            case "recents":
+                service.handler.post(service::handleRecents);
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -221,9 +327,15 @@ public class GlobalBarService extends Service {
     public void onDestroy() {
         removeStatusBar();
         removeNavBar();
+        BydTelemetryManager.get().removeListener(telemetryListener);
+        QuickControlOverlayManager.get().removeSeatStateListener(seatStateListener);
+        if (!BydTelemetryManager.get().hasListeners()) {
+            BydTelemetryManager.get().stop();
+        }
         // 两个开关都关闭时，恢复原车系统栏
         if (!isAnyBarEnabled()) {
             applySystemBarsHidden(false);
+            QuickControlOverlayManager.get().hideAll();
         }
         handler.removeCallbacksAndMessages(null);
         instance = null;
@@ -343,6 +455,11 @@ public class GlobalBarService extends Service {
             updateTimeText();
             refreshSystemIcons();
             refreshVehicleState();
+            BydTelemetryManager.get().addListener(telemetryListener);
+            BydTelemetryManager.get().start(this);
+            MediaNotificationListenerService.addMediaObserver(overlayMediaListener);
+            MediaNotificationListenerService.addLyricsObserver(overlayLyricsListener);
+            syncOverlayIslandFromService();
 
             handler.removeCallbacks(statusTicker);
             handler.removeCallbacks(vehicleTicker);
@@ -357,6 +474,13 @@ public class GlobalBarService extends Service {
     private void removeStatusBar() {
         handler.removeCallbacks(statusTicker);
         handler.removeCallbacks(vehicleTicker);
+        stopOverlayWaveAnimation();
+        MediaNotificationListenerService.removeMediaObserver(overlayMediaListener);
+        MediaNotificationListenerService.removeLyricsObserver(overlayLyricsListener);
+        if (!navBarAdded) {
+            BydTelemetryManager.get().removeListener(telemetryListener);
+        }
+        statusBarController = null;
         if (!statusBarAdded || statusBarView == null) {
             return;
         }
@@ -372,6 +496,10 @@ public class GlobalBarService extends Service {
         imgDrivingRecorder = null;
         textTime = null;
         batteryView = null;
+        islandContainer = null;
+        imgIslandWave = null;
+        textIslandTitle = null;
+        textIslandLyric = null;
     }
 
     /** 绑定与桌面共用的状态栏控件 */
@@ -383,11 +511,14 @@ public class GlobalBarService extends Service {
         imgDrivingRecorder = root.findViewById(R.id.img_driving_recorder);
         batteryView = root.findViewById(R.id.battery_view);
 
-        // 灵动岛歌词区在全局栏不显示
-        View island = root.findViewById(R.id.island_lyric_container);
-        if (island != null) {
-            island.setVisibility(View.GONE);
+        islandContainer = root.findViewById(R.id.island_lyric_container);
+        imgIslandWave = root.findViewById(R.id.img_island_wave);
+        textIslandTitle = root.findViewById(R.id.text_island_title);
+        textIslandLyric = root.findViewById(R.id.text_island_lyric);
+        if (textIslandLyric != null) {
+            textIslandLyric.setSelected(true);
         }
+        loadOverlayWaveFrames();
 
         // 语音助手图标本身是彩色渐变，不能套单色染色，否则会变成纯色
         ImageView voiceIcon = root.findViewById(R.id.img_voice_assistant);
@@ -402,6 +533,103 @@ public class GlobalBarService extends Service {
         setTintedIcon(imgWifi, "webui/img/statusbar/statusbar_wifi_4.png");
         setTintedIcon(img4gSignal, "webui/img/statusbar/statusbar_data_signal_level_4.png");
         updateDrivingRecorderIcon();
+
+        statusBarController = new StatusBarViewController(root, true);
+        statusBarController.applyConfig();
+    }
+
+    private void loadOverlayWaveFrames() {
+        if (waveIdleFrame != null && waveFrames != null) {
+            if (imgIslandWave != null) {
+                imgIslandWave.setImageBitmap(waveIdleFrame);
+            }
+            return;
+        }
+        waveIdleFrame = loadAsset("webui/img/island/Y1.png");
+        waveFrames = new Bitmap[5];
+        for (int i = 0; i < waveFrames.length; i++) {
+            waveFrames[i] = loadAsset("webui/img/island/Y" + (11 + i) + ".png");
+        }
+        if (imgIslandWave != null && waveIdleFrame != null) {
+            imgIslandWave.setImageBitmap(waveIdleFrame);
+        }
+    }
+
+    private void syncOverlayIslandFromService() {
+        MediaNotificationListenerService mediaService = MediaNotificationListenerService.getInstance();
+        if (mediaService != null) {
+            String pkg = mediaService.getCurrentPackage();
+            if (pkg != null && !pkg.isEmpty()) {
+                islandTrackTitle = mediaService.getCurrentTitle() != null ? mediaService.getCurrentTitle() : "";
+                islandTrackArtist = mediaService.getCurrentArtist() != null ? mediaService.getCurrentArtist() : "";
+                islandCurrentLyric = mediaService.getCurrentLyricText() != null ? mediaService.getCurrentLyricText() : "";
+                islandPlaying = mediaService.isPlaying();
+            }
+        }
+        updateOverlayIslandUi();
+    }
+
+    private void updateOverlayIslandUi() {
+        if (!statusBarAdded || islandContainer == null) {
+            return;
+        }
+        boolean showSetting = StatusBarPreferences.isShowIsland(this);
+        boolean hasTitle = islandTrackTitle != null && !islandTrackTitle.isEmpty();
+        String secondary = (islandCurrentLyric != null && !islandCurrentLyric.isEmpty())
+                ? islandCurrentLyric
+                : (hasTitle && islandTrackArtist != null ? islandTrackArtist : "");
+
+        if (textIslandTitle != null) {
+            CharSequence old = textIslandTitle.getText();
+            if (old == null || !old.toString().equals(islandTrackTitle)) {
+                textIslandTitle.setText(islandTrackTitle);
+            }
+        }
+        if (textIslandLyric != null) {
+            CharSequence old = textIslandLyric.getText();
+            if (old == null || !old.toString().equals(secondary)) {
+                textIslandLyric.setText(secondary);
+            }
+        }
+
+        boolean showNow = showSetting && (hasTitle || !secondary.isEmpty());
+        islandContainer.setVisibility(showNow ? View.VISIBLE : View.GONE);
+        if (statusBarController != null) {
+            statusBarController.refreshLeftGroupLayout();
+        }
+        if (showNow && islandPlaying) {
+            startOverlayWaveAnimation();
+        } else {
+            stopOverlayWaveAnimation();
+        }
+    }
+
+    private void startOverlayWaveAnimation() {
+        if (imgIslandWave == null || waveFrames == null || waveAnimRunnable != null) {
+            return;
+        }
+        waveAnimRunnable = new Runnable() {
+            @Override
+            public void run() {
+                if (imgIslandWave != null && waveFrames != null && waveFrames[waveFrameIndex] != null) {
+                    imgIslandWave.setImageBitmap(waveFrames[waveFrameIndex]);
+                }
+                waveFrameIndex = (waveFrameIndex + 1) % waveFrames.length;
+                handler.postDelayed(this, 150);
+            }
+        };
+        handler.post(waveAnimRunnable);
+    }
+
+    private void stopOverlayWaveAnimation() {
+        if (waveAnimRunnable != null && handler != null) {
+            handler.removeCallbacks(waveAnimRunnable);
+            waveAnimRunnable = null;
+        }
+        waveFrameIndex = 0;
+        if (imgIslandWave != null && waveIdleFrame != null) {
+            imgIslandWave.setImageBitmap(waveIdleFrame);
+        }
     }
 
     // ==================== 全局任务栏 ====================
@@ -429,6 +657,10 @@ public class GlobalBarService extends Service {
 
             applyAcState(null);
             refreshAcState();
+            QuickControlOverlayManager.get().addSeatStateListener(seatStateListener);
+            BydTelemetryManager.get().addListener(telemetryListener);
+            BydTelemetryManager.get().start(this);
+            BydTelemetryManager.get().refreshSeatHeating(this);
             handler.removeCallbacks(acTicker);
             handler.postDelayed(acTicker, AC_REFRESH_INTERVAL);
             Log.i(TAG, "Глобальная панель навигации показана");
@@ -439,6 +671,11 @@ public class GlobalBarService extends Service {
 
     private void removeNavBar() {
         handler.removeCallbacks(acTicker);
+        QuickControlOverlayManager.get().removeSeatStateListener(seatStateListener);
+        if (!statusBarAdded) {
+            BydTelemetryManager.get().removeListener(telemetryListener);
+        }
+        taskbarController = null;
         if (!navBarAdded || navBarView == null) {
             return;
         }
@@ -448,141 +685,121 @@ public class GlobalBarService extends Service {
         }
         navBarView = null;
         navBarAdded = false;
-        acTempText = null;
-        imgAcPower = null;
-        imgDefrostFront = null;
-        imgDefrostRear = null;
-        imgAirDirection = null;
-        imgWindLevel = null;
     }
 
     /** 绑定与桌面共用的任务栏控件与交互 */
     private void bindTaskbar(View root) {
-        // 悬浮在其他应用上时，用更实的底色保证任务栏清晰可辨
-        int taskbarColor = getResources().getColor(
-                isNightMode() ? R.color.taskbar_overlay_night : R.color.taskbar_overlay_light,
-                getTheme());
-        root.setBackgroundColor(taskbarColor);
-
-        acTempText = root.findViewById(R.id.ac_temp_text);
-        imgAcPower = root.findViewById(R.id.img_ac_power);
-        imgDefrostFront = root.findViewById(R.id.img_defrost_front);
-        imgDefrostRear = root.findViewById(R.id.img_defrost_rear);
-        imgAirDirection = root.findViewById(R.id.img_air_direction);
-        imgWindLevel = root.findViewById(R.id.img_wind_level);
-
-        // 导航按钮
-        bindButton(root.findViewById(R.id.btn_back), this::handleBack);
-        bindButton(root.findViewById(R.id.btn_home), this::handleHome);
-        bindButton(root.findViewById(R.id.btn_recent), this::handleRecents);
-
-        // 图标
-        setTintedIcon(root.findViewById(R.id.img_back),
-                "webui/img/navbar/sys_nav_bar_back.png");
-        setTintedIcon(root.findViewById(R.id.img_home),
-                "webui/img/navbar/sys_nav_bar_home.png");
-        setTintedIcon(root.findViewById(R.id.img_recent),
-                "webui/img/navbar/sys_nav_bar_recents.png");
-        setTintedIcon(imgAcPower, "webui/img/navbar/ac_bar_power0.png");
-        setTintedIcon(root.findViewById(R.id.img_ac_minus),
-                "webui/img/navbar/air_control_jian.png");
-        setTintedIcon(root.findViewById(R.id.img_ac_plus),
-                "webui/img/navbar/air_control_jia.png");
-        setTintedIcon(root.findViewById(R.id.img_wind_minus),
-                "webui/img/navbar/air_control_jian.png");
-        setTintedIcon(root.findViewById(R.id.img_wind_plus),
-                "webui/img/navbar/air_control_jia.png");
-        setTintedIcon(imgDefrostFront, "webui/img/navbar/ac_bar_front_defrost0.png");
-        setTintedIcon(imgDefrostRear, "webui/img/navbar/ac_bar_back_defrost0.png");
-        setTintedIcon(root.findViewById(R.id.img_settings),
-                "webui/img/navbar/sys_nav_bar_car.png");
-        setTintedIcon(root.findViewById(R.id.img_show_apps),
-                "webui/img/navbar/sys_nav_bar_apps.png");
-        updateAirDirectionIcon();
-        updateWindLevelIcon();
-        updateAcTempDisplay(root);
-
-        // 空调控制
-        bindButton(root.findViewById(R.id.btn_ac_power),
-                () -> sendAcCommand("power", isAcOn ? 0 : 1));
-        bindButton(root.findViewById(R.id.btn_ac_minus), () -> {
-            if (!isAcOn) {
-                toast("Сначала включите климат");
-            } else if (currentTemp <= MIN_TEMP) {
-                toast("Достигнута минимальная температура");
-            } else {
-                sendAcCommand("temp", currentTemp - 1);
+        taskbarController = new TaskbarController(this, root, new TaskbarController.Host() {
+            @Override
+            public boolean isNightMode() {
+                return GlobalBarService.this.isNightMode();
             }
-        });
-        bindButton(root.findViewById(R.id.btn_ac_plus), () -> {
-            if (!isAcOn) {
-                toast("Сначала включите климат");
-            } else if (currentTemp >= MAX_TEMP) {
-                toast("Достигнута максимальная температура");
-            } else {
-                sendAcCommand("temp", currentTemp + 1);
-            }
-        });
-        bindButton(root.findViewById(R.id.btn_wind_minus), () -> {
-            if (windLevel <= 0) {
-                toast("Обдув уже выключен");
-            } else {
-                sendAcCommand("wind", windLevel - 1);
-            }
-        });
-        bindButton(root.findViewById(R.id.btn_wind_plus), () -> {
-            if (windLevel >= 7) {
-                toast("Достигнута максимальная скорость обдува");
-            } else {
-                sendAcCommand("wind", windLevel + 1);
-            }
-        });
-        bindButton(root.findViewById(R.id.btn_air_direction), () -> {
-            int next = airDirection >= 1 && airDirection < 7 ? airDirection + 1 : 1;
-            sendAcCommand("mode", next);
-        });
-        bindButton(root.findViewById(R.id.btn_defrost_front),
-                () -> sendAcCommand("frontDefrost", isFrontDefrostOn ? 0 : 1));
-        bindButton(root.findViewById(R.id.btn_defrost_rear),
-                () -> sendAcCommand("rearDefrost", isRearDefrostOn ? 0 : 1));
 
-        // 右侧功能按钮
-        bindButton(root.findViewById(R.id.btn_floating_map), this::toggleFloatingMap);
-        bindButton(root.findViewById(R.id.btn_cast_toggle), this::toggleCast);
-        bindButton(root.findViewById(R.id.btn_music_toggle), this::openMusicApp);
-        bindButton(root.findViewById(R.id.btn_tech_panel_toggle), this::toggleTechPanel);
-        bindButton(root.findViewById(R.id.btn_desktop_settings), this::openDesktop);
-        bindButton(root.findViewById(R.id.btn_show_apps), this::openAppDrawer);
-        refreshFloatingMapButtonIcon(root);
-        refreshCastButtonIcon(root);
-        refreshMusicButtonIcon(root);
-        refreshTechPanelButtonIcon(root);
+            @Override
+            public boolean isNavGroupVisible() {
+                return true;
+            }
+
+            @Override
+            public void onBack() {
+                handleBack();
+            }
+
+            @Override
+            public void onHome() {
+                handleHome();
+            }
+
+            @Override
+            public void onRecents() {
+                handleRecents();
+            }
+
+            @Override
+            public void onToggleFloatingMap() {
+                toggleFloatingMap();
+            }
+
+            @Override
+            public boolean isFloatingMapActive() {
+                return FloatingWindowManager.isAmapFloatShowing();
+            }
+
+            @Override
+            public void onToggleCast() {
+                toggleCast();
+            }
+
+            @Override
+            public boolean isCastActive() {
+                return CastDisplayManager.get().isShowing();
+            }
+
+            @Override
+            public void onToggleMusic() {
+                openMusicApp();
+            }
+
+            @Override
+            public boolean isMusicActive() {
+                return false;
+            }
+
+            @Override
+            public void onToggleTechPanel() {
+                toggleTechPanel();
+            }
+
+            @Override
+            public boolean isTechPanelActive() {
+                return TechPanelWindowManager.get().isShowing();
+            }
+
+            @Override
+            public void onOpenSettings() {
+                openDesktop();
+            }
+
+            @Override
+            public void onOpenApps() {
+                openAppDrawer();
+            }
+
+            @Override
+            public void onWakeVoice() {
+                wakeVoiceAssistant();
+            }
+
+            @Override
+            public void onAcCommand(String key, int value) {
+                sendAcCommand(key, value);
+            }
+
+            @Override
+            public void onTrunkStateChanged(boolean open) {
+            }
+
+            @Override
+            public void onDoorLockChanged(boolean locked) {
+            }
+
+            @Override
+            public void onOpenTaskbarCustomize() {
+                openTaskbarConfigFromOverlay();
+            }
+        }, true);
+        taskbarController.rebuild();
     }
 
-    private void bindButton(View view, Runnable action) {
-        if (view == null) {
-            return;
+    private void openTaskbarConfigFromOverlay() {
+        try {
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.putExtra(MainActivity.EXTRA_OPEN_TASKBAR_CONFIG, true);
+            startActivity(intent);
+        } catch (Exception e) {
+            Log.e(TAG, "Ошибка открытия настроек нижней панели: " + e.getMessage());
         }
-        view.setOnClickListener(v -> action.run());
-        applyPressScale(view);
-    }
-
-    private void applyPressScale(View view) {
-        view.setOnTouchListener((v, event) -> {
-            float scale = 1.15f;
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN:
-                    v.animate().scaleX(scale).scaleY(scale).setDuration(120).start();
-                    break;
-                case MotionEvent.ACTION_UP:
-                case MotionEvent.ACTION_CANCEL:
-                    v.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
-                    break;
-                default:
-                    break;
-            }
-            return false;
-        });
     }
 
     private void handleBack() {
@@ -634,6 +851,8 @@ public class GlobalBarService extends Service {
             }
             String[] belarusPlayers = {
                     "ru.yandex.music",
+                    "com.badmanners2",
+                    "com.badmanners.murglar",
                     "com.vkontakte.android",
                     "com.vk.music",
                     "com.spotify.music",
@@ -673,29 +892,21 @@ public class GlobalBarService extends Service {
             Log.e(TAG, "Ошибка переключения плавающей карты: " + e.getMessage());
             return;
         }
-        if (navBarView != null) {
-            refreshFloatingMapButtonIcon(navBarView);
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
         }
     }
 
     private void refreshFloatingMapButtonIcon(View root) {
-        ImageView img = root.findViewById(R.id.img_floating_state_icon);
-        if (img == null) {
-            return;
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
         }
-        img.setImageResource(FloatingWindowManager.isAmapFloatShowing()
-                ? R.drawable.ic_nav_floating_map_close
-                : R.drawable.ic_nav_floating_map);
-        img.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
     }
 
     private void refreshMusicButtonIcon(View root) {
-        ImageView img = root.findViewById(R.id.img_music_state_icon);
-        if (img == null) {
-            return;
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
         }
-        img.setImageResource(R.drawable.ic_nav_music);
-        img.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
     }
 
     /**
@@ -706,8 +917,8 @@ public class GlobalBarService extends Service {
         MainActivity activity = MainActivity.getInstance();
         if (activity != null) {
             activity.toggleCastVisibility();
-            if (navBarView != null) {
-                refreshCastButtonIcon(navBarView);
+            if (taskbarController != null) {
+                taskbarController.refreshDynamicIcons();
             }
         } else {
             openDesktop();
@@ -715,14 +926,9 @@ public class GlobalBarService extends Service {
     }
 
     private void refreshCastButtonIcon(View root) {
-        ImageView img = root.findViewById(R.id.img_cast_state_icon);
-        if (img == null) {
-            return;
+        if (taskbarController != null) {
+            taskbarController.refreshDynamicIcons();
         }
-        img.setImageResource(CastDisplayManager.get().isShowing()
-                ? R.drawable.ic_nav_cast_off
-                : R.drawable.ic_nav_cast);
-        img.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
     }
 
     private void toggleTechPanel() {
@@ -733,15 +939,6 @@ public class GlobalBarService extends Service {
             cn.youth996.ui.core.TechPanelPreferences.setVisible(this, true);
         }
         openDesktop();
-    }
-
-    private void refreshTechPanelButtonIcon(View root) {
-        ImageView img = root.findViewById(R.id.img_tech_panel_state_icon);
-        if (img == null) {
-            return;
-        }
-        img.setImageResource(R.drawable.ic_nav_tech_panel);
-        img.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
     }
 
     /** 读取空调状态（轮询） */
@@ -764,9 +961,10 @@ public class GlobalBarService extends Service {
     /** 下发空调命令到车机，成功后按回读状态刷新界面 */
     private void sendAcCommand(String key, int value) {
         acCooldownUntil = System.currentTimeMillis() + 2500L;
-        if ("power".equals(key)) {
-            isAcOn = value != 0;
-            updateAcTempDisplay(navBarView);
+        if ("power".equals(key) && taskbarController != null) {
+            AcCoreBridge.AcState opt = new AcCoreBridge.AcState();
+            opt.power = value != 0 ? 1 : 0;
+            taskbarController.applyAcState(opt);
         }
         AcCoreBridge.get().setValue(this, key, value, (success, message, state) -> {
             if (!success) {
@@ -788,105 +986,11 @@ public class GlobalBarService extends Service {
 
     /** 把车机返回的空调状态同步到全局任务栏 */
     private void applyAcState(AcCoreBridge.AcState state) {
-        if (state == null) {
-            updateAcTempDisplay(navBarView);
-            return;
+        if (state != null) {
+            QuickControlOverlayManager.get().syncAcStateFromHost(state);
         }
-        boolean displayChanged = false;
-        if (state.power >= 0) {
-            boolean on = state.power != 0;
-            if (on != isAcOn) {
-                isAcOn = on;
-                displayChanged = true;
-            }
-        }
-        if (state.temp >= MIN_TEMP && state.temp <= MAX_TEMP && state.temp != currentTemp) {
-            currentTemp = state.temp;
-            displayChanged = true;
-        }
-        if (state.wind >= 0 && state.wind != windLevel) {
-            windLevel = state.wind;
-            updateWindLevelIcon();
-        }
-        if (state.mode >= 0) {
-            int direction = state.mode % 8;
-            if (direction != airDirection) {
-                airDirection = direction;
-                updateAirDirectionIcon();
-            }
-        }
-        if (state.frontDefrost >= 0) {
-            boolean on = state.frontDefrost != 0;
-            if (on != isFrontDefrostOn) {
-                isFrontDefrostOn = on;
-                setTintedIcon(imgDefrostFront, on
-                        ? "webui/img/navbar/ac_bar_front_defrost1.png"
-                        : "webui/img/navbar/ac_bar_front_defrost0.png");
-                setAcIconActive(imgDefrostFront, on);
-            }
-        }
-        if (state.rearDefrost >= 0) {
-            boolean on = state.rearDefrost != 0;
-            if (on != isRearDefrostOn) {
-                isRearDefrostOn = on;
-                setAcIconActive(imgDefrostRear, on);
-            }
-        }
-        if (displayChanged) {
-            updateAcTempDisplay(navBarView);
-        }
-    }
-
-    private void updateAcTempDisplay(View root) {
-        if (root == null) {
-            return;
-        }
-        TextView temp = root.findViewById(R.id.ac_temp_text);
-        ImageView power = root.findViewById(R.id.img_ac_power);
-        if (temp != null) {
-            if (isAcOn) {
-                temp.setText(String.valueOf(currentTemp));
-                temp.setTextColor(getResources().getColor(R.color.dark_tech_text, getTheme()));
-            } else {
-                temp.setText("--");
-                temp.setTextColor(getResources().getColor(R.color.text_hint, getTheme()));
-            }
-        }
-        if (power != null) {
-            setTintedIcon(power, isAcOn
-                    ? "webui/img/navbar/ac_bar_power1.png"
-                    : "webui/img/navbar/ac_bar_power0.png");
-            setAcIconActive(power, isAcOn);
-        }
-    }
-
-    /** 空调类图标激活态：叠加青色高亮 */
-    private void setAcIconActive(ImageView imageView, boolean active) {
-        if (imageView == null) {
-            return;
-        }
-        imageView.setColorFilter(active
-                        ? getResources().getColor(R.color.dark_tech_accent, getTheme())
-                        : iconTint(),
-                PorterDuff.Mode.SRC_IN);
-    }
-
-    private void updateWindLevelIcon() {
-        if (imgWindLevel != null) {
-            imgWindLevel.setLevel(windLevel);
-        }
-    }
-
-    /** 风向图标用彩色资源，不能套单色染色 */
-    private void updateAirDirectionIcon() {
-        if (imgAirDirection == null) {
-            return;
-        }
-        Bitmap bitmap = loadAsset(String.format(
-                "webui/img/navbar/ac_bar_wind_mode_%d.png", airDirection));
-        if (bitmap != null) {
-            imgAirDirection.setImageBitmap(bitmap);
-            imgAirDirection.clearColorFilter();
+        if (taskbarController != null) {
+            taskbarController.applyAcState(state);
         }
     }
 
@@ -1046,6 +1150,9 @@ public class GlobalBarService extends Service {
             if (changed) {
                 updateDrivingRecorderIcon();
             }
+        }
+        if (taskbarController != null) {
+            taskbarController.applyVehicleState(state);
         }
     }
 

@@ -94,6 +94,10 @@ public class AdbProtocolClient {
     }
 
     public void connectAndGrantPermission(String packageName, AdbCallback callback) {
+        connectAndGrantPermission(packageName, false, callback);
+    }
+
+    public void connectAndGrantPermission(String packageName, boolean forceRebindServices, AdbCallback callback) {
         executor.execute(() -> {
             try {
                 Log.d(TAG, "Подключение к службе ADB: " + deviceIp + ":" + devicePort);
@@ -112,7 +116,7 @@ public class AdbProtocolClient {
 
                 callback.onConnectionSuccess();
 
-                grantPermission(packageName, new AdbCallback() {
+                grantPermission(packageName, forceRebindServices, new AdbCallback() {
                     @Override
                     public void onConnectionSuccess() {}
 
@@ -172,6 +176,38 @@ public class AdbProtocolClient {
                 closeConnection();
             }
         });
+    }
+
+    /**
+     * Синхронно отправляет команду на локальный ADB и не ждёт завершения фоновых подпроцессов
+     * (используется для отвязанного перезапуска через setsid/nohup до am force-stop).
+     */
+    public boolean executeShellCommandDetached(String command) {
+        try {
+            Socket socket = new Socket(deviceIp, devicePort);
+            socket.setSoTimeout(6000);
+            AdbCrypto crypto = loadOrCreateAdbCrypto();
+            adbConnection = AdbConnection.create(socket, crypto);
+            adbConnection.connect();
+            isConnected.set(true);
+
+            AdbStream stream = adbConnection.open("shell:" + command);
+            try {
+                Thread.sleep(350L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            try {
+                stream.close();
+            } catch (IOException ignored) {
+            }
+            return true;
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка отвязанной ADB-команды: " + e.getMessage());
+            return false;
+        } finally {
+            closeConnection();
+        }
     }
 
     /**
@@ -284,11 +320,18 @@ public class AdbProtocolClient {
 
                 String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
 
-                // Round 1: 直接重启
+                // Round 1: 直接重启（保留其它无障碍服务，如 BYDMate）
                 Log.d(TAG, "[Перезапуск рабочего стола] Раунд 1: прямой перезапуск...");
-                executeCommand("settings put secure enabled_accessibility_services " + serviceId);
+                String existingAcc = executeCommandWithResult("settings get secure enabled_accessibility_services");
+                String mergedAcc = (existingAcc == null || existingAcc.trim().isEmpty() || "null".equalsIgnoreCase(existingAcc.trim()))
+                        ? serviceId
+                        : (existingAcc.contains(serviceId) ? existingAcc.trim() : (existingAcc.trim() + ":" + serviceId));
+                executeCommand("settings put secure enabled_accessibility_services '" + mergedAcc + "'");
                 Thread.sleep(300);
-                executeCommand("settings put secure accessibility_enabled 1");
+                String accFlag = executeCommandWithResult("settings get secure accessibility_enabled");
+                if (!"1".equals(accFlag == null ? "" : accFlag.trim())) {
+                    executeCommand("settings put secure accessibility_enabled 1");
+                }
 
                 // 等待
                 for (int i = 0; i < 6; i++) {
@@ -376,7 +419,7 @@ public class AdbProtocolClient {
         return "";
     }
 
-    private void grantPermission(String packageName, AdbCallback callback) {
+    private void grantPermission(String packageName, boolean forceRebindServices, AdbCallback callback) {
         StringBuilder output = new StringBuilder();
         output.append("=== Результат выдачи разрешений ===\n\n");
 
@@ -410,7 +453,7 @@ public class AdbProtocolClient {
                 output
             );
 
-            // 运行时权限
+            // 运行时权限（仅保留可通过 pm grant 授予的权限，剔除普通/签名级权限）
             output.append("\n[Разрешения времени выполнения]\n");
             String[] permissions = {
                 "android.permission.ACCESS_COARSE_LOCATION",
@@ -418,19 +461,7 @@ public class AdbProtocolClient {
                 "android.permission.READ_PHONE_STATE",
                 "android.permission.READ_EXTERNAL_STORAGE",
                 "android.permission.WRITE_EXTERNAL_STORAGE",
-                "android.permission.BLUETOOTH",
-                "android.permission.BLUETOOTH_ADMIN",
-                "android.permission.INTERNET",
-                "android.permission.ACCESS_NETWORK_STATE",
-                "android.permission.ACCESS_WIFI_STATE",
-                "android.permission.CHANGE_NETWORK_STATE",
-                "android.permission.RECEIVE_BOOT_COMPLETED",
-                "android.permission.WAKE_LOCK",
                 "android.permission.READ_LOGS",
-                "android.permission.FORCE_STOP_PACKAGES",
-                "android.permission.KILL_BACKGROUND_PROCESSES",
-                "android.permission.GET_TASKS",
-                "android.permission.MEDIA_CONTENT_CONTROL",
                 "android.permission.BYDAUTO_SETTING_COMMON",
                 "android.permission.BYDAUTO_TYRE_COMMON",
                 "android.permission.BYDAUTO_DOOR_LOCK_COMMON",
@@ -442,121 +473,105 @@ public class AdbProtocolClient {
                 executeCommandAndReport("pm grant " + packageName + " " + permission, permName, output);
             }
 
-            // 无障碍服务配置
+            // 无障碍服务配置（保留 BYD / BYDMate 等第三方无障碍服务，绝不关闭全局 accessibility_enabled）
             String accessibilityServiceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
             output.append("\n[Спецвозможности]\n");
             output.append("[Спецвозможности] Целевая служба: " + accessibilityServiceId + "\n");
-            
-            // 方法1：使用 settings put secure enabled_accessibility_services
-            output.append("\n[Метод 1] Настройка enabled_accessibility_services...\n");
-            
-            // 获取当前已注册的无障碍服务列表
-            String existingServices = executeCommandWithResult(
+
+            String existingServicesRaw = executeCommandWithResult(
                 "settings get secure enabled_accessibility_services"
             );
-            
-            if (existingServices != null && !existingServices.isEmpty() && !existingServices.equals("null")) {
-                output.append("[Спецвозможности] Текущий список: " + existingServices + "\n");
-                
-                // 如果服务已在列表中，不重复添加
-                if (existingServices.contains(packageName)) {
-                    output.append("[Спецвозможности] Служба уже в списке\n");
-                } else {
-                    // 添加到现有列表
-                    String newList = existingServices + ":" + accessibilityServiceId;
-                    executeCommandAndReport(
-                        "settings put secure enabled_accessibility_services '" + newList + "'",
-                        "Добавление службы в список",
-                        output
-                    );
+            StringBuilder preservedBuilder = new StringBuilder();
+            boolean alreadyInList = false;
+            if (existingServicesRaw != null && !existingServicesRaw.isEmpty() && !"null".equalsIgnoreCase(existingServicesRaw.trim())) {
+                output.append("[Спецвозможности] Текущий список: " + existingServicesRaw + "\n");
+                for (String item : existingServicesRaw.trim().split(":")) {
+                    String trimmed = item.trim();
+                    if (trimmed.isEmpty() || "null".equalsIgnoreCase(trimmed)) {
+                        continue;
+                    }
+                    if (trimmed.equals(accessibilityServiceId)
+                            || trimmed.equals(packageName + "/.core.YouthAccessibilityService")) {
+                        alreadyInList = true;
+                        continue;
+                    }
+                    if (preservedBuilder.length() > 0) {
+                        preservedBuilder.append(':');
+                    }
+                    preservedBuilder.append(trimmed);
                 }
-            } else {
-                // 直接设置新的服务列表
+            }
+            String preservedOthers = preservedBuilder.toString();
+            String listWithSelf = preservedOthers.isEmpty()
+                    ? accessibilityServiceId
+                    : (preservedOthers + ":" + accessibilityServiceId);
+
+            if (!alreadyInList) {
                 executeCommandAndReport(
-                    "settings put secure enabled_accessibility_services '" + accessibilityServiceId + "'",
-                    "Установка списка служб",
+                    "settings put secure enabled_accessibility_services '" + listWithSelf + "'",
+                    "Добавление службы в список",
                     output
                 );
+            } else if (forceRebindServices || cn.youth996.ui.core.YouthAccessibilityService.getInstance() == null) {
+                // 仅移除并重新追加自身组件以触发系统重绑，避免关闭全局开关影响 BYDMate 等服务
+                executeCommandAndReport(
+                    "settings put secure enabled_accessibility_services '" + (preservedOthers.isEmpty() ? "" : preservedOthers) + "'",
+                    "Сброс привязки собственной службы",
+                    output
+                );
+                try {
+                    Thread.sleep(350);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                executeCommandAndReport(
+                    "settings put secure enabled_accessibility_services '" + listWithSelf + "'",
+                    "Повторная привязка службы",
+                    output
+                );
+            } else {
+                output.append("[Спецвозможности] Служба уже активна и в списке\n");
             }
-            
-            // 启用无障碍功能
-            executeCommandAndReport(
-                "settings put secure accessibility_enabled 1",
-                "Включение спецвозможностей",
-                output
-            );
-            
-            // 方法2：尝试禁用再启用（强制刷新）
-            output.append("\n[Метод 2] Принудительное обновление статуса спецвозможностей...\n");
-            executeCommandAndReport(
-                "settings put secure accessibility_enabled 0",
-                "Отключение спецвозможностей",
-                output
-            );
-            try {
-                Thread.sleep(300);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+
+            String currentAccEnabled = executeCommandWithResult("settings get secure accessibility_enabled");
+            if (!"1".equals(currentAccEnabled == null ? "" : currentAccEnabled.trim())) {
+                executeCommandAndReport(
+                    "settings put secure accessibility_enabled 1",
+                    "Включение спецвозможностей",
+                    output
+                );
+            } else {
+                output.append("✓ Спецвозможности уже включены (глобальный флаг не сбрасывался)\n");
             }
-            executeCommandAndReport(
-                "settings put secure accessibility_enabled 1",
-                "Повторное включение спецвозможностей",
-                output
-            );
-            
-            // 方法3：尝试使用 cmd accessibility 命令（如果可用）
-            output.append("\n[Метод 3] Использование cmd accessibility...\n");
-            executeCommandAndReport(
-                "cmd accessibility enable " + accessibilityServiceId,
-                "Включение службы спецвозможностей",
-                output
-            );
-            
-            // 验证设置
-            executeCommandAndReport(
-                "settings get secure accessibility_enabled",
-                "Проверка статуса спецвозможностей",
-                output
-            );
 
             // 通知监听器
             output.append("\n[Слушатель уведомлений]\n");
-            
-            // POST_NOTIFICATION 权限（Android 13+ 需要）
-            executeCommandAndReport(
-                "appops set " + packageName + " POST_NOTIFICATION allow",
-                "Разрешение на уведомления",
-                output
-            );
+
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                executeCommandAndReport(
+                    "appops set " + packageName + " POST_NOTIFICATION allow",
+                    "Разрешение на уведомления",
+                    output
+                );
+            }
 
             String listenerService = packageName + "/" + packageName + ".service.MediaNotificationListenerService";
             output.append("[Слушатель уведомлений] Целевая служба: " + listenerService + "\n");
-            
-            // 方法1：使用 cmd notification allow_listener（Android 9+，比亚迪车机可能支持）
-            output.append("\n[Метод 1] Использование cmd notification...\n");
+
             executeCommandAndReport(
                 "cmd notification allow_listener " + listenerService,
                 "Разрешение слушателя уведомлений",
                 output
             );
-            
-            // 方法2：设置 enabled_notification_listeners
-            output.append("\n[Метод 2] Настройка enabled_notification_listeners...\n");
-            
-            // 获取当前已注册的监听器列表
+
             String existingListeners = executeCommandWithResult(
                 "settings get secure enabled_notification_listeners"
             );
-            
-            if (existingListeners != null && !existingListeners.isEmpty()) {
-                output.append("[Слушатель уведомлений] Текущий список: " + existingListeners + "\n");
-                
-                // 如果服务已在列表中，不重复添加
+            if (existingListeners != null && !existingListeners.isEmpty() && !"null".equalsIgnoreCase(existingListeners.trim())) {
                 if (existingListeners.contains(listenerService)) {
                     output.append("[Слушатель уведомлений] Служба уже в списке\n");
                 } else {
-                    // 添加到现有列表
-                    String newList = existingListeners + ":" + listenerService;
+                    String newList = existingListeners.trim() + ":" + listenerService;
                     executeCommandAndReport(
                         "settings put secure enabled_notification_listeners '" + newList + "'",
                         "Добавление слушателя в список",
@@ -564,45 +579,36 @@ public class AdbProtocolClient {
                     );
                 }
             } else {
-                // 直接设置新的监听器列表
                 executeCommandAndReport(
                     "settings put secure enabled_notification_listeners '" + listenerService + "'",
                     "Установка списка слушателей",
                     output
                 );
             }
-            
-            // 方法3：尝试禁用再启用（强制刷新）
-            output.append("\n[Метод 3] Принудительное обновление слушателя уведомлений...\n");
-            executeCommandAndReport(
-                "cmd notification disable_listener " + listenerService,
-                "Отключение слушателя",
-                output
-            );
-            try {
-                Thread.sleep(300);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            executeCommandAndReport(
-                "cmd notification allow_listener " + listenerService,
-                "Повторное включение слушателя",
-                output
-            );
-            
-            // 验证设置
-            executeCommandAndReport(
-                "cmd notification list listeners",
-                "Проверка списка слушателей",
-                output
-            );
 
-            // 应用操作权限
+            // 如果服务已在列表但尚未绑定，仅通过 disallow_listener + allow_listener 重绑
+            if (cn.youth996.ui.service.MediaNotificationListenerService.getInstance() == null) {
+                executeCommandAndReport(
+                    "cmd notification disallow_listener " + listenerService,
+                    "Перепривязка слушателя (снятие)",
+                    output
+                );
+                try {
+                    Thread.sleep(250);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+                executeCommandAndReport(
+                    "cmd notification allow_listener " + listenerService,
+                    "Повторное включение слушателя",
+                    output
+                );
+            }
+
+            // 应用操作权限（移除 Android 10 不存在的 AppOps）
             output.append("\n[Операции приложений (AppOps)]\n");
             String[] appOps = {
                 "REQUEST_INSTALL_PACKAGES",
-                "INSTALL_GRANTED_PERMISSIONS",
-                "GET_TOP_APP_INFO",
                 "RECORD_AUDIO"
             };
 
@@ -616,11 +622,7 @@ public class AdbProtocolClient {
 
             output.append("\n\n=== Выдача разрешений завершена ===");
             callback.onCommandExecuted(true, output.toString());
-            
-            // 注意：NotificationListenerService 不需要也不能通过 am startservice 启动
-            // 系统会在应用启动时自动绑定 NotificationListenerService
-            // 这里不能 force-stop 自身进程，否则授权回调与界面会直接中断
-            
+
             // 验证 enabled_notification_listeners 设置
             output.append("\n[Проверка] Проверка настроек слушателя уведомлений...\n");
             executeCommandAndReport(
@@ -828,17 +830,24 @@ public class AdbProtocolClient {
                 );
 
                 String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
+                String existingAcc = executeCommandWithResult("settings get secure enabled_accessibility_services");
+                String mergedAcc = (existingAcc == null || existingAcc.trim().isEmpty() || "null".equalsIgnoreCase(existingAcc.trim()))
+                        ? serviceId
+                        : (existingAcc.contains(serviceId) ? existingAcc.trim() : (existingAcc.trim() + ":" + serviceId));
                 executeCommandAndReport(
-                    "settings put secure enabled_accessibility_services '" + serviceId + "'",
+                    "settings put secure enabled_accessibility_services '" + mergedAcc + "'",
                     "Настройка службы спецвозможностей",
                     output
                 );
 
-                executeCommandAndReport(
-                    "settings put secure accessibility_enabled 1",
-                    "Включение спецвозможностей",
-                    output
-                );
+                String accFlag = executeCommandWithResult("settings get secure accessibility_enabled");
+                if (!"1".equals(accFlag == null ? "" : accFlag.trim())) {
+                    executeCommandAndReport(
+                        "settings put secure accessibility_enabled 1",
+                        "Включение спецвозможностей",
+                        output
+                    );
+                }
 
                 output.append("\nПерезагрузите устройство для применения настроек");
                 callback.onCommandExecuted(true, output.toString());

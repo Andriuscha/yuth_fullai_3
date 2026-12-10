@@ -31,7 +31,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="10dp" />
 
-            <!-- 时间组件显示：一直隐藏 / 动态显示 / 固定显示 -->
+            <!-- Отображение часов и даты -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
@@ -95,7 +95,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- 时间组件位置：左侧 / 右侧 -->
+            <!-- Показывать погоду под часами -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
@@ -103,51 +103,26 @@
                 android:gravity="center_vertical"
                 android:background="@drawable/settings_card_row_bg"
                 android:paddingStart="16dp"
-                android:paddingEnd="8dp"
+                android:paddingEnd="16dp"
                 android:layout_marginBottom="10dp">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Позиция виджета времени"
+                    android:text="Показывать погоду под часами"
                     android:textSize="16sp"
                     android:textColor="@color/dark_tech_text" />
 
-                <LinearLayout
+                <Switch
+                    android:id="@+id/switch_weather"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:background="@drawable/settings_segment_container_bg"
-                    android:padding="3dp">
-
-                    <TextView
-                        android:id="@+id/seg_time_left"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:gravity="center"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp"
-                        android:text="Слева"
-                        android:textSize="13sp"
-                        android:background="@drawable/settings_segment_item_bg"
-                        android:textColor="@color/settings_segment_text" />
-
-                    <TextView
-                        android:id="@+id/seg_time_right"
-                        android:layout_width="wrap_content"
-                        android:layout_height="30dp"
-                        android:gravity="center"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp"
-                        android:text="Справа"
-                        android:textSize="13sp"
-                        android:background="@drawable/settings_segment_item_bg"
-                        android:textColor="@color/settings_segment_text" />
-                </LinearLayout>
+                    android:thumbTint="@color/switch_thumb_tint"
+                    android:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
-            <!-- 胎压组件显示 -->
+            <!-- Виджет давления в шинах -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
@@ -174,17 +149,217 @@
                     android:trackTint="@color/switch_track_tint" />
             </LinearLayout>
 
+            <!-- Настройка верхней панели (значки и данные телеметрии BYD) -->
+            <LinearLayout
+                android:id="@+id/row_statusbar_customize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/settings_card_row_bg"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:layout_marginBottom="18dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Верхняя панель (значки и телеметрия)"
+                        android:textSize="16sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_basic_statusbar_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Все значки вкл. · телеметрия не выбрана"
+                        android:textSize="13sp"
+                        android:textColor="@color/dark_tech_text_secondary"
+                        android:layout_marginTop="2dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Настроить"
+                    android:textSize="14sp"
+                    android:textColor="@color/dark_tech_accent" />
+            </LinearLayout>
+
+            <!-- Положение блока Часы + Дата + Погода -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Виджет погоды"
+                android:text="Положение на экране"
                 android:textSize="18sp"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="@color/dark_tech_text"
                 android:layout_marginBottom="10dp" />
 
-            <!-- Виджет погоды -->
             <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/settings_card_row_bg"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:layout_marginBottom="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="10dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Быстрая привязка"
+                        android:textSize="16sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:background="@drawable/settings_segment_container_bg"
+                        android:padding="3dp">
+
+                        <TextView
+                            android:id="@+id/seg_time_left"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:gravity="center"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="Слева"
+                            android:textSize="13sp"
+                            android:background="@drawable/settings_segment_item_bg"
+                            android:textColor="@color/settings_segment_text" />
+
+                        <TextView
+                            android:id="@+id/seg_time_center"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:gravity="center"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="Центр"
+                            android:textSize="13sp"
+                            android:background="@drawable/settings_segment_item_bg"
+                            android:textColor="@color/settings_segment_text" />
+
+                        <TextView
+                            android:id="@+id/seg_time_right"
+                            android:layout_width="wrap_content"
+                            android:layout_height="30dp"
+                            android:gravity="center"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="Справа"
+                            android:textSize="13sp"
+                            android:background="@drawable/settings_segment_item_bg"
+                            android:textColor="@color/settings_segment_text" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="По горизонтали (X)"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_widget_pos_x_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="6%"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_widget_pos_x"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="100"
+                    android:layout_marginBottom="6dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="По вертикали (Y)"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_widget_pos_y_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="40%"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_widget_pos_y"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="100"
+                    android:layout_marginBottom="4dp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Подсказка: блок часов с погодой можно перетащить по экрану долгим нажатием на рабочем столе"
+                    android:textSize="12sp"
+                    android:textColor="@color/dark_tech_text_secondary" />
+            </LinearLayout>
+
+            <!-- Шрифт и размеры -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Шрифт и размеры"
+                android:textSize="18sp"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/dark_tech_text"
+                android:layout_marginBottom="10dp" />
+
+            <!-- Выбор шрифта часов -->
+            <LinearLayout
+                android:id="@+id/row_clock_font"
                 android:layout_width="match_parent"
                 android:layout_height="56dp"
                 android:orientation="horizontal"
@@ -192,23 +367,206 @@
                 android:background="@drawable/settings_card_row_bg"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:layout_marginBottom="10dp">
+                android:layout_marginBottom="10dp"
+                android:clickable="true"
+                android:focusable="true">
 
                 <TextView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Показывать погоду"
+                    android:text="Шрифт часов"
                     android:textSize="16sp"
                     android:textColor="@color/dark_tech_text" />
 
-                <Switch
-                    android:id="@+id/switch_weather"
+                <TextView
+                    android:id="@+id/text_clock_font_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:thumbTint="@color/switch_thumb_tint"
-                    android:trackTint="@color/switch_track_tint" />
+                    android:text="Лёгкий"
+                    android:textSize="14sp"
+                    android:textColor="@color/dark_tech_accent" />
             </LinearLayout>
+
+            <!-- Ползунки размеров -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/settings_card_row_bg"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
+                android:layout_marginBottom="14dp">
+
+                <!-- Размер часов -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Размер часов"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_clock_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="132 sp"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_clock_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="152"
+                    android:layout_marginBottom="6dp" />
+
+                <!-- Размер даты -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Размер даты"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_date_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="24 sp"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_date_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="36"
+                    android:layout_marginBottom="6dp" />
+
+                <!-- Размер прогноза (описание и температура) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Размер прогноза (температура/описание)"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_weather_forecast_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="20 sp"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_weather_forecast_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="28"
+                    android:layout_marginBottom="6dp" />
+
+                <!-- Размер местоположения (город) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Размер местоположения"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_weather_location_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="20 sp"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_weather_location_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="28"
+                    android:layout_marginBottom="6dp" />
+
+                <!-- Размер иконки погоды -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Размер иконки прогноза"
+                        android:textSize="15sp"
+                        android:textColor="@color/dark_tech_text" />
+
+                    <TextView
+                        android:id="@+id/text_weather_icon_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="64 dp"
+                        android:textSize="14sp"
+                        android:textColor="@color/dark_tech_accent" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekbar_weather_icon_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:max="96" />
+            </LinearLayout>
+
+            <!-- Кнопка сброса настроек виджета -->
+            <Button
+                android:id="@+id/btn_reset_widget"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:text="Сбросить виджет по умолчанию"
+                android:textSize="13sp"
+                android:textColor="@color/dark_tech_text"
+                android:background="@drawable/settings_card_row_bg"
+                android:paddingStart="18dp"
+                android:paddingEnd="18dp"
+                android:layout_marginBottom="8dp" />
 
         </LinearLayout>
     </ScrollView>

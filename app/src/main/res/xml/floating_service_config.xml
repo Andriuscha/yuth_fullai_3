@@ -6,4 +6,4 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/floating_service_description"
     android:notificationTimeout="100"
-    android:settingsActivity="cn.youth996.ui.MainActivity" />
+    android:settingsActivity="cn.youth996.ui.core.MainActivity" />

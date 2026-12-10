@@ -4,11 +4,17 @@ import android.app.Notification;
 import android.content.ComponentName;
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.Icon;
 import android.media.MediaMetadata;
 import android.media.Rating;
 import android.media.session.MediaController;
 import android.media.session.MediaSessionManager;
 import android.media.session.PlaybackState;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -17,9 +23,14 @@ import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
 
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
@@ -27,12 +38,12 @@ import java.util.regex.Pattern;
 
 import cn.youth996.ui.core.DesktopCardSettings;
 import cn.youth996.ui.manager.LyricsFetcher;
-import kotlin.Suppress;
 
 public class MediaNotificationListenerService extends NotificationListenerService {
     private static final String TAG = "MediaNotificationService";
     private static MediaNotificationListenerService instance = null;
     private static final int POLL_INTERVAL = 500;
+    private static final int MAX_COVER_DIM_PX = 512;
     /** LRC 时间标签：[mm:ss]、[mm:ss.xx]、[mm:ss.xxx] */
     private static final Pattern LRC_TAG_PATTERN =
             Pattern.compile("\\[\\d+:\\d+(?:[.:]\\d+)?\\]");
@@ -58,10 +69,16 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     /** 在线歌词匹配与本地缓存 */
     private LyricsFetcher lyricsFetcher;
     private ExecutorService lyricExecutor;
+    private ExecutorService artExecutor;
     /** 在线歌词请求序号，切歌后丢弃过期结果 */
     private int lyricRequestSeq = 0;
+    private int artRequestSeq = 0;
     /** 当前已处理歌词的歌曲标识（播放器|歌名|歌手） */
     private String currentLyricSongKey = null;
+    private String currentTrackKey = null;
+    private String lastLoadedArtUri = null;
+    private String lastLoadedArtSongKey = null;
+    private Bitmap lastLoadedUriBitmap = null;
     
     public interface OnMediaInfoListener {
         void onMediaInfoChanged(String packageName, String title, String artist, Bitmap albumArt, boolean isPlaying);
@@ -73,6 +90,8 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     
     private static OnMediaInfoListener listener;
     private static OnLyricsUpdateListener lyricsListener;
+    private static final CopyOnWriteArrayList<OnMediaInfoListener> mediaObservers = new CopyOnWriteArrayList<>();
+    private static final CopyOnWriteArrayList<OnLyricsUpdateListener> lyricsObservers = new CopyOnWriteArrayList<>();
     private int currentLyricIndex = 0;
     
     public static class LyricLine {
@@ -100,6 +119,30 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     public static void clearLyricsListener() {
         lyricsListener = null;
     }
+
+    public static void addMediaObserver(OnMediaInfoListener observer) {
+        if (observer != null) {
+            mediaObservers.addIfAbsent(observer);
+        }
+    }
+
+    public static void removeMediaObserver(OnMediaInfoListener observer) {
+        if (observer != null) {
+            mediaObservers.remove(observer);
+        }
+    }
+
+    public static void addLyricsObserver(OnLyricsUpdateListener observer) {
+        if (observer != null) {
+            lyricsObservers.addIfAbsent(observer);
+        }
+    }
+
+    public static void removeLyricsObserver(OnLyricsUpdateListener observer) {
+        if (observer != null) {
+            lyricsObservers.remove(observer);
+        }
+    }
     
     public static MediaNotificationListenerService getInstance() {
         return instance;
@@ -114,6 +157,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
 
         lyricsFetcher = new LyricsFetcher(getApplicationContext());
         lyricExecutor = Executors.newFixedThreadPool(2);
+        artExecutor = Executors.newSingleThreadExecutor();
         
         try {
             mediaSessionManager = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
@@ -131,6 +175,13 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         
         Log.i(TAG, "═══════════════════════════════════════════════════════════");
     }
+
+    @Override
+    public void onListenerConnected() {
+        super.onListenerConnected();
+        Log.i(TAG, "[MediaNotificationListenerService] Слушатель уведомлений подключён");
+        refreshMediaSessions();
+    }
     
     @Override
     public void onDestroy() {
@@ -141,36 +192,41 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             lyricExecutor.shutdownNow();
             lyricExecutor = null;
         }
+        if (artExecutor != null) {
+            artExecutor.shutdownNow();
+            artExecutor = null;
+        }
         Log.d(TAG, "MediaNotificationListenerService destroyed");
     }
     
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
+        if (sbn == null) return;
         String packageName = sbn.getPackageName();
         
-        if (isMusicApp(packageName)) {
+        if (isMusicApp(packageName) || hasMediaSessionExtra(sbn)) {
             refreshMediaSessions();
         }
     }
     
     @Override
     public void onNotificationRemoved(StatusBarNotification sbn) {
+        if (sbn == null) return;
         String packageName = sbn.getPackageName();
         
         // 只有当媒体会话也已销毁时才清空当前播放器信息；
         // 否则通知被临时移除会让 currentPackage 变成空，影响词源优先级判断
-        if (isMusicApp(packageName) && packageName.equals(currentPackage)
+        if ((isMusicApp(packageName) || packageName.equals(currentPackage))
+                && packageName.equals(currentPackage)
                 && mediaController == null) {
             currentPackage = "";
             currentTitle = "";
             currentArtist = "";
             currentAlbumArt = null;
+            currentTrackKey = null;
             isPlaying = false;
             clearLyricsAndNotify();
-            
-            if (listener != null) {
-                listener.onMediaInfoChanged("", "", "", null, false);
-            }
+            notifyClearAll();
         }
     }
     
@@ -233,31 +289,74 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         try {
             ComponentName componentName = new ComponentName(this, MediaNotificationListenerService.class);
             List<MediaController> controllers = mediaSessionManager.getActiveSessions(componentName);
-            
-            MediaController playingController = null;
-            MediaController pausedController = null;
+            String configuredPkg = DesktopCardSettings.getMusicPackage(this);
+
+            MediaController playingMusicController = null;
+            MediaController playingConfiguredController = null;
+            MediaController bufferingMusicController = null;
+            MediaController fallbackPlayingController = null;
+            MediaController pausedConfiguredController = null;
+            MediaController pausedWithMetadataController = null;
+            MediaController pausedMusicController = null;
+
             for (MediaController controller : controllers) {
                 try {
-                    if (!isMusicApp(controller.getPackageName())) {
+                    String pkg = controller.getPackageName();
+                    if (pkg == null || pkg.equals(getPackageName())) {
                         continue;
                     }
                     PlaybackState state = controller.getPlaybackState();
-                    boolean playing = state != null
-                            && state.getState() == PlaybackState.STATE_PLAYING;
-                    if (playing) {
-                        playingController = controller;
-                        break;
-                    }
-                    if (pausedController == null) {
-                        pausedController = controller;
+                    int pbState = state != null ? state.getState() : PlaybackState.STATE_NONE;
+                    boolean playing = (pbState == PlaybackState.STATE_PLAYING);
+                    boolean buffering = (pbState == PlaybackState.STATE_BUFFERING
+                            || pbState == PlaybackState.STATE_CONNECTING);
+
+                    boolean knownMusic = isMusicApp(pkg);
+                    boolean isConfigured = configuredPkg != null && !configuredPkg.isEmpty()
+                            && configuredPkg.equalsIgnoreCase(pkg);
+
+                    if (knownMusic) {
+                        if (playing) {
+                            if (isConfigured) {
+                                playingConfiguredController = controller;
+                                break;
+                            }
+                            if (playingMusicController == null) {
+                                playingMusicController = controller;
+                            }
+                        } else if (buffering) {
+                            if (bufferingMusicController == null) {
+                                bufferingMusicController = controller;
+                            }
+                        } else {
+                            if (isConfigured && pausedConfiguredController == null) {
+                                pausedConfiguredController = controller;
+                            }
+                            if (pausedWithMetadataController == null && hasTitleMetadata(controller.getMetadata())) {
+                                pausedWithMetadataController = controller;
+                            }
+                            if (pausedMusicController == null) {
+                                pausedMusicController = controller;
+                            }
+                        }
+                    } else if (playing && fallbackPlayingController == null
+                            && !isIgnoredNonMusicPackage(pkg)
+                            && hasTitleMetadata(controller.getMetadata())) {
+                        fallbackPlayingController = controller;
                     }
                 } catch (Exception e) {
                     Log.w(TAG, "[MediaSession] Ошибка чтения состояния сессии, пропуск: "
                             + controller.getPackageName() + " - " + e.getMessage());
                 }
             }
-            MediaController newController =
-                    playingController != null ? playingController : pausedController;
+
+            MediaController newController = playingConfiguredController;
+            if (newController == null) newController = playingMusicController;
+            if (newController == null) newController = bufferingMusicController;
+            if (newController == null) newController = fallbackPlayingController;
+            if (newController == null) newController = pausedConfiguredController;
+            if (newController == null) newController = pausedWithMetadataController;
+            if (newController == null) newController = pausedMusicController;
             
             boolean sameSession = newController != null && mediaController != null
                     && newController.getSessionToken().equals(mediaController.getSessionToken());
@@ -280,6 +379,13 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             } else if (newController != null && mediaController != null) {
                 updateFromMediaController();
             } else if (newController == null) {
+                if (mediaController != null) {
+                    try {
+                        mediaController.unregisterCallback(mediaCallback);
+                    } catch (Exception ignored) {
+                    }
+                    mediaController = null;
+                }
                 updateFromNotification();
             }
             
@@ -390,34 +496,75 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     private void updateFromMetadata(MediaMetadata metadata) {
         if (metadata == null) return;
         
-        String title = metadata.getString(MediaMetadata.METADATA_KEY_TITLE);
-        String artist = metadata.getString(MediaMetadata.METADATA_KEY_ARTIST);
-        boolean songChanged = title != null && !title.equals(currentTitle);
-
-        long durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
-        String mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID);
         String pkg = currentPackage;
         if ((pkg == null || pkg.isEmpty()) && mediaController != null) {
             pkg = mediaController.getPackageName();
+            if (pkg != null) {
+                currentPackage = pkg;
+            }
         }
+
+        String rawTitle = firstNonEmpty(
+                metadata.getString(MediaMetadata.METADATA_KEY_TITLE),
+                metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE));
+        String rawArtist = firstNonEmpty(
+                metadata.getString(MediaMetadata.METADATA_KEY_ARTIST),
+                metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST),
+                metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE),
+                metadata.getString(MediaMetadata.METADATA_KEY_AUTHOR),
+                metadata.getString(MediaMetadata.METADATA_KEY_WRITER));
+
+        StatusBarNotification activeNotif = findActiveNotification(pkg);
+        if ((rawTitle == null || rawTitle.isEmpty()) && activeNotif != null
+                && activeNotif.getNotification() != null
+                && activeNotif.getNotification().extras != null) {
+            Bundle extras = activeNotif.getNotification().extras;
+            rawTitle = firstNonEmpty(
+                    asText(extras.getCharSequence(Notification.EXTRA_TITLE)),
+                    asText(extras.getCharSequence(Notification.EXTRA_TITLE_BIG)));
+        }
+        if ((rawArtist == null || rawArtist.isEmpty()) && activeNotif != null
+                && activeNotif.getNotification() != null
+                && activeNotif.getNotification().extras != null) {
+            Bundle extras = activeNotif.getNotification().extras;
+            String text = asText(extras.getCharSequence(Notification.EXTRA_TEXT));
+            String subText = asText(extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
+            if (text != null && !text.isEmpty()) {
+                rawArtist = text;
+            } else if (subText != null && !subText.isEmpty()) {
+                rawArtist = subText;
+            }
+        }
+
+        String resolvedTitle = (rawTitle != null && !rawTitle.isEmpty()) ? rawTitle : "Неизвестный трек";
+        String resolvedArtist = (rawArtist != null && !rawArtist.isEmpty()) ? rawArtist : "Неизвестный исполнитель";
+        String newTrackKey = (pkg == null ? "" : pkg) + "\u0000" + resolvedTitle + "\u0000" + resolvedArtist;
+        boolean songChanged = !newTrackKey.equals(currentTrackKey);
+        if (songChanged) {
+            currentTrackKey = newTrackKey;
+            currentAlbumArt = null;
+        }
+
+        long durationMs = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION);
+        String mediaId = metadata.getString(MediaMetadata.METADATA_KEY_MEDIA_ID);
         try {
             String lyrics = extractLyrics(metadata);
             if (lyrics != null && !lyrics.isEmpty()) {
                 lyricRequestSeq++;
-                currentLyricSongKey = buildSongKey(pkg, mediaId, title, artist);
+                currentLyricSongKey = buildSongKey(pkg, mediaId, rawTitle, rawArtist);
                 parseAndNotifyLyrics(lyrics);
             } else {
-                String songKey = buildSongKey(pkg, mediaId, title, artist);
+                String songKey = buildSongKey(pkg, mediaId, rawTitle, rawArtist);
                 boolean keyChanged = songKey != null && !songKey.equals(currentLyricSongKey);
                 if (songChanged || keyChanged) {
                     clearLyricsAndNotify();
                     if (songKey != null) {
                         currentLyricSongKey = songKey;
                     }
-                    if (DesktopCardSettings.isOnlineLyricsEnabled(this)) {
-                        Log.w(TAG, "Плеер не передал текст песни, поиск в сети: " + title + " - " + artist);
+                    if (DesktopCardSettings.isOnlineLyricsEnabled(this) && rawTitle != null && !rawTitle.isEmpty()) {
+                        Log.w(TAG, "Плеер не передал текст песни, поиск в сети: " + resolvedTitle + " - " + resolvedArtist);
                         fetchLyricsOnline(songKey, pkg, mediaId,
-                                title, artist, durationMs);
+                                resolvedTitle, resolvedArtist, durationMs);
                     }
                 }
             }
@@ -425,28 +572,30 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             Log.e(TAG, "Ошибка получения текста песни: " + e.getMessage(), e);
         }
 
-        if (title == null) title = "Неизвестный трек";
-        if (artist == null) artist = "Неизвестный исполнитель";
-        
-        Bitmap albumArt = null;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            albumArt = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+        currentTitle = resolvedTitle;
+        currentArtist = resolvedArtist;
+
+        Bitmap albumArt = extractMetadataBitmap(metadata);
+        if (albumArt == null && activeNotif != null) {
+            albumArt = extractNotificationAlbumArt(activeNotif.getNotification());
         }
-        
-        if (albumArt == null) {
-            albumArt = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
-        }
-        
-        if (title != null && !title.equals(currentTitle)) {
-            currentTitle = title;
-        }
-        
-        if (artist != null && !artist.equals(currentArtist)) {
-            currentArtist = artist;
-        }
-        
         if (albumArt != null) {
             currentAlbumArt = albumArt;
+        } else {
+            String artUri = firstNonEmpty(
+                    metadata.getString(MediaMetadata.METADATA_KEY_ALBUM_ART_URI),
+                    metadata.getString(MediaMetadata.METADATA_KEY_ART_URI),
+                    metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI));
+            if (artUri != null && !artUri.isEmpty()) {
+                String normalizedUri = normalizeAlbumArtUri(pkg, artUri);
+                if (normalizedUri != null && normalizedUri.equals(lastLoadedArtUri)
+                        && newTrackKey.equals(lastLoadedArtSongKey)
+                        && lastLoadedUriBitmap != null) {
+                    currentAlbumArt = lastLoadedUriBitmap;
+                } else if (normalizedUri != null) {
+                    loadAlbumArtFromUriAsync(normalizedUri, newTrackKey);
+                }
+            }
         }
         
         notifyUpdate();
@@ -693,12 +842,11 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         currentLyrics.clear();
         lastParsedLyric = null;
         currentPosition = -1;
+        currentLyricIndex = 0;
         if (handler != null) {
             handler.removeCallbacks(lyricsSyncRunnable);
         }
-        if (lyricsListener != null) {
-            lyricsListener.onLyricsUpdate(new ArrayList<>(), 0);
-        }
+        notifyLyricsObservers(new ArrayList<>(), 0);
     }
     
     private void startLyricsSync() {
@@ -731,13 +879,14 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                 currentPosition = position;
                 
                 int index = findCurrentLyricIndex(position);
-                if (index >= 0 && lyricsListener != null) {
+                if (index >= 0) {
+                    currentLyricIndex = index;
                     // 传递完整歌词列表，由 UI 层根据可用空间决定显示多少行
                     List<String> texts = new ArrayList<>(currentLyrics.size());
                     for (LyricLine line : currentLyrics) {
                         texts.add(line.text);
                     }
-                    lyricsListener.onLyricsUpdate(texts, index);
+                    notifyLyricsObservers(texts, index);
                 }
             }
         } catch (Exception e) {
@@ -762,57 +911,56 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     private void updateFromNotification() {
         try {
             StatusBarNotification[] notifications = getActiveNotifications();
+            if (notifications == null) {
+                return;
+            }
             
             for (StatusBarNotification sbn : notifications) {
-                if (isMusicApp(sbn.getPackageName())) {
+                if (sbn == null) continue;
+                String pkg = sbn.getPackageName();
+                if (isMusicApp(pkg) || hasMediaSessionExtra(sbn)) {
                     Notification notification = sbn.getNotification();
                     if (notification == null) continue;
                     
                     Bundle extras = notification.extras;
                     if (extras == null) continue;
                     
-                    String title = extras.getString(Notification.EXTRA_TITLE);
-                    String text = extras.getString(Notification.EXTRA_TEXT);
-                    String subText = extras.getString(Notification.EXTRA_SUB_TEXT);
-
-                    if (title == null || title.isEmpty()) {
-                        title = extras.getString(Notification.EXTRA_TITLE_BIG);
-                    }
+                    String title = firstNonEmpty(
+                            asText(extras.getCharSequence(Notification.EXTRA_TITLE)),
+                            asText(extras.getCharSequence(Notification.EXTRA_TITLE_BIG)));
+                    String text = asText(extras.getCharSequence(Notification.EXTRA_TEXT));
+                    String subText = asText(extras.getCharSequence(Notification.EXTRA_SUB_TEXT));
                     
                     if (title == null || title.isEmpty()) {
                         continue;
                     }
                     
                     String artist = extractArtist(text, subText);
-                    
-                    Bitmap largeIcon = null;
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        largeIcon = extras.getParcelable(Notification.EXTRA_LARGE_ICON, Bitmap.class);
-                    } else {
-                        @Suppress(names = "DEPRECATION")
-                        Object icon = extras.getParcelable(Notification.EXTRA_LARGE_ICON);
-                        if (icon instanceof Bitmap) {
-                            largeIcon = (Bitmap) icon;
-                        }
-                    }
-                    
+                    Bitmap largeIcon = extractNotificationAlbumArt(notification);
                     boolean playing = isPlaybackActive(text, notification);
-                    
-                    if (!sbn.getPackageName().equals(currentPackage) || 
-                        !title.equals(currentTitle) || 
-                        !artist.equals(currentArtist)) {
-                        
-                        currentPackage = sbn.getPackageName();
+                    String newKey = (pkg == null ? "" : pkg) + "\u0000" + title + "\u0000" + artist;
+                    boolean trackChanged = !pkg.equals(currentPackage)
+                            || !title.equals(currentTitle)
+                            || !artist.equals(currentArtist);
+                    boolean artArrived = (largeIcon != null && currentAlbumArt == null);
+                    boolean playChanged = (playing != isPlaying);
+
+                    if (trackChanged || artArrived || playChanged) {
+                        currentPackage = pkg;
                         currentTitle = title;
                         currentArtist = artist;
-                        currentAlbumArt = largeIcon;
+                        currentTrackKey = newKey;
+                        if (trackChanged) {
+                            currentAlbumArt = largeIcon;
+                            // 通知方式拿不到歌词，切歌/切应用时清掉上一首的歌词
+                            clearLyricsAndNotify();
+                        } else if (largeIcon != null) {
+                            currentAlbumArt = largeIcon;
+                        }
                         isPlaying = playing;
-                        
-                        // 通知方式拿不到歌词，切歌/切应用时清掉上一首的歌词
-                        clearLyricsAndNotify();
                         notifyUpdate();
-                        break;
                     }
+                    break;
                 }
             }
         } catch (Exception e) {
@@ -821,68 +969,346 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
     
     private String extractArtist(String text, String subText) {
-        if (subText != null && !subText.isEmpty()) {
-            return subText;
-        }
-        
-        if (text == null || text.isEmpty()) {
-            return "Неизвестный исполнитель";
-        }
-        
-        if (text.contains("-")) {
-            String[] parts = text.split("-", 2);
-            if (parts.length > 1) {
-                return parts[0].trim();
+        if (text != null && !text.trim().isEmpty()) {
+            String trimmed = text.trim();
+            if (trimmed.contains(" - ")) {
+                String[] parts = trimmed.split(" - ", 2);
+                if (parts.length > 0 && !parts[0].trim().isEmpty()) {
+                    return parts[0].trim();
+                }
+            } else if (trimmed.contains(" · ")) {
+                String[] parts = trimmed.split(" · ", 2);
+                if (parts.length > 0 && !parts[0].trim().isEmpty()) {
+                    return parts[0].trim();
+                }
             }
-        } else if (text.contains("·")) {
-            String[] parts = text.split("·", 2);
-            if (parts.length > 1) {
-                return parts[0].trim();
-            }
+            return trimmed;
+        }
+
+        if (subText != null && !subText.trim().isEmpty()) {
+            return subText.trim();
         }
         
-        return text;
+        return "Неизвестный исполнитель";
     }
     
     private boolean isPlaybackActive(String text, Notification notification) {
+        if (notification != null && notification.actions != null) {
+            for (Notification.Action action : notification.actions) {
+                if (action == null || action.title == null) continue;
+                String actionLower = action.title.toString().toLowerCase(Locale.ROOT);
+                if (actionLower.contains("pause") || actionLower.contains("пауза")
+                        || actionLower.contains("приостанов") || actionLower.contains("останов")) {
+                    return true;
+                }
+                if (actionLower.equals("play") || actionLower.contains("воспроизв")
+                        || actionLower.contains("играть") || actionLower.contains("продолж")) {
+                    return false;
+                }
+            }
+        }
         if (text == null) return false;
         
-        String lower = text.toLowerCase();
+        String lower = text.toLowerCase(Locale.ROOT);
         
         if (lower.contains("paused") || lower.contains("пауза") ||
             lower.contains("остановлено") || lower.contains("⏸") || lower.contains("❚❚")) {
             return false;
         }
         
-        if (lower.contains("playing") || lower.contains("играет") ||
-            lower.contains("воспроизведение") || lower.contains("▶") ||
-            lower.contains("♪") || lower.contains("🎵") || lower.contains("play")) {
-            return true;
-        }
-        
         return true;
+    }
+
+    private void notifyLyricsObservers(List<String> lyrics, int index) {
+        if (lyricsListener != null) {
+            lyricsListener.onLyricsUpdate(lyrics, index);
+        }
+        for (OnLyricsUpdateListener observer : lyricsObservers) {
+            try {
+                observer.onLyricsUpdate(lyrics, index);
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка уведомления подписчика текста: " + e.getMessage());
+            }
+        }
+    }
+
+    private void notifyClearAll() {
+        if (listener != null) {
+            listener.onMediaInfoChanged("", "", "", null, false);
+        }
+        for (OnMediaInfoListener observer : mediaObservers) {
+            try {
+                observer.onMediaInfoChanged("", "", "", null, false);
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка уведомления очистки медиа: " + e.getMessage());
+            }
+        }
     }
     
     private void notifyUpdate() {
-        if (listener != null && !currentPackage.isEmpty()) {
+        if (currentPackage == null || currentPackage.isEmpty()) {
+            return;
+        }
+        if (listener != null) {
             listener.onMediaInfoChanged(currentPackage, currentTitle, currentArtist, 
                                       currentAlbumArt, isPlaying);
         }
+        for (OnMediaInfoListener observer : mediaObservers) {
+            try {
+                observer.onMediaInfoChanged(currentPackage, currentTitle, currentArtist,
+                        currentAlbumArt, isPlaying);
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка уведомления подписчика медиа: " + e.getMessage());
+            }
+        }
+    }
+
+    private boolean hasMediaSessionExtra(StatusBarNotification sbn) {
+        if (sbn == null || sbn.getNotification() == null || sbn.getNotification().extras == null) {
+            return false;
+        }
+        Bundle extras = sbn.getNotification().extras;
+        return extras.containsKey(Notification.EXTRA_MEDIA_SESSION)
+                && !isIgnoredNonMusicPackage(sbn.getPackageName());
+    }
+
+    private boolean hasTitleMetadata(MediaMetadata metadata) {
+        if (metadata == null) return false;
+        String t = firstNonEmpty(
+                metadata.getString(MediaMetadata.METADATA_KEY_TITLE),
+                metadata.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE));
+        return t != null && !t.isEmpty();
+    }
+
+    private boolean isIgnoredNonMusicPackage(String packageName) {
+        if (packageName == null || packageName.isEmpty()) return true;
+        if (packageName.equals(getPackageName())) return true;
+        String lower = packageName.toLowerCase(Locale.ROOT);
+        return lower.contains("autonavi") || lower.contains("maps")
+                || lower.contains("yandexnavi") || lower.contains("navigator")
+                || lower.equals("ru.yandex.yandexmaps") || lower.contains("2gis");
+    }
+
+    private StatusBarNotification findActiveNotification(String targetPkg) {
+        if (targetPkg == null || targetPkg.isEmpty()) return null;
+        try {
+            StatusBarNotification[] notifications = getActiveNotifications();
+            if (notifications == null) return null;
+            for (StatusBarNotification sbn : notifications) {
+                if (sbn != null && targetPkg.equals(sbn.getPackageName())) {
+                    return sbn;
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    private Bitmap extractMetadataBitmap(MediaMetadata metadata) {
+        if (metadata == null) return null;
+        Bitmap bmp = metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+        if (bmp != null) return bmp;
+        bmp = metadata.getBitmap(MediaMetadata.METADATA_KEY_ART);
+        if (bmp != null) return bmp;
+        return metadata.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON);
+    }
+
+    @SuppressWarnings("deprecation")
+    private Bitmap extractNotificationAlbumArt(Notification notification) {
+        if (notification == null) return null;
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Icon largeIcon = notification.getLargeIcon();
+                Bitmap fromIcon = bitmapFromIcon(largeIcon);
+                if (fromIcon != null) return fromIcon;
+            }
+            Bundle extras = notification.extras;
+            if (extras != null) {
+                Object iconObj = extras.get(Notification.EXTRA_LARGE_ICON);
+                Bitmap bmp = bitmapFromExtraObject(iconObj);
+                if (bmp != null) return bmp;
+
+                Object bigIconObj = extras.get(Notification.EXTRA_LARGE_ICON_BIG);
+                bmp = bitmapFromExtraObject(bigIconObj);
+                if (bmp != null) return bmp;
+
+                Object pictureObj = extras.get(Notification.EXTRA_PICTURE);
+                bmp = bitmapFromExtraObject(pictureObj);
+                if (bmp != null) return bmp;
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка чтения обложки из уведомления: " + e.getMessage());
+        }
+        return null;
+    }
+
+    private Bitmap bitmapFromExtraObject(Object obj) {
+        if (obj instanceof Bitmap) {
+            return (Bitmap) obj;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && obj instanceof Icon) {
+            return bitmapFromIcon((Icon) obj);
+        }
+        return null;
+    }
+
+    private Bitmap bitmapFromIcon(Icon icon) {
+        if (icon == null) return null;
+        try {
+            Drawable d = icon.loadDrawable(this);
+            if (d == null) return null;
+            if (d instanceof BitmapDrawable) {
+                Bitmap b = ((BitmapDrawable) d).getBitmap();
+                if (b != null) return b;
+            }
+            int w = d.getIntrinsicWidth() > 0 ? Math.min(d.getIntrinsicWidth(), MAX_COVER_DIM_PX) : 256;
+            int h = d.getIntrinsicHeight() > 0 ? Math.min(d.getIntrinsicHeight(), MAX_COVER_DIM_PX) : 256;
+            Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            d.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
+            d.draw(canvas);
+            return bitmap;
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка декодирования Icon обложки: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private String normalizeAlbumArtUri(String pkg, String rawUri) {
+        if (rawUri == null) return null;
+        String uri = rawUri.trim();
+        if (uri.isEmpty()) return null;
+        // Яндекс.Музыка часто отдаёт шаблон аватарки вида .../%%
+        if (uri.contains("%%")) {
+            uri = uri.replace("%%", "400x400");
+        }
+        if (uri.startsWith("//")) {
+            uri = "https:" + uri;
+        }
+        return uri;
+    }
+
+    private void loadAlbumArtFromUriAsync(final String uriStr, final String expectedTrackKey) {
+        if (artExecutor == null || artExecutor.isShutdown() || uriStr == null || expectedTrackKey == null) {
+            return;
+        }
+        final int seq = ++artRequestSeq;
+        artExecutor.execute(() -> {
+            if (seq != artRequestSeq) return;
+            Bitmap decoded = decodeBitmapFromUri(uriStr);
+            if (decoded == null) return;
+            final Bitmap result = decoded;
+            if (handler != null) {
+                handler.post(() -> {
+                    if (seq != artRequestSeq || !expectedTrackKey.equals(currentTrackKey)) {
+                        return;
+                    }
+                    lastLoadedArtUri = uriStr;
+                    lastLoadedArtSongKey = expectedTrackKey;
+                    lastLoadedUriBitmap = result;
+                    currentAlbumArt = result;
+                    notifyUpdate();
+                });
+            }
+        });
+    }
+
+    private Bitmap decodeBitmapFromUri(String uriStr) {
+        try {
+            byte[] bytes;
+            if (uriStr.startsWith("http://") || uriStr.startsWith("https://")) {
+                HttpURLConnection conn = (HttpURLConnection) new URL(uriStr).openConnection();
+                conn.setConnectTimeout(4000);
+                conn.setReadTimeout(5000);
+                conn.setInstanceFollowRedirects(true);
+                try {
+                    if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
+                        return null;
+                    }
+                    try (InputStream is = conn.getInputStream()) {
+                        bytes = readBytesLimited(is, 3 * 1024 * 1024);
+                    }
+                } finally {
+                    conn.disconnect();
+                }
+            } else {
+                Uri uri = Uri.parse(uriStr);
+                try (InputStream is = getContentResolver().openInputStream(uri)) {
+                    if (is == null) return null;
+                    bytes = readBytesLimited(is, 3 * 1024 * 1024);
+                }
+            }
+            if (bytes == null || bytes.length == 0) return null;
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+            int sample = 1;
+            int maxDim = Math.max(bounds.outWidth, bounds.outHeight);
+            while (maxDim / sample > MAX_COVER_DIM_PX) {
+                sample *= 2;
+            }
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inSampleSize = Math.max(1, sample);
+            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, opts);
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка загрузки обложки по URI (" + uriStr + "): " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static byte[] readBytesLimited(InputStream is, int maxBytes) throws Exception {
+        java.io.ByteArrayOutputStream buffer = new java.io.ByteArrayOutputStream();
+        byte[] chunk = new byte[8192];
+        int total = 0;
+        int n;
+        while ((n = is.read(chunk)) != -1) {
+            total += n;
+            if (total > maxBytes) {
+                return null;
+            }
+            buffer.write(chunk, 0, n);
+        }
+        return buffer.toByteArray();
+    }
+
+    private static String firstNonEmpty(String... values) {
+        if (values == null) return null;
+        for (String v : values) {
+            if (v != null && !v.trim().isEmpty()) {
+                return v.trim();
+            }
+        }
+        return null;
     }
     
     private boolean isMusicApp(String packageName) {
-        if (packageName == null) return false;
+        if (packageName == null || packageName.isEmpty()) return false;
+        if (packageName.equals(getPackageName())) return false;
 
-        String lower = packageName.toLowerCase();
+        String configured = DesktopCardSettings.getMusicPackage(this);
+        if (configured != null && !configured.isEmpty() && configured.equalsIgnoreCase(packageName)) {
+            return true;
+        }
 
-        // Актуальные музыкальные плееры и радио для Беларуси, СНГ и глобальные сервисы
+        String lower = packageName.toLowerCase(Locale.ROOT);
+
+        // Актуальные музыкальные плееры и радио (включая Яндекс Музыку и Murglar)
         String[] exactMusicPackages = {
             "ru.yandex.music",                // Яндекс Музыка
+            "ru.yandex.music.beta",
+            "com.yandex.music",
+            "ru.yandex.music.car",
+            "com.badmanners2",                // Murglar (2)
+            "com.badmanners.murglar",         // Murglar
+            "com.badmanners.murglar.debug",
+            "com.badmanners.murglar2",
             "com.vkontakte.android",          // ВКонтакте
             "com.vk.music",                   // VK Музыка
             "com.uma.musicvk",                // VK Музыка / BOOM
             "com.zvooq.openplay",             // Звук
+            "com.zvuk.open",
             "fm.mts.music",                   // МТС Музыка
+            "ru.mts.music",
             "com.spotify.music",              // Spotify
             "com.google.android.apps.youtube.music", // YouTube Music
             "com.apple.android.music",        // Apple Music
@@ -925,7 +1351,9 @@ public class MediaNotificationListenerService extends NotificationListenerServic
 
         // Резервный поиск по ключевым словам в имени пакета
         String[] musicKeywords = {
-            "music", "player", "audio", "radio"
+            "badmanners", "murglar", "yandex.music", "yandexmusic",
+            "spotify", "deezer", "soundcloud", "aimp", "poweramp",
+            "music", "player", "audio", "radio", "zvuk", "zvooq"
         };
         for (String keyword : musicKeywords) {
             if (lower.contains(keyword)) {
@@ -954,6 +1382,14 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     
     public boolean isPlaying() {
         return isPlaying;
+    }
+
+    public String getCurrentLyricText() {
+        if (currentLyrics == null || currentLyrics.isEmpty()) {
+            return null;
+        }
+        int idx = Math.max(0, Math.min(currentLyricIndex, currentLyrics.size() - 1));
+        return currentLyrics.get(idx).text;
     }
     
     public MediaController getMediaController() {
