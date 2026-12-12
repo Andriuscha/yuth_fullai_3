@@ -1,8 +1,10 @@
 package cn.youth996.ui.service;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
@@ -14,6 +16,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -37,6 +40,7 @@ final class SeatHeatingPopup {
         void setSeatStage(int seat, int stage);
         void requestRefresh();
         void toast(String message);
+        Bitmap asset(String path);
     }
 
     private static final String TAG = "SeatHeatingPopup";
@@ -60,6 +64,8 @@ final class SeatHeatingPopup {
     private LinearLayout root;
     private LinearLayout driverCard;
     private LinearLayout passengerCard;
+    private ImageView driverSeatIcon;
+    private ImageView passengerSeatIcon;
     private TextView driverFocusBadge;
     private TextView passengerFocusBadge;
     private TextView driverStageText;
@@ -155,6 +161,7 @@ final class SeatHeatingPopup {
                 SEAT_DRIVER,
                 host.driverStage(),
                 driverCard,
+                driverSeatIcon,
                 driverFocusBadge,
                 driverStageText,
                 driverBar1,
@@ -165,6 +172,7 @@ final class SeatHeatingPopup {
                 SEAT_PASSENGER,
                 host.passengerStage(),
                 passengerCard,
+                passengerSeatIcon,
                 passengerFocusBadge,
                 passengerStageText,
                 passengerBar1,
@@ -288,6 +296,18 @@ final class SeatHeatingPopup {
         topRow.setOrientation(LinearLayout.HORIZONTAL);
         topRow.setGravity(Gravity.CENTER_VERTICAL);
 
+        ImageView seatIcon = new ImageView(context);
+        seatIcon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        Bitmap seatBmp = host.asset(isDriver
+                ? "webui/img/navbar/seat_heat_left.png"
+                : "webui/img/navbar/seat_heat_right.png");
+        if (seatBmp != null) {
+            seatIcon.setImageBitmap(seatBmp);
+        }
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(22), dp(22));
+        iconLp.rightMargin = dp(6);
+        topRow.addView(seatIcon, iconLp);
+
         TextView title = new TextView(context);
         title.setText(label);
         title.setTextColor(Color.WHITE);
@@ -362,11 +382,13 @@ final class SeatHeatingPopup {
         }
 
         if (isDriver) {
+            driverSeatIcon = seatIcon;
             driverFocusBadge = badge;
             driverStageText = stageText;
             driverBar1 = bar1;
             driverBar2 = bar2;
         } else {
+            passengerSeatIcon = seatIcon;
             passengerFocusBadge = badge;
             passengerStageText = stageText;
             passengerBar1 = bar1;
@@ -376,7 +398,7 @@ final class SeatHeatingPopup {
     }
 
     private void updateSeatCard(int seat, int stage,
-                                LinearLayout card, TextView badge, TextView stageText,
+                                LinearLayout card, ImageView seatIcon, TextView badge, TextView stageText,
                                 View bar1, View bar2, TextView[] buttons) {
         boolean focused = (selectedSeat == seat);
         int clampedStage = Math.max(0, Math.min(2, stage));
@@ -399,6 +421,18 @@ final class SeatHeatingPopup {
         bg.setCornerRadius(dp(14));
         bg.setStroke(dp(focused ? 2 : 1), strokeColor);
         card.setBackground(bg);
+
+        if (seatIcon != null) {
+            int iconColor;
+            if (clampedStage == 2) {
+                iconColor = COLOR_STAGE_2;
+            } else if (clampedStage == 1) {
+                iconColor = COLOR_STAGE_1;
+            } else {
+                iconColor = 0xCCFFFFFF;
+            }
+            seatIcon.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
+        }
 
         if (badge != null) {
             badge.setVisibility(focused ? View.VISIBLE : View.INVISIBLE);

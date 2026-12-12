@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
 import android.graphics.SurfaceTexture;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -21,7 +19,6 @@ import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -78,13 +75,10 @@ public final class PipDisplayManager {
     private static final int MIN_HEIGHT_DP = 160;
 
     /**
-     * 画中画卡片标题栏高度（dp），必须与 layout_pip_card.xml 中
-     * pip_card_header 的 36dp 保持一致。
-     *
-     * 虚拟屏只承载标题栏下方的画面区域；如果按整张卡片高度创建虚拟屏，
-     * 应用画面会比 TextureView 高出一个标题栏，右下角内容会被裁掉。
+     * Виртуальное окно больше не содержит верхней плашки с названием,
+     * поэтому TextureView занимает 100% высоты карточки.
      */
-    private static final int PIP_HEADER_DP = 36;
+    private static final int PIP_HEADER_DP = 0;
 
     private static final String TOUCH_JAR_ASSET = "pip_touch_server.jar";
     private static final String TOUCH_JAR_REMOTE = "/data/local/tmp/pip_touch_server.jar";
@@ -449,24 +443,11 @@ public final class PipDisplayManager {
 
     private void createCard(Session session) {
         View card = LayoutInflater.from(host).inflate(R.layout.layout_pip_card, layer, false);
-        ImageView icon = card.findViewById(R.id.pip_card_icon);
-        TextView title = card.findViewById(R.id.pip_card_title);
+        card.setClipToOutline(true);
         TextView close = card.findViewById(R.id.pip_card_close);
-        View header = card.findViewById(R.id.pip_card_header);
+        View dragHandle = card.findViewById(R.id.pip_card_drag_handle);
         View resize = card.findViewById(R.id.pip_card_resize);
         TextureView textureView = card.findViewById(R.id.pip_card_texture);
-
-        PackageManager pm = appContext.getPackageManager();
-        try {
-            icon.setImageDrawable(pm.getApplicationIcon(session.packageName));
-        } catch (Exception ignored) {
-        }
-        try {
-            ApplicationInfo info = pm.getApplicationInfo(session.packageName, 0);
-            title.setText(pm.getApplicationLabel(info));
-        } catch (Exception e) {
-            title.setText(session.packageName);
-        }
 
         FrameLayout.LayoutParams params =
                 new FrameLayout.LayoutParams(session.width, session.height);
@@ -479,7 +460,7 @@ public final class PipDisplayManager {
         session.textureView = textureView;
 
         close.setOnClickListener(v -> hide(session.packageName));
-        setupDrag(session, header);
+        setupDrag(session, dragHandle);
         setupResize(session, resize);
         textureView.setOnTouchListener((v, event) -> {
             forwardTouch(session, event);

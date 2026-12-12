@@ -454,6 +454,11 @@ public final class QuickControlOverlayManager implements BydTelemetryManager.Tel
                 public void toast(String message) {
                     showToast(message);
                 }
+
+                @Override
+                public Bitmap asset(String path) {
+                    return loadAsset(path);
+                }
             });
         }
         return seatHeatingPopup;

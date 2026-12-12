@@ -3,19 +3,19 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Рамка шторки крыши -->
+    <!-- Рамка шторки панорамы -->
     <path
-        android:pathData="M5.2,5.5 H18.8 C19.5,5.5 20.0,6.0 20.0,6.7 V17.3 C20.0,18.0 19.5,18.5 18.8,18.5 H5.2 C4.5,18.5 4.0,18.0 4.0,17.3 V6.7 C4.0,6.0 4.5,5.5 5.2,5.5 Z"
+        android:pathData="M4.8,4.6 H19.2 C20.0,4.6 20.6,5.2 20.6,6.0 V18.0 C20.6,18.8 20.0,19.4 19.2,19.4 H4.8 C4.0,19.4 3.4,18.8 3.4,18.0 V6.0 C3.4,5.2 4.0,4.6 4.8,4.6 Z"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round" />
+    <!-- Ламели и стрелка шторки -->
+    <path
+        android:pathData="M6.4,8.8 H17.6 M6.4,12.0 H17.6 M9.8,16.2 L12.0,14.0 L14.2,16.2"
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.7"
-        android:strokeLineJoin="round" />
-    <!-- Ламели шторки -->
-    <path
-        android:pathData="M6.8,9.2 H17.2 M6.8,12.2 H17.2 M10.0,15.5 L12.0,13.7 L14.0,15.5"
-        android:fillColor="#00000000"
-        android:strokeColor="#FFFFFF"
-        android:strokeWidth="1.6"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 </vector>

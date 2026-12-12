@@ -5,19 +5,27 @@
     android:viewportHeight="24">
     <!-- Обод руля -->
     <path
-        android:pathData="M12,4.5 A7.5,7.5 0 1 1 11.99,4.5 Z"
+        android:pathData="M12,3.8 A8.2,8.2 0 1 1 11.99,3.8 Z"
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.8" />
+    <!-- Центральная ступица и спицы -->
     <path
-        android:pathData="M12,10.2 A1.8,1.8 0 1 1 11.99,10.2 Z"
+        android:pathData="M12,11.2 A1.8,1.8 0 1 1 11.99,11.2 Z"
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.6" />
     <path
-        android:pathData="M4.8,11.6 H10.2 M13.8,11.6 H19.2 M12,13.8 V19.3"
+        android:pathData="M4.2,12.6 H10.2 M13.8,12.6 H19.8 M12,14.8 V19.9"
         android:fillColor="#00000000"
         android:strokeColor="#FFFFFF"
         android:strokeWidth="1.7"
+        android:strokeLineCap="round" />
+    <!-- Волны подогрева в верхней зоне руля -->
+    <path
+        android:pathData="M9.0,10.0 C8.4,9.0 9.6,8.0 9.0,6.8 M12.0,9.6 C11.4,8.6 12.6,7.6 12.0,6.4 M15.0,10.0 C14.4,9.0 15.6,8.0 15.0,6.8"
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.45"
         android:strokeLineCap="round" />
 </vector>

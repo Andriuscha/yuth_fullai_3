@@ -84,11 +84,13 @@ public final class TaskbarController {
     private final Map<String, Bitmap> assetCache = new HashMap<>();
 
     // Активные ссылки на элементы текущего рендера (для быстрого обновления без пересборки)
+    private final Map<String, View> buttonBoxes = new HashMap<>();
     private final Map<String, ImageView> iconViews = new HashMap<>();
     private final Map<String, TextView> cornerBadges = new HashMap<>();
     private TextView acTempText;
     private ImageView imgAirDirection;
     private WindLevelView windLevelView;
+    private int currentIconSizeDp = TaskbarPreferences.DEFAULT_ICON_SIZE_DP;
 
     // Последнее состояние авто и климата
     private boolean acOn;
@@ -145,6 +147,7 @@ public final class TaskbarController {
         StatusBarViewController.applyTaskbarBackground(taskbarRoot);
         builtNightMode = host.isNightMode();
 
+        buttonBoxes.clear();
         iconViews.clear();
         cornerBadges.clear();
         acTempText = null;
@@ -186,6 +189,7 @@ public final class TaskbarController {
         boolean showDividers = TaskbarPreferences.isShowDividers(context);
         boolean spreadGroups = TaskbarPreferences.isSpreadGroups(context);
         int iconSizeDp = TaskbarPreferences.getIconSizeDp(context);
+        currentIconSizeDp = iconSizeDp;
         int dividerColor = ContextCompat.getColor(context, R.color.text_hint);
 
         if (!spreadGroups) {
@@ -396,6 +400,7 @@ public final class TaskbarController {
         box.setBackgroundResource(R.drawable.icon_background_selector);
         box.setClickable(true);
         box.setFocusable(true);
+        buttonBoxes.put(id, box);
 
         ImageView img = new ImageView(context);
         int iconPx = dp(iconSizeDp);
@@ -403,6 +408,7 @@ public final class TaskbarController {
         imgLp.gravity = Gravity.CENTER;
         img.setLayoutParams(imgLp);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        img.setTag(id);
         box.addView(img);
         iconViews.put(id, img);
 
@@ -415,14 +421,14 @@ public final class TaskbarController {
             FrameLayout.LayoutParams bLp = new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             bLp.gravity = Gravity.BOTTOM | Gravity.END;
-            bLp.setMarginEnd(dp(3));
-            bLp.bottomMargin = dp(2);
+            bLp.setMarginEnd(dp(2));
+            bLp.bottomMargin = dp(1);
             tv.setLayoutParams(bLp);
             box.addView(tv);
             cornerBadges.put(id, tv);
         }
 
-        applyPressScale(box, 1.15f);
+        applyPressScale(box, 1.12f);
         box.setOnLongClickListener(v -> {
             host.onOpenTaskbarCustomize();
             return true;
@@ -459,7 +465,7 @@ public final class TaskbarController {
         acTempText.setPadding(dp(4), 0, dp(4), 0);
         acTempText.setBackgroundResource(R.drawable.icon_background_selector);
         acTempText.setOnClickListener(v -> QuickControlOverlayManager.get().toggleClimate(context));
-        applyPressScale(acTempText, 1.15f);
+        applyPressScale(acTempText, 1.12f);
         row.addView(acTempText);
 
         View plusBtn = createStepperButton("webui/img/navbar/air_control_jia.png", iconSizeDp);
@@ -519,7 +525,7 @@ public final class TaskbarController {
             int next = airDirection >= 1 && airDirection < 7 ? airDirection + 1 : 1;
             host.onAcCommand("mode", next);
         });
-        applyPressScale(centerBox, 1.15f);
+        applyPressScale(centerBox, 1.12f);
         row.addView(centerBox);
 
         View plusBtn = createStepperButton("webui/img/navbar/air_control_jia.png", iconSizeDp);
@@ -542,15 +548,19 @@ public final class TaskbarController {
         box.setBackgroundResource(R.drawable.icon_background_selector);
 
         ImageView img = new ImageView(context);
-        int sz = dp(Math.max(16, Math.round(iconSizeDp * 0.78f)));
+        int sz = dp(Math.max(16, Math.round(iconSizeDp * 0.72f)));
         FrameLayout.LayoutParams imgLp = new FrameLayout.LayoutParams(sz, sz);
         imgLp.gravity = Gravity.CENTER;
         img.setLayoutParams(imgLp);
         img.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        setAssetIcon(img, assetPath, neutralTint());
+        Bitmap bmp = loadAsset(assetPath);
+        if (bmp != null) {
+            img.setImageBitmap(bmp);
+            img.setColorFilter(neutralTint(), PorterDuff.Mode.SRC_IN);
+        }
         box.addView(img);
 
-        applyPressScale(box, 1.35f);
+        applyPressScale(box, 1.22f);
         return box;
     }
 
@@ -914,8 +924,10 @@ public final class TaskbarController {
                 rearDefrostOn ? accentTint() : neutralTint());
 
         boolean circActive = acCycle == 1;
-        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_AC_RECIRCULATION),
-                R.drawable.ic_taskbar_recirculation, circActive ? accentTint() : neutralTint());
+        setAssetIcon(iconViews.get(TaskbarPreferences.ITEM_AC_RECIRCULATION),
+                circActive ? "webui/img/navbar/ac_bar_recirc_internal.png"
+                        : "webui/img/navbar/ac_bar_recirc_outside.png",
+                circActive ? accentTint() : neutralTint());
         setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_AC_COMPRESSOR),
                 R.drawable.ic_taskbar_compressor, Boolean.TRUE.equals(compressorOn) ? accentTint() : neutralTint());
         setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_AC_AUTO),
@@ -935,16 +947,18 @@ public final class TaskbarController {
         int pasHeat = QuickControlOverlayManager.get().getPassengerSeatStage();
         boolean anyHeat = drvHeat > 0 || pasHeat > 0;
 
-        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_HEATING_POPUP),
-                R.drawable.ic_seat_heat,
+        setAssetIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_HEATING_POPUP),
+                "webui/img/navbar/seat_heat_left.png",
                 anyHeat ? warmStageColor(Math.max(drvHeat, pasHeat)) : neutralTint());
 
         int drvHeatColor = drvHeat > 0 ? warmStageColor(drvHeat) : neutralTint();
-        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_HEAT_DRIVER), R.drawable.ic_seat_heat, drvHeatColor);
+        setAssetIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_HEAT_DRIVER),
+                "webui/img/navbar/seat_heat_left.png", drvHeatColor);
         updateSeatCornerBadge(TaskbarPreferences.ITEM_SEAT_HEAT_DRIVER, "L", drvHeat, drvHeatColor);
 
         int pasHeatColor = pasHeat > 0 ? warmStageColor(pasHeat) : neutralTint();
-        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_HEAT_PASSENGER), R.drawable.ic_seat_heat, pasHeatColor);
+        setAssetIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_HEAT_PASSENGER),
+                "webui/img/navbar/seat_heat_right.png", pasHeatColor);
         updateSeatCornerBadge(TaskbarPreferences.ITEM_SEAT_HEAT_PASSENGER, "R", pasHeat, pasHeatColor);
 
         int drvVentColor = driverVentStage > 0 ? coolStageColor(driverVentStage) : neutralTint();
@@ -952,7 +966,7 @@ public final class TaskbarController {
         updateSeatCornerBadge(TaskbarPreferences.ITEM_SEAT_VENT_DRIVER, "L", driverVentStage, drvVentColor);
 
         int pasVentColor = passengerVentStage > 0 ? coolStageColor(passengerVentStage) : neutralTint();
-        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_VENT_PASSENGER), R.drawable.ic_taskbar_seat_vent, pasVentColor);
+        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_SEAT_VENT_PASSENGER), R.drawable.ic_taskbar_seat_vent_right, pasVentColor);
         updateSeatCornerBadge(TaskbarPreferences.ITEM_SEAT_VENT_PASSENGER, "R", passengerVentStage, pasVentColor);
 
         setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_STEERING_HEAT),
@@ -1022,6 +1036,7 @@ public final class TaskbarController {
 
     private void setVectorIcon(ImageView view, int resId, int tint) {
         if (view == null) return;
+        applyUniformIconBounds(view, 1f);
         view.setImageResource(resId);
         view.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
     }
@@ -1030,8 +1045,35 @@ public final class TaskbarController {
         if (view == null) return;
         Bitmap bmp = loadAsset(path);
         if (bmp != null) {
+            float aspect = bmp.getHeight() > 0
+                    ? Math.max(1f, Math.min(2.05f, (float) bmp.getWidth() / bmp.getHeight()))
+                    : 1f;
+            applyUniformIconBounds(view, aspect);
             view.setImageBitmap(bmp);
             view.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
+        }
+    }
+
+    private void applyUniformIconBounds(ImageView view, float aspectRatio) {
+        int iconPx = dp(currentIconSizeDp);
+        int targetW = aspectRatio > 1.15f ? Math.round(iconPx * aspectRatio) : iconPx;
+        ViewGroup.LayoutParams rawLp = view.getLayoutParams();
+        if (rawLp != null && (rawLp.width != targetW || rawLp.height != iconPx)) {
+            rawLp.width = targetW;
+            rawLp.height = iconPx;
+            view.setLayoutParams(rawLp);
+        }
+        Object tag = view.getTag();
+        if (tag instanceof String) {
+            View box = buttonBoxes.get((String) tag);
+            if (box != null && box.getLayoutParams() != null) {
+                int targetBoxW = aspectRatio > 1.15f ? Math.max(dp(42), targetW + dp(10)) : dp(42);
+                ViewGroup.LayoutParams boxLp = box.getLayoutParams();
+                if (boxLp.width != targetBoxW) {
+                    boxLp.width = targetBoxW;
+                    box.setLayoutParams(boxLp);
+                }
+            }
         }
     }
 
