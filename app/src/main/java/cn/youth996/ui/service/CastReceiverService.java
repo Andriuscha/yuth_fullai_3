@@ -80,7 +80,7 @@ public class CastReceiverService extends Service {
 
     private Notification buildNotification() {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_stat_youth)
                 .setContentTitle("Трансляция с телефона")
                 .setContentText("Ожидание подключения телефона")
                 .setOngoing(true)

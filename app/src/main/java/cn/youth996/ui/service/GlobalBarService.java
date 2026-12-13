@@ -382,14 +382,14 @@ public class GlobalBarService extends Service {
                 manager.createNotificationChannel(channel);
             }
             notification = new Notification.Builder(this, CHANNEL_ID)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_youth)
                     .setContentTitle("Youth Desktop")
                     .setContentText("Глобальная панель состояния и навигации активна")
                     .setOngoing(true)
                     .build();
         } else {
             notification = new Notification.Builder(this)
-                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setSmallIcon(R.drawable.ic_stat_youth)
                     .setContentTitle("Youth Desktop")
                     .setContentText("Глобальная панель состояния и навигации активна")
                     .setOngoing(true)
