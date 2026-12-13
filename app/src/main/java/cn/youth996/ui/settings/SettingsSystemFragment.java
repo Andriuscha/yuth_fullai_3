@@ -133,6 +133,11 @@ public class SettingsSystemFragment extends Fragment {
     private LinearLayout layoutSteeringAddBinding;
     private LinearLayout layoutSteeringBindingsList;
 
+    private Switch switchScenariosEnabled;
+    private TextView textScenariosSummary;
+    private LinearLayout layoutScenariosManage;
+    private LinearLayout layoutScenariosPresets;
+
     private SharedPreferences prefs;
 
     @Nullable
@@ -224,6 +229,11 @@ public class SettingsSystemFragment extends Fragment {
         layoutRestartProcessRecovery = view.findViewById(R.id.layout_restart_process_recovery);
         layoutSteeringAddBinding = view.findViewById(R.id.layout_steering_add_binding);
         layoutSteeringBindingsList = view.findViewById(R.id.layout_steering_bindings_list);
+
+        switchScenariosEnabled = view.findViewById(R.id.switch_scenarios_enabled);
+        textScenariosSummary = view.findViewById(R.id.text_scenarios_summary);
+        layoutScenariosManage = view.findViewById(R.id.layout_scenarios_manage);
+        layoutScenariosPresets = view.findViewById(R.id.layout_scenarios_presets);
     }
 
     private void loadSettings() {
@@ -285,6 +295,7 @@ public class SettingsSystemFragment extends Fragment {
         refreshBarAlphaSeekbars();
         updatePipCustomizeVisibility();
         refreshSteeringWheelSection();
+        refreshScenariosSection();
     }
 
     private void refreshStatusbarCustomStatus() {
@@ -384,6 +395,7 @@ public class SettingsSystemFragment extends Fragment {
         refreshStatusbarCustomStatus();
         refreshTaskbarCustomStatus();
         refreshBarAlphaSeekbars();
+        refreshScenariosSection();
     }
 
     @Override
@@ -1064,6 +1076,46 @@ public class SettingsSystemFragment extends Fragment {
 
         if (layoutSteeringAddBinding != null) {
             layoutSteeringAddBinding.setOnClickListener(v -> showSteeringLearnDialog());
+        }
+
+        if (switchScenariosEnabled != null) {
+            switchScenariosEnabled.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                if (bindingPermissionSwitches || getContext() == null) return;
+                cn.youth996.ui.scenarios.ScenarioPreferences.setEngineEnabled(requireContext(), isChecked);
+                cn.youth996.ui.scenarios.ScenarioEngine.get().reloadRules(requireContext(), null);
+                refreshScenariosSection();
+            });
+        }
+
+        if (layoutScenariosManage != null) {
+            layoutScenariosManage.setOnClickListener(v -> {
+                if (getContext() == null) return;
+                cn.youth996.ui.scenarios.ScenarioDialogs.showScenariosDialog(
+                        requireContext(), this::refreshScenariosSection);
+            });
+        }
+
+        if (layoutScenariosPresets != null) {
+            layoutScenariosPresets.setOnClickListener(v -> {
+                if (getContext() == null) return;
+                cn.youth996.ui.scenarios.ScenarioDialogs.showPresetsDialog(
+                        requireContext(), this::refreshScenariosSection);
+            });
+        }
+    }
+
+    private void refreshScenariosSection() {
+        if (getContext() == null) return;
+        Context ctx = requireContext();
+        bindingPermissionSwitches = true;
+        if (switchScenariosEnabled != null) {
+            switchScenariosEnabled.setChecked(
+                    cn.youth996.ui.scenarios.ScenarioPreferences.isEngineEnabled(ctx));
+        }
+        bindingPermissionSwitches = false;
+        if (textScenariosSummary != null) {
+            textScenariosSummary.setText(
+                    cn.youth996.ui.scenarios.ScenarioPreferences.getSummaryText(ctx));
         }
     }
 

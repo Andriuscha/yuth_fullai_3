@@ -417,6 +417,7 @@ public class WeatherManager {
                 .putInt(KEY_MIN, info.tempMin)
                 .putInt(KEY_CODE, info.code)
                 .apply();
+        cn.youth996.ui.scenarios.ScenarioEngine.get().onWeatherUpdated(context, info);
     }
 
     /** Получить актуальную погоду из сети; при ошибке вернуть null */

@@ -330,6 +330,7 @@ public class MainActivity extends AppCompatActivity {
         AcCoreBridge.get().ensureStarted(this);
         BydTelemetryManager.get().addListener(telemetryListener);
         BydTelemetryManager.get().start(this);
+        cn.youth996.ui.scenarios.ScenarioEngine.get().init(this);
         refreshAcStateFromCar();
 
         // 启动悬浮窗权限检查（参考BYD Launcher）
@@ -2625,6 +2626,9 @@ public class MainActivity extends AppCompatActivity {
         textWeatherTemp.setText(info.temp + "°C");
         if (imgWeatherIcon != null) {
             imgWeatherIcon.setImageResource(info.iconRes);
+        }
+        if (info != null) {
+            cn.youth996.ui.scenarios.ScenarioEngine.get().onWeatherUpdated(this, info);
         }
         updateTimeAndWeatherWidgetPosition();
     }

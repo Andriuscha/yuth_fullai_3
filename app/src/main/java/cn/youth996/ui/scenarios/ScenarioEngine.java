@@ -1,0 +1,582 @@
+package cn.youth996.ui.scenarios;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.KeyEvent;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import cn.youth996.ui.carcontrol.AcCoreBridge;
+import cn.youth996.ui.core.FloatingWindowManager;
+import cn.youth996.ui.core.MainActivity;
+import cn.youth996.ui.core.SteeringWheelActionExecutor;
+import cn.youth996.ui.manager.ThemeManager;
+import cn.youth996.ui.manager.WeatherManager;
+import cn.youth996.ui.scenarios.ScenarioModels.CombineMode;
+import cn.youth996.ui.scenarios.ScenarioModels.ScenarioAction;
+import cn.youth996.ui.scenarios.ScenarioModels.ScenarioCondition;
+import cn.youth996.ui.scenarios.ScenarioModels.ScenarioRule;
+import cn.youth996.ui.service.QuickControlOverlayManager;
+import cn.youth996.ui.telemetry.BydFidCatalog;
+import cn.youth996.ui.telemetry.BydTelemetryManager;
+import cn.youth996.ui.telemetry.BydVehicleSnapshot;
+
+/**
+ * Движок автоматических сценариев «Условие → Действие».
+ * Работает постоянно через подписку на BydTelemetryManager и WeatherManager,
+ * отслеживает переходы состояний с гистерезисом и защитой от повторных срабатываний.
+ */
+public final class ScenarioEngine implements BydTelemetryManager.TelemetryListener {
+
+    private static final String TAG = "ScenarioEngine";
+    private static final long TIME_CHECK_INTERVAL_MS = 60_000L;
+    private static final long ACTION_STEP_DELAY_MS = 160L;
+
+    private static final class RuleRuntimeState {
+        Boolean lastMatched;
+        long lastExecutedAtMs;
+    }
+
+    private static ScenarioEngine sInstance;
+
+    public static synchronized ScenarioEngine get() {
+        if (sInstance == null) {
+            sInstance = new ScenarioEngine();
+        }
+        return sInstance;
+    }
+
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private final Object stateLock = new Object();
+    private final Map<String, RuleRuntimeState> runtimeStates = new HashMap<>();
+
+    private volatile Context appContext;
+    private volatile boolean initialized;
+    private volatile BydVehicleSnapshot latestSnapshot;
+    private volatile WeatherManager.WeatherInfo latestWeather;
+    private volatile List<ScenarioRule> cachedRules = new ArrayList<>();
+
+    private final Runnable timeTickRunnable = new Runnable() {
+        @Override
+        public void run() {
+            Context ctx = appContext;
+            if (ctx != null && initialized) {
+                evaluate(ctx);
+                mainHandler.postDelayed(this, TIME_CHECK_INTERVAL_MS);
+            }
+        }
+    };
+
+    private ScenarioEngine() {
+    }
+
+    public void init(Context context) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        synchronized (stateLock) {
+            this.appContext = app;
+            if (initialized) {
+                return;
+            }
+            initialized = true;
+            cachedRules = ScenarioPreferences.getRules(app);
+            if (latestWeather == null) {
+                latestWeather = new WeatherManager(app).loadCached();
+            }
+        }
+        BydTelemetryManager tm = BydTelemetryManager.get();
+        tm.addListener(this);
+        BydVehicleSnapshot snap = tm.getSnapshot();
+        if (snap != null) {
+            latestSnapshot = snap;
+            evaluate(app);
+        }
+        mainHandler.removeCallbacks(timeTickRunnable);
+        mainHandler.postDelayed(timeTickRunnable, TIME_CHECK_INTERVAL_MS);
+        Log.i(TAG, "ScenarioEngine запущен, правил=" + cachedRules.size());
+    }
+
+    public void reloadRules(Context context, String resetRuleId) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        List<ScenarioRule> fresh = ScenarioPreferences.getRules(app);
+        synchronized (stateLock) {
+            this.appContext = app;
+            this.cachedRules = fresh;
+            Set<String> activeIds = new HashSet<>();
+            for (ScenarioRule r : fresh) {
+                activeIds.add(r.id);
+            }
+            runtimeStates.keySet().retainAll(activeIds);
+            if (resetRuleId != null) {
+                runtimeStates.remove(resetRuleId);
+            }
+        }
+        // Сразу фиксируем актуальный baseline для изменённых/новых правил
+        evaluate(app);
+    }
+
+    public void onWeatherUpdated(Context context, WeatherManager.WeatherInfo info) {
+        if (info == null) return;
+        if (context != null && appContext == null) {
+            appContext = context.getApplicationContext();
+        }
+        this.latestWeather = info;
+        Context ctx = appContext;
+        if (ctx != null) {
+            evaluate(ctx);
+        }
+    }
+
+    @Override
+    public void onTelemetryUpdated(BydVehicleSnapshot snapshot, String changedField) {
+        if (snapshot == null) return;
+        this.latestSnapshot = snapshot;
+        Context ctx = appContext;
+        if (ctx != null) {
+            evaluate(ctx);
+        }
+    }
+
+    public void testExecuteRule(Context context, ScenarioRule rule) {
+        if (context == null || rule == null) return;
+        Context ctx = context.getApplicationContext();
+        executeRuleActions(ctx, rule, true);
+    }
+
+    private void evaluate(Context ctx) {
+        if (ctx == null || !ScenarioPreferences.isEngineEnabled(ctx)) {
+            return;
+        }
+        List<ScenarioRule> rulesSnapshot;
+        synchronized (stateLock) {
+            rulesSnapshot = new ArrayList<>(cachedRules);
+        }
+        if (rulesSnapshot.isEmpty()) {
+            return;
+        }
+
+        BydVehicleSnapshot snap = this.latestSnapshot;
+        WeatherManager.WeatherInfo weather = this.latestWeather;
+        long nowMs = System.currentTimeMillis();
+
+        List<ScenarioRule> toTrigger = null;
+        synchronized (stateLock) {
+            for (ScenarioRule rule : rulesSnapshot) {
+                if (rule == null || !rule.enabled || rule.conditions.isEmpty() || rule.actions.isEmpty()) {
+                    continue;
+                }
+                RuleRuntimeState st = runtimeStates.get(rule.id);
+                if (st == null) {
+                    st = new RuleRuntimeState();
+                    runtimeStates.put(rule.id, st);
+                }
+
+                boolean prevMatched = Boolean.TRUE.equals(st.lastMatched);
+                Boolean eval = evaluateRule(rule, snap, weather, prevMatched);
+                if (eval == null) {
+                    // Телеметрия ещё не пришла — ждём первых данных для baseline
+                    continue;
+                }
+
+                if (st.lastMatched == null) {
+                    // Первое наблюдение — запоминаем текущее состояние без ложного срабатывания при старте
+                    st.lastMatched = eval;
+                    continue;
+                }
+
+                if (!st.lastMatched && eval) {
+                    long cooldownMs = Math.max(0, rule.cooldownSec) * 1000L;
+                    if (nowMs - st.lastExecutedAtMs >= cooldownMs) {
+                        st.lastExecutedAtMs = nowMs;
+                        st.lastMatched = true;
+                        if (toTrigger == null) {
+                            toTrigger = new ArrayList<>();
+                        }
+                        toTrigger.add(rule);
+                    } else {
+                        st.lastMatched = true;
+                    }
+                } else {
+                    st.lastMatched = eval;
+                }
+            }
+        }
+
+        if (toTrigger != null) {
+            for (ScenarioRule rule : toTrigger) {
+                executeRuleActions(ctx, rule, false);
+            }
+        }
+    }
+
+    /**
+     * Возвращает null, если все требуемые датчики ещё не инициализированы.
+     */
+    private Boolean evaluateRule(ScenarioRule rule, BydVehicleSnapshot snap,
+                                 WeatherManager.WeatherInfo weather, boolean prevMatched) {
+        boolean allMode = rule.combineMode != CombineMode.ANY;
+        if (allMode) {
+            boolean anyKnown = false;
+            for (ScenarioCondition c : rule.conditions) {
+                Boolean res = evaluateCondition(c, snap, weather, prevMatched);
+                if (res == null) {
+                    return null;
+                }
+                anyKnown = true;
+                if (!res) {
+                    return false;
+                }
+            }
+            return anyKnown;
+        } else {
+            boolean anyKnown = false;
+            for (ScenarioCondition c : rule.conditions) {
+                Boolean res = evaluateCondition(c, snap, weather, prevMatched);
+                if (res != null) {
+                    anyKnown = true;
+                    if (res) {
+                        return true;
+                    }
+                }
+            }
+            return anyKnown ? Boolean.FALSE : null;
+        }
+    }
+
+    private Boolean evaluateCondition(ScenarioCondition c, BydVehicleSnapshot snap,
+                                      WeatherManager.WeatherInfo weather, boolean prevMatched) {
+        if (c == null || c.type == null) return false;
+        switch (c.type) {
+            case GEAR_IS: {
+                if (snap == null || snap.gear == null) return null;
+                int g = snap.gear;
+                if (c.intValue == 4) {
+                    return g == 4 || g == 5 || g == 6;
+                }
+                return g == c.intValue;
+            }
+            case SPEED_ABOVE: {
+                if (snap == null || snap.speed == null) return null;
+                int threshold = prevMatched ? Math.max(0, c.intValue - 2) : c.intValue;
+                return snap.speed >= threshold;
+            }
+            case SPEED_BELOW: {
+                if (snap == null || snap.speed == null) return null;
+                int threshold = prevMatched ? (c.intValue + 2) : c.intValue;
+                return snap.speed <= threshold;
+            }
+            case EXT_TEMP_BELOW: {
+                Integer t = resolveExteriorTemp(snap, weather);
+                if (t == null) return null;
+                int threshold = prevMatched ? (c.intValue + 1) : c.intValue;
+                return t <= threshold;
+            }
+            case EXT_TEMP_ABOVE: {
+                Integer t = resolveExteriorTemp(snap, weather);
+                if (t == null) return null;
+                int threshold = prevMatched ? (c.intValue - 1) : c.intValue;
+                return t >= threshold;
+            }
+            case CABIN_TEMP_BELOW: {
+                if (snap == null || snap.insideTemp == null) return null;
+                int threshold = prevMatched ? (c.intValue + 1) : c.intValue;
+                return snap.insideTemp <= threshold;
+            }
+            case CABIN_TEMP_ABOVE: {
+                if (snap == null || snap.insideTemp == null) return null;
+                int threshold = prevMatched ? (c.intValue - 1) : c.intValue;
+                return snap.insideTemp >= threshold;
+            }
+            case WEATHER_IS: {
+                if (weather == null) return null;
+                int category = mapWwoToWeatherCategory(weather.code);
+                return category == c.intValue;
+            }
+            case WIPERS_ACTIVE: {
+                if (snap == null || snap.wiperRelay == null) return null;
+                boolean active = snap.wiperRelay > 0;
+                return active == (c.intValue == 1);
+            }
+            case LOW_LIGHT: {
+                if (snap == null || (snap.lightLow == null && snap.lightLevel == null)) return null;
+                boolean dark = (snap.lightLow != null && snap.lightLow > 0)
+                        || (snap.lightLevel != null && snap.lightLevel == 1);
+                return dark == (c.intValue == 1);
+            }
+            case IGNITION_ON: {
+                if (snap == null || (snap.powerState == null && snap.accStatus == null)) return null;
+                boolean on = (snap.powerState != null && snap.powerState >= 1)
+                        || (snap.accStatus != null && snap.accStatus >= 1);
+                return on == (c.intValue == 1);
+            }
+            case DOORS_LOCKED: {
+                if (snap == null || snap.lockFL == null) return null;
+                boolean locked = snap.lockFL == 2;
+                return locked == (c.intValue == 1);
+            }
+            case SOC_BELOW: {
+                if (snap == null || snap.soc == null) return null;
+                int threshold = prevMatched ? Math.min(100, c.intValue + 2) : c.intValue;
+                return snap.soc <= threshold;
+            }
+            case SOC_ABOVE: {
+                if (snap == null || snap.soc == null) return null;
+                int threshold = prevMatched ? Math.max(0, c.intValue - 2) : c.intValue;
+                return snap.soc >= threshold;
+            }
+            case CHARGING_ACTIVE: {
+                if (snap == null || (snap.chargeGunState == null && snap.bmsState == null)) return null;
+                boolean charging = (snap.chargeGunState != null && snap.chargeGunState == 1)
+                        || (snap.bmsState != null && snap.bmsState == 1);
+                return charging == (c.intValue == 1);
+            }
+            case TIME_PERIOD: {
+                int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+                int period;
+                if (hour >= 21 || hour < 6) {
+                    period = 0; // Ночь
+                } else if (hour < 11) {
+                    period = 1; // Утро
+                } else if (hour < 18) {
+                    period = 2; // День
+                } else {
+                    period = 3; // Вечер
+                }
+                return period == c.intValue;
+            }
+            default:
+                return false;
+        }
+    }
+
+    private static Integer resolveExteriorTemp(BydVehicleSnapshot snap, WeatherManager.WeatherInfo weather) {
+        if (snap != null && snap.exteriorTemp != null) {
+            return snap.exteriorTemp;
+        }
+        if (weather != null) {
+            return weather.temp;
+        }
+        return null;
+    }
+
+    /** 0=Ясно, 1=Облачно/Туман, 2=Дождь/Гроза, 3=Снег */
+    private static int mapWwoToWeatherCategory(int code) {
+        switch (code) {
+            case 113:
+                return 0;
+            case 116:
+            case 119:
+            case 122:
+            case 143:
+            case 149:
+            case 248:
+            case 260:
+                return 1;
+            case 179:
+            case 227:
+            case 230:
+            case 323:
+            case 326:
+            case 329:
+            case 332:
+            case 335:
+            case 338:
+            case 368:
+            case 371:
+                return 3;
+            default:
+                return 2;
+        }
+    }
+
+    private void executeRuleActions(Context ctx, ScenarioRule rule, boolean manualTest) {
+        String label = (rule.name == null || rule.name.trim().isEmpty())
+                ? rule.describeIf()
+                : rule.name.trim();
+        Log.i(TAG, (manualTest ? "[ТЕСТ сценария] " : "[Сработал сценарий] ") + label);
+
+        long now = System.currentTimeMillis();
+        ScenarioPreferences.recordExecution(ctx, rule.id, now,
+                manualTest ? "Тест выполнен" : "Выполнено");
+
+        if ((manualTest || ScenarioPreferences.isToastOnTrigger(ctx)) && !hasOwnToast(rule)) {
+            showToast(ctx, (manualTest ? "Тест: " : "Сценарий: ") + label);
+        }
+
+        List<ScenarioAction> actions = new ArrayList<>(rule.actions);
+        for (int i = 0; i < actions.size(); i++) {
+            final ScenarioAction action = actions.get(i);
+            final long delay = i * ACTION_STEP_DELAY_MS;
+            mainHandler.postDelayed(() -> dispatchSingleAction(ctx, action), delay);
+        }
+    }
+
+    private static boolean hasOwnToast(ScenarioRule rule) {
+        for (ScenarioAction a : rule.actions) {
+            if (a != null && a.type == ScenarioModels.ActionType.SHOW_TOAST) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void dispatchSingleAction(Context ctx, ScenarioAction action) {
+        if (ctx == null || action == null || action.type == null) return;
+        try {
+            switch (action.type) {
+                case AC_POWER:
+                    AcCoreBridge.get().setValue(ctx, "power", action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case AC_TEMP: {
+                    int t = Math.max(17, Math.min(33, action.intValue));
+                    AcCoreBridge.get().setValue(ctx, "temp", t, null);
+                    break;
+                }
+                case AC_WIND: {
+                    int w = Math.max(0, Math.min(7, action.intValue));
+                    AcCoreBridge.get().setValue(ctx, "wind", w, null);
+                    break;
+                }
+                case AC_RECIRC:
+                    AcCoreBridge.get().setValue(ctx, "cycle", action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case AC_COMPRESSOR:
+                    AcCoreBridge.get().setValue(ctx, "compressor", action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case AC_AUTO:
+                    // BYD accore: 0 = Авто, 1 = Ручной
+                    AcCoreBridge.get().setValue(ctx, "auto", action.intValue != 0 ? 0 : 1, null);
+                    break;
+                case DEFROST_FRONT:
+                    AcCoreBridge.get().setValue(ctx, "frontDefrost", action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case DEFROST_REAR:
+                    AcCoreBridge.get().setValue(ctx, "rearDefrost", action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case SEAT_HEAT_DRIVER:
+                    QuickControlOverlayManager.get().setSeatHeatingStage(ctx, true, action.intValue);
+                    break;
+                case SEAT_HEAT_PASSENGER:
+                    QuickControlOverlayManager.get().setSeatHeatingStage(ctx, false, action.intValue);
+                    break;
+                case SEAT_VENT_DRIVER: {
+                    int stage = Math.max(0, Math.min(2, action.intValue));
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.SEAT_VENT_DRIVER_STATE, stage + 1, null);
+                    break;
+                }
+                case SEAT_VENT_PASSENGER: {
+                    int stage = Math.max(0, Math.min(2, action.intValue));
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.SEAT_VENT_PASSENGER_STATE, stage + 1, null);
+                    break;
+                }
+                case STEERING_HEAT:
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.STEERING_WHEEL_HEAT,
+                            action.intValue != 0 ? 2 : 1, null);
+                    break;
+                case DOOR_LOCK:
+                    AcCoreBridge.get().setDoorLock(ctx, action.intValue != 0, null);
+                    break;
+                case DRL_AUTO:
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.DRL_AUTO,
+                            action.intValue != 0 ? 1 : 2, null);
+                    break;
+                case INSIDE_LIGHT:
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.INSIDE_LIGHT,
+                            action.intValue != 0 ? 2 : 1, null);
+                    break;
+                case SUNROOF:
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.SUNROOF,
+                            action.intValue != 0 ? 1 : 2, null);
+                    break;
+                case SUNSHADE:
+                    BydTelemetryManager.get().writeCommand(ctx,
+                            BydFidCatalog.WriteKey.SUNSHADE,
+                            action.intValue != 0 ? 1 : 2, null);
+                    break;
+                case TRUNK:
+                    AcCoreBridge.get().controlTrunk(ctx, action.intValue != 0, null);
+                    break;
+                case THEME_MODE: {
+                    ThemeManager tm = new ThemeManager(ctx);
+                    int target = Math.max(0, Math.min(2, action.intValue));
+                    if (tm.getThemeMode() != target) {
+                        tm.setThemeMode(target);
+                        ThemeManager.notifyThemeChanged(ctx);
+                        MainActivity activity = MainActivity.getInstance();
+                        if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                            activity.recreate();
+                        }
+                    }
+                    break;
+                }
+                case LAUNCH_APP: {
+                    if (action.stringValue != null && !action.stringValue.isEmpty()) {
+                        Intent launch = ctx.getPackageManager().getLaunchIntentForPackage(action.stringValue);
+                        if (launch != null) {
+                            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                            ctx.startActivity(launch);
+                        }
+                    }
+                    break;
+                }
+                case FLOATING_MAP:
+                    if (action.intValue != 0) {
+                        if (FloatingWindowManager.isAmapInstalled(ctx)) {
+                            FloatingWindowManager.showAmapFloatMap(ctx);
+                        }
+                    } else {
+                        FloatingWindowManager.hideAmapFloatMap(ctx);
+                    }
+                    break;
+                case MEDIA_COMMAND:
+                    switch (action.intValue) {
+                        case 1:
+                            SteeringWheelActionExecutor.dispatchMediaExplicit(ctx, false);
+                            break;
+                        case 2:
+                            SteeringWheelActionExecutor.dispatchMediaExplicit(ctx, true);
+                            break;
+                        case 3:
+                            SteeringWheelActionExecutor.dispatchMediaAction(ctx, KeyEvent.KEYCODE_MEDIA_NEXT);
+                            break;
+                        case 4:
+                            SteeringWheelActionExecutor.dispatchMediaAction(ctx, KeyEvent.KEYCODE_MEDIA_PREVIOUS);
+                            break;
+                        case 0:
+                        default:
+                            SteeringWheelActionExecutor.dispatchMediaAction(ctx, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
+                            break;
+                    }
+                    break;
+                case SHOW_TOAST:
+                    if (action.stringValue != null && !action.stringValue.trim().isEmpty()) {
+                        showToast(ctx, action.stringValue.trim());
+                    }
+                    break;
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Ошибка выполнения действия сценария " + action.type + ": " + t.getMessage());
+        }
+    }
+
+    private void showToast(Context ctx, String msg) {
+        mainHandler.post(() -> Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show());
+    }
+}

@@ -166,8 +166,8 @@ public final class SteeringWheelActionExecutor {
         }
     }
 
-    private static void dispatchMediaAction(Context ctx, int mediaKeyCode) {
-        if (tryMediaSessionTransport(ctx, mediaKeyCode)) {
+    public static void dispatchMediaAction(Context ctx, int mediaKeyCode) {
+        if (tryMediaSessionTransport(ctx, mediaKeyCode, null)) {
             return;
         }
         try {
@@ -182,7 +182,24 @@ public final class SteeringWheelActionExecutor {
         }
     }
 
-    private static boolean tryMediaSessionTransport(Context ctx, int mediaKeyCode) {
+    public static void dispatchMediaExplicit(Context ctx, boolean play) {
+        int keyCode = play ? KeyEvent.KEYCODE_MEDIA_PLAY : KeyEvent.KEYCODE_MEDIA_PAUSE;
+        if (tryMediaSessionTransport(ctx, keyCode, play)) {
+            return;
+        }
+        try {
+            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                long now = SystemClock.uptimeMillis();
+                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
+                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "[Медиа] Ошибка отправки команды play/pause: " + e.getMessage());
+        }
+    }
+
+    private static boolean tryMediaSessionTransport(Context ctx, int mediaKeyCode, Boolean explicitPlay) {
         try {
             MediaSessionManager msm = (MediaSessionManager)
                     ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
@@ -203,6 +220,14 @@ public final class SteeringWheelActionExecutor {
                 }
             }
             MediaController.TransportControls tc = target.getTransportControls();
+            if (explicitPlay != null) {
+                if (explicitPlay) {
+                    tc.play();
+                } else {
+                    tc.pause();
+                }
+                return true;
+            }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
                 tc.skipToNext();
                 return true;

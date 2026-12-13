@@ -307,6 +307,7 @@ public class GlobalBarService extends Service {
         handler = new Handler(Looper.getMainLooper());
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         startForegroundCompat();
+        cn.youth996.ui.scenarios.ScenarioEngine.get().init(this);
     }
 
     @Override
