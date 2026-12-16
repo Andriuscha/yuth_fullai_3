@@ -63,6 +63,10 @@ public class BootReceiver extends BroadcastReceiver {
     }
 
     private void handleScreenOn(Context context) {
+        if (!AdbAuthorizationKeeper.isScreenInteractive(context)) {
+            Log.d(TAG, "Пропуск handleScreenOn: экран ещё не интерактивен");
+            return;
+        }
         Log.d(TAG, "Экран включён, проверка статуса служб...");
 
         AdbAuthorizationKeeper.onScreenOn(context);

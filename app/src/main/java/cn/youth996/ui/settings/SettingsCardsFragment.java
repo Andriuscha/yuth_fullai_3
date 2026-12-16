@@ -376,15 +376,7 @@ public class SettingsCardsFragment extends Fragment {
                         + ", управление: " + (CardPreferences.isMusicShowControls(ctx) ? "вкл" : "выкл");
             }
             if (CardPreferences.CARD_VEHICLE.equals(cardId)) {
-                String m1 = CardPreferences.getVehicleExtraMetric1(ctx);
-                String m2 = CardPreferences.getVehicleExtraMetric2(ctx);
-                int extras = (m1.isEmpty() ? 0 : 1) + (m2.isEmpty() ? 0 : 1);
-                String infoPart = extras == 0 ? "только управление" : ("доп. параметров: " + extras);
-                if (extras == 1) {
-                    BydMetricRegistry.MetricDef def = BydMetricRegistry.find(m1.isEmpty() ? m2 : m1);
-                    if (def != null) infoPart = def.shortLabel;
-                }
-                return widthPart + " · " + infoPart;
+                return widthPart + " · поездка и расход за день";
             }
             if (CardPreferences.CARD_TIRE.equals(cardId)) {
                 String unit = CardPreferences.isTireUnitKpa(ctx) ? "кПа" : "bar";

@@ -778,7 +778,7 @@ public final class BydTelemetryManager {
     }
 
     private void notifyListeners(BydVehicleSnapshot copy, String changedField) {
-        if (listeners.isEmpty()) {
+        if (listeners.isEmpty() && appContext == null) {
             return;
         }
         long delayMs;
@@ -816,6 +816,14 @@ public final class BydTelemetryManager {
                 return;
             }
             lastUiDispatchMs = SystemClock.uptimeMillis();
+        }
+        Context ctx = appContext;
+        if (ctx != null) {
+            try {
+                TripEnergyTracker.get().onTelemetry(ctx, copy);
+            } catch (Throwable t) {
+                Log.w(TAG, "Ошибка обновления TripEnergyTracker: " + t.getMessage());
+            }
         }
         for (TelemetryListener l : listeners) {
             try {

@@ -1,0 +1,474 @@
+--------- beginning of system
+--------- beginning of crash
+2026-12-13 16:16:53.032  7643-7643  AndroidRuntime          pid-7643                             E  FATAL EXCEPTION: main (Fix with AI)
+                                                                                                    Process: cn.youth996.ui, PID: 7643
+                                                                                                    java.lang.NullPointerException: Attempt to invoke interface method 'void cn.youth996.ui.carcontrol.AcCoreBridge$CommandCallback.onResult(boolean, java.lang.String, cn.youth996.ui.carcontrol.AcCoreBridge$AcState)' on a null object reference
+                                                                                                    	at cn.youth996.ui.carcontrol.AcCoreBridge.lambda$setValue$1(AcCoreBridge.java:387)
+                                                                                                    	at cn.youth996.ui.carcontrol.AcCoreBridge$$ExternalSyntheticLambda0.run(D8$$SyntheticClass:0)
+                                                                                                    	at android.os.Handler.handleCallback(Handler.java:883)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:100)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 16:23:02.477 12354-12354 ExtAssistant            pid-12354                            E  Error occurred processing removal of StatusBarNotification(pkg=android user=UserHandle{0} id=0 tag=com.android.server.wm.AlertWindowNotification - cn.youth996.ui key=0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000: Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE)) (Fix with AI)
+                                                                                                    java.lang.NullPointerException: Attempt to invoke virtual method 'android.app.NotificationChannel android.ext.services.notification.NotificationEntry.getChannel()' on a null object reference
+                                                                                                    	at android.ext.services.notification.Assistant.onNotificationRemoved(Assistant.java:323)
+                                                                                                    	at android.service.notification.NotificationListenerService$MyHandler.handleMessage(NotificationListenerService.java:2045)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 16:23:29.424 12354-12354 ExtAssistant            pid-12354                            E  Error occurred processing removal of StatusBarNotification(pkg=cn.youth996.ui user=UserHandle{0} id=1001 tag=null key=0|cn.youth996.ui|1001|null|10097: Notification(channel=global_bar pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)) (Fix with AI)
+                                                                                                    java.lang.NullPointerException: Attempt to invoke virtual method 'android.app.NotificationChannel android.ext.services.notification.NotificationEntry.getChannel()' on a null object reference
+                                                                                                    	at android.ext.services.notification.Assistant.onNotificationRemoved(Assistant.java:323)
+                                                                                                    	at android.service.notification.NotificationListenerService$MyHandler.handleMessage(NotificationListenerService.java:2045)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+---------------------------- PROCESS STARTED (25914) for package cn.youth996.ui ----------------------------
+2026-12-13 16:45:40.640 12354-12354 LoadedApk               pid-12354                            E  Unable to instantiate appComponentFactory (Fix with AI)
+                                                                                                    java.lang.ClassNotFoundException: Didn't find class "androidx.core.app.CoreComponentFactory" on path: DexPathList[[],nativeLibraryDirectories=[/data/app/cn.youth996.ui-92ca44LM01ClIPvKOrPN_A==/lib/arm64, /system/lib64, /product/lib64, /vendor/lib64]]
+                                                                                                    	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:196)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+                                                                                                    	at android.app.LoadedApk.createAppFactory(LoadedApk.java:256)
+                                                                                                    	at android.app.LoadedApk.updateApplicationInfo(LoadedApk.java:370)
+                                                                                                    	at android.app.ActivityThread.handleDispatchPackageBroadcast(ActivityThread.java:6110)
+                                                                                                    	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1956)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 16:46:38.135 25914-25914 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=e320ded6 mResDir=/data/app/cn.youth996.ui-92ca44LM01ClIPvKOrPN_A==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-notnight-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 16:46:38.345 25914-25914 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=c8fab2dd mResDir=/data/app/cn.youth996.ui-92ca44LM01ClIPvKOrPN_A==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 16:46:38.358 25914-25914 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=9aa8563e mResDir=/data/app/cn.youth996.ui-92ca44LM01ClIPvKOrPN_A==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 16:46:40.496 25914-25914 Looper                  cn.youth996.ui                       W  Slow delivery took 3609ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 16:46:40.658 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:46:40.712 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 196ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@c89daf3 m=0
+2026-12-13 16:46:41.757 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 1028ms main h=android.app.ActivityThread$H c=null m=115
+2026-12-13 16:46:41.823 25914-25914 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{4b42a34 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 16:46:41.906 25914-25914 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{5bc3ca6 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 16:46:41.980 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 218ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@c89daf3 m=0
+2026-12-13 16:46:42.300 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 236ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@c89daf3 m=0
+2026-12-13 16:46:42.400 25914-25914 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 16:47:09.758 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 279ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 16:47:09.758 25914-25914 Looper                  cn.youth996.ui                       W  Slow delivery took 342ms main h=android.view.inputmethod.InputMethodManager$H c=null m=4
+2026-12-13 16:47:10.029 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:10.035 25914-25914 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{4b42a34 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 16:47:10.042 25914-25914 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{5bc3ca6 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 16:47:10.048 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 287ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@c89daf3 m=0
+2026-12-13 16:47:10.197 26246-26246 ExtAssistant            android.ext.services                 E  Error occurred processing removal of StatusBarNotification(pkg=android user=UserHandle{0} id=0 tag=com.android.server.wm.AlertWindowNotification - cn.youth996.ui key=0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000: Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE)) (Fix with AI)
+                                                                                                    java.lang.NullPointerException: Attempt to invoke virtual method 'android.app.NotificationChannel android.ext.services.notification.NotificationEntry.getChannel()' on a null object reference
+                                                                                                    	at android.ext.services.notification.Assistant.onNotificationRemoved(Assistant.java:323)
+                                                                                                    	at android.service.notification.NotificationListenerService$MyHandler.handleMessage(NotificationListenerService.java:2045)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 16:47:10.223 25914-25914 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 16:47:13.041 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:13.498 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 122ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 16:47:16.049 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:19.058 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+--------- beginning of main
+2026-12-13 16:47:20.581 25914-27741 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:47:20.699 25914-26660 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:47:20.699 25914-26660 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:47:20.793 25914-27741 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:47:21.103 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 158ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 16:47:21.149 25914-25914 Looper                  cn.youth996.ui                       W  Slow delivery took 200ms main h=android.os.Handler c=cn.youth996.ui.service.GlobalBarService$$ExternalSyntheticLambda3@c296008 m=0
+2026-12-13 16:47:21.197 25914-25914 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 16:47:22.065 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:23.054 25914-25914 NotificationMonitor     cn.youth996.ui                       D  NotificationListenerService is now available!
+2026-12-13 16:47:25.070 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:25.718 25914-28080 AdbAuthKeeper           cn.youth996.ui                       W  [A11yRecovery] Процесс всё ещё жив через 5 с — force-stop не сработал, попытка не засчитывается
+2026-12-13 16:47:28.080 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:30.968 25914-28106 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Окно ожидания detached-скрипта завершено, проверка привязки...
+2026-12-13 16:47:30.971 25914-28566 AdbAuthKeeper           cn.youth996.ui                       I  Служба спецвозможностей не запущена, перепривязка компонента без сброса глобального флага
+2026-12-13 16:47:30.974 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:47:30.974 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:47:31.087 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:31.324 25914-28566 AdbAuthKeeper           cn.youth996.ui                       I  enabled_accessibility_services добавлено: cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:47:32.018 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 4/12 (не готово: accRunning)
+2026-12-13 16:47:32.021 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:47:32.024 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:47:32.024 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:47:32.027 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:47:32.058 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:47:32.058 25914-28572 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:47:32.125 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:47:32.190 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:47:32.267 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:47:32.350 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:47:32.431 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:47:32.497 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:47:32.542 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:47:32.616 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:47:32.700 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:47:32.753 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:47:32.825 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:47:32.899 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:47:32.965 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:47:33.056 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:47:33.278 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:47:33.362 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Слишком частые изменения настроек, пропуск
+2026-12-13 16:47:33.362 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:47:33.788 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:47:33.999 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:47:34.080 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:47:34.093 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:34.291 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:47:34.449 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:47:34.561 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:47:34.562 25914-28572 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:47:34.563 25914-28572 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:47:34.563 25914-28572 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:47:34.564 25914-28572 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:47:34.564 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:47:35.173 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 4/12 не завершено (осталось: accRunning)
+2026-12-13 16:47:37.102 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:40.108 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:43.116 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:45.176 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 5/12 (не готово: accRunning)
+2026-12-13 16:47:45.177 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:47:45.180 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:47:45.180 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:47:45.183 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:47:45.206 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:47:45.206 25914-28971 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:47:45.261 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:47:45.331 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:47:45.402 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:47:45.463 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:47:45.548 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:47:45.626 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:47:45.722 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:47:45.809 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:47:45.912 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:47:45.983 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:47:46.051 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:47:46.125 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:46.133 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:47:46.205 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:47:46.280 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:47:46.499 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:47:46.579 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:47:46.579 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:47:46.595 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:47:47.034 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:47:47.254 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:47:47.311 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:47:47.526 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:47:47.620 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:47:47.684 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:47:47.684 25914-28971 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:47:47.687 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:47:47.689 25914-28971 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Stream open actively rejected by remote peer
+2026-12-13 16:47:47.690 25914-28971 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:47:47.690 25914-28971 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:47:48.302 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 5/12 не завершено (осталось: accRunning)
+2026-12-13 16:47:49.130 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:58.307 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 6/12 (не готово: accRunning)
+2026-12-13 16:47:58.311 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:47:58.317 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:47:58.318 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:47:58.331 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:47:55.146 25914-25914 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 16:47:58.154 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:47:58.359 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:47:58.359 25914-29130 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:47:58.422 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:47:58.498 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:47:58.578 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:47:58.648 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:47:58.727 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:47:58.793 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:47:58.870 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:47:58.986 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:47:59.081 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:47:59.143 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:47:59.215 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:47:59.293 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:47:59.365 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:47:59.450 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:47:59.662 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:47:59.744 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:47:59.744 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:47:59.747 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:48:00.193 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:48:00.405 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:48:00.471 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:48:00.684 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:48:00.772 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:48:00.840 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:48:00.840 25914-29130 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:48:00.854 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:00.856 25914-29130 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Stream open actively rejected by remote peer
+2026-12-13 16:48:00.856 25914-29130 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:48:00.856 25914-29130 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:01.161 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:01.464 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 6/12 не завершено (осталось: accRunning)
+2026-12-13 16:48:04.168 25914-25914 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 16:48:07.175 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:08.657 25914-25914 Looper                  cn.youth996.ui                       W  Slow dispatch took 108ms main h=android.os.Handler c=cn.youth996.ui.telemetry.BydTelemetryManager$$ExternalSyntheticLambda0@d5e988d m=0
+2026-12-13 16:48:10.184 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:11.474 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 7/12 (не готово: accRunning)
+2026-12-13 16:48:11.478 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:48:11.480 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:48:11.481 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:48:11.483 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:48:11.500 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:48:11.500 25914-29317 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:48:11.564 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:48:11.622 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:48:11.694 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:48:11.786 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:48:11.858 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:48:11.938 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:48:12.029 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:48:12.096 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:12.220 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:12.294 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:48:12.379 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:48:12.456 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:48:12.530 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:48:12.612 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:48:12.828 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:48:12.897 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:48:12.897 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:48:12.899 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:48:13.192 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:13.342 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:48:13.553 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:48:13.613 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:48:13.828 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:48:13.920 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:48:13.999 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:48:14.000 25914-29317 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:48:14.002 25914-29317 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:48:14.002 25914-29317 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:48:14.002 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:14.014 25914-29317 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:14.353 25914-25914 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=312 -> toggle_seat_heating_popup
+2026-12-13 16:48:14.396 25914-25914 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{fddb308 V.E...... ......ID 0,0-645,366} of cn.youth996.ui
+2026-12-13 16:48:14.635 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 7/12 не завершено (осталось: accRunning)
+2026-12-13 16:48:16.201 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:24.641 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 8/12 (не готово: accRunning)
+2026-12-13 16:48:24.645 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:48:24.649 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:48:24.650 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:48:24.655 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:48:19.206 25914-25914 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 16:48:22.216 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:24.689 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:48:24.689 25914-29478 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:48:24.735 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:48:24.802 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:48:24.863 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:48:24.933 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:48:25.029 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:48:25.119 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:48:25.195 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:48:25.222 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:25.298 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:25.392 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:25.462 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:48:25.517 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:48:25.581 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:48:25.638 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:48:25.713 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:48:25.926 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:48:26.011 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:48:26.011 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:48:26.021 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:48:26.463 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:48:26.678 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:48:26.730 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:48:26.948 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:48:27.058 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:48:27.134 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:48:27.135 25914-29478 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:48:27.137 25914-29478 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:48:27.137 25914-29478 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:48:27.137 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:27.139 25914-29478 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:27.744 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 8/12 не завершено (осталось: accRunning)
+2026-12-13 16:48:28.228 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:37.753 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 9/12 (не готово: accRunning)
+2026-12-13 16:48:37.757 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:48:37.763 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:48:37.764 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:48:37.769 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:48:34.243 25914-25914 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 16:48:37.250 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:37.785 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:48:37.785 25914-29634 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:48:37.840 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:48:37.917 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:48:37.996 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:48:38.092 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:48:38.173 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:48:38.244 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:48:38.322 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:48:38.420 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:38.521 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:38.600 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:48:38.692 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:48:38.780 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:48:38.876 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:48:38.943 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:48:39.156 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:48:39.249 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:48:39.249 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:48:39.255 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:48:39.687 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:48:39.905 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:48:39.960 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:48:40.175 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:48:40.259 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:40.261 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:48:40.334 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:48:40.335 25914-29634 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:48:40.337 25914-29634 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:48:40.337 25914-29634 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:48:40.338 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:40.346 25914-29634 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:40.947 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 9/12 не завершено (осталось: accRunning)
+2026-12-13 16:48:50.956 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 10/12 (не готово: accRunning)
+2026-12-13 16:48:50.960 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:48:50.963 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:48:50.963 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:48:50.966 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:48:46.273 25914-25914 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 16:48:49.280 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:50.999 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:48:50.999 25914-29792 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:48:51.082 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:48:51.144 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:48:51.217 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:48:51.297 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:48:51.373 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:48:51.449 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:48:51.527 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:48:51.631 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:51.734 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:48:51.814 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:48:51.882 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:48:51.966 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:48:52.051 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:48:52.119 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:48:52.289 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:52.331 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:48:52.434 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:48:52.434 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:48:52.434 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:48:52.863 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:48:53.073 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:48:53.124 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:48:53.338 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:48:53.417 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:48:53.499 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:48:53.499 25914-29792 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:48:53.501 25914-29792 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:48:53.501 25914-29792 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:48:53.503 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:53.503 25914-29792 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:48:54.111 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 10/12 не завершено (осталось: accRunning)
+2026-12-13 16:48:55.296 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:48:58.304 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:01.312 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:04.118 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 11/12 (не готово: accRunning)
+2026-12-13 16:49:04.122 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:49:04.129 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:49:04.130 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:49:04.138 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:49:04.163 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:49:04.163 25914-29952 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:49:04.228 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:49:04.299 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:49:04.317 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:04.375 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:49:04.446 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:49:04.513 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:49:04.597 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:49:04.677 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:49:04.782 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:49:04.881 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:49:04.956 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:49:05.043 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:49:05.122 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:49:05.184 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:49:05.250 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:49:05.463 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:49:05.546 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:49:05.546 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:49:05.556 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:49:05.986 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:49:06.199 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:49:06.255 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:49:06.465 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:49:06.560 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:49:06.624 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:49:06.624 25914-29952 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:49:06.626 25914-29952 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:49:06.626 25914-29952 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:49:06.628 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:49:06.628 25914-29952 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:49:07.232 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 11/12 не завершено (осталось: accRunning)
+2026-12-13 16:49:07.325 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:10.335 25914-25914 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 16:49:13.340 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:16.350 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:17.246 25914-26048 AdbAuthKeeper           cn.youth996.ui                       I  Попытка восстановления 12/12 (не готово: accRunning)
+2026-12-13 16:49:17.252 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Подключение к службе ADB: 127.0.0.1:5555
+2026-12-13 16:49:17.255 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Соединение Socket установлено
+2026-12-13 16:49:17.255 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Попытка загрузки существующих ключей ADB
+2026-12-13 16:49:17.258 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 16:49:17.295 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  ADB подключён
+2026-12-13 16:49:17.295 25914-30277 AdbAuthKeeper           cn.youth996.ui                       I  ADB подключён, повторная выдача разрешений
+2026-12-13 16:49:17.357 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SETTINGS выдано
+2026-12-13 16:49:17.433 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  WRITE_SECURE_SETTINGS выдано
+2026-12-13 16:49:17.508 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  SYSTEM_ALERT_WINDOW выдано
+2026-12-13 16:49:17.572 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  GET_USAGE_STATS выдано
+2026-12-13 16:49:17.629 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_COARSE_LOCATION выдано
+2026-12-13 16:49:17.699 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  ACCESS_FINE_LOCATION выдано
+2026-12-13 16:49:17.795 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  READ_PHONE_STATE выдано
+2026-12-13 16:49:17.886 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  READ_EXTERNAL_STORAGE выдано
+2026-12-13 16:49:17.968 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  WRITE_EXTERNAL_STORAGE выдано
+2026-12-13 16:49:18.044 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  READ_LOGS выдано
+2026-12-13 16:49:18.116 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_SETTING_COMMON выдано
+2026-12-13 16:49:18.180 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_TYRE_COMMON выдано
+2026-12-13 16:49:18.244 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_DOOR_LOCK_COMMON выдано
+2026-12-13 16:49:18.297 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  BYDAUTO_INSTRUMENT_COMMON выдано
+2026-12-13 16:49:18.514 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 16:49:18.592 25914-26043 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 16:49:18.592 25914-26043 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 16:49:18.608 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Сброс привязки собственной службы выдано
+2026-12-13 16:49:19.046 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Повторная привязка службы выдано
+2026-12-13 16:49:19.260 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure accessibility_enabled = 1
+2026-12-13 16:49:19.317 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Разрешение слушателя уведомлений выдано
+2026-12-13 16:49:19.358 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:19.533 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  [Результат команды] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 16:49:19.633 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  REQUEST_INSTALL_PACKAGES выдано
+2026-12-13 16:49:19.701 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  RECORD_AUDIO выдано
+2026-12-13 16:49:19.701 25914-30277 AdbAuthKeeper           cn.youth996.ui                       I  Команда выдачи разрешений ADB завершена, success=true
+2026-12-13 16:49:19.708 25914-30277 AdbProtocolClient       cn.youth996.ui                       E  Текущий список слушателей ошибка: Socket closed
+2026-12-13 16:49:19.708 25914-30277 AdbProtocolClient       cn.youth996.ui                       I  [ADB] Все разрешения выданы
+2026-12-13 16:49:19.710 25914-26048 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:49:19.712 25914-30277 AdbProtocolClient       cn.youth996.ui                       D  Соединение закрыто
+2026-12-13 16:49:20.320 25914-26048 AdbAuthKeeper           cn.youth996.ui                       W  Восстановление 12/12 не завершено (осталось: accRunning)
+2026-12-13 16:49:20.322 25914-26048 AdbAuthKeeper           cn.youth996.ui                       E  Не удалось восстановить разрешения ADB (осталось: accRunning)
+2026-12-13 16:49:22.364 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:25.372 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui
+2026-12-13 16:49:28.383 25914-25914 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@e731962[HomeAlias] of cn.youth996.ui

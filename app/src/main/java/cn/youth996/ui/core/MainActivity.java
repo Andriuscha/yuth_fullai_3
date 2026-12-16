@@ -47,6 +47,7 @@ import android.widget.GridLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import android.widget.VideoView;
@@ -147,6 +148,14 @@ public class MainActivity extends AppCompatActivity {
     private TextView textWidgetDate;
 
     // 右侧天气组件
+    private View layoutWeatherWidget;
+    private View layoutWeatherForecast3d;
+    private final View[] fcDayCards = new View[3];
+    private final TextView[] fcDateViews = new TextView[3];
+    private final ImageView[] fcIconViews = new ImageView[3];
+    private final TextView[] fcTempViews = new TextView[3];
+    private final TextView[] fcCondViews = new TextView[3];
+    private final TextView[] fcPrecipViews = new TextView[3];
     private ImageView imgWeatherIcon;
     private TextView textWeatherCity;
     private TextView textWeatherTemp;
@@ -225,8 +234,6 @@ public class MainActivity extends AppCompatActivity {
     private boolean isDrivingRecorderKnown = false;
     /** 是否已尝试过直读 SDK（BYD SDK 每次查询都会打日志，只在拿不到推送到时读一次） */
     private boolean dvrDirectReadTried = false;
-    // 用户点击锁车按钮后，短时间内保留手动显示的状态
-    private long doorLockOverrideUntil = 0L;
     
     // 壁纸相关
     private int currentWallpaperIndex = 0;
@@ -682,6 +689,31 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
+        float fcScale = Math.max(0.85f, Math.min(1.40f, forecastSp / 20f));
+        int fcCardW = Math.round(106 * fcScale * density);
+        int fcIconPx = Math.round(20 * fcScale * density);
+        for (int i = 0; i < 3; i++) {
+            if (fcDayCards[i] != null) {
+                ViewGroup.LayoutParams fclp = fcDayCards[i].getLayoutParams();
+                if (fclp != null && fclp.width != fcCardW) {
+                    fclp.width = fcCardW;
+                    fcDayCards[i].setLayoutParams(fclp);
+                }
+            }
+            if (fcDateViews[i] != null) fcDateViews[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f * fcScale);
+            if (fcTempViews[i] != null) fcTempViews[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f * fcScale);
+            if (fcCondViews[i] != null) fcCondViews[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f * fcScale);
+            if (fcPrecipViews[i] != null) fcPrecipViews[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f * fcScale);
+            if (fcIconViews[i] != null) {
+                ViewGroup.LayoutParams filp = fcIconViews[i].getLayoutParams();
+                if (filp != null && (filp.width != fcIconPx || filp.height != fcIconPx)) {
+                    filp.width = fcIconPx;
+                    filp.height = fcIconPx;
+                    fcIconViews[i].setLayoutParams(filp);
+                }
+            }
+        }
+
         View weatherWidget = findViewById(R.id.layout_weather_widget);
         if (weatherWidget != null) {
             weatherWidget.setVisibility(weatherWidgetVisible ? View.VISIBLE : View.GONE);
@@ -798,14 +830,37 @@ public class MainActivity extends AppCompatActivity {
                             scheduleTimeWidgetAutoHide();
                         }
                         Toast.makeText(MainActivity.this, "Позиция часов сохранена", Toast.LENGTH_SHORT).show();
-                    } else if (gestureDetector != null) {
-                        gestureDetector.onTouchEvent(event);
+                    } else {
+                        float tapDist = (float) Math.hypot(event.getRawX() - downRaw[0], event.getRawY() - downRaw[1]);
+                        if (event.getActionMasked() == MotionEvent.ACTION_UP
+                                && tapDist <= touchSlop
+                                && layoutWeatherWidget != null
+                                && layoutWeatherWidget.getVisibility() == View.VISIBLE
+                                && isRawPointInsideView(event.getRawX(), event.getRawY(), layoutWeatherWidget)) {
+                            if (weatherManager == null) {
+                                weatherManager = new WeatherManager(MainActivity.this);
+                            }
+                            WeatherForecastDialog.show(MainActivity.this, weatherManager,
+                                    MainActivity.this::applyWeatherInfo);
+                        } else if (gestureDetector != null) {
+                            gestureDetector.onTouchEvent(event);
+                        }
                     }
                     return true;
                 default:
                     return false;
             }
         });
+    }
+
+    private static boolean isRawPointInsideView(float rawX, float rawY, View view) {
+        if (view == null || view.getWidth() <= 0 || view.getHeight() <= 0) {
+            return false;
+        }
+        int[] loc = new int[2];
+        view.getLocationOnScreen(loc);
+        return rawX >= loc[0] && rawX <= loc[0] + view.getWidth()
+                && rawY >= loc[1] && rawY <= loc[1] + view.getHeight();
     }
 
     /** 动态显示模式：重置计时，闲置 30 秒后隐藏时间组件 */
@@ -894,6 +949,7 @@ public class MainActivity extends AppCompatActivity {
                 musicCard.setTranslationY(0);
             }
             applyMusicCardAppearance(musicCard, CardPreferences.getCardCornerRadiusDp(this));
+            adjustMusicCardControlsBottomClearance(musicCard);
             return;
         }
 
@@ -928,6 +984,55 @@ public class MainActivity extends AppCompatActivity {
                 + " translationY=" + musicCard.getTranslationY());
 
         applyMusicCardAppearance(musicCard, c.cornerDp);
+        adjustMusicCardControlsBottomClearance(musicCard);
+    }
+
+    private void adjustMusicCardControlsBottomClearance(View musicCard) {
+        if (musicCard == null) return;
+        View controls = musicCard.findViewById(R.id.layout_music_controls);
+        if (controls == null) return;
+        ViewGroup.LayoutParams rawLp = controls.getLayoutParams();
+        if (!(rawLp instanceof RelativeLayout.LayoutParams)) return;
+        RelativeLayout.LayoutParams rlp = (RelativeLayout.LayoutParams) rawLp;
+
+        float density = getResources().getDisplayMetrics().density;
+        int screenH = desktopContainer != null && desktopContainer.getHeight() > 0
+                ? desktopContainer.getHeight()
+                : getResources().getDisplayMetrics().heightPixels;
+
+        int cardH;
+        int cardBottom;
+        ViewGroup.LayoutParams cardLp = musicCard.getLayoutParams();
+        if (cardLp instanceof FrameLayout.LayoutParams && FloatingWindowManager.isMusicCustomizeEnabled(this)) {
+            int topPx = Math.round(musicCard.getTranslationY());
+            cardH = cardLp.height > 0 ? cardLp.height : (musicCard.getHeight() > 0 ? musicCard.getHeight() : screenH);
+            cardBottom = topPx + cardH;
+        } else {
+            cardH = screenH;
+            cardBottom = screenH;
+        }
+
+        int reservedBottom;
+        if (cardScrollView != null && cardScrollView.getVisibility() == View.VISIBLE) {
+            int ch = cardScrollView.getHeight() > 0
+                    ? cardScrollView.getHeight()
+                    : Math.round(CardPreferences.getCardHeightDp(this) * density);
+            int marginB = Math.round(getResources().getDimension(R.dimen.card_container_margin_bottom));
+            reservedBottom = ch + marginB + Math.round(4 * density);
+        } else {
+            int th = (taskbar != null && taskbar.getHeight() > 0)
+                    ? taskbar.getHeight()
+                    : Math.round(48 * density);
+            reservedBottom = th + Math.round(4 * density);
+        }
+
+        int overlap = Math.max(0, cardBottom - (screenH - reservedBottom));
+        int maxSafeShift = Math.max(0, cardH - Math.round(320 * density));
+        int desiredBottomMargin = Math.round(4 * density) + Math.min(overlap, maxSafeShift);
+        if (rlp.bottomMargin != desiredBottomMargin) {
+            rlp.bottomMargin = desiredBottomMargin;
+            controls.setLayoutParams(rlp);
+        }
     }
 
     /** Применяет фон, скругление и 0-100% непрозрачность к центральной карточке музыки. */
@@ -1100,6 +1205,7 @@ public class MainActivity extends AppCompatActivity {
                     ", cardScrollMargin=" + cardScrollMarginBottomPx +
                     ", cardScrollHeight=" + cardScrollHeight + ")");
             updateTimeAndWeatherWidgetPosition();
+            adjustMusicCardControlsBottomClearance(findViewById(R.id.music_player_card));
         } catch (Exception e) {
             android.util.Log.e(TAG, "[Адаптация макета] Ошибка расчёта нижней безопасной зоны: " + e.getMessage());
         }
@@ -1277,28 +1383,6 @@ public class MainActivity extends AppCompatActivity {
         if (cardContainer != null && cardScrollView != null) {
             cardManager = new CardManager(this, cardContainer, cardScrollView);
             cardManager.initializeCards();
-            cardManager.setOnDoorLockClickListener(locked -> {
-                doorLockOverrideUntil = System.currentTimeMillis() + 8000L;
-                AcCoreBridge.get().setDoorLock(this, locked, (success, message) -> {
-                    doorLockOverrideUntil = 0L;
-                    Toast.makeText(this,
-                            success ? (locked ? "Двери заблокированы" : "Двери разблокированы")
-                                    : "Не удалось управлять замком дверей",
-                            Toast.LENGTH_SHORT).show();
-                    handler.postDelayed(this::refreshVehicleState, success ? 800 : 300);
-                });
-            });
-            cardManager.setOnTrunkClickListener(open ->
-                AcCoreBridge.get().controlTrunk(this, open, (success, message) -> {
-                    if (success) {
-                        cardManager.updateTrunkState(open);
-                        Toast.makeText(this, open ? "Багажник открыт" : "Багажник закрыт",
-                                Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this, "Ошибка управления багажником: " + message,
-                                Toast.LENGTH_SHORT).show();
-                    }
-                }));
         }
     }
 
@@ -1325,6 +1409,26 @@ public class MainActivity extends AppCompatActivity {
         textTimeOnly = findViewById(R.id.text_time_only);
         textWidgetTime = findViewById(R.id.text_widget_time);
         textWidgetDate = findViewById(R.id.text_widget_date);
+        layoutWeatherWidget = findViewById(R.id.layout_weather_widget);
+        layoutWeatherForecast3d = findViewById(R.id.layout_weather_forecast_3d);
+        fcDayCards[0] = findViewById(R.id.layout_forecast_day_1);
+        fcDayCards[1] = findViewById(R.id.layout_forecast_day_2);
+        fcDayCards[2] = findViewById(R.id.layout_forecast_day_3);
+        fcDateViews[0] = findViewById(R.id.text_fc_date_1);
+        fcDateViews[1] = findViewById(R.id.text_fc_date_2);
+        fcDateViews[2] = findViewById(R.id.text_fc_date_3);
+        fcIconViews[0] = findViewById(R.id.img_fc_icon_1);
+        fcIconViews[1] = findViewById(R.id.img_fc_icon_2);
+        fcIconViews[2] = findViewById(R.id.img_fc_icon_3);
+        fcTempViews[0] = findViewById(R.id.text_fc_temp_1);
+        fcTempViews[1] = findViewById(R.id.text_fc_temp_2);
+        fcTempViews[2] = findViewById(R.id.text_fc_temp_3);
+        fcCondViews[0] = findViewById(R.id.text_fc_cond_1);
+        fcCondViews[1] = findViewById(R.id.text_fc_cond_2);
+        fcCondViews[2] = findViewById(R.id.text_fc_cond_3);
+        fcPrecipViews[0] = findViewById(R.id.text_fc_precip_1);
+        fcPrecipViews[1] = findViewById(R.id.text_fc_precip_2);
+        fcPrecipViews[2] = findViewById(R.id.text_fc_precip_3);
         imgWeatherIcon = findViewById(R.id.img_weather_icon);
         textWeatherCity = findViewById(R.id.text_weather_city);
         textWeatherTemp = findViewById(R.id.text_weather_temp);
@@ -1459,10 +1563,7 @@ public class MainActivity extends AppCompatActivity {
 
         // 播放控制按钮使用叁迪UI风格图标
         loadUiIcon("webui/img/widget/music_btn_prev.png", btnPreviousCenter);
-        loadUiIcon("webui/img/widget/music_btn_prev.png", btnNextCenter);
-        if (btnNextCenter != null) {
-            btnNextCenter.setScaleX(-1f); // 下一首 = 上一首图标水平翻转
-        }
+        loadMirroredUiIcon("webui/img/widget/music_btn_prev.png", btnNextCenter);
         if (musicPlayerManager != null) {
             musicPlayerManager.updatePlayPauseButton(false);
         }
@@ -1486,29 +1587,41 @@ public class MainActivity extends AppCompatActivity {
             discRotateAnimator.setRepeatMode(ObjectAnimator.RESTART);
         }
         
-        btnPreviousCenter.setOnClickListener(v -> {
-            if (musicPlayerManager.hasActiveMusic()) {
-                musicPlayerManager.previousTrack();
+        if (btnPreviousCenter != null) {
+            btnPreviousCenter.setOnClickListener(v -> musicPlayerManager.previousTrack());
+        }
+        if (btnPlayPauseCenter != null) {
+            btnPlayPauseCenter.setOnClickListener(v -> musicPlayerManager.playPause());
+        }
+        if (btnNextCenter != null) {
+            btnNextCenter.setOnClickListener(v -> musicPlayerManager.nextTrack());
+        }
+        if (musicPlayerCard != null) {
+            musicPlayerCard.setOnClickListener(v -> musicPlayerManager.openMusicApp());
+        }
+    }
+
+    private void loadMirroredUiIcon(String assetPath, ImageView imageView) {
+        if (imageView == null) return;
+        try (InputStream is = getAssets().open(assetPath)) {
+            Bitmap src = BitmapFactory.decodeStream(is);
+            if (src != null) {
+                android.graphics.Matrix matrix = new android.graphics.Matrix();
+                matrix.preScale(-1f, 1f);
+                Bitmap mirrored = Bitmap.createBitmap(src, 0, 0, src.getWidth(), src.getHeight(), matrix, true);
+                imageView.setImageBitmap(mirrored);
+                boolean isNight = isNightMode();
+                int tint = isNight
+                        ? getResources().getColor(R.color.icon_tint_dark, getTheme())
+                        : getResources().getColor(R.color.icon_tint_light, getTheme());
+                imageView.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
+                return;
             }
-        });
-        
-        btnPlayPauseCenter.setOnClickListener(v -> {
-            if (musicPlayerManager.hasActiveMusic()) {
-                musicPlayerManager.playPause();
-            }
-        });
-        
-        btnNextCenter.setOnClickListener(v -> {
-            if (musicPlayerManager.hasActiveMusic()) {
-                musicPlayerManager.nextTrack();
-            }
-        });
-        
-        musicPlayerCard.setOnClickListener(v -> {
-            if (musicPlayerManager.hasActiveMusic()) {
-                musicPlayerManager.openMusicApp();
-            }
-        });
+        } catch (Exception e) {
+            Log.w(TAG, "Ошибка отражения иконки " + assetPath + ": " + e.getMessage());
+        }
+        loadUiIcon(assetPath, imageView);
+        imageView.setScaleX(-1f);
     }
     
     private void updateMusicPlayerUI(String title, String artist, boolean isPlaying) {
@@ -1663,17 +1776,10 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onTrunkStateChanged(boolean open) {
-                if (cardManager != null) {
-                    cardManager.updateTrunkState(open);
-                }
             }
 
             @Override
             public void onDoorLockChanged(boolean locked) {
-                doorLockOverrideUntil = System.currentTimeMillis() + 3000L;
-                if (cardManager != null) {
-                    cardManager.updateDoorLock(locked ? 1 : 0);
-                }
             }
 
             @Override
@@ -2617,6 +2723,9 @@ public class MainActivity extends AppCompatActivity {
             }
             textWeatherTemp.setText("--°C");
             textWeatherDesc.setText("Нет данных");
+            if (layoutWeatherForecast3d != null) {
+                layoutWeatherForecast3d.setVisibility(View.GONE);
+            }
             return;
         }
         if (textWeatherCity != null) {
@@ -2627,9 +2736,44 @@ public class MainActivity extends AppCompatActivity {
         if (imgWeatherIcon != null) {
             imgWeatherIcon.setImageResource(info.iconRes);
         }
-        if (info != null) {
-            cn.youth996.ui.scenarios.ScenarioEngine.get().onWeatherUpdated(this, info);
+
+        if (layoutWeatherForecast3d != null) {
+            List<WeatherManager.DailyForecast> days = info.dailyForecasts;
+            if (days != null && days.size() > 1) {
+                layoutWeatherForecast3d.setVisibility(View.VISIBLE);
+                for (int i = 0; i < 3; i++) {
+                    int idx = i + 1;
+                    View dayCard = fcDayCards[i];
+                    if (dayCard == null) continue;
+                    if (idx < days.size()) {
+                        WeatherManager.DailyForecast df = days.get(idx);
+                        dayCard.setVisibility(View.VISIBLE);
+                        if (fcDateViews[i] != null) {
+                            fcDateViews[i].setText(df.dateLabel != null ? df.dateLabel : "--.-- ---");
+                        }
+                        if (fcIconViews[i] != null) {
+                            fcIconViews[i].setImageResource(df.iconRes);
+                        }
+                        if (fcTempViews[i] != null) {
+                            fcTempViews[i].setText(WeatherForecastDialog.formatSignedTemp(df.tempMin)
+                                    + ".." + WeatherForecastDialog.formatSignedTemp(df.tempMax) + "°");
+                        }
+                        if (fcCondViews[i] != null) {
+                            fcCondViews[i].setText(df.text != null ? df.text : "");
+                        }
+                        if (fcPrecipViews[i] != null) {
+                            fcPrecipViews[i].setText("Осадки: " + df.precipProbPct + "%");
+                        }
+                    } else {
+                        dayCard.setVisibility(View.GONE);
+                    }
+                }
+            } else {
+                layoutWeatherForecast3d.setVisibility(View.GONE);
+            }
         }
+
+        cn.youth996.ui.scenarios.ScenarioEngine.get().onWeatherUpdated(this, info);
         updateTimeAndWeatherWidgetPosition();
     }
 
@@ -2988,10 +3132,6 @@ public class MainActivity extends AppCompatActivity {
                         state.tpRl >= 0 ? state.tpRl / 100f : -1f,
                         state.tpRr >= 0 ? state.tpRr / 100f : -1f);
             }
-            // 车门锁：外部上锁/解锁随每秒 VEHICLE 轮询实时同步
-            if (state.lock >= 0 && System.currentTimeMillis() >= doorLockOverrideUntil) {
-                cardManager.updateDoorLock(state.lock);
-            }
         }
         if (taskbarController != null) {
             taskbarController.applyVehicleState(state);
@@ -3205,6 +3345,9 @@ public class MainActivity extends AppCompatActivity {
         stopVehicleStatePolling();
         // 切换到其他应用时，自动隐藏悬浮地图（保留用户开启状态，回桌面会自动恢复）
         cn.youth996.ui.core.FloatingWindowManager.pauseAmapFloatMap(this);
+        if (!cn.youth996.ui.adb.AdbAuthorizationKeeper.isScreenInteractive(this)) {
+            cn.youth996.ui.adb.AdbAuthorizationKeeper.onScreenOff(this);
+        }
     }
 
     @Override
@@ -3213,6 +3356,9 @@ public class MainActivity extends AppCompatActivity {
         // 桌面完全不可见时才暂停画中画画面输出。
         // 应用抽屉等透明 Activity 只触发 onPause，画中画仍需保持可见。
         PipDisplayManager.get().pauseAll(this);
+        if (!cn.youth996.ui.adb.AdbAuthorizationKeeper.isScreenInteractive(this)) {
+            cn.youth996.ui.adb.AdbAuthorizationKeeper.onScreenOff(this);
+        }
     }
     
     /**

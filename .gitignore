@@ -4,6 +4,7 @@
 .gradle
 /build/
 !gradle/wrapper/gradle-wrapper.jar
+local.properties
 
 target/
 !.mvn/wrapper/maven-wrapper.

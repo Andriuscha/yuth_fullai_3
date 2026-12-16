@@ -259,15 +259,17 @@ public final class AcCoreBridge {
                 lastState = parsed;
             }
             final AcState local = lastState;
-            main.post(() -> {
-                if (parsed != null) {
-                    callback.onResult(true, result, parsed);
-                } else if (local != null) {
-                    callback.onResult(true, "Локальное состояние (голосовой резерв)", local.copy());
-                } else {
-                    callback.onResult(false, describeError(result), null);
-                }
-            });
+            if (callback != null) {
+                main.post(() -> {
+                    if (parsed != null) {
+                        callback.onResult(true, result, parsed);
+                    } else if (local != null) {
+                        callback.onResult(true, "Локальное состояние (голосовой резерв)", local.copy());
+                    } else {
+                        callback.onResult(false, describeError(result), null);
+                    }
+                });
+            }
         });
     }
 
@@ -290,7 +292,9 @@ public final class AcCoreBridge {
             final String result = response;
             final VehicleState parsed = result != null && result.startsWith("VEHICLE")
                     ? VehicleState.parse(result) : null;
-            main.post(() -> callback.onResult(parsed != null, parsed));
+            if (callback != null) {
+                main.post(() -> callback.onResult(parsed != null, parsed));
+            }
         });
     }
 
@@ -303,7 +307,9 @@ public final class AcCoreBridge {
         io.execute(() -> {
             int ret = CarSdkHelper.setDoorLock(appContext, locked);
             final boolean success = ret == 0;
-            main.post(() -> callback.onResult(success, "ret=" + ret));
+            if (callback != null) {
+                main.post(() -> callback.onResult(success, "ret=" + ret));
+            }
         });
     }
 
@@ -328,7 +334,9 @@ public final class AcCoreBridge {
             final boolean success = response != null && response.startsWith("OK");
             final String message = success ? null
                     : (response != null ? describeError(response) : "Сервис багажника не отвечает");
-            main.post(() -> callback.onResult(success, message));
+            if (callback != null) {
+                main.post(() -> callback.onResult(success, message));
+            }
         });
     }
 
@@ -384,7 +392,9 @@ public final class AcCoreBridge {
                 }
                 final AcState finalNext = next;
                 lastState = next;
-                main.post(() -> callback.onResult(true, null, finalNext));
+                if (callback != null) {
+                    main.post(() -> callback.onResult(true, null, finalNext));
+                }
                 return;
             }
 
@@ -393,11 +403,15 @@ public final class AcCoreBridge {
             if (canFallback(result) && AcVoiceFallback.send(appContext, key, value)) {
                 AcState next = mergeState(lastState, key, value);
                 lastState = next;
-                main.post(() -> callback.onResult(true, "Голосовое управление", next.copy()));
+                if (callback != null) {
+                    main.post(() -> callback.onResult(true, "Голосовое управление", next.copy()));
+                }
                 return;
             }
 
-            main.post(() -> callback.onResult(false, describeError(result), null));
+            if (callback != null) {
+                main.post(() -> callback.onResult(false, describeError(result), null));
+            }
         });
     }
 

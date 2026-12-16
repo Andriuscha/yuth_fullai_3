@@ -43,6 +43,7 @@ import cn.youth996.ui.core.MainActivity;
 import cn.youth996.ui.telemetry.BydMetricRegistry;
 import cn.youth996.ui.telemetry.BydTelemetryManager;
 import cn.youth996.ui.telemetry.BydVehicleSnapshot;
+import cn.youth996.ui.telemetry.TripEnergyTracker;
 
 public class CardManager {
 
@@ -75,14 +76,10 @@ public class CardManager {
     private final List<String> techCardLastTexts = new ArrayList<>();
     private final List<Integer> techCardLastTones = new ArrayList<>();
 
-    private TextView vcLabel1;
-    private TextView vcVal1;
-    private TextView vcLabel2;
-    private TextView vcVal2;
-    private String vcBoundMetric1;
-    private String vcBoundMetric2;
-    private final String[] vcLastTexts = new String[2];
-    private final int[] vcLastTones = new int[]{Integer.MIN_VALUE, Integer.MIN_VALUE};
+    private final TextView[] vcLabels = new TextView[8];
+    private final TextView[] vcValues = new TextView[8];
+    private final String[] vcLastTexts = new String[8];
+    private final int[] vcLastColors = new int[8];
 
     private final TextView[] tirePressViews = new TextView[4];
     private final TextView[] tireTempViews = new TextView[4];
@@ -92,17 +89,6 @@ public class CardManager {
 
     private Bitmap defaultMusicCoverBitmap;
     private Bitmap lastMusicCardBitmap;
-
-    public interface OnDoorLockClickListener {
-        void onDoorLockClick(boolean locked);
-    }
-
-    public interface OnTrunkClickListener {
-        void onTrunkClick(boolean open);
-    }
-
-    private OnDoorLockClickListener doorLockClickListener;
-    private OnTrunkClickListener trunkClickListener;
 
     private static final String PREFS_NAME = "frequent_apps_prefs";
     private static final String KEY_FREQUENT_APPS = "frequent_apps";
@@ -204,18 +190,20 @@ public class CardManager {
         applyCardShell(frequentAppsCard, CardPreferences.CARD_APPS, targetHeightPx, paddingPx, cornerPx, alphaPct, elevationPx, density);
 
         applyNavigationConfig(buttonSizePx, iconSizePx);
-        applyMusicConfig(targetHeightDp, textScale, density);
-        applyVehicleControlConfig(targetHeightDp, iconSizePx, textScale, density);
+        applyMusicConfig(targetHeightDp, paddingDp, textScale, density);
+        applyVehicleControlConfig(targetHeightDp, paddingPx, textScale, density);
         applyTireConfig(targetHeightDp, textScale, density);
         applyTechInfoCardConfig(targetHeightDp, textScale, density);
         applyFrequentAppsConfig(targetHeightDp, iconSizePx, textScale, density);
 
-        java.util.Arrays.fill(vcLastTones, Integer.MIN_VALUE);
+        java.util.Arrays.fill(vcLastTexts, null);
+        java.util.Arrays.fill(vcLastColors, Integer.MIN_VALUE);
         java.util.Arrays.fill(tireLastPressColors, Integer.MIN_VALUE);
         java.util.Collections.fill(techCardLastTones, Integer.MIN_VALUE);
         if (lastSnapshot != null) {
             updateTelemetry(lastSnapshot);
         } else {
+            renderVehicleTripStats();
             renderTireValues();
         }
         if (activity instanceof MainActivity) {
@@ -295,26 +283,68 @@ public class CardManager {
         setImageSize(navigationCard.findViewById(R.id.img_nav_company), Math.round(iconSizePx * 0.85f));
     }
 
-    private void applyMusicConfig(int heightDp, float textScale, float density) {
+    private void applyMusicConfig(int heightDp, int paddingDp, float textScale, float density) {
         if (musicCard == null) return;
         boolean showCover = CardPreferences.isMusicShowCover(activity);
         boolean showControls = CardPreferences.isMusicShowControls(activity);
+        int cardWidthDp = CardPreferences.getEffectiveCardWidthDp(activity, CardPreferences.CARD_MUSIC);
+        int innerWidthDp = Math.max(100, cardWidthDp - paddingDp * 2);
+
+        int coverDp = showCover ? Math.max(36, Math.min(84, heightDp - 24)) : 0;
+        int prevNextDp = Math.max(28, Math.min(36, Math.round(36 * textScale)));
+        int playDp = Math.max(34, Math.min(44, Math.round(44 * textScale)));
+        int textGapDp = showCover ? 10 : 0;
+        int controlsGapDp = 6;
+        int minTextDp = 64;
+
+        if (showControls) {
+            int controlsTotalDp = prevNextDp * 2 + playDp;
+            int neededNoText = coverDp + textGapDp + controlsGapDp + controlsTotalDp;
+            if (innerWidthDp - neededNoText < minTextDp) {
+                if (showCover) {
+                    coverDp = Math.max(32, Math.min(coverDp, Math.round(innerWidthDp * 0.22f)));
+                    textGapDp = 6;
+                }
+                controlsGapDp = 4;
+                int availForControls = Math.max(82, innerWidthDp - minTextDp - coverDp - textGapDp - controlsGapDp);
+                if (controlsTotalDp > availForControls) {
+                    float shrink = Math.max(0.70f, availForControls / (float) controlsTotalDp);
+                    prevNextDp = Math.max(26, Math.round(prevNextDp * shrink));
+                    playDp = Math.max(30, Math.round(playDp * shrink));
+                }
+            }
+        }
 
         ImageView cover = musicCard.findViewById(R.id.img_album_cover);
         if (cover != null) {
             cover.setVisibility(showCover ? View.VISIBLE : View.GONE);
-            int coverSize = Math.round(Math.max(36, Math.min(84, heightDp - 24)) * density);
+            int coverPx = Math.round(coverDp * density);
             ViewGroup.LayoutParams clp = cover.getLayoutParams();
-            clp.width = coverSize;
-            clp.height = coverSize;
+            clp.width = coverPx;
+            clp.height = coverPx;
             cover.setLayoutParams(clp);
         }
 
-        View prev = musicCard.findViewById(R.id.btn_previous);
-        View controlsParent = prev != null ? (View) prev.getParent() : null;
-        if (controlsParent != null) {
-            controlsParent.setVisibility(showControls ? View.VISIBLE : View.GONE);
+        View textLayout = musicCard.findViewById(R.id.layout_music_card_text);
+        if (textLayout != null && textLayout.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+            ViewGroup.MarginLayoutParams tlp = (ViewGroup.MarginLayoutParams) textLayout.getLayoutParams();
+            tlp.setMarginStart(Math.round(textGapDp * density));
+            textLayout.setLayoutParams(tlp);
         }
+
+        View controlsContainer = musicCard.findViewById(R.id.layout_music_card_controls);
+        if (controlsContainer != null) {
+            controlsContainer.setVisibility(showControls ? View.VISIBLE : View.GONE);
+            if (controlsContainer.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams clp = (ViewGroup.MarginLayoutParams) controlsContainer.getLayoutParams();
+                clp.setMarginStart(Math.round(controlsGapDp * density));
+                controlsContainer.setLayoutParams(clp);
+            }
+        }
+
+        setImageSize(musicCard.findViewById(R.id.btn_previous), Math.round(prevNextDp * density));
+        setImageSize(musicCard.findViewById(R.id.btn_play_pause), Math.round(playDp * density));
+        setImageSize(musicCard.findViewById(R.id.btn_next), Math.round(prevNextDp * density));
 
         TextView title = musicCard.findViewById(R.id.text_song_title);
         TextView artist = musicCard.findViewById(R.id.text_song_artist);
@@ -322,68 +352,55 @@ public class CardManager {
         if (artist != null) artist.setTextSize(12f * textScale);
     }
 
-    private void applyVehicleControlConfig(int heightDp, int iconSizePx, float textScale, float density) {
+    private void applyVehicleControlConfig(int heightDp, int paddingPx, float textScale, float density) {
         if (vehicleControlCard == null) return;
+        int cardWidthDp = CardPreferences.getEffectiveCardWidthDp(activity, CardPreferences.CARD_VEHICLE);
+        int carColDp = Math.max(46, Math.min(72, Math.round(heightDp * 0.64f)));
+        carColDp = Math.min(carColDp, Math.max(44, Math.round(cardWidthDp * 0.19f)));
+
+        View btnCar = vehicleControlCard.findViewById(R.id.btn_vehicle_car);
+        if (btnCar != null) {
+            ViewGroup.LayoutParams bcp = btnCar.getLayoutParams();
+            bcp.width = Math.round(carColDp * density);
+            btnCar.setLayoutParams(bcp);
+        }
+
         ImageView imgCar = vehicleControlCard.findViewById(R.id.img_car);
         if (imgCar != null) {
-            int innerHeight = Math.max(0, cardHeightPx - cardPaddingPx * 2);
-            int carSize = Math.min(innerHeight, Math.round(78 * density));
-            carSize = Math.max(Math.round(40 * density), carSize);
+            int innerHeight = Math.max(0, cardHeightPx - paddingPx * 2);
+            int carSize = Math.min(innerHeight, Math.round((carColDp - 4) * density));
+            carSize = Math.max(Math.round(38 * density), carSize);
             ViewGroup.LayoutParams carParams = imgCar.getLayoutParams();
             carParams.width = carSize;
             carParams.height = carSize;
             imgCar.setLayoutParams(carParams);
         }
 
-        boolean showLock = CardPreferences.isVehicleShowLock(activity);
-        boolean showTrunk = CardPreferences.isVehicleShowTrunk(activity);
-        View btnLock = vehicleControlCard.findViewById(R.id.btn_lock_unlock);
-        View btnTrunk = vehicleControlCard.findViewById(R.id.btn_trunk);
-        if (btnLock != null) btnLock.setVisibility(showLock ? View.VISIBLE : View.GONE);
-        if (btnTrunk != null) btnTrunk.setVisibility(showTrunk ? View.VISIBLE : View.GONE);
-        setImageSize(vehicleControlCard.findViewById(R.id.img_lock_unlock), Math.round(iconSizePx * 0.85f));
-        setImageSize(vehicleControlCard.findViewById(R.id.img_trunk), Math.round(iconSizePx * 0.85f));
+        int[] lblIds = {
+                R.id.vc_lbl_trip_kwh, R.id.vc_lbl_start_100, R.id.vc_lbl_drive_100, R.id.vc_lbl_park_trip,
+                R.id.vc_lbl_day_km, R.id.vc_lbl_day_kwh, R.id.vc_lbl_day_avg, R.id.vc_lbl_day_park
+        };
+        int[] valIds = {
+                R.id.vc_val_trip_kwh, R.id.vc_val_start_100, R.id.vc_val_drive_100, R.id.vc_val_park_trip,
+                R.id.vc_val_day_km, R.id.vc_val_day_kwh, R.id.vc_val_day_avg, R.id.vc_val_day_park
+        };
 
-        String m1 = CardPreferences.getVehicleExtraMetric1(activity);
-        String m2 = CardPreferences.getVehicleExtraMetric2(activity);
-        boolean has1 = m1 != null && !m1.isEmpty() && BydMetricRegistry.find(m1) != null;
-        boolean has2 = m2 != null && !m2.isEmpty() && BydMetricRegistry.find(m2) != null;
+        float compactFactor = heightDp < 78 ? 0.90f : 1.0f;
+        float lblSp = Math.max(7.2f, 8.2f * textScale * compactFactor);
+        float valSp = Math.max(9.2f, 11.5f * textScale * compactFactor);
+        float parkDayValSp = Math.max(8.6f, 10.2f * textScale * compactFactor);
 
-        View infoContainer = vehicleControlCard.findViewById(R.id.vc_info_container);
-        View slot1 = vehicleControlCard.findViewById(R.id.vc_slot_1);
-        View slot2 = vehicleControlCard.findViewById(R.id.vc_slot_2);
-        if (infoContainer != null) {
-            infoContainer.setVisibility((has1 || has2) ? View.VISIBLE : View.GONE);
-        }
-        if (slot1 != null) slot1.setVisibility(has1 ? View.VISIBLE : View.GONE);
-        if (slot2 != null) slot2.setVisibility(has2 ? View.VISIBLE : View.GONE);
-
-        vcBoundMetric1 = m1;
-        vcBoundMetric2 = m2;
-        vcLabel1 = vehicleControlCard.findViewById(R.id.text_vc_label_1);
-        vcVal1 = vehicleControlCard.findViewById(R.id.text_vc_val_1);
-        vcLabel2 = vehicleControlCard.findViewById(R.id.text_vc_label_2);
-        vcVal2 = vehicleControlCard.findViewById(R.id.text_vc_val_2);
-        if (vcLabel1 != null) vcLabel1.setTextSize(9f * textScale);
-        if (vcVal1 != null) vcVal1.setTextSize(12.5f * textScale);
-        if (vcLabel2 != null) vcLabel2.setTextSize(9f * textScale);
-        if (vcVal2 != null) vcVal2.setTextSize(12.5f * textScale);
-
-        if (vcLabel1 != null && has1) {
-            BydMetricRegistry.MetricDef def1 = BydMetricRegistry.find(m1);
-            if (def1 != null) vcLabel1.setText(def1.shortLabel);
-        }
-        if (vcLabel2 != null && has2) {
-            BydMetricRegistry.MetricDef def2 = BydMetricRegistry.find(m2);
-            if (def2 != null) vcLabel2.setText(def2.shortLabel);
-        }
-        vcLastTexts[0] = null;
-        vcLastTexts[1] = null;
-        vcLastTones[0] = Integer.MIN_VALUE;
-        vcLastTones[1] = Integer.MIN_VALUE;
-
-        if (heightDp < 78 && slot2 != null && has1) {
-            slot2.setVisibility(View.GONE);
+        for (int i = 0; i < 8; i++) {
+            vcLabels[i] = vehicleControlCard.findViewById(lblIds[i]);
+            vcValues[i] = vehicleControlCard.findViewById(valIds[i]);
+            vcLastTexts[i] = null;
+            vcLastColors[i] = Integer.MIN_VALUE;
+            if (vcLabels[i] != null) {
+                vcLabels[i].setTextSize(lblSp);
+            }
+            if (vcValues[i] != null) {
+                vcValues[i].setTextSize(i == 7 ? parkDayValSp : valSp);
+            }
         }
     }
 
@@ -550,13 +567,8 @@ public class CardManager {
      */
     public void updateTelemetry(BydVehicleSnapshot s) {
         this.lastSnapshot = s;
+        renderVehicleTripStats();
         if (s == null) return;
-
-        // 1. Карточка «Управление авто»: доп. параметры 1 и 2
-        if (vehicleControlCard != null) {
-            bindVehicleSlotIfChanged(s, vcBoundMetric1, vcVal1, 0);
-            bindVehicleSlotIfChanged(s, vcBoundMetric2, vcVal2, 1);
-        }
 
         // 2. Карточка «Шины»: температуры + давление (если пришло по фидам)
         if (s.tirePressFL != null || s.tirePressFR != null || s.tirePressRL != null || s.tirePressRR != null) {
@@ -586,19 +598,45 @@ public class CardManager {
         }
     }
 
-    private void bindVehicleSlotIfChanged(BydVehicleSnapshot s, String metricId,
-                                          TextView valView, int slotIndex) {
-        if (valView == null || metricId == null || metricId.isEmpty()) return;
-        BydMetricRegistry.MetricDef def = BydMetricRegistry.find(metricId);
-        if (def == null) return;
-        BydMetricRegistry.FormattedValue fv = def.format(s);
-        if (!fv.text.equals(vcLastTexts[slotIndex])) {
-            vcLastTexts[slotIndex] = fv.text;
-            valView.setText(fv.text);
-        }
-        if (fv.tone != vcLastTones[slotIndex]) {
-            vcLastTones[slotIndex] = fv.tone;
-            valView.setTextColor(colorForTone(fv.tone));
+    private void renderVehicleTripStats() {
+        if (vehicleControlCard == null) return;
+        TripEnergyTracker.TripUiState st = TripEnergyTracker.get().getUiState(activity);
+        int textNormal = ContextCompat.getColor(activity, R.color.dark_tech_text);
+        int textSecondary = ContextCompat.getColor(activity, R.color.dark_tech_text_secondary);
+        int accent = ThemeManager.getEffectiveCardAccentColor(activity);
+
+        String v0 = st.tripKwhSpent != null ? String.format(Locale.US, "%.2f", st.tripKwhSpent) : "--";
+        String v1 = st.consFromStartPer100 != null ? String.format(Locale.US, "%.1f", st.consFromStartPer100) : "--";
+        String v2 = st.drivingConsPer100 != null ? String.format(Locale.US, "%.1f", st.drivingConsPer100) : "--";
+        String v3 = String.format(Locale.US, "%.2f", st.tripStationaryKwh);
+        String v4 = String.format(Locale.US, "%.1f", st.dailyDistanceKm);
+        String v5 = String.format(Locale.US, "%.2f", st.dailyTotalKwh);
+        String v6 = st.dailyAvgPer100 != null ? String.format(Locale.US, "%.1f", st.dailyAvgPer100) : "--";
+        String v7 = String.format(Locale.US, "%.2f (%d%%)", st.dailyStationaryKwh, st.dailyStationaryPct);
+
+        String[] texts = {v0, v1, v2, v3, v4, v5, v6, v7};
+        int[] colors = {
+                st.tripKwhSpent != null ? accent : textSecondary,
+                st.consFromStartPer100 != null ? textNormal : textSecondary,
+                st.drivingConsPer100 != null ? textNormal : textSecondary,
+                textNormal,
+                textNormal,
+                accent,
+                st.dailyAvgPer100 != null ? textNormal : textSecondary,
+                textNormal
+        };
+
+        for (int i = 0; i < 8; i++) {
+            TextView tv = vcValues[i];
+            if (tv == null) continue;
+            if (!texts[i].equals(vcLastTexts[i])) {
+                vcLastTexts[i] = texts[i];
+                tv.setText(texts[i]);
+            }
+            if (colors[i] != vcLastColors[i]) {
+                vcLastColors[i] = colors[i];
+                tv.setTextColor(colors[i]);
+            }
         }
     }
 
@@ -758,112 +796,30 @@ public class CardManager {
 
     private void setupVehicleControlCard() {
         ImageView imgCar = vehicleControlCard.findViewById(R.id.img_car);
-        ImageView imgLockUnlock = vehicleControlCard.findViewById(R.id.img_lock_unlock);
-        ImageView imgTrunk = vehicleControlCard.findViewById(R.id.img_trunk);
-        View btnLockUnlock = vehicleControlCard.findViewById(R.id.btn_lock_unlock);
-        View btnTrunk = vehicleControlCard.findViewById(R.id.btn_trunk);
+        View btnCar = vehicleControlCard.findViewById(R.id.btn_vehicle_car);
 
         try {
             InputStream is = activity.getAssets().open("webui/img/widget/byd_song.png");
             Bitmap bitmap = BitmapFactory.decodeStream(is);
-            imgCar.setImageBitmap(bitmap);
-            clearTint(imgCar);
-            is.close();
-        } catch (IOException ignored) {
-        }
-
-        setVehicleLockIcon(imgLockUnlock, false);
-
-        try {
-            InputStream is = activity.getAssets().open("webui/img/widget/control_trunck0.png");
-            Bitmap bitmap = BitmapFactory.decodeStream(is);
-            imgTrunk.setImageBitmap(bitmap);
-            applyMonochromeTint(imgTrunk);
-            is.close();
-        } catch (IOException ignored) {
-        }
-
-        btnLockUnlock.setOnClickListener(v -> {
-            boolean isLocked = Boolean.TRUE.equals(imgLockUnlock.getTag());
-            boolean targetLocked = !isLocked;
-            if (doorLockClickListener != null) {
-                doorLockClickListener.onDoorLockClick(targetLocked);
+            if (imgCar != null) {
+                imgCar.setImageBitmap(bitmap);
+                clearTint(imgCar);
             }
-        });
-
-        btnTrunk.setOnClickListener(v -> {
-            boolean isTrunkOpen = imgTrunk.getTag() != null && (boolean) imgTrunk.getTag();
-            boolean targetOpen = !isTrunkOpen;
-            if (targetOpen) {
-                new AlertDialog.Builder(activity)
-                        .setTitle("Открыть багажник")
-                        .setMessage("Вы уверены, что хотите открыть багажник?")
-                        .setNegativeButton("Отмена", null)
-                        .setPositiveButton("Открыть", (dialog, which) -> {
-                            if (trunkClickListener != null) {
-                                trunkClickListener.onTrunkClick(true);
-                            }
-                        })
-                        .show();
-                return;
-            }
-            if (trunkClickListener != null) {
-                trunkClickListener.onTrunkClick(false);
-            }
-        });
-
-        imgTrunk.setTag(false);
-    }
-
-    public void setOnDoorLockClickListener(OnDoorLockClickListener listener) {
-        this.doorLockClickListener = listener;
-    }
-
-    public void setOnTrunkClickListener(OnTrunkClickListener listener) {
-        this.trunkClickListener = listener;
-    }
-
-    public void updateTrunkState(boolean open) {
-        if (vehicleControlCard == null) return;
-        ImageView imgTrunk = vehicleControlCard.findViewById(R.id.img_trunk);
-        if (imgTrunk == null) return;
-        try {
-            InputStream is = activity.getAssets().open(open
-                    ? "webui/img/widget/control_trunck1.png"
-                    : "webui/img/widget/control_trunck0.png");
-            Bitmap bitmap = BitmapFactory.decodeStream(is);
-            imgTrunk.setImageBitmap(bitmap);
-            applyMonochromeTint(imgTrunk);
-            imgTrunk.setTag(open);
             is.close();
         } catch (IOException ignored) {
         }
-    }
 
-    public void updateDoorLock(int lockState) {
-        if (vehicleControlCard == null) return;
-        ImageView imgLockUnlock = vehicleControlCard.findViewById(R.id.img_lock_unlock);
-        if (imgLockUnlock == null) return;
-        if (lockState < 0) {
-            imgLockUnlock.setAlpha(0.35f);
-            return;
-        }
-        imgLockUnlock.setAlpha(1f);
-        setVehicleLockIcon(imgLockUnlock, lockState == 1);
-    }
+        TripEnergyTracker.get().ensureLoaded(activity);
 
-    private void setVehicleLockIcon(ImageView imageView, boolean locked) {
-        try {
-            InputStream is = activity.getAssets().open(locked
-                    ? "webui/img/widget/car_lock1.png"
-                    : "webui/img/widget/car_lock2.png");
-            Bitmap bitmap = BitmapFactory.decodeStream(is);
-            imageView.setImageBitmap(bitmap);
-            applyMonochromeTint(imageView);
-            imageView.setTag(locked);
-            is.close();
-        } catch (IOException ignored) {
+        View.OnClickListener openTech = v -> {
+            if (activity instanceof MainActivity) {
+                ((MainActivity) activity).openTechPanelIfHidden();
+            }
+        };
+        if (btnCar != null) {
+            btnCar.setOnClickListener(openTech);
         }
+        vehicleControlCard.setOnClickListener(openTech);
     }
 
     private void setupTirePressureCard() {

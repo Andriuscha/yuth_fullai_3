@@ -2,13 +2,21 @@ package cn.youth996.ui;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.hardware.display.DisplayManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
+import android.view.Display;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 
 import cn.youth996.ui.adb.AdbAuthorizationKeeper;
 import cn.youth996.ui.core.FloatingWindowManager;
@@ -30,6 +38,56 @@ public class YouthApp extends Application {
 
     /** 桌面（HOME）入口别名，清单中默认 enabled=false，运行时可动态启用。 */
     public static final String HOME_ALIAS = "cn.youth996.ui.core.HomeAlias";
+
+    private boolean lastDisplayOn = true;
+
+    private final BroadcastReceiver screenStateReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (intent == null) {
+                return;
+            }
+            String action = intent.getAction();
+            if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+                lastDisplayOn = false;
+                AdbAuthorizationKeeper.onScreenOff(YouthApp.this);
+            } else if (Intent.ACTION_SCREEN_ON.equals(action)
+                    || Intent.ACTION_USER_PRESENT.equals(action)) {
+                if (AdbAuthorizationKeeper.isScreenInteractive(YouthApp.this)) {
+                    lastDisplayOn = true;
+                    AdbAuthorizationKeeper.onScreenOn(YouthApp.this);
+                }
+            }
+        }
+    };
+
+    private final DisplayManager.DisplayListener displayListener = new DisplayManager.DisplayListener() {
+        @Override public void onDisplayAdded(int displayId) {}
+        @Override public void onDisplayRemoved(int displayId) {}
+
+        @Override
+        public void onDisplayChanged(int displayId) {
+            if (displayId != Display.DEFAULT_DISPLAY) {
+                return;
+            }
+            try {
+                DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+                Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+                boolean displayOn = display != null
+                        && display.getState() == Display.STATE_ON
+                        && AdbAuthorizationKeeper.isScreenInteractive(YouthApp.this);
+                if (!displayOn && lastDisplayOn) {
+                    lastDisplayOn = false;
+                    AdbAuthorizationKeeper.onScreenOff(YouthApp.this);
+                } else if (displayOn && !lastDisplayOn) {
+                    lastDisplayOn = true;
+                    AdbAuthorizationKeeper.onScreenOn(YouthApp.this);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Ошибка обработки DisplayListener: " + e.getMessage());
+            }
+        }
+    };
 
     /**
      * 启用桌面入口别名。
@@ -87,12 +145,39 @@ public class YouthApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        lastDisplayOn = AdbAuthorizationKeeper.isScreenInteractive(this);
         ensureHomeAliasEnabled(this);
         ThemeManager.applyNightMode(this);
         registerActivityLifecycleCallbacks(lifecycleCallbacks);
+        registerScreenStateReceiver();
+        registerDisplayListener();
         // 注册授权设置变化监听（系统清掉通知监听/无障碍时自动恢复）
         AdbAuthorizationKeeper.startWatch(this);
         // 进程启动时若记住过 ADB 授权，在后台检查并恢复（不阻塞启动）
         AdbAuthorizationKeeper.restoreAfterBoot(this);
+    }
+
+    private void registerScreenStateReceiver() {
+        try {
+            IntentFilter filter = new IntentFilter();
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            filter.addAction(Intent.ACTION_SCREEN_ON);
+            filter.addAction(Intent.ACTION_USER_PRESENT);
+            ContextCompat.registerReceiver(this, screenStateReceiver, filter,
+                    ContextCompat.RECEIVER_EXPORTED);
+        } catch (Exception e) {
+            Log.w(TAG, "Не удалось зарегистрировать receiver экрана: " + e.getMessage());
+        }
+    }
+
+    private void registerDisplayListener() {
+        try {
+            DisplayManager dm = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
+            if (dm != null) {
+                dm.registerDisplayListener(displayListener, new Handler(Looper.getMainLooper()));
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Не удалось зарегистрировать DisplayListener: " + e.getMessage());
+        }
     }
 }

@@ -185,22 +185,54 @@ public class AdbProtocolClient {
     public boolean executeShellCommandDetached(String command) {
         try {
             Socket socket = new Socket(deviceIp, devicePort);
-            socket.setSoTimeout(6000);
+            socket.setSoTimeout(8000);
             AdbCrypto crypto = loadOrCreateAdbCrypto();
             adbConnection = AdbConnection.create(socket, crypto);
             adbConnection.connect();
             isConnected.set(true);
 
             AdbStream stream = adbConnection.open("shell:" + command);
-            try {
-                Thread.sleep(350L);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+            boolean expectMarker = command != null && command.contains("__DETACHED_OK__");
+            long deadline = System.currentTimeMillis() + (expectMarker ? 4500L : 1200L);
+            StringBuilder out = new StringBuilder();
+            boolean markerSeen = false;
+
+            while (System.currentTimeMillis() < deadline) {
+                try {
+                    byte[] data = stream.read();
+                    if (data == null) {
+                        Thread.sleep(60L);
+                        continue;
+                    }
+                    if (data.length > 0) {
+                        out.append(new String(data));
+                        if (expectMarker && out.toString().contains("__DETACHED_OK__")) {
+                            markerSeen = true;
+                            break;
+                        }
+                    }
+                } catch (IOException e) {
+                    if (e.getMessage() != null
+                            && (e.getMessage().contains("closed") || e.getMessage().contains("EOF"))) {
+                        break;
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
             }
+
             try {
                 stream.close();
             } catch (IOException ignored) {
             }
+
+            if (expectMarker && !markerSeen) {
+                Log.w(TAG, "Отвязанная ADB-команда не подтверждена (__DETACHED_OK__ отсутствует), out="
+                        + out.toString().trim());
+                return false;
+            }
+            Log.d(TAG, "Отвязанная ADB-команда подтверждена: " + out.toString().trim());
             return true;
         } catch (Exception e) {
             Log.w(TAG, "Ошибка отвязанной ADB-команды: " + e.getMessage());
@@ -319,13 +351,19 @@ public class AdbProtocolClient {
                 Log.i(TAG, "═══════════════════════════════════════════════════");
 
                 String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
+                String shortId = packageName + "/.core.YouthAccessibilityService";
 
                 // Round 1: 直接重启（保留其它无障碍服务，如 BYDMate）
                 Log.d(TAG, "[Перезапуск рабочего стола] Раунд 1: прямой перезапуск...");
                 String existingAcc = executeCommandWithResult("settings get secure enabled_accessibility_services");
-                String mergedAcc = (existingAcc == null || existingAcc.trim().isEmpty() || "null".equalsIgnoreCase(existingAcc.trim()))
-                        ? serviceId
-                        : (existingAcc.contains(serviceId) ? existingAcc.trim() : (existingAcc.trim() + ":" + serviceId));
+                String mergedAcc;
+                if (existingAcc == null || existingAcc.trim().isEmpty() || "null".equalsIgnoreCase(existingAcc.trim())) {
+                    mergedAcc = serviceId;
+                } else if (existingAcc.contains(serviceId) || existingAcc.contains(shortId)) {
+                    mergedAcc = existingAcc.trim();
+                } else {
+                    mergedAcc = existingAcc.trim() + ":" + serviceId;
+                }
                 executeCommand("settings put secure enabled_accessibility_services '" + mergedAcc + "'");
                 Thread.sleep(300);
                 String accFlag = executeCommandWithResult("settings get secure accessibility_enabled");
@@ -620,9 +658,6 @@ public class AdbProtocolClient {
                 );
             }
 
-            output.append("\n\n=== Выдача разрешений завершена ===");
-            callback.onCommandExecuted(true, output.toString());
-
             // 验证 enabled_notification_listeners 设置
             output.append("\n[Проверка] Проверка настроек слушателя уведомлений...\n");
             executeCommandAndReport(
@@ -630,7 +665,9 @@ public class AdbProtocolClient {
                 "Текущий список слушателей",
                 output
             );
-            
+
+            output.append("\n\n=== Выдача разрешений завершена ===");
+            callback.onCommandExecuted(true, output.toString());
             callback.onPermissionGranted();
             Log.i(TAG, "[ADB] Все разрешения выданы");
 
@@ -830,10 +867,16 @@ public class AdbProtocolClient {
                 );
 
                 String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
+                String shortId = packageName + "/.core.YouthAccessibilityService";
                 String existingAcc = executeCommandWithResult("settings get secure enabled_accessibility_services");
-                String mergedAcc = (existingAcc == null || existingAcc.trim().isEmpty() || "null".equalsIgnoreCase(existingAcc.trim()))
-                        ? serviceId
-                        : (existingAcc.contains(serviceId) ? existingAcc.trim() : (existingAcc.trim() + ":" + serviceId));
+                String mergedAcc;
+                if (existingAcc == null || existingAcc.trim().isEmpty() || "null".equalsIgnoreCase(existingAcc.trim())) {
+                    mergedAcc = serviceId;
+                } else if (existingAcc.contains(serviceId) || existingAcc.contains(shortId)) {
+                    mergedAcc = existingAcc.trim();
+                } else {
+                    mergedAcc = existingAcc.trim() + ":" + serviceId;
+                }
                 executeCommandAndReport(
                     "settings put secure enabled_accessibility_services '" + mergedAcc + "'",
                     "Настройка службы спецвозможностей",

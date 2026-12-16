@@ -23,6 +23,10 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -48,6 +52,20 @@ public class WeatherManager {
 
     private static final String TAG = "WeatherManager";
 
+    /** Прогноз на конкретный день */
+    public static class DailyForecast {
+        public String dateIso;
+        public String dateLabel;
+        public int tempMin;
+        public int tempMax;
+        public int code;
+        public String text;
+        public int iconRes;
+        public int precipProbPct;
+        public double precipMm;
+        public int windMaxKmh;
+    }
+
     /** Информация о погоде */
     public static class WeatherInfo {
         public String city;
@@ -57,6 +75,11 @@ public class WeatherManager {
         public int code;
         public String text;
         public int iconRes;
+        public int apparentTemp;
+        public int windKmh;
+        public int humidityPct;
+        public long updatedAtMs;
+        public List<DailyForecast> dailyForecasts = new ArrayList<>();
     }
 
     public interface Callback {
@@ -70,6 +93,10 @@ public class WeatherManager {
     private static final String KEY_MIN = "weather_min";
     private static final String KEY_CODE = "weather_code";
     private static final String KEY_CITY = "weather_city";
+    private static final String KEY_APPARENT = "weather_apparent";
+    private static final String KEY_WIND = "weather_wind";
+    private static final String KEY_HUMIDITY = "weather_humidity";
+    private static final String KEY_DAILY_JSON = "weather_daily_json";
     private static final String KEY_LAT = "weather_lat";
     private static final String KEY_LON = "weather_lon";
     private static final String KEY_GEO_TIME = "weather_geo_time";
@@ -177,7 +204,9 @@ public class WeatherManager {
     private final SharedPreferences prefs;
     private final Handler main = new Handler(Looper.getMainLooper());
 
+    private final Object fetchLock = new Object();
     private volatile boolean fetching;
+    private final List<Callback> pendingCallbacks = new ArrayList<>();
     private int retryCount;
     private Callback drivingCallback;
     private boolean drivingMonitorRunning;
@@ -215,32 +244,49 @@ public class WeatherManager {
         info.temp = prefs.getInt(KEY_TEMP, 0);
         info.tempMax = prefs.getInt(KEY_MAX, 0);
         info.tempMin = prefs.getInt(KEY_MIN, 0);
+        info.apparentTemp = prefs.getInt(KEY_APPARENT, info.temp);
+        info.windKmh = prefs.getInt(KEY_WIND, 0);
+        info.humidityPct = prefs.getInt(KEY_HUMIDITY, -1);
+        info.updatedAtMs = prefs.getLong(KEY_TIME, 0L);
         info.text = weatherText(info.code);
         info.iconRes = weatherIcon(info.code);
+        info.dailyForecasts = parseDailyJson(prefs.getString(KEY_DAILY_JSON, null));
         return info;
     }
 
     /**
-     * Обновить погоду по сети, если кэш устарел, отсутствует или нужно переключиться с IP на GPS
+     * Обновить погоду по сети, если кэш устарел, отсутствует, не содержит 10-дневного прогноза
+     * или нужно переключиться с IP на GPS
      */
     public void fetchIfStale(long maxAgeMillis, Callback callback) {
         WeatherInfo cached = loadCached();
         long age = System.currentTimeMillis() - prefs.getLong(KEY_TIME, 0L);
         String geoSource = prefs.getString(KEY_GEO_SOURCE, "");
         boolean needGpsUpgrade = hasLocationPermission() && !GEO_SOURCE_GPS.equals(geoSource);
-        if (cached != null && age < maxAgeMillis && !needGpsUpgrade) {
+        boolean needMultiDayUpgrade = cached == null
+                || cached.dailyForecasts == null
+                || cached.dailyForecasts.size() < 10;
+        if (cached != null && age < maxAgeMillis && !needGpsUpgrade && !needMultiDayUpgrade) {
             if (callback != null) {
                 callback.onWeather(cached);
             }
             return;
         }
-        fetch(maxAgeMillis, isVehicleMoving(), callback);
+        fetch(maxAgeMillis, isVehicleMoving() || needMultiDayUpgrade, callback);
     }
 
     /**
      * Принудительно обновить погоду (например, после выдачи разрешения GPS)
      */
     public void forceRefresh(Callback callback) {
+        retryCount = 0;
+        fetch(0L, true, callback);
+    }
+
+    /**
+     * Обновить 10-дневный прогноз строго по текущему местоположению (используется диалогом погоды)
+     */
+    public void refreshForCurrentLocation(Callback callback) {
         retryCount = 0;
         fetch(0L, true, callback);
     }
@@ -386,38 +432,126 @@ public class WeatherManager {
     }
 
     private void fetch(long maxAgeMillis, boolean preferFreshGps, Callback callback) {
-        if (fetching) {
-            return;
+        synchronized (fetchLock) {
+            if (callback != null && !pendingCallbacks.contains(callback)) {
+                pendingCallbacks.add(callback);
+            }
+            if (fetching) {
+                return;
+            }
+            fetching = true;
         }
-        fetching = true;
         new Thread(() -> {
             WeatherInfo info = fetchFromNetwork(preferFreshGps);
-            fetching = false;
+            List<Callback> callbacksToNotify;
+            synchronized (fetchLock) {
+                fetching = false;
+                if (info != null) {
+                    callbacksToNotify = new ArrayList<>(pendingCallbacks);
+                    pendingCallbacks.clear();
+                } else {
+                    callbacksToNotify = null;
+                }
+            }
             if (info != null) {
                 retryCount = 0;
+                info.updatedAtMs = System.currentTimeMillis();
                 saveCache(info);
-                if (callback != null) {
-                    main.post(() -> callback.onWeather(info));
+                if (callbacksToNotify != null && !callbacksToNotify.isEmpty()) {
+                    main.post(() -> {
+                        for (Callback cb : callbacksToNotify) {
+                            cb.onWeather(info);
+                        }
+                    });
                 }
             } else if (retryCount < MAX_RETRY) {
                 retryCount++;
                 Log.w(TAG, "Не удалось получить погоду, повтор через "
                         + (RETRY_DELAY_MS / 1000) + " с (попытка " + retryCount + ")");
-                main.postDelayed(() -> fetch(maxAgeMillis, preferFreshGps, callback), RETRY_DELAY_MS);
+                main.postDelayed(() -> fetch(maxAgeMillis, preferFreshGps, null), RETRY_DELAY_MS);
+            } else {
+                List<Callback> failedCallbacks;
+                synchronized (fetchLock) {
+                    failedCallbacks = new ArrayList<>(pendingCallbacks);
+                    pendingCallbacks.clear();
+                }
+                if (!failedCallbacks.isEmpty()) {
+                    WeatherInfo cached = loadCached();
+                    main.post(() -> {
+                        for (Callback cb : failedCallbacks) {
+                            cb.onWeather(cached);
+                        }
+                    });
+                }
             }
         }).start();
     }
 
     private void saveCache(WeatherInfo info) {
         prefs.edit()
-                .putLong(KEY_TIME, System.currentTimeMillis())
+                .putLong(KEY_TIME, info.updatedAtMs > 0 ? info.updatedAtMs : System.currentTimeMillis())
                 .putString(KEY_CITY, info.city)
                 .putInt(KEY_TEMP, info.temp)
                 .putInt(KEY_MAX, info.tempMax)
                 .putInt(KEY_MIN, info.tempMin)
                 .putInt(KEY_CODE, info.code)
+                .putInt(KEY_APPARENT, info.apparentTemp)
+                .putInt(KEY_WIND, info.windKmh)
+                .putInt(KEY_HUMIDITY, info.humidityPct)
+                .putString(KEY_DAILY_JSON, serializeDailyJson(info.dailyForecasts))
                 .apply();
         cn.youth996.ui.scenarios.ScenarioEngine.get().onWeatherUpdated(context, info);
+    }
+
+    private static String serializeDailyJson(List<DailyForecast> list) {
+        JSONArray arr = new JSONArray();
+        if (list != null) {
+            for (DailyForecast d : list) {
+                try {
+                    JSONObject obj = new JSONObject();
+                    obj.put("dateIso", d.dateIso != null ? d.dateIso : "");
+                    obj.put("dateLabel", d.dateLabel != null ? d.dateLabel : "");
+                    obj.put("min", d.tempMin);
+                    obj.put("max", d.tempMax);
+                    obj.put("code", d.code);
+                    obj.put("prob", d.precipProbPct);
+                    obj.put("mm", d.precipMm);
+                    obj.put("wind", d.windMaxKmh);
+                    arr.put(obj);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return arr.toString();
+    }
+
+    private static List<DailyForecast> parseDailyJson(String raw) {
+        List<DailyForecast> out = new ArrayList<>();
+        if (raw == null || raw.isEmpty()) {
+            return out;
+        }
+        try {
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.optJSONObject(i);
+                if (obj == null) continue;
+                DailyForecast d = new DailyForecast();
+                d.dateIso = obj.optString("dateIso", "");
+                String cachedLbl = obj.optString("dateLabel", "");
+                d.dateLabel = !d.dateIso.isEmpty() ? formatShortDateWithWeekday(d.dateIso) : cachedLbl;
+                d.tempMin = obj.optInt("min", 0);
+                d.tempMax = obj.optInt("max", 0);
+                d.code = obj.optInt("code", 119);
+                d.text = weatherText(d.code);
+                d.iconRes = weatherIcon(d.code);
+                d.precipProbPct = obj.optInt("prob", 0);
+                d.precipMm = obj.optDouble("mm", 0.0);
+                d.windMaxKmh = obj.optInt("wind", 0);
+                out.add(d);
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
     }
 
     /** Получить актуальную погоду из сети; при ошибке вернуть null */
@@ -438,9 +572,9 @@ public class WeatherManager {
         try {
             String url = String.format(Locale.US,
                     "https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f"
-                            + "&current=temperature_2m,weather_code"
-                            + "&daily=temperature_2m_max,temperature_2m_min"
-                            + "&timezone=auto&forecast_days=1",
+                            + "&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m"
+                            + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max"
+                            + "&timezone=auto&forecast_days=11",
                     geo.lat, geo.lon);
             JSONObject json = new JSONObject(httpGet(url));
             JSONObject current = json.getJSONObject("current");
@@ -452,13 +586,50 @@ public class WeatherManager {
             WeatherInfo info = new WeatherInfo();
             info.city = geo.city;
             info.temp = (int) Math.round(current.getDouble("temperature_2m"));
+            info.apparentTemp = (int) Math.round(current.optDouble("apparent_temperature", info.temp));
+            info.humidityPct = (int) Math.round(current.optDouble("relative_humidity_2m", -1.0));
+            info.windKmh = (int) Math.round(current.optDouble("wind_speed_10m", 0.0));
             info.tempMax = (int) Math.round(daily.getJSONArray("temperature_2m_max").getDouble(0));
             info.tempMin = (int) Math.round(daily.getJSONArray("temperature_2m_min").getDouble(0));
             info.code = wwoCode;
             info.text = weatherText(info.code);
             info.iconRes = weatherIcon(info.code);
+
+            JSONArray timeArr = daily.optJSONArray("time");
+            JSONArray codeArr = daily.optJSONArray("weather_code");
+            JSONArray maxArr = daily.getJSONArray("temperature_2m_max");
+            JSONArray minArr = daily.getJSONArray("temperature_2m_min");
+            JSONArray probArr = daily.optJSONArray("precipitation_probability_max");
+            JSONArray sumArr = daily.optJSONArray("precipitation_sum");
+            JSONArray windArr = daily.optJSONArray("wind_speed_10m_max");
+
+            int count = maxArr.length();
+            if (timeArr != null) count = Math.min(count, timeArr.length());
+            count = Math.min(count, minArr.length());
+            for (int i = 0; i < count; i++) {
+                DailyForecast df = new DailyForecast();
+                df.dateIso = timeArr != null ? timeArr.optString(i, "") : "";
+                df.dateLabel = formatShortDateWithWeekday(df.dateIso);
+                df.tempMax = (int) Math.round(maxArr.optDouble(i, info.tempMax));
+                df.tempMin = (int) Math.round(minArr.optDouble(i, info.tempMin));
+                int dayWmo = codeArr != null ? codeArr.optInt(i, wmoCode) : wmoCode;
+                df.code = wmoToWwoCode(dayWmo);
+                df.text = weatherText(df.code);
+                df.iconRes = weatherIcon(df.code);
+                df.precipProbPct = probArr != null && !probArr.isNull(i)
+                        ? Math.max(0, Math.min(100, (int) Math.round(probArr.optDouble(i, 0.0))))
+                        : 0;
+                df.precipMm = sumArr != null && !sumArr.isNull(i)
+                        ? Math.max(0.0, sumArr.optDouble(i, 0.0))
+                        : 0.0;
+                df.windMaxKmh = windArr != null && !windArr.isNull(i)
+                        ? (int) Math.round(windArr.optDouble(i, 0.0))
+                        : 0;
+                info.dailyForecasts.add(df);
+            }
+
             Log.i(TAG, "Погода получена (Open-Meteo): " + info.city
-                    + " " + info.text + " " + info.temp + "°C");
+                    + " " + info.text + " " + info.temp + "°C, дней=" + info.dailyForecasts.size());
             return info;
         } catch (Exception e) {
             Log.w(TAG, "Ошибка Open-Meteo: " + e.getMessage());
@@ -473,22 +644,88 @@ public class WeatherManager {
                     + "?format=j1&lang=ru";
             JSONObject json = new JSONObject(httpGet(url));
             JSONObject current = json.getJSONArray("current_condition").getJSONObject(0);
-            JSONObject today = json.getJSONArray("weather").getJSONObject(0);
+            JSONArray weatherArr = json.getJSONArray("weather");
+            JSONObject today = weatherArr.getJSONObject(0);
 
             WeatherInfo info = new WeatherInfo();
             info.city = queryCity;
             info.temp = current.getInt("temp_C");
+            info.apparentTemp = current.optInt("FeelsLikeC", info.temp);
+            info.humidityPct = current.optInt("humidity", -1);
+            info.windKmh = current.optInt("windspeedKmph", 0);
             info.code = current.getInt("weatherCode");
             info.tempMax = today.getInt("maxtempC");
             info.tempMin = today.getInt("mintempC");
             info.text = weatherText(info.code);
             info.iconRes = weatherIcon(info.code);
+
+            for (int i = 0; i < weatherArr.length(); i++) {
+                JSONObject dayObj = weatherArr.getJSONObject(i);
+                DailyForecast df = new DailyForecast();
+                df.dateIso = dayObj.optString("date", "");
+                df.dateLabel = formatShortDateWithWeekday(df.dateIso);
+                df.tempMax = dayObj.optInt("maxtempC", info.tempMax);
+                df.tempMin = dayObj.optInt("mintempC", info.tempMin);
+                int dayCode = info.code;
+                int maxChance = 0;
+                int maxWind = 0;
+                JSONArray hourly = dayObj.optJSONArray("hourly");
+                if (hourly != null && hourly.length() > 0) {
+                    int midIdx = hourly.length() / 2;
+                    dayCode = hourly.getJSONObject(midIdx).optInt("weatherCode", info.code);
+                    for (int h = 0; h < hourly.length(); h++) {
+                        JSONObject hr = hourly.getJSONObject(h);
+                        maxChance = Math.max(maxChance,
+                                Math.max(hr.optInt("chanceofrain", 0), hr.optInt("chanceofsnow", 0)));
+                        maxWind = Math.max(maxWind, hr.optInt("windspeedKmph", 0));
+                    }
+                }
+                df.code = dayCode;
+                df.text = weatherText(df.code);
+                df.iconRes = weatherIcon(df.code);
+                df.precipProbPct = Math.max(0, Math.min(100, maxChance));
+                df.windMaxKmh = maxWind;
+                info.dailyForecasts.add(df);
+            }
+
             Log.i(TAG, "Погода получена (wttr.in): " + info.city
-                    + " " + info.text + " " + info.temp + "°C");
+                    + " " + info.text + " " + info.temp + "°C, дней=" + info.dailyForecasts.size());
             return info;
         } catch (Exception e) {
             Log.w(TAG, "Ошибка запроса погоды (wttr.in): " + e.getMessage());
             return null;
+        }
+    }
+
+    /** Форматировать дату YYYY-MM-DD в вид "12.12 срд" */
+    public static String formatShortDateWithWeekday(String isoDate) {
+        if (isoDate == null || isoDate.trim().isEmpty()) {
+            return "--.-- ---";
+        }
+        try {
+            SimpleDateFormat inFmt = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            Date date = inFmt.parse(isoDate.trim());
+            if (date == null) {
+                return isoDate;
+            }
+            Calendar cal = Calendar.getInstance();
+            cal.setTime(date);
+            int day = cal.get(Calendar.DAY_OF_MONTH);
+            int month = cal.get(Calendar.MONTH) + 1;
+            String dow;
+            switch (cal.get(Calendar.DAY_OF_WEEK)) {
+                case Calendar.MONDAY:    dow = "пнд"; break;
+                case Calendar.TUESDAY:   dow = "втр"; break;
+                case Calendar.WEDNESDAY: dow = "срд"; break;
+                case Calendar.THURSDAY:  dow = "чтв"; break;
+                case Calendar.FRIDAY:    dow = "птн"; break;
+                case Calendar.SATURDAY:  dow = "сбт"; break;
+                case Calendar.SUNDAY:    dow = "вск"; break;
+                default:                 dow = "---"; break;
+            }
+            return String.format(Locale.US, "%02d.%02d %s", day, month, dow);
+        } catch (Exception e) {
+            return isoDate;
         }
     }
 

@@ -47,10 +47,6 @@ public final class CardPreferences {
     private static final String KEY_NAV_SHORTCUTS = "nav_show_shortcuts";
     private static final String KEY_MUSIC_COVER = "music_show_cover";
     private static final String KEY_MUSIC_CONTROLS = "music_show_controls";
-    private static final String KEY_VC_LOCK = "vc_show_lock";
-    private static final String KEY_VC_TRUNK = "vc_show_trunk";
-    private static final String KEY_VC_METRIC_1 = "vc_extra_metric_1";
-    private static final String KEY_VC_METRIC_2 = "vc_extra_metric_2";
     private static final String KEY_TIRE_SHOW_TEMP = "tire_show_temp";
     private static final String KEY_TIRE_UNIT_KPA = "tire_unit_kpa";
     private static final String KEY_TECH_CARD_METRICS = "tech_card_metrics";
@@ -81,7 +77,7 @@ public final class CardPreferences {
     public static String getCardTitle(String cardId) {
         if (CARD_NAV.equals(cardId)) return "Навигация";
         if (CARD_MUSIC.equals(cardId)) return "Музыка";
-        if (CARD_VEHICLE.equals(cardId)) return "Управление авто";
+        if (CARD_VEHICLE.equals(cardId)) return "Авто и поездки";
         if (CARD_TIRE.equals(cardId)) return "Давление в шинах";
         if (CARD_TECH.equals(cardId)) return "Авто-телеметрия";
         if (CARD_APPS.equals(cardId)) return "Избранные приложения";
@@ -91,7 +87,7 @@ public final class CardPreferences {
     public static int getDefaultCardWidthDp(String cardId) {
         if (CARD_NAV.equals(cardId)) return 220;
         if (CARD_MUSIC.equals(cardId)) return 280;
-        if (CARD_VEHICLE.equals(cardId)) return 240;
+        if (CARD_VEHICLE.equals(cardId)) return 380;
         if (CARD_TIRE.equals(cardId)) return 248;
         if (CARD_TECH.equals(cardId)) return 260;
         if (CARD_APPS.equals(cardId)) return 320;
@@ -221,38 +217,6 @@ public final class CardPreferences {
 
     public static void setMusicShowControls(Context ctx, boolean show) {
         prefs(ctx).edit().putBoolean(KEY_MUSIC_CONTROLS, show).apply();
-    }
-
-    public static boolean isVehicleShowLock(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_VC_LOCK, true);
-    }
-
-    public static void setVehicleShowLock(Context ctx, boolean show) {
-        prefs(ctx).edit().putBoolean(KEY_VC_LOCK, show).apply();
-    }
-
-    public static boolean isVehicleShowTrunk(Context ctx) {
-        return prefs(ctx).getBoolean(KEY_VC_TRUNK, true);
-    }
-
-    public static void setVehicleShowTrunk(Context ctx, boolean show) {
-        prefs(ctx).edit().putBoolean(KEY_VC_TRUNK, show).apply();
-    }
-
-    public static String getVehicleExtraMetric1(Context ctx) {
-        return prefs(ctx).getString(KEY_VC_METRIC_1, "voltage_12v");
-    }
-
-    public static void setVehicleExtraMetric1(Context ctx, String metricId) {
-        prefs(ctx).edit().putString(KEY_VC_METRIC_1, metricId == null ? "" : metricId).apply();
-    }
-
-    public static String getVehicleExtraMetric2(Context ctx) {
-        return prefs(ctx).getString(KEY_VC_METRIC_2, "temp_in_out");
-    }
-
-    public static void setVehicleExtraMetric2(Context ctx, String metricId) {
-        prefs(ctx).edit().putString(KEY_VC_METRIC_2, metricId == null ? "" : metricId).apply();
     }
 
     public static boolean isTireShowTemp(Context ctx) {

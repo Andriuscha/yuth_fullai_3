@@ -56,6 +56,8 @@ public final class StatusBarViewController {
     private final View gearView;
     private final View batteryView;
     private final View islandView;
+    private final TextView islandTitleView;
+    private final TextView islandLyricView;
     private final View wifiView;
     private final View bluetoothView;
     private final View signal4gView;
@@ -66,6 +68,7 @@ public final class StatusBarViewController {
 
     private final List<MetricSlot> slots = new ArrayList<>();
     private View.OnClickListener metricsClickListener;
+    private int lastAppliedIslandWidthPx = -1;
 
     public StatusBarViewController(View root, boolean isOverlay) {
         this.root = root;
@@ -77,6 +80,8 @@ public final class StatusBarViewController {
         this.gearView = root != null ? root.findViewById(R.id.gear_display) : null;
         this.batteryView = root != null ? root.findViewById(R.id.battery_view) : null;
         this.islandView = root != null ? root.findViewById(R.id.island_lyric_container) : null;
+        this.islandTitleView = root != null ? root.findViewById(R.id.text_island_title) : null;
+        this.islandLyricView = root != null ? root.findViewById(R.id.text_island_lyric) : null;
         this.wifiView = root != null ? root.findViewById(R.id.img_wifi) : null;
         this.bluetoothView = root != null ? root.findViewById(R.id.img_bluetooth) : null;
         this.signal4gView = root != null ? root.findViewById(R.id.img_4g_signal) : null;
@@ -84,6 +89,15 @@ public final class StatusBarViewController {
         this.timeView = root != null ? root.findViewById(R.id.text_time_only) : null;
         this.metricsScroll = root != null ? root.findViewById(R.id.status_bar_metrics_scroll) : null;
         this.metricsContainer = root != null ? root.findViewById(R.id.status_bar_metrics_container) : null;
+
+        if (root != null) {
+            root.addOnLayoutChangeListener((v, left, top, right, bottom,
+                                            oldLeft, oldTop, oldRight, oldBottom) -> {
+                if ((right - left) != (oldRight - oldLeft) && (right - left) > 0) {
+                    applyFixedIslandWidth();
+                }
+            });
+        }
     }
 
     public void setOnMetricsClickListener(View.OnClickListener listener) {
@@ -155,9 +169,45 @@ public final class StatusBarViewController {
                     ? View.VISIBLE : View.GONE);
         }
 
+        applyFixedIslandWidth();
+
         applyMarginStarts(
                 new View[]{voiceView, gearView, batteryView, islandView},
                 new int[]{0, 8, 10, 12});
+    }
+
+    /**
+     * Фиксирует ширину динамического острова не более 20% ширины строки состояния,
+     * чтобы параметры телеметрии по центру не прыгали при смене трека/текста.
+     */
+    private void applyFixedIslandWidth() {
+        if (root == null || islandView == null) {
+            return;
+        }
+        Context ctx = root.getContext();
+        int barWidthPx = root.getWidth();
+        if (barWidthPx <= 0) {
+            barWidthPx = ctx.getResources().getDisplayMetrics().widthPixels;
+        }
+        int fixedWidthPx = Math.max(0, (int) Math.floor(barWidthPx * 0.20));
+        ViewGroup.LayoutParams lp = islandView.getLayoutParams();
+        if (lp != null && (lp.width != fixedWidthPx || lastAppliedIslandWidthPx != fixedWidthPx)) {
+            lp.width = fixedWidthPx;
+            islandView.setLayoutParams(lp);
+            lastAppliedIslandWidthPx = fixedWidthPx;
+        }
+        if (islandTitleView != null && fixedWidthPx > 0) {
+            float density = ctx.getResources().getDisplayMetrics().density;
+            int waveAndGaps = Math.round((18 + 6 + 6) * density);
+            int availTextPx = Math.max(0, fixedWidthPx - waveAndGaps);
+            boolean lyricVisible = islandLyricView != null
+                    && islandLyricView.getVisibility() == View.VISIBLE
+                    && islandLyricView.getText().length() > 0;
+            int maxTitlePx = lyricVisible ? Math.round(availTextPx * 0.42f) : availTextPx;
+            if (islandTitleView.getMaxWidth() != maxTitlePx) {
+                islandTitleView.setMaxWidth(maxTitlePx);
+            }
+        }
     }
 
     public static void applyStatusBarBackground(View statusBarView) {

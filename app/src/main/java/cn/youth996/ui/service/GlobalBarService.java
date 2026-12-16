@@ -591,6 +591,13 @@ public class GlobalBarService extends Service {
             if (old == null || !old.toString().equals(secondary)) {
                 textIslandLyric.setText(secondary);
             }
+            int lyricVis = secondary.isEmpty() ? View.GONE : View.VISIBLE;
+            if (textIslandLyric.getVisibility() != lyricVis) {
+                textIslandLyric.setVisibility(lyricVis);
+            }
+            if (lyricVis == View.VISIBLE) {
+                textIslandLyric.setSelected(true);
+            }
         }
 
         boolean showNow = showSetting && (hasTitle || !secondary.isEmpty());

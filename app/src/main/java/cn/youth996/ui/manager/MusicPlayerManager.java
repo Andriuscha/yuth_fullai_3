@@ -211,7 +211,17 @@ public class MusicPlayerManager {
     }
 
     private void updateIslandLyric(String text) {
-        setTextIfChanged(islandLyric, text == null ? "" : text);
+        String safe = text == null ? "" : text;
+        setTextIfChanged(islandLyric, safe);
+        if (islandLyric != null) {
+            int lyricVis = safe.isEmpty() ? View.GONE : View.VISIBLE;
+            if (islandLyric.getVisibility() != lyricVis) {
+                islandLyric.setVisibility(lyricVis);
+            }
+            if (lyricVis == View.VISIBLE) {
+                islandLyric.setSelected(true);
+            }
+        }
         updateIslandVisibility();
     }
 
@@ -249,7 +259,7 @@ public class MusicPlayerManager {
         boolean hasLyric = islandLyric != null && islandLyric.getText().length() > 0;
         int newVis = (hasTitle || hasLyric) ? View.VISIBLE : View.GONE;
         islandContainer.setVisibility(newVis);
-        if (oldVis != newVis && onIslandVisibilityChangedListener != null) {
+        if (onIslandVisibilityChangedListener != null && (oldVis != newVis || newVis == View.VISIBLE)) {
             onIslandVisibilityChangedListener.run();
         }
     }
@@ -724,49 +734,71 @@ public class MusicPlayerManager {
     }
     
     public void playPause() {
-        MediaController controller = notificationMonitor.getMediaController();
+        MediaController controller = notificationMonitor != null ? notificationMonitor.getMediaController() : null;
         if (controller != null) {
             try {
-                if (isPlaying) {
-                    controller.getTransportControls().pause();
-                } else {
-                    controller.getTransportControls().play();
+                android.media.session.PlaybackState st = controller.getPlaybackState();
+                long actions = st != null ? st.getActions() : 0L;
+                long needed = android.media.session.PlaybackState.ACTION_PLAY
+                        | android.media.session.PlaybackState.ACTION_PAUSE
+                        | android.media.session.PlaybackState.ACTION_PLAY_PAUSE;
+                if (actions == 0L || (actions & needed) != 0L) {
+                    boolean playingNow = st != null
+                            ? (st.getState() == android.media.session.PlaybackState.STATE_PLAYING)
+                            : isPlaying;
+                    if (playingNow) {
+                        controller.getTransportControls().pause();
+                    } else {
+                        controller.getTransportControls().play();
+                    }
+                    return;
                 }
-                return;
             } catch (Exception e) {
                 Log.e(TAG, "Error controlling playback: " + e.getMessage());
             }
         }
-        
-        Toast.makeText(activity, "Не удалось управлять воспроизведением, откройте плеер", Toast.LENGTH_SHORT).show();
+        cn.youth996.ui.core.SteeringWheelActionExecutor.dispatchMediaAction(
+                activity, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
     }
-    
+
     public void nextTrack() {
-        MediaController controller = notificationMonitor.getMediaController();
+        MediaController controller = notificationMonitor != null ? notificationMonitor.getMediaController() : null;
         if (controller != null) {
             try {
-                controller.getTransportControls().skipToNext();
-                return;
+                android.media.session.PlaybackState st = controller.getPlaybackState();
+                long actions = st != null ? st.getActions() : 0L;
+                if (actions == 0L || (actions & android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT) != 0L) {
+                    controller.getTransportControls().skipToNext();
+                    return;
+                }
+                Log.w(TAG, "Контроллер " + controller.getPackageName()
+                        + " не поддерживает ACTION_SKIP_TO_NEXT, переход к резервной отправке");
             } catch (Exception e) {
                 Log.e(TAG, "Ошибка переключения на следующий трек: " + e.getMessage());
             }
         }
-        
-        Toast.makeText(activity, "Не удалось управлять воспроизведением, откройте плеер", Toast.LENGTH_SHORT).show();
+        cn.youth996.ui.core.SteeringWheelActionExecutor.dispatchMediaAction(
+                activity, android.view.KeyEvent.KEYCODE_MEDIA_NEXT);
     }
-    
+
     public void previousTrack() {
-        MediaController controller = notificationMonitor.getMediaController();
+        MediaController controller = notificationMonitor != null ? notificationMonitor.getMediaController() : null;
         if (controller != null) {
             try {
-                controller.getTransportControls().skipToPrevious();
-                return;
+                android.media.session.PlaybackState st = controller.getPlaybackState();
+                long actions = st != null ? st.getActions() : 0L;
+                if (actions == 0L || (actions & android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0L) {
+                    controller.getTransportControls().skipToPrevious();
+                    return;
+                }
+                Log.w(TAG, "Контроллер " + controller.getPackageName()
+                        + " не поддерживает ACTION_SKIP_TO_PREVIOUS, переход к резервной отправке");
             } catch (Exception e) {
                 Log.e(TAG, "Ошибка переключения на предыдущий трек: " + e.getMessage());
             }
         }
-        
-        Toast.makeText(activity, "Не удалось управлять воспроизведением, откройте плеер", Toast.LENGTH_SHORT).show();
+        cn.youth996.ui.core.SteeringWheelActionExecutor.dispatchMediaAction(
+                activity, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS);
     }
     
     public void openMusicApp() {

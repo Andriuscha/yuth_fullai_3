@@ -1,0 +1,1376 @@
+PS C:\platform-tools> adb logcat -c; adb shell "settings put secure accessibility_enabled 0; sleep 1; echo ===WHEN_0===; dumpsys accessibility | grep -E 'Bound|Binding'; settings put secure accessibility_enabled 1; sleep 2; echo ===WHEN_1===; dumpsys accessibility | grep -E 'Bound|Binding'"; adb logcat -d -b all -v threadtime | findstr /i "ActivityManager Accessibility Youth Floating bydweather bind start skip kill dead restart appstart am_"
+===WHEN_0===
+     Bound services:{}
+     Binding services:{{com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService}, {cn.youth996.ui/cn.youth996.ui.service.FloatingMapService}, {cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService}}]
+===WHEN_1===
+     Bound services:{}
+     Binding services:{{com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService}, {cn.youth996.ui/cn.youth996.ui.service.FloatingMapService}, {cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService}}]
+12-13 17:12:45.829   560   560 I boot_progress_start: 9280
+12-13 17:12:47.113   560   560 I boot_progress_preload_start: 10564
+12-13 17:12:48.679   713   713 I auditd  : type=1400 audit(0.0:15): avc: denied { search } for comm="Binder:713_2" name="ipc_logging" dev="debugfs" ino=1051 scontext=u:r:vendor_per_mgr:s0 tcontext=u:object_r:debugfs_ipc:s0 tclass=dir permissive=0
+12-13 17:12:50.136  1419  1419 I system_server_start: [1,13584,13584]
+12-13 17:12:50.945  1419  1419 I sysui_multi_action: [757,804,799,boot_package_manager_init_start,801,14396,802,1]
+12-13 17:12:50.964  1419  1419 I boot_progress_pms_start: 14415
+12-13 17:12:51.565  1419  1419 I boot_progress_pms_system_scan_start: 15016
+12-13 17:12:52.253  1419  1419 I boot_progress_pms_data_scan_start: 15704
+12-13 17:12:53.096  1419  1419 I am_uid_running: 1000
+12-13 17:12:53.099  1419  1419 I am_uid_active: 1000
+12-13 17:12:55.220  1419  1419 I stream_devices_changed: [0,0,2]
+12-13 17:12:55.220  1419  1419 I stream_devices_changed: [2,0,2]
+12-13 17:12:55.221  1419  1419 I stream_devices_changed: [3,0,2]
+12-13 17:12:55.221  1419  1419 I stream_devices_changed: [4,0,2]
+12-13 17:12:55.221  1419  1419 I stream_devices_changed: [6,0,2]
+12-13 17:12:55.222  1419  1419 I stream_devices_changed: [11,0,2]
+12-13 17:12:55.222  1419  1419 I stream_devices_changed: [12,0,2]
+12-13 17:12:55.222  1419  1419 I stream_devices_changed: [13,0,2]
+12-13 17:12:55.223  1419  1419 I stream_devices_changed: [14,0,2]
+12-13 17:12:55.223  1419  1419 I stream_devices_changed: [15,0,2]
+12-13 17:12:55.223  1419  1419 I stream_devices_changed: [16,0,2]
+12-13 17:12:55.798  1419  1521 I am_uid_running: 1002
+12-13 17:12:55.823  1419  1419 I am_uid_running: 10069
+12-13 17:12:55.825  1419  1581 I am_proc_start: [0,2053,1002,com.android.bluetooth,service,{com.android.bluetooth/com.android.bluetooth.btservice.AdapterService}]
+12-13 17:12:56.005  1419  1581 I am_proc_start: [0,2060,10069,com.android.systemui:wallpaper,service,{com.android.systemui/com.android.systemui.ImageWallpaper}]
+12-13 17:12:56.007  1419  1937 I am_proc_bound: [0,2053,com.android.bluetooth]
+12-13 17:12:56.044  1419  1937 I am_uid_active: 1002
+12-13 17:12:56.046  1419  1444 I am_proc_bound: [0,2060,com.android.systemui:wallpaper]
+12-13 17:12:56.048  1419  1444 I am_uid_active: 10069
+12-13 17:12:56.053  1419  1839 I am_uid_running: 1037
+12-13 17:12:56.083  1419  1581 I am_proc_start: [0,2125,10069,com.android.systemui,service,{com.android.systemui/com.android.systemui.SystemUIService}]
+12-13 17:12:56.142  1419  1444 I am_proc_bound: [0,2125,com.android.systemui]
+12-13 17:12:56.191  1419  1581 I am_proc_start: [0,2179,1037,WebViewLoader-armeabi-v7a,NULL,]
+12-13 17:12:56.238  1419  1581 I am_proc_start: [0,2210,1037,WebViewLoader-arm64-v8a,NULL,]
+12-13 17:12:56.273  1419  1444 I am_proc_bound: [0,2179,WebViewLoader-armeabi-v7a]
+12-13 17:12:56.275  1419  1444 I am_uid_active: 1037
+12-13 17:12:56.305  1419  2116 I am_proc_bound: [0,2210,WebViewLoader-arm64-v8a]
+12-13 17:12:56.356  1419  1419 I am_uid_running: 1001
+12-13 17:12:56.363  1419  1419 I am_uid_running: 10048
+12-13 17:12:56.484  1419  1419 I am_create_task: [0,1]
+12-13 17:12:56.484  1419  1419 I am_create_activity: [0,103914051,1,com.byd.systemsettings/.fallbackhome.FallbackHome,android.intent.action.MAIN,NULL,NULL,276824320]
+12-13 17:12:56.599  1419  1581 I am_proc_start: [0,2289,1001,com.qualcomm.uimremoteclient,added application,com.qualcomm.uimremoteclient]
+12-13 17:12:56.610  1419  2328 I am_proc_died: [0,2179,WebViewLoader-armeabi-v7a,-700,0]
+12-13 17:12:56.612  1419  2328 I am_mem_factor: [3,0]
+12-13 17:12:56.615  1419  2328 I am_low_memory: 17
+12-13 17:12:56.619  1419  2321 I am_proc_died: [0,2210,WebViewLoader-arm64-v8a,-700,0]
+12-13 17:12:56.620  1419  2321 I am_uid_stopped: 1037
+12-13 17:12:56.624  1419  2321 I am_low_memory: 16
+12-13 17:12:56.640  1419  2116 I am_proc_bound: [0,2289,com.qualcomm.uimremoteclient]
+12-13 17:12:56.701  1419  2116 I am_uid_active: 1001
+12-13 17:12:56.703  1419  1581 I am_proc_start: [0,2372,1001,.dataservices,added application,.dataservices]
+12-13 17:12:56.705  1419  2328 I am_proc_bound: [0,2372,.dataservices]
+12-13 17:12:56.745  1419  1581 I am_proc_start: [0,2399,1001,.qtidataservices,added application,.qtidataservices]
+12-13 17:12:56.784  1419  1581 I am_proc_start: [0,2414,1001,com.qualcomm.qti.telephonyservice,added application,com.qualcomm.qti.telephonyservice]
+12-13 17:12:56.831  1419  1581 I am_proc_start: [0,2439,10048,com.byd.condi,added application,com.byd.condi]
+12-13 17:12:56.832  1419  1445 I am_proc_bound: [0,2399,.qtidataservices]
+12-13 17:12:56.866  1419  1445 I am_proc_bound: [0,2414,com.qualcomm.qti.telephonyservice]
+12-13 17:12:56.877  1419  1581 I am_proc_start: [0,2488,1001,com.xinsheng.videntityserver,added application,com.xinsheng.videntityserver]
+12-13 17:12:56.906  1419  1445 I am_proc_bound: [0,2439,com.byd.condi]
+12-13 17:12:56.909  1419  1445 I am_uid_active: 10048
+12-13 17:12:56.936  1419  1581 I am_proc_start: [0,2523,1001,com.qualcomm.qcrilmsgtunnel,added application,com.qualcomm.qcrilmsgtunnel]
+12-13 17:12:56.966  1419  2328 I am_proc_bound: [0,2488,com.xinsheng.videntityserver]
+12-13 17:12:56.989  1419  1581 I am_proc_start: [0,2544,1000,com.byd.bydbootguide,added application,com.byd.bydbootguide]
+12-13 17:12:56.996  1419  1445 I am_proc_bound: [0,2523,com.qualcomm.qcrilmsgtunnel]
+12-13 17:12:57.103  1419  1444 I am_proc_bound: [0,2544,com.byd.bydbootguide]
+12-13 17:12:57.110  1419  1581 I am_proc_start: [0,2588,1000,com.byd.customserver,added application,com.byd.customserver]
+12-13 17:12:57.170  1419  1581 I am_proc_start: [0,2638,1000,com.byd.authservice,added application,com.byd.authservice]
+12-13 17:12:57.191  1419  1445 I am_proc_bound: [0,2588,com.byd.customserver]
+12-13 17:12:57.211  1419  1419 I am_uid_running: 10024
+12-13 17:12:57.238  1419  1581 I am_proc_start: [0,2679,1001,com.android.phone,added application,com.android.phone]
+12-13 17:12:57.266  1419  1445 I am_proc_bound: [0,2638,com.byd.authservice]
+12-13 17:12:57.292  1419  1445 I am_proc_bound: [0,2679,com.android.phone]
+12-13 17:12:57.338  1419  1581 I am_proc_start: [0,2707,1000,com.byd.appserver,added application,com.byd.appserver]
+12-13 17:12:57.417  1419  1580 I am_wtf  : [0,1419,system_server,-1,TrustManagerService,EXTRA_USER_HANDLE missing or invalid, value=0]
+12-13 17:12:57.422  1419  1581 I am_proc_start: [0,2755,1000,com.byd.wallpaperhome,service,{com.byd.wallpaperhome/com.byd.wallpaperhome.service.WallpaperWakeUpService}]
+12-13 17:12:57.437  1419  1937 I am_proc_bound: [0,2707,com.byd.appserver]
+12-13 17:12:57.517  1419  1581 I am_proc_start: [0,2780,1000,com.byd.systemsettings,activity,{com.byd.systemsettings/com.byd.systemsettings.fallbackhome.FallbackHome}]
+12-13 17:12:57.574  1419  1581 I am_proc_start: [0,2806,10024,android.ext.services,service,{android.ext.services/android.ext.services.watchdog.ExplicitHealthCheckServiceImpl}]
+12-13 17:12:57.584  1419  1937 I am_proc_bound: [0,2755,com.byd.wallpaperhome]
+12-13 17:12:57.606  1419  1445 I am_proc_bound: [0,2780,com.byd.systemsettings]
+12-13 17:12:57.630  1419  1445 I am_restart_activity: [0,103914051,1,com.byd.systemsettings/.fallbackhome.FallbackHome]
+12-13 17:12:57.636  1419  1445 I am_set_resumed_activity: [0,com.byd.systemsettings/.fallbackhome.FallbackHome,minimalResumeActivityLocked]
+12-13 17:12:57.690  1419  2360 I am_proc_bound: [0,2806,android.ext.services]
+12-13 17:12:57.694  1419  2360 I am_uid_active: 10024
+12-13 17:12:57.874  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:12:57.900  2780  2780 I am_on_create_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,performCreate]
+12-13 17:12:57.915  2780  2780 I am_on_start_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,handleStartActivity]
+12-13 17:12:57.918  2780  2780 I am_on_resume_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,RESUME_ACTIVITY]
+12-13 17:12:57.953  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 25 lines
+12-13 17:12:57.958  2780  2780 I am_on_top_resumed_gained_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,topStateChangedWhenResumed]
+12-13 17:12:58.131  1419  1578 I am_activity_launch_time: [0,103914051,com.byd.systemsettings/.fallbackhome.FallbackHome,1736]
+12-13 17:12:58.154  1419  2321 I am_uid_running: 10076
+12-13 17:12:58.194  1419  1581 I am_proc_start: [0,2944,10076,ru.yandex.androidkeyboarf,service,{ru.yandex.androidkeyboarf/com.android.inputmethod.latin.LatinIME}]
+12-13 17:12:58.304  1419  2328 I am_proc_bound: [0,2944,ru.yandex.androidkeyboarf]
+12-13 17:12:58.307  1419  2328 I am_uid_active: 10076
+12-13 17:12:58.610  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 10 lines
+12-13 17:12:58.881  1419  1580 I am_wtf  : [0,2679,com.android.phone,684211789,SystemConfig,SystemConfig is being accessed by a process other than system_server.]
+12-13 17:12:59.248  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 89 lines
+12-13 17:12:59.653  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:12:59.672  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:12:59.710  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 39 lines
+12-13 17:13:00.325  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 22 lines
+12-13 17:13:00.549  2679  2706 I chatty  : uid=1001(radio) Binder:2679_2 expire 4 lines
+12-13 17:13:00.660  2679  3096 I chatty  : uid=1001(radio) Binder:2679_5 expire 3 lines
+12-13 17:13:00.663  2679  2712 I chatty  : uid=1001(radio) Binder:2679_3 expire 1 line
+12-13 17:13:00.683  2679  3034 I chatty  : uid=1001(radio) Binder:2679_4 expire 2 lines
+12-13 17:13:00.735  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 13 lines
+12-13 17:13:00.832  2679  3141 I chatty  : uid=1001(radio) Binder:2679_9 expire 4 lines
+12-13 17:13:00.987  1419  1937 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:00.989  1419  1937 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:01.086  2679  3141 I chatty  : uid=1001(radio) Binder:2679_9 expire 2 lines
+12-13 17:13:01.158  2679  3138 I chatty  : uid=1001(radio) Binder:2679_8 expire 2 lines
+12-13 17:13:01.188  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 1 line
+12-13 17:13:01.284  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 14 lines
+12-13 17:13:01.339   673   673 I auditd  : type=1400 audit(0.0:43): avc: denied { read } for comm="HwBinder:673_1" name="u:object_r:default_prop:s0" dev="tmpfs" ino=16569 scontext=u:r:hal_sensors_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-13 17:13:01.521  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 2 lines
+12-13 17:13:01.546  2679  3116 I chatty  : uid=1001(radio) Binder:2679_7 expire 2 lines
+12-13 17:13:01.609  2679  2712 I chatty  : uid=1001(radio) Binder:2679_3 expire 3 lines
+12-13 17:13:01.710  2679  2701 I chatty  : uid=1001(radio) Binder:2679_1 expire 1 line
+12-13 17:13:01.736  1419  1523 I am_user_state_changed: [0,1]
+12-13 17:13:01.830  1419  1419 I am_relaunch_resume_activity: [0,103914051,1,com.byd.systemsettings/.fallbackhome.FallbackHome]
+12-13 17:13:01.837  2780  2780 I am_on_top_resumed_lost_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,pausing]
+12-13 17:13:01.838  2780  2780 I am_on_paused_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,performPause]
+12-13 17:13:01.839  2780  2780 I am_on_stop_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,handleRelaunchActivity]
+12-13 17:13:01.855  2780  2780 I am_on_destroy_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,performDestroy]
+12-13 17:13:01.893  2679  3141 I chatty  : uid=1001(radio) Binder:2679_9 expire 1 line
+12-13 17:13:01.896  2780  2780 I am_on_create_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,performCreate]
+12-13 17:13:01.898  2780  2780 I am_on_start_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,handleStartActivity]
+12-13 17:13:01.899  2780  2780 I am_on_resume_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,RESUME_ACTIVITY]
+12-13 17:13:01.899  2780  2780 I am_on_top_resumed_gained_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,topWhenResuming]
+12-13 17:13:01.905  2679  3169 I chatty  : uid=1001(radio) Binder:2679_A expire 1 line
+12-13 17:13:01.968  1419  1580 I am_wtf  : [0,2679,com.android.phone,684211789,SystemConfig,SystemConfig is being accessed by a process other than system_server.]
+12-13 17:13:02.011  2679  3198 I chatty  : uid=1001(radio) Binder:2679_B expire 5 lines
+12-13 17:13:02.031  2679  2706 I chatty  : uid=1001(radio) Binder:2679_2 expire 1 line
+12-13 17:13:02.396  1419  1518 I am_user_state_changed: [0,2]
+12-13 17:13:02.664  1419  1580 I am_user_state_changed: [0,3]
+12-13 17:13:02.790  1419  1580 I am_uid_running: 10071
+12-13 17:13:02.792  1419  1580 I am_uid_running: 1068
+12-13 17:13:02.825  1419  1580 I am_uid_running: 10035
+12-13 17:13:02.829  1419  1580 I am_uid_running: 10049
+12-13 17:13:02.838  1419  1581 I am_proc_start: [0,3278,1000,com.android.launcher3,service,{com.android.launcher3/com.android.launcher3.service.LauncherWakeUpService}]
+12-13 17:13:02.843  1419  1445 I am_proc_bound: [0,3278,com.android.launcher3]
+12-13 17:13:02.874  1419  3067 I am_finish_activity: [0,103914051,1,com.byd.systemsettings/.fallbackhome.FallbackHome,app-request]
+12-13 17:13:02.877  1419  3067 I am_pause_activity: [0,103914051,com.byd.systemsettings/.fallbackhome.FallbackHome,userLeaving=false]
+12-13 17:13:02.882  2780  2780 I am_on_top_resumed_lost_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,topStateChangedWhenResumed]
+12-13 17:13:02.883  2780  2780 I am_on_paused_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,performPause]
+12-13 17:13:02.907  1419  3164 I am_create_task: [0,2]
+12-13 17:13:02.907  1419  3164 I am_create_activity: [0,94325590,2,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:13:02.928  1419  1581 I am_proc_start: [0,3311,1000,com.byd.acquisitioncontrol,added application,com.byd.acquisitioncontrol]
+12-13 17:13:02.933  1419  2328 I am_proc_bound: [0,3311,com.byd.acquisitioncontrol]
+12-13 17:13:02.937  1419  1523 I am_uid_running: 10097
+12-13 17:13:03.001  2679  2701 I chatty  : uid=1001(radio) Binder:2679_1 expire 3 lines
+12-13 17:13:03.023  1419  1581 I am_proc_start: [0,3338,1000,com.byd.updated,added application,com.byd.updated]
+12-13 17:13:03.083  1419  1833 I am_new_intent: [0,94325590,2,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:13:03.089  1419  1580 I am_uid_running: 10050
+12-13 17:13:03.092  1419  1581 I am_proc_start: [0,3356,1000,com.android.voicereminder,added application,com.android.voicereminder]
+12-13 17:13:03.132  1419  1419 I am_uid_running: 10081
+12-13 17:13:03.133  1419  1581 I am_proc_start: [0,3396,1000,com.byd.hicar,added application,com.byd.hicar]
+12-13 17:13:03.152  1419  1580 I am_wtf  : [0,1419,system_server,-1,StorageManagerService,]
+12-13 17:13:03.158  1419  2828 I am_proc_bound: [0,3338,com.byd.updated]
+12-13 17:13:03.190  1419  1419 I am_uid_running: 10079
+12-13 17:13:03.192  1419  2328 I am_proc_bound: [0,3356,com.android.voicereminder]
+12-13 17:13:03.197  1419  3429 I am_proc_bound: [0,3396,com.byd.hicar]
+12-13 17:13:03.276  1419  1581 I am_proc_start: [0,3449,1000,com.byd.xcall,added application,com.byd.xcall]
+12-13 17:13:03.281  1419  3431 I am_proc_bound: [0,3449,com.byd.xcall]
+12-13 17:13:03.317  1419  1581 I am_proc_start: [0,3477,1000,com.byd.gpsinfo,added application,com.byd.gpsinfo]
+12-13 17:13:03.387  1419  3431 I am_proc_bound: [0,3477,com.byd.gpsinfo]
+12-13 17:13:03.393  1419  1445 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.ACTION_A2DP_PERMISSION from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.410  1419  1445 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.bluetooth.connection from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.416  1419  1445 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.bluetooth.connection from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.421  1419  1581 I am_proc_start: [0,3508,1000,com.byd.CanDataCollect,added application,com.byd.CanDataCollect]
+12-13 17:13:03.464  1419  1581 I am_proc_start: [0,3516,1000,com.byd.upgradeserver,added application,com.byd.upgradeserver]
+12-13 17:13:03.488  1419  1937 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.496  1419  1937 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.501  1419  3431 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.514  1419  1581 I am_proc_start: [0,3545,1000,com.byd.widget.mediacenter,added application,com.byd.widget.mediacenter]
+12-13 17:13:03.516  1419  3431 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:03.544  1419  2360 I am_uid_running: 10054
+12-13 17:13:03.546  1419  3067 I am_proc_bound: [0,3516,com.byd.upgradeserver]
+12-13 17:13:03.560  1419  1937 I am_proc_bound: [0,3508,com.byd.CanDataCollect]
+12-13 17:13:03.564  1419  3431 I am_uid_running: 10023
+12-13 17:13:03.569  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 11 lines
+12-13 17:13:03.584  1419  2116 I am_proc_bound: [0,3545,com.byd.widget.mediacenter]
+12-13 17:13:03.693  1419  1581 I am_proc_start: [0,3614,1000,com.byd.cpdwarn,added application,com.byd.cpdwarn]
+12-13 17:13:03.697  2679  3116 I chatty  : uid=1001(radio) Binder:2679_7 expire 1 line
+12-13 17:13:03.705  2679  3169 I chatty  : uid=1001(radio) Binder:2679_A expire 3 lines
+12-13 17:13:03.718  1419  1445 I am_proc_bound: [0,3586,com.byd.cameramanager]
+12-13 17:13:03.997  1419  1581 I am_proc_start: [0,3689,1068,com.android.se,added application,com.android.se]
+12-13 17:13:03.998  1419  3429 I am_proc_bound: [0,3668,com.qualcomm.qti.services.systemhelper:systemhelper_service]
+12-13 17:13:04.002  1419  3429 I am_uid_active: 10071
+12-13 17:13:04.049  1419  2116 I am_proc_bound: [0,3689,com.android.se]
+12-13 17:13:04.054  1419  2116 I am_uid_active: 1068
+12-13 17:13:04.066  1419  1581 I am_proc_start: [0,3730,1000,com.byd.minikaraoke,added application,com.byd.minikaraoke]
+12-13 17:13:04.470  1419  2827 I am_proc_start: [0,3852,1000,com.qualcomm.qti.workloadclassifier,added application,com.qualcomm.qti.workloadclassifier]
+12-13 17:13:04.551  2679  3141 I chatty  : uid=1001(radio) Binder:2679_9 expire 3 lines
+12-13 17:13:04.590  1419  1581 I am_proc_start: [0,3897,1000,com.byd.ditrainer.ditrainer_service,added application,com.byd.ditrainer.ditrainer_service]
+12-13 17:13:04.636  1419  1581 I am_proc_start: [0,3924,1000,com.byd.clientconfigurationservice,added application,com.byd.clientconfigurationservice]
+12-13 17:13:04.662  1419  1444 I am_proc_bound: [0,3924,com.byd.clientconfigurationservice]
+12-13 17:13:04.672  1419  3429 I am_proc_bound: [0,3897,com.byd.ditrainer.ditrainer_service]
+12-13 17:13:05.111  1419  1581 I am_proc_start: [0,4113,1000,com.qualcomm.qti.services.secureui:sui_service,added application,com.qualcomm.qti.services.secureui:sui_service]
+12-13 17:13:05.121  1419  1444 I am_proc_bound: [0,4090,com.byd.WifiHotspotConnect]
+12-13 17:13:05.158  1419  2827 I am_proc_bound: [0,4113,com.qualcomm.qti.services.secureui:sui_service]
+12-13 17:13:05.190  1419  1581 I am_proc_start: [0,4151,1000,com.byd.mediacenter,added application,com.byd.mediacenter]
+12-13 17:13:05.405  1419  1581 I am_proc_start: [0,4227,10035,com.byd.weatherdata,added application,com.byd.weatherdata]
+12-13 17:13:05.405  1419  3429 I am_proc_bound: [0,4204,com.byd.cdr]
+12-13 17:13:05.415  1419  3429 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.intent.action.SUPPORT_REMOTE_CAMERA_APP from system 4010:com.byd.camera.remotectrl/1000 pkg com.byd.camera.remotectrl]
+12-13 17:13:05.417  1419  3429 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.intent.action.SUPPORT_REMOTE_CAMERA_APP from system 4010:com.byd.camera.remotectrl/1000 pkg com.byd.camera.remotectrl]
+12-13 17:13:05.742  1419  1445 I am_proc_bound: [0,4305,com.byd.smarttravel]
+12-13 17:13:05.760  1419  1581 I am_proc_start: [0,4342,10097,cn.youth996.ui,activity,{cn.youth996.ui/cn.youth996.ui.core.HomeAlias}]
+12-13 17:13:05.837  1419  2828 I am_uid_running: 10012
+12-13 17:13:05.838  1419  1581 I am_proc_start: [0,4360,10050,com.icoolme.android.weather.bydauto:widget,broadcast,{com.icoolme.android.weather.bydauto/com.icoolme.android.weather.widget.byddolphin.WeatherBydWidgetProvider}]
+12-13 17:13:05.865  1419  1444 I am_proc_bound: [0,4360,com.icoolme.android.weather.bydauto:widget]
+12-13 17:13:05.872  1419  1444 I am_proc_bound: [0,4323,com.example.amapservice]
+12-13 17:13:05.915  1419  2827 I am_proc_bound: [0,4342,cn.youth996.ui]
+12-13 17:13:05.928  1419  2827 I am_restart_activity: [0,94325590,2,cn.youth996.ui/.core.HomeAlias]
+12-13 17:13:05.932  1419  2827 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,minimalResumeActivityLocked]
+12-13 17:13:05.969  1419  2827 I am_uid_active: 10097
+12-13 17:13:05.977  1419  1581 I am_proc_start: [0,4416,10081,com.ibramaswadeh.bydweather,service,{com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService}]
+12-13 17:13:06.026  1419  1581 I am_proc_start: [0,4459,10079,com.bydmate.app,service,{com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService}]
+12-13 17:13:06.081  1419  1445 I am_proc_bound: [0,4416,com.ibramaswadeh.bydweather]
+12-13 17:13:06.086  1419  1445 I am_uid_active: 10081
+12-13 17:13:06.129  1419  1581 I am_proc_start: [0,4491,10054,com.android.smspush,service,{com.android.smspush/com.android.smspush.WapPushManager}]
+12-13 17:13:06.146  1419  2827 I am_proc_bound: [0,4459,com.bydmate.app]
+12-13 17:13:06.150  1419  2827 I am_uid_active: 10079
+12-13 17:13:06.224  1419  1581 I am_proc_start: [0,4522,10023,android.process.acore,content provider,{com.android.providers.contacts/com.android.providers.contacts.CallLogProvider}]
+12-13 17:13:06.231  1419  2116 I am_proc_bound: [0,4491,com.android.smspush]
+12-13 17:13:06.253  1419  2116 I am_uid_active: 10054
+12-13 17:13:06.268  1419  3429 I am_uid_active: 10050
+12-13 17:13:06.333  1419  1581 I am_proc_start: [0,4545,1000,com.byd.btsetting,broadcast,{com.byd.btsetting/com.byd.btsetting.bluetooth.BluetoothDisConnDialogReceiver}]
+12-13 17:13:06.396  1419  3067 I am_proc_bound: [0,4522,android.process.acore]
+12-13 17:13:06.405  1419  3067 I am_uid_active: 10023
+12-13 17:13:06.406  1419  1581 I am_proc_start: [0,4577,10076,ru.yandex.androidkeyboarf:AppMetrica,service,{ru.yandex.androidkeyboarf/io.appmetrica.analytics.internal.AppMetricaService}]
+12-13 17:13:06.419  1419  1444 I am_proc_bound: [0,4545,com.byd.btsetting]
+12-13 17:13:06.473  1419  1581 I am_proc_start: [0,4599,10012,android.process.media,content provider,{com.android.providers.media/com.android.providers.media.MediaProvider}]
+12-13 17:13:06.525  1419  3067 I am_uid_running: 10041
+12-13 17:13:06.541  1419  3067 I am_proc_bound: [0,4577,ru.yandex.androidkeyboarf:AppMetrica]
+12-13 17:13:06.581  1419  1581 I am_proc_start: [0,4635,1000,com.android.localtransport,service,{com.android.localtransport/com.android.localtransport.LocalTransportService}]
+12-13 17:13:06.581  1419  1445 I am_proc_bound: [0,4599,android.process.media]
+12-13 17:13:06.584  1419  1445 I am_uid_active: 10012
+12-13 17:13:06.647  1419  1581 I am_proc_start: [0,4657,10041,com.android.carrierdefaultapp,broadcast,{com.android.carrierdefaultapp/com.android.carrierdefaultapp.CarrierDefaultBroadcastReceiver}]
+12-13 17:13:06.673  1419  1445 I am_proc_bound: [0,4635,com.android.localtransport]
+12-13 17:13:06.692  1419  1445 I am_proc_bound: [0,4657,com.android.carrierdefaultapp]
+12-13 17:13:07.255  1419  3429 I am_uid_running: 10052
+12-13 17:13:07.330  1419  1581 I am_proc_start: [0,4742,10052,com.byd.auto_photo,broadcast,{com.byd.auto_photo/com.byd.auto_photo.MountedStateReceiver}]
+12-13 17:13:07.348  1419  3429 I am_proc_bound: [0,4742,com.byd.auto_photo]
+12-13 17:13:07.369  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:07.371  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:07.974  1419  1444 I am_mem_factor: [2,3]
+12-13 17:13:08.043  1419  1581 I am_proc_start: [0,4853,1000,com.byd.candatacollectextract,broadcast,{com.byd.candatacollectextract/com.byd.candatacollectextract.UsbBroadcastReceiver}]
+12-13 17:13:08.080  1419  2116 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:13:08.087  1419  2116 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:13:08.291  1419  2116 I am_proc_bound: [0,4853,com.byd.candatacollectextract]
+12-13 17:13:08.541  4342  4342 I am_on_create_called: [0,cn.youth996.ui.core.HomeAlias,performCreate]
+12-13 17:13:08.596  4342  4342 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleStartActivity]
+12-13 17:13:08.703  1419  1581 I am_proc_start: [0,4928,1000,com.byd.silentinstaller,broadcast,{com.byd.silentinstaller/com.byd.silentinstaller.USBBroadcastReceiver}]
+12-13 17:13:08.876  1419  3164 I am_proc_bound: [0,4928,com.byd.silentinstaller]
+12-13 17:13:08.997  4342  4342 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:13:09.047  4342  4342 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:13:09.181  1419  2827 I am_mem_factor: [1,2]
+12-13 17:13:09.297  1419  1581 I am_proc_start: [0,5006,10050,com.icoolme.android.weather.bydauto,broadcast,{com.icoolme.android.weather.bydauto/com.icoolme.android.weather.receiver.AutoUpdateReceiver}]
+12-13 17:13:09.415  1419  3164 I am_proc_bound: [0,5006,com.icoolme.android.weather.bydauto]
+12-13 17:13:09.479  2679  3198 I chatty  : uid=1001(radio) Binder:2679_B expire 5 lines
+12-13 17:13:09.603  1419  1419 I notification_enqueue: [10097,4342,cn.youth996.ui,1001,NULL,0,Notification(channel=global_bar pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:13:09.704  1419  1419 I sysui_multi_action: [757,1501,758,1,793,102,794,0,795,102,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,0,1688,4,1689,2,1690,1]
+12-13 17:13:10.069  1419  1445 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:13:10.074  1419  1445 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:13:11.221  1419  1581 I am_proc_start: [0,5215,10067,com.android.carrierconfig,service,{com.android.carrierconfig/com.android.carrierconfig.DefaultCarrierConfigService}]
+12-13 17:13:11.245  1419  1444 I am_proc_bound: [0,5215,com.android.carrierconfig]
+12-13 17:13:11.270  1419  1444 I am_uid_active: 10067
+12-13 17:13:11.311  1419  1419 I am_uid_running: 10044
+12-13 17:13:11.381  1419  1581 I am_proc_start: [0,5237,10044,com.byd.auto_camera,broadcast,{com.byd.auto_camera/com.byd.auto_camera.BootReceiver}]
+12-13 17:13:11.443  1419  3067 I am_proc_bound: [0,5237,com.byd.auto_camera]
+12-13 17:13:11.950  1419  2116 I am_uid_active: 10044
+12-13 17:13:11.992  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 11 lines
+12-13 17:13:12.021  2679  3169 I chatty  : uid=1001(radio) Binder:2679_A expire 2 lines
+12-13 17:13:12.059  2679  3198 I chatty  : uid=1001(radio) Binder:2679_B expire 4 lines
+12-13 17:13:12.105  1419  1444 I am_uid_running: 10082
+12-13 17:13:12.418  2679  3138 I chatty  : uid=1001(radio) Binder:2679_8 expire 1 line
+12-13 17:13:12.447  2679  3096 I chatty  : uid=1001(radio) Binder:2679_5 expire 1 line
+12-13 17:13:12.531  2679  3116 I chatty  : uid=1001(radio) Binder:2679_7 expire 4 lines
+12-13 17:13:13.269  5338  5338 I auditd  : type=1400 audit(0.0:58): avc: denied { call } for comm="service" scontext=u:r:shell:s0 tcontext=u:r:update_engine:s0 tclass=binder permissive=0
+12-13 17:13:13.289  5338  5338 I auditd  : type=1400 audit(0.0:59): avc: denied { call } for comm="service" scontext=u:r:shell:s0 tcontext=u:r:wificond:s0 tclass=binder permissive=0
+12-13 17:13:14.374  1419  1581 I am_proc_start: [0,5381,10082,ru.yandex.yandexnavi:passport,content provider,{ru.yandex.yandexnavi/com.yandex.strannik.internal.provider.InternalProvider}]
+12-13 17:13:14.446  1419  2827 I am_proc_bound: [0,5381,ru.yandex.yandexnavi:passport]
+12-13 17:13:14.665  1419  1581 I am_proc_start: [0,5406,10082,ru.yandex.yandexnavi:Metrica,service,{ru.yandex.yandexnavi/com.yandex.metrica.MetricaService}]
+12-13 17:13:14.736  1419  3164 I am_proc_bound: [0,5406,ru.yandex.yandexnavi:Metrica]
+12-13 17:13:15.009  5393  5393 I auditd  : type=1400 audit(0.0:61): avc: denied { call } for comm="service" scontext=u:r:shell:s0 tcontext=u:r:update_engine:s0 tclass=binder permissive=0
+12-13 17:13:15.019  5393  5393 I auditd  : type=1400 audit(0.0:62): avc: denied { call } for comm="service" scontext=u:r:shell:s0 tcontext=u:r:wificond:s0 tclass=binder permissive=0
+12-13 17:13:15.057  1419  3164 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:15.071  1419  3164 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:13:15.431  1419  1518 I am_uid_running: 10017
+12-13 17:13:15.499  1419  1581 I am_proc_start: [0,5471,10017,com.android.permissioncontroller,service,{com.android.permissioncontroller/com.android.packageinstaller.role.service.RoleControllerServiceImpl}]
+12-13 17:13:15.554  1419  1581 I am_proc_start: [0,5492,1000,com.android.dynsystem,broadcast,{com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}]
+12-13 17:13:15.564  1419  3429 I am_proc_bound: [0,5471,com.android.permissioncontroller]
+12-13 17:13:15.568  1419  3429 I am_uid_active: 10017
+12-13 17:13:15.630  1419  2828 I am_proc_bound: [0,5492,com.android.dynsystem]
+12-13 17:13:15.852  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 32 lines
+12-13 17:13:15.898  1419  2116 I am_uid_running: 10063
+12-13 17:13:15.935  1419  1523 I am_destroy_activity: [0,103914051,1,com.byd.systemsettings/.fallbackhome.FallbackHome,finish-idle]
+12-13 17:13:15.939  2780  2780 I am_on_stop_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,LIFECYCLER_STOP_ACTIVITY]
+12-13 17:13:15.945  2780  2780 I am_on_destroy_called: [0,com.byd.systemsettings.fallbackhome.FallbackHome,performDestroy]
+12-13 17:13:15.965  1419  3429 I am_remove_task: [1,0]
+12-13 17:13:15.995  1419  1581 I am_proc_start: [0,5559,10063,com.android.onetimeinitializer,broadcast,{com.android.onetimeinitializer/com.android.onetimeinitializer.OneTimeInitializerReceiver}]
+12-13 17:13:16.036  1419  2828 I am_proc_bound: [0,5559,com.android.onetimeinitializer]
+12-13 17:13:16.227  1419  2116 I am_uid_running: 10014
+12-13 17:13:16.260  2679  3198 I chatty  : uid=1001(radio) Binder:2679_B expire 2 lines
+12-13 17:13:16.271  1419  1581 I am_proc_start: [0,5615,10014,com.android.packageinstaller,broadcast,{com.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}]
+12-13 17:13:16.341  1419  1444 I am_proc_bound: [0,5615,com.android.packageinstaller]
+12-13 17:13:16.570  1419  3429 I am_mem_factor: [0,1]
+12-13 17:13:16.584  1419  2828 I am_uid_running: 10016
+12-13 17:13:16.628  1419  1581 I am_proc_start: [0,5657,10016,com.android.providers.calendar,broadcast,{com.android.providers.calendar/com.android.providers.calendar.CalendarReceiver}]
+12-13 17:13:16.718  1419  2828 I am_proc_bound: [0,5657,com.android.providers.calendar]
+12-13 17:13:16.801  2679  3116 I chatty  : uid=1001(radio) Binder:2679_7 expire 36 lines
+12-13 17:13:16.958  1419  2116 I am_uid_running: 10036
+12-13 17:13:16.992  1419  1581 I am_proc_start: [0,5699,10036,com.android.traceur,broadcast,{com.android.traceur/com.android.traceur.Receiver}]
+12-13 17:13:17.027  1419  2828 I am_proc_bound: [0,5699,com.android.traceur]
+12-13 17:13:17.126  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 12 lines
+12-13 17:13:17.327  1419  1581 I am_proc_start: [0,5748,1000,com.byd.higpsdata,broadcast,{com.byd.higpsdata/com.byd.higpsdata.HiGpsDataBootReceiver}]
+12-13 17:13:17.418  1419  2116 I am_proc_bound: [0,5748,com.byd.higpsdata]
+12-13 17:13:17.571  1419  1581 I am_proc_start: [0,5786,1000,com.byd.mediatesttool,broadcast,{com.byd.mediatesttool/com.byd.mediatesttool.ToolReceiver}]
+12-13 17:13:17.639  1419  2116 I am_proc_bound: [0,5786,com.byd.mediatesttool]
+12-13 17:13:18.165  1419  3429 I am_new_intent: [0,94325590,2,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:13:18.187  1419  2828 I am_uid_running: 10089
+12-13 17:13:18.189  4342  4342 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,pausing]
+12-13 17:13:18.192  4342  4342 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:13:18.240  1419  1581 I am_proc_start: [0,5852,10089,com.badmanners.murglar2,broadcast,{com.badmanners.murglar2/com.badmanners.murglar.config.BootReceiver}]
+12-13 17:13:18.324  1419  2828 I am_proc_bound: [0,5852,com.badmanners.murglar2]
+12-13 17:13:18.536  4342  4342 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,LIFECYCLER_RESUME_ACTIVITY]
+12-13 17:13:18.540  4342  4342 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topWhenResuming]
+12-13 17:13:23.071  1419  1581 I am_proc_start: [0,6087,1000,com.android.keychain,service,{com.android.keychain/com.android.keychain.KeyChainService}]
+12-13 17:13:23.108  1419  3429 I am_proc_bound: [0,6087,com.android.keychain]
+12-13 17:13:23.243  1419  3429 I am_uid_running: 10088
+12-13 17:13:23.254  1419  1419 I notification_enqueue: [10081,4416,com.ibramaswadeh.bydweather,17,NULL,0,Notification(channel=byd_weather_service pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:13:23.278  1419  1581 I am_proc_start: [0,6118,10088,com.jazibkhan.equalizer,broadcast,{com.jazibkhan.equalizer/com.jazibkhan.equalizer.receivers.BootCompleteReceiver}]
+12-13 17:13:23.310  1419  2359 I am_proc_bound: [0,6118,com.jazibkhan.equalizer]
+12-13 17:13:23.355  1419  1419 I sysui_multi_action: [757,1501,758,1,793,105,794,0,795,105,796,17,806,com.ibramaswadeh.bydweather,857,byd_weather_service,858,2,947,0,1500,0,1688,1]
+12-13 17:13:23.587  1419  1578 I am_meminfo: [962482176,1279639552,12288,509181952,761767936]
+12-13 17:13:23.601  1419  1578 I am_pss  : [2944,10076,ru.yandex.androidkeyboarf,101691392,58818560,0,252149760,2,8,11]
+12-13 17:13:23.611  1419  1578 I am_pss  : [2755,1000,com.byd.wallpaperhome,7851008,6627328,0,109137920,2,11,7]
+12-13 17:13:23.620  1419  1578 I am_pss  : [2707,1000,com.byd.appserver,6592512,5177344,0,112099328,2,0,7]
+12-13 17:13:23.634  1419  1578 I am_pss  : [2679,1001,com.android.phone,51525632,47198208,0,176988160,2,0,11]
+12-13 17:13:23.642  1419  1578 I am_pss  : [2638,1000,com.byd.authservice,4841472,3743744,0,101294080,2,0,5]
+12-13 17:13:23.651  1419  1578 I am_pss  : [2588,1000,com.byd.customserver,12353536,10416128,0,126230528,2,0,7]
+12-13 17:13:23.660  1419  1578 I am_pss  : [2544,1000,com.byd.bydbootguide,6944768,5754880,0,107393024,2,0,7]
+12-13 17:13:23.668  1419  1578 I am_pss  : [2523,1001,com.qualcomm.qcrilmsgtunnel,5467136,4145152,0,108044288,2,0,6]
+12-13 17:13:23.678  1419  1578 I am_pss  : [2488,1001,com.xinsheng.videntityserver,10200064,8720384,0,110534656,2,0,8]
+12-13 17:13:23.688  1419  1578 I am_pss  : [2439,10048,com.byd.condi,24867840,23281664,0,133152768,2,0,8]
+12-13 17:13:23.696  1419  1578 I am_pss  : [2414,1001,com.qualcomm.qti.telephonyservice,5842944,4378624,0,109928448,2,0,6]
+12-13 17:13:23.701  2679  3096 I chatty  : uid=1001(radio) Binder:2679_5 expire 4 lines
+12-13 17:13:23.705  1419  1578 I am_pss  : [2399,1001,.qtidataservices,7546880,6148096,0,110927872,2,0,7]
+12-13 17:13:23.715  1419  1578 I am_pss  : [2372,1001,.dataservices,6707200,5312512,0,108818432,2,0,8]
+12-13 17:13:23.725  1419  1578 I am_pss  : [2289,1001,com.qualcomm.uimremoteclient,4657152,3399680,0,103112704,2,0,7]
+12-13 17:13:23.740  1419  1578 I am_pss  : [2125,10069,com.android.systemui,80466944,65519616,0,252104704,2,0,12]
+12-13 17:13:23.752  1419  1578 I am_pss  : [2060,10069,com.android.systemui:wallpaper,87192576,77328384,0,207265792,2,0,10]
+12-13 17:13:23.764  1419  1578 I am_pss  : [2053,1002,com.android.bluetooth,39617536,35782656,0,161419264,2,0,10]
+12-13 17:13:23.783  1419  1578 I am_pss  : [1419,1000,system,143785984,132218880,0,317747200,2,0,17]
+12-13 17:13:23.798  1419  1578 I am_pss  : [4342,10097,cn.youth996.ui,121164800,114450432,0,244101120,0,2,11]
+12-13 17:13:23.808  1419  1578 I am_pss  : [3278,1000,com.android.launcher3,8979456,7741440,0,109580288,0,11,7]
+12-13 17:13:23.818  1419  1578 I am_pss  : [2806,10024,android.ext.services,9159680,5169152,0,134864896,0,6,8]
+12-13 17:13:23.914  1419  1578 I sysui_multi_action: [319,3065,321,160,322,6708,325,26,757,761,758,7,759,1,806,cn.youth996.ui,871,cn.youth996.ui.core.HomeAlias,905,0,945,3031,1320,12,1321,1]
+12-13 17:13:23.916  1419  1581 I am_proc_start: [0,6183,10088,com.jazibkhan.equalizer:AppMetrica,service,{com.jazibkhan.equalizer/io.appmetrica.analytics.internal.AppMetricaService}]
+12-13 17:13:23.917  1419  1578 I am_activity_launch_time: [0,94325590,cn.youth996.ui/.core.HomeAlias,6708]
+12-13 17:13:23.952  1419  2359 I am_proc_bound: [0,6183,com.jazibkhan.equalizer:AppMetrica]
+12-13 17:13:24.129  1419  2359 I am_uid_running: 10077
+12-13 17:13:24.183  1419  1581 I am_proc_start: [0,6224,10077,io.github.muntashirakon.setedit,broadcast,{io.github.muntashirakon.setedit/io.github.muntashirakon.setedit.boot.BootReceiver}]
+12-13 17:13:24.254  1419  1444 I am_proc_bound: [0,6224,io.github.muntashirakon.setedit]
+12-13 17:13:24.517  1419  2359 I am_uid_active: 10077
+12-13 17:13:24.561  1419  2359 I am_uid_running: 10027
+12-13 17:13:24.594  1419  1581 I am_proc_start: [0,6293,10027,com.android.externalstorage,broadcast,{com.android.externalstorage/com.android.externalstorage.MountReceiver}]
+12-13 17:13:24.638  1419  2827 I am_proc_bound: [0,6293,com.android.externalstorage]
+12-13 17:13:25.104  1419  1866 I am_uid_active: 10016
+12-13 17:13:26.221  1419  1578 I am_pss  : [4342,10097,cn.youth996.ui,122379264,115978240,0,245837824,0,2,14]
+12-13 17:13:26.371  1419  1578 I am_pss  : [4360,10050,com.icoolme.android.weather.bydauto:widget,13166592,8282112,0,129974272,0,3,7]
+12-13 17:13:26.379  1419  1578 I am_pss  : [4491,10054,com.android.smspush,4089856,3108864,0,92114944,0,7,6]
+12-13 17:13:26.681  1419  1445 I am_uid_running: 10061
+12-13 17:13:26.693  1419  2250 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.maintenance.time.update from system 1419:system/1000 pkg android]
+12-13 17:13:26.706  1419  2250 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.maintenance.time.update from system 1419:system/1000 pkg android]
+12-13 17:13:26.734  1419  1581 I am_proc_start: [0,6395,10061,com.qualcomm.timeservice,broadcast,{com.qualcomm.timeservice/com.qualcomm.timeservice.TimeServiceBroadcastReceiver}]
+12-13 17:13:26.794  1419  1445 I am_proc_bound: [0,6395,com.qualcomm.timeservice]
+12-13 17:13:26.829  1419  1578 I am_pss  : [4577,10076,ru.yandex.androidkeyboarf:AppMetrica,21454848,14872576,0,127459328,0,8,8]
+12-13 17:13:26.988  1419  2116 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:13:26.998  1419  2116 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:13:27.011  1419  1578 I am_pss  : [4657,10041,com.android.carrierdefaultapp,4470784,3465216,0,94740480,0,20,5]
+12-13 17:13:27.767  1419  1578 I am_pss  : [4742,10052,com.byd.auto_photo,8980480,7741440,0,111878144,0,20,7]
+12-13 17:13:27.776  1419  1578 I am_pss  : [4635,1000,com.android.localtransport,4364288,3280896,0,101785600,0,20,6]
+12-13 17:13:27.961  2679  2701 I chatty  : uid=1001(radio) Binder:2679_1 expire 2 lines
+12-13 17:13:28.800  1419  1578 I am_pss  : [4853,1000,com.byd.candatacollectextract,12029952,10801152,0,104706048,0,20,13]
+12-13 17:13:30.467  1419  1578 I am_pss  : [5006,10050,com.icoolme.android.weather.bydauto,14807040,9867264,0,133115904,0,20,10]
+12-13 17:13:30.612  1419  1578 I am_pss  : [4928,1000,com.byd.silentinstaller,9831424,8601600,0,102539264,0,20,7]
+12-13 17:13:31.065  1419  1578 I am_pss  : [4459,10079,com.bydmate.app,62121984,54722560,0,185524224,0,3,10]
+12-13 17:13:32.027  2679  6344 I chatty  : uid=1001(radio) Binder:2679_C expire 12 lines
+12-13 17:13:32.824  1419  1578 I am_pss  : [5215,10067,com.android.carrierconfig,4911104,3764224,0,98328576,0,20,6]
+12-13 17:13:32.835  1419  1578 I am_pss  : [5237,10044,com.byd.auto_camera,8242176,6762496,0,104419328,0,20,8]
+12-13 17:13:32.922  1419  1445 I am_create_task: [0,3]
+12-13 17:13:32.922  1419  1445 I am_create_activity: [0,195245954,3,ru.yandex.yandexnavi/.core.NavigatorActivity,NULL,NULL,NULL,268435456]
+12-13 17:13:32.935  1419  1445 I am_restart_activity: [0,195245954,3,ru.yandex.yandexnavi/.core.NavigatorActivity]
+12-13 17:13:32.938  1419  1445 I am_set_resumed_activity: [0,ru.yandex.yandexnavi/.core.NavigatorActivity,minimalResumeActivityLocked]
+12-13 17:13:32.956  1419  1523 I am_uid_active: 10082
+12-13 17:13:32.998  4342  4342 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:13:33.191  5305  5305 I am_on_create_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,performCreate]
+12-13 17:13:33.195  5305  5305 I am_on_start_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,handleStartActivity]
+12-13 17:13:33.201  5305  5305 I am_on_resume_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,RESUME_ACTIVITY]
+12-13 17:13:33.229  1419  1578 I am_pss  : [3311,1000,com.byd.acquisitioncontrol,9546752,8073216,0,116047872,0,0,10]
+12-13 17:13:33.231  5305  5305 I am_on_top_resumed_gained_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,topStateChangedWhenResumed]
+12-13 17:13:33.422  1419  1578 I am_activity_launch_time: [0,195245954,ru.yandex.yandexnavi/.core.NavigatorActivity,509]
+12-13 17:13:33.462  1419  1578 I am_pss  : [3396,1000,com.byd.hicar,5405696,4300800,0,104411136,0,0,8]
+12-13 17:13:33.615  1419  1578 I am_pss  : [3356,1000,com.android.voicereminder,14307328,12845056,0,122707968,0,0,9]
+12-13 17:13:33.689  1419  1578 I am_pss  : [3338,1000,com.byd.updated,23977984,22208512,0,125558784,0,0,8]
+12-13 17:13:33.865  1419  1578 I am_pss  : [3545,1000,com.byd.widget.mediacenter,6482944,5296128,0,108179456,0,0,9]
+12-13 17:13:33.893  1419  1578 I am_pss  : [3516,1000,com.byd.upgradeserver,5008384,3842048,0,104763392,0,0,8]
+12-13 17:13:33.916  1419  1578 I am_pss  : [3508,1000,com.byd.CanDataCollect,10443776,9043968,0,117919744,0,0,9]
+12-13 17:13:33.980  1419  1578 I am_pss  : [3477,1000,com.byd.gpsinfo,8926208,7393280,0,119373824,0,0,11]
+12-13 17:13:34.000  1419  1578 I am_pss  : [3449,1000,com.byd.xcall,6179840,4907008,0,109670400,0,0,9]
+12-13 17:13:34.012  1419  1578 I am_pss  : [2707,1000,com.byd.appserver,6528000,5185536,0,112168960,0,0,8]
+12-13 17:13:34.042  1419  1578 I am_pss  : [2679,1001,com.android.phone,52360192,48279552,0,178188288,0,0,12]
+12-13 17:13:34.059  1419  1578 I am_pss  : [2638,1000,com.byd.authservice,4801536,3747840,0,101425152,0,0,10]
+12-13 17:13:34.088  1419  1578 I am_pss  : [2588,1000,com.byd.customserver,12282880,10485760,0,126361600,0,0,9]
+12-13 17:13:34.100  1419  1578 I am_pss  : [2544,1000,com.byd.bydbootguide,6896640,5758976,0,107524096,0,0,8]
+12-13 17:13:34.117  1419  1578 I am_pss  : [2523,1001,com.qualcomm.qcrilmsgtunnel,5406720,4149248,0,108175360,0,0,8]
+12-13 17:13:34.151  1419  1578 I am_pss  : [2488,1001,com.xinsheng.videntityserver,10148864,8724480,0,110665728,0,0,9]
+12-13 17:13:34.165  1419  1578 I am_pss  : [2439,10048,com.byd.condi,24827904,23326720,0,133791744,0,0,9]
+12-13 17:13:34.176  1419  1578 I am_pss  : [2414,1001,com.qualcomm.qti.telephonyservice,5779456,4382720,0,110059520,0,0,7]
+12-13 17:13:34.196  1419  1578 I am_pss  : [2399,1001,.qtidataservices,16724992,15036416,0,129142784,0,0,11]
+12-13 17:13:34.208  1419  1578 I am_pss  : [2372,1001,.dataservices,6639616,5316608,0,108949504,0,0,9]
+12-13 17:13:34.222  1419  1578 I am_pss  : [2289,1001,com.qualcomm.uimremoteclient,4614144,3407872,0,103247872,0,0,8]
+12-13 17:13:34.252  1419  1578 I am_pss  : [2125,10069,com.android.systemui,77316096,63041536,0,249856000,0,0,15]
+12-13 17:13:34.271  1419  1578 I am_pss  : [2060,10069,com.android.systemui:wallpaper,86974464,77332480,0,207527936,0,0,11]
+12-13 17:13:34.284  1419  1578 I am_pss  : [2053,1002,com.android.bluetooth,39491584,35811328,0,161705984,0,0,10]
+12-13 17:13:34.307  1419  1578 I am_pss  : [1419,1000,system,154921984,143134720,0,331575296,0,0,18]
+12-13 17:13:34.316  1419  1578 I am_pss  : [3614,1000,com.byd.cpdwarn,8797184,7651328,0,109731840,0,0,6]
+12-13 17:13:34.324  1419  1578 I am_pss  : [3586,1000,com.byd.cameramanager,7759872,6307840,0,116523008,0,0,6]
+12-13 17:13:34.487  1419  1578 I am_pss  : [3752,1000,com.byd.clientstatuscollectionservice,8225792,6688768,0,117452800,0,0,6]
+12-13 17:13:34.498  1419  1578 I am_pss  : [3730,1000,com.byd.minikaraoke,22398976,19951616,0,141111296,0,0,8]
+12-13 17:13:34.512  1419  1578 I am_pss  : [3689,1068,com.android.se,4617216,3616768,0,94281728,0,0,7]
+12-13 17:13:34.523  1419  1578 I am_pss  : [3668,10071,com.qualcomm.qti.services.systemhelper:systemhelper_service,4736000,3665920,0,101912576,0,0,8]
+12-13 17:13:34.534  1419  1578 I am_pss  : [3644,1000,com.byd.accountservice,7025664,5824512,0,109940736,0,0,6]
+12-13 17:13:34.687  1419  1578 I am_pss  : [3852,1000,com.qualcomm.qti.workloadclassifier,6922240,5746688,0,106565632,0,0,7]
+12-13 17:13:34.704  1419  1578 I am_pss  : [3828,1000,com.byd.trafficmonitor,7255040,5980160,0,110718976,0,0,8]
+12-13 17:13:34.713  1419  1578 I am_pss  : [3806,1000,com.byd.rapidmode,4990976,3833856,0,106074112,0,0,6]
+12-13 17:13:34.731  1419  1578 I am_pss  : [3783,1000,com.byd.otaupdate,11144192,9674752,0,121819136,0,0,8]
+12-13 17:13:35.013  1419  1578 I am_pss  : [3948,1000,com.byd.autovoice.aispeech,186324992,181161984,0,318734336,0,0,17]
+12-13 17:13:35.025  1419  1578 I am_pss  : [3924,1000,com.byd.clientconfigurationservice,5696512,4542464,0,106672128,0,0,8]
+12-13 17:13:35.036  1419  1578 I am_pss  : [3897,1000,com.byd.ditrainer.ditrainer_service,14154752,12607488,0,125448192,0,0,8]
+12-13 17:13:35.208  1419  1578 I am_pss  : [4010,1000,com.byd.camera.remotectrl,9247744,7741440,0,118603776,0,0,8]
+12-13 17:13:35.219  1419  1578 I am_pss  : [3989,1000,com.byd.cdrservice,4710400,3555328,0,103833600,0,0,8]
+12-13 17:13:35.231  1419  1578 I am_pss  : [3967,1000,com.byd.autovoice,16605184,15421440,0,119459840,0,0,7]
+12-13 17:13:35.960  1419  1578 I am_pss  : [5492,1000,com.android.dynsystem,4270080,3211264,0,101117952,0,20,9]
+12-13 17:13:35.979  1419  1578 I am_pss  : [4279,10049,com.byd.pushservice,11270144,9551872,0,117985280,0,0,9]
+12-13 17:13:35.989  1419  1578 I am_pss  : [4256,1000,com.byd.bydlogtool,7842816,6578176,0,112062464,0,0,7]
+12-13 17:13:35.999  1419  1578 I am_pss  : [4227,10035,com.byd.weatherdata,14670848,13344768,0,114520064,0,0,7]
+12-13 17:13:36.016  1419  1578 I am_pss  : [4204,1000,com.byd.cdr,56060928,41230336,0,187564032,0,0,10]
+12-13 17:13:36.038  1419  1578 I am_pss  : [4175,1000,com.byd.avc,31420416,28872704,0,151826432,0,0,9]
+12-13 17:13:36.064  1419  1578 I am_pss  : [4151,1000,com.byd.mediacenter,27940864,25698304,0,147816448,0,0,10]
+12-13 17:13:36.075  1419  1578 I am_pss  : [4113,1000,com.qualcomm.qti.services.secureui:sui_service,5064704,3821568,0,105807872,0,0,7]
+12-13 17:13:36.087  1419  1578 I am_pss  : [4090,1000,com.byd.WifiHotspotConnect,4617216,3497984,0,103837696,0,0,9]
+12-13 17:13:36.111  1419  1578 I am_pss  : [4065,1000,com.byd.bluetoothcall,5988352,4751360,0,107966464,0,0,8]
+12-13 17:13:36.134  1419  1578 I am_pss  : [4039,1000,com.byd.otgupdate,4809728,3727360,0,102686720,0,0,6]
+12-13 17:13:36.149  1419  1581 I am_proc_start: [0,6887,10082,ru.yandex.yandexnavi:MusicSDK,content provider,{ru.yandex.yandexnavi/com.yandex.music.sdk.helper.foreground.core.ForegroundProvider}]
+12-13 17:13:36.209  1419  3405 I am_proc_bound: [0,6887,ru.yandex.yandexnavi:MusicSDK]
+12-13 17:13:36.287  1419  1578 I am_pss  : [2780,1000,com.byd.systemsettings,13478912,10227712,0,133554176,0,20,9]
+12-13 17:13:36.305  1419  1578 I am_pss  : [4323,1000,com.example.amapservice,11933696,10477568,0,105185280,0,0,8]
+12-13 17:13:36.319  1419  1578 I am_pss  : [4305,1000,com.byd.smarttravel,10499072,8990720,0,119693312,0,0,10]
+12-13 17:13:37.377  1419  1523 I sysui_multi_action: [757,856,758,1,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:13:37.432  1419  1419 I notification_enqueue: [1000,1419,android,0,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,0,Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE),0]
+12-13 17:13:37.533  1419  1419 I sysui_multi_action: [757,1501,758,1,793,111,794,0,795,111,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,0,1688,1,1745,2098068913]
+12-13 17:13:37.918  1419  1578 I am_pss  : [5748,1000,com.byd.higpsdata,4584448,3411968,0,104972288,0,11,7]
+12-13 17:13:37.927  1419  1578 I am_pss  : [5699,10036,com.android.traceur,7835648,6799360,0,98926592,0,20,7]
+12-13 17:13:37.937  1419  1578 I am_pss  : [5615,10014,com.android.packageinstaller,5311488,4362240,0,94031872,0,20,7]
+12-13 17:13:37.952  1419  1578 I am_pss  : [5559,10063,com.android.onetimeinitializer,4177920,3219456,0,93011968,0,20,8]
+12-13 17:13:39.897  1419  1578 I am_pss  : [5786,1000,com.byd.mediatesttool,12009472,10723328,0,106127360,0,11,9]
+12-13 17:13:43.320  1419  1578 I am_pss  : [5305,10082,ru.yandex.yandexnavi,383705088,358436864,0,510644224,0,2,26]
+12-13 17:13:43.842  1419  1578 I am_pss  : [2806,10024,android.ext.services,10723328,6639616,0,140320768,0,6,10]
+12-13 17:13:43.853  1419  1578 I am_pss  : [4416,10081,com.ibramaswadeh.bydweather,4725760,3641344,0,95916032,0,3,8]
+12-13 17:13:43.863  1419  1578 I am_pss  : [3278,1000,com.android.launcher3,8928256,7753728,0,109654016,0,11,8]
+12-13 17:13:47.479  5305  5305 I am_on_top_resumed_lost_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,topStateChangedWhenResumed]
+12-13 17:13:47.506  4342  4342 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:13:47.516  1419  1523 I sysui_multi_action: [757,856,758,2,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:13:47.517  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,10095,794,0,795,10095,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,9984,1688,1,1745,2098068913]
+12-13 17:13:47.518  1419  1419 I notification_canceled: [0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000,8,10095,10095,0,-1,-1,NULL]
+12-13 17:13:47.719  1419  1578 I am_pss  : [6395,10061,com.qualcomm.timeservice,3982336,3014656,0,92540928,0,20,7]
+12-13 17:13:47.732  1419  1578 I am_pss  : [4360,10050,com.icoolme.android.weather.bydauto:widget,15334400,10416128,0,132341760,0,3,10]
+12-13 17:13:47.745  1419  1578 I am_pss  : [4545,1000,com.byd.btsetting,14270464,11370496,0,131088384,0,20,10]
+12-13 17:13:47.757  1419  1578 I am_pss  : [6293,10027,com.android.externalstorage,4372480,3293184,0,95457280,0,20,10]
+12-13 17:13:47.768  1419  1578 I am_pss  : [6224,10077,io.github.muntashirakon.setedit,8701952,7188480,0,112476160,0,11,8]
+12-13 17:13:47.777  1419  1578 I am_pss  : [4657,10041,com.android.carrierdefaultapp,4463616,3465216,0,94871552,0,20,7]
+12-13 17:13:47.788  1419  1578 I am_pss  : [4491,10054,com.android.smspush,4077568,3108864,0,92246016,0,7,8]
+12-13 17:13:49.743  1419  1578 I am_pss  : [4853,1000,com.byd.candatacollectextract,12028928,10821632,0,104783872,0,20,8]
+12-13 17:13:49.759  1419  1578 I am_pss  : [4742,10052,com.byd.auto_photo,8968192,7741440,0,111943680,0,20,7]
+12-13 17:13:49.767  1419  1578 I am_pss  : [4635,1000,com.android.localtransport,4358144,3280896,0,101916672,0,20,6]
+12-13 17:13:50.122  1419  1578 I am_pss  : [6118,10088,com.jazibkhan.equalizer,29772800,19804160,0,146698240,0,20,10]
+12-13 17:13:50.133  1419  1578 I am_pss  : [5006,10050,com.icoolme.android.weather.bydauto,14749696,9838592,0,133152768,0,20,8]
+12-13 17:13:50.144  1419  1578 I am_pss  : [4928,1000,com.byd.silentinstaller,9837568,8626176,0,102617088,0,20,7]
+12-13 17:13:52.126  1419  1578 I am_pss  : [5852,10089,com.badmanners.murglar2,58527744,56598528,0,175562752,0,20,9]
+12-13 17:13:52.140  1419  1578 I am_pss  : [5471,10017,com.android.permissioncontroller,9141248,7868416,0,105246720,0,20,6]
+12-13 17:13:52.149  1419  1578 I am_pss  : [6087,1000,com.android.keychain,4476928,3403776,0,101339136,0,20,7]
+12-13 17:13:52.160  1419  1578 I am_pss  : [4459,10079,com.bydmate.app,65101824,57696256,0,189161472,0,3,9]
+12-13 17:13:57.668  1419  1578 I am_pss  : [5406,10082,ru.yandex.yandexnavi:Metrica,42489856,24207360,0,154382336,0,4,9]
+12-13 17:13:57.692  1419  1578 I am_pss  : [5305,10082,ru.yandex.yandexnavi,387411968,362147840,0,514338816,0,2,20]
+12-13 17:13:57.702  1419  1578 I am_pss  : [6183,10088,com.jazibkhan.equalizer:AppMetrica,23037952,13418496,0,132435968,0,20,8]
+12-13 17:13:57.713  1419  1578 I am_pss  : [4522,10023,android.process.acore,13096960,10633216,0,118730752,0,20,8]
+12-13 17:13:57.723  1419  1578 I am_pss  : [2780,1000,com.byd.systemsettings,13469696,10227712,0,133619712,0,20,7]
+12-13 17:13:57.731  1419  1578 I am_pss  : [5492,1000,com.android.dynsystem,4267008,3211264,0,101183488,0,20,7]
+12-13 17:13:57.739  1419  1578 I am_pss  : [5215,10067,com.android.carrierconfig,4901888,3764224,0,98394112,0,20,6]
+12-13 17:13:57.748  1419  1578 I am_pss  : [5237,10044,com.byd.auto_camera,8232960,6762496,0,104484864,0,20,7]
+12-13 17:14:03.801  1419  1578 I am_pss  : [4416,10081,com.ibramaswadeh.bydweather,4726784,3641344,0,95981568,0,3,6]
+12-13 17:14:03.809  1419  1578 I am_pss  : [5786,1000,com.byd.mediatesttool,12012544,10727424,0,106192896,0,11,6]
+12-13 17:14:03.818  1419  1578 I am_pss  : [5748,1000,com.byd.higpsdata,4585472,3411968,0,105037824,0,11,7]
+12-13 17:14:03.826  1419  1578 I am_pss  : [5699,10036,com.android.traceur,7835648,6799360,0,98992128,0,20,6]
+12-13 17:14:03.834  1419  1578 I am_pss  : [5615,10014,com.android.packageinstaller,5311488,4362240,0,94097408,0,20,7]
+12-13 17:14:03.842  1419  1578 I am_pss  : [5559,10063,com.android.onetimeinitializer,4178944,3219456,0,93077504,0,20,6]
+12-13 17:14:03.850  1419  1578 I am_pss  : [3396,1000,com.byd.hicar,5398528,4300800,0,104476672,0,0,6]
+12-13 17:14:03.860  1419  1578 I am_pss  : [3356,1000,com.android.voicereminder,14300160,12853248,0,122781696,0,0,8]
+12-13 17:14:03.869  1419  1578 I am_pss  : [3338,1000,com.byd.updated,23926784,22183936,0,125587456,0,0,7]
+12-13 17:14:03.876  1419  1578 I am_pss  : [3311,1000,com.byd.acquisitioncontrol,9531392,8073216,0,116113408,0,0,6]
+12-13 17:14:04.724  2679  3116 I chatty  : uid=1001(radio) Binder:2679_7 expire 55 lines
+12-13 17:14:06.777  2679  6344 I chatty  : uid=1001(radio) Binder:2679_C expire 83 lines
+12-13 17:14:08.519  1419  1578 I am_pss  : [6395,10061,com.qualcomm.timeservice,3982336,3014656,0,92606464,0,20,6]
+12-13 17:14:08.529  1419  1578 I am_pss  : [4599,10012,android.process.media,11455488,9691136,0,123514880,0,20,7]
+12-13 17:14:08.538  1419  1578 I am_pss  : [4545,1000,com.byd.btsetting,14269440,11370496,0,131153920,0,20,7]
+12-13 17:14:08.547  1419  1578 I am_pss  : [6293,10027,com.android.externalstorage,4373504,3293184,0,95522816,0,20,6]
+12-13 17:14:08.554  1419  1578 I am_pss  : [6224,10077,io.github.muntashirakon.setedit,8701952,7188480,0,112541696,0,11,6]
+12-13 17:14:08.563  1419  1578 I am_pss  : [4323,1000,com.example.amapservice,11936768,10481664,0,105250816,0,0,6]
+12-13 17:14:08.573  1419  1578 I am_pss  : [4305,1000,com.byd.smarttravel,10497024,8990720,0,119758848,0,0,7]
+12-13 17:14:08.581  1419  1578 I am_pss  : [4279,10049,com.byd.pushservice,11432960,9658368,0,118677504,0,0,7]
+12-13 17:14:08.592  1419  1578 I am_pss  : [4256,1000,com.byd.bydlogtool,7839744,6578176,0,112128000,0,0,7]
+12-13 17:14:08.600  1419  1578 I am_pss  : [4227,10035,com.byd.weatherdata,14660608,13344768,0,114585600,0,0,7]
+12-13 17:14:08.616  1419  1578 I am_pss  : [4204,1000,com.byd.cdr,63459328,48627712,0,195043328,0,0,9]
+12-13 17:14:08.627  1419  1578 I am_pss  : [4175,1000,com.byd.avc,31423488,28889088,0,151908352,0,0,9]
+12-13 17:14:08.636  1419  1578 I am_pss  : [4151,1000,com.byd.mediacenter,27933696,25702400,0,147881984,0,0,8]
+12-13 17:14:08.645  1419  1578 I am_pss  : [4113,1000,com.qualcomm.qti.services.secureui:sui_service,5061632,3821568,0,105873408,0,0,6]
+12-13 17:14:08.654  1419  1578 I am_pss  : [4090,1000,com.byd.WifiHotspotConnect,4614144,3497984,0,103903232,0,0,7]
+12-13 17:14:08.662  1419  1578 I am_pss  : [4065,1000,com.byd.bluetoothcall,5983232,4751360,0,108032000,0,0,6]
+12-13 17:14:08.673  1419  1578 I am_pss  : [4039,1000,com.byd.otgupdate,4806656,3727360,0,102752256,0,0,8]
+12-13 17:14:08.682  1419  1578 I am_pss  : [4010,1000,com.byd.camera.remotectrl,9393152,7884800,0,119062528,0,0,7]
+12-13 17:14:08.689  1419  1578 I am_pss  : [3989,1000,com.byd.cdrservice,4707328,3555328,0,103899136,0,0,6]
+12-13 17:14:08.698  1419  1578 I am_pss  : [3967,1000,com.byd.autovoice,16600064,15421440,0,119525376,0,0,7]
+12-13 17:14:08.717  1419  1578 I am_pss  : [3948,1000,com.byd.autovoice.aispeech,188326912,183201792,0,320839680,0,0,14]
+12-13 17:14:08.724  1419  1578 I am_pss  : [3924,1000,com.byd.clientconfigurationservice,5693440,4542464,0,106737664,0,0,6]
+12-13 17:14:08.733  1419  1578 I am_pss  : [3897,1000,com.byd.ditrainer.ditrainer_service,14148608,12607488,0,125513728,0,0,7]
+12-13 17:14:08.742  1419  1578 I am_pss  : [3852,1000,com.qualcomm.qti.workloadclassifier,6919168,5746688,0,106631168,0,0,7]
+12-13 17:14:08.750  1419  1578 I am_pss  : [3828,1000,com.byd.trafficmonitor,7249920,5980160,0,110784512,0,0,6]
+12-13 17:14:08.757  1419  1578 I am_pss  : [3806,1000,com.byd.rapidmode,4987904,3833856,0,106139648,0,0,6]
+12-13 17:14:08.766  1419  1578 I am_pss  : [3783,1000,com.byd.otaupdate,11137024,9674752,0,121884672,0,0,7]
+12-13 17:14:08.775  1419  1578 I am_pss  : [3752,1000,com.byd.clientstatuscollectionservice,8196096,6688768,0,117518336,0,0,6]
+12-13 17:14:08.784  1419  1578 I am_pss  : [3730,1000,com.byd.minikaraoke,22377472,19939328,0,141164544,0,0,8]
+12-13 17:14:08.792  1419  1578 I am_pss  : [3689,1068,com.android.se,4614144,3616768,0,94347264,0,0,5]
+12-13 17:14:08.799  1419  1578 I am_pss  : [3668,10071,com.qualcomm.qti.services.systemhelper:systemhelper_service,4733952,3665920,0,101978112,0,0,6]
+12-13 17:14:08.808  1419  1578 I am_pss  : [3644,1000,com.byd.accountservice,7022592,5824512,0,110006272,0,0,6]
+12-13 17:14:08.816  1419  1578 I am_pss  : [3614,1000,com.byd.cpdwarn,8793088,7651328,0,109797376,0,0,7]
+12-13 17:14:08.826  1419  1578 I am_pss  : [3586,1000,com.byd.cameramanager,9433088,7991296,0,118272000,0,0,8]
+12-13 17:14:08.834  1419  1578 I am_pss  : [3545,1000,com.byd.widget.mediacenter,6473728,5296128,0,108244992,0,0,6]
+12-13 17:14:08.841  1419  1578 I am_pss  : [3516,1000,com.byd.upgradeserver,5002240,3842048,0,104828928,0,0,6]
+12-13 17:14:08.850  1419  1578 I am_pss  : [3508,1000,com.byd.CanDataCollect,13818880,12341248,0,122585088,0,0,7]
+12-13 17:14:08.861  1419  1578 I am_pss  : [3477,1000,com.byd.gpsinfo,9614336,8093696,0,120274944,0,0,8]
+12-13 17:14:08.871  1419  1578 I am_pss  : [3449,1000,com.byd.xcall,7514112,6119424,0,115486720,0,0,8]
+12-13 17:14:10.424  1419  1578 I am_pss  : [5657,10016,com.android.providers.calendar,6218752,5005312,0,104075264,0,20,8]
+12-13 17:14:10.437  1419  1578 I am_pss  : [6118,10088,com.jazibkhan.equalizer,29673472,19709952,0,146669568,0,20,9]
+12-13 17:14:12.184  1419  1580 I am_uid_idle: 10067
+12-13 17:14:12.253  1419  1580 I am_uid_idle: 10023
+12-13 17:14:12.297  1419  1580 I am_uid_idle: 10044
+12-13 17:14:12.463  1419  1578 I am_pss  : [5852,10089,com.badmanners.murglar2,58486784,56569856,0,175534080,0,20,9]
+12-13 17:14:12.474  1419  1578 I am_pss  : [5471,10017,com.android.permissioncontroller,9142272,7868416,0,105312256,0,20,8]
+12-13 17:14:12.483  1419  1578 I am_pss  : [6087,1000,com.android.keychain,4477952,3403776,0,101404672,0,20,7]
+12-13 17:14:20.594  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 8 lines
+12-13 17:14:24.734  1419  1580 I am_uid_idle: 10077
+12-13 17:14:26.106  1419  1580 I am_uid_idle: 10012
+12-13 17:14:26.311  1419  1578 I am_pss  : [5406,10082,ru.yandex.yandexnavi:Metrica,42590208,24309760,0,154484736,0,4,8]
+12-13 17:14:26.319  1419  1578 I am_pss  : [4577,10076,ru.yandex.androidkeyboarf:AppMetrica,23954432,17096704,0,132550656,0,20,7]
+12-13 17:14:26.328  1419  1578 I am_pss  : [6887,10082,ru.yandex.yandexnavi:MusicSDK,24267776,11993088,0,115982336,0,20,7]
+12-13 17:14:26.337  1419  1578 I am_pss  : [5381,10082,ru.yandex.yandexnavi:passport,33471488,15179776,0,143261696,0,20,7]
+12-13 17:14:26.347  1419  1578 I am_pss  : [6183,10088,com.jazibkhan.equalizer:AppMetrica,23035904,13418496,0,132501504,0,20,8]
+12-13 17:14:26.355  1419  1578 I am_pss  : [4522,10023,android.process.acore,12964864,10502144,0,118665216,0,20,6]
+12-13 17:14:27.184  1419  1519 I am_pause_activity: [0,195245954,ru.yandex.yandexnavi/.core.NavigatorActivity,userLeaving=false]
+12-13 17:14:27.214  1419  1578 I am_pss  : [4342,10097,cn.youth996.ui,126067712,119492608,0,250814464,0,2,13]
+12-13 17:14:27.343  5305  5305 I am_on_paused_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,performPause]
+12-13 17:14:27.343  1419  3164 I am_add_to_stopping: [0,195245954,ru.yandex.yandexnavi/.core.NavigatorActivity,completePauseLocked]
+12-13 17:14:27.365  1419  1523 I am_stop_activity: [0,195245954,ru.yandex.yandexnavi/.core.NavigatorActivity]
+12-13 17:14:27.656  5305  5305 I am_on_stop_called: [0,ru.yandex.yandexnavi.core.NavigatorActivity,STOP_ACTIVITY_ITEM]
+12-13 17:14:28.987  1419  1578 I am_pss  : [4599,10012,android.process.media,11455488,9691136,0,123580416,0,20,7]
+12-13 17:14:31.050  1419  1580 I am_uid_idle: 10017
+12-13 17:14:35.402  1419  1578 I am_pss  : [5657,10016,com.android.providers.calendar,6219776,5005312,0,104140800,0,20,6]
+12-13 17:14:41.712  1419  1580 I am_uid_idle: 10016
+12-13 17:15:27.386  1419  1580 I am_uid_idle: 10082
+12-13 17:15:27.386  1419  1580 I am_stop_idle_service: [10082,ru.yandex.yandexnavi/.offline_cache.DownloadOfflineCachesService]
+12-13 17:15:35.397  1419  1578 I am_pss  : [5406,10082,ru.yandex.yandexnavi:Metrica,41231360,23076864,0,153260032,0,20,7]
+12-13 17:15:35.415  1419  1578 I am_pss  : [4577,10076,ru.yandex.androidkeyboarf:AppMetrica,23951360,17104896,0,132558848,0,20,7]
+12-13 17:15:35.424  1419  1578 I am_pss  : [6887,10082,ru.yandex.yandexnavi:MusicSDK,24177664,11993088,0,115982336,0,20,7]
+12-13 17:15:35.432  1419  1578 I am_pss  : [5381,10082,ru.yandex.yandexnavi:passport,33367040,15179776,0,143261696,0,20,6]
+12-13 17:16:23.043  2679  3116 I chatty  : uid=1001(radio) Binder:2679_7 expire 67 lines
+12-13 17:16:24.058  2679  6344 I chatty  : uid=1001(radio) Binder:2679_C expire 47 lines
+12-13 17:16:35.427  1419  1578 I am_pss  : [5305,10082,ru.yandex.yandexnavi,344508416,319406080,0,471531520,0,16,19]
+12-13 17:16:35.436  1419  1578 I am_pss  : [5406,10082,ru.yandex.yandexnavi:Metrica,41235456,23080960,0,153264128,0,20,7]
+12-13 17:16:35.449  1419  1578 I am_pss  : [4342,10097,cn.youth996.ui,130241536,123826176,0,255422464,0,2,10]
+12-13 17:16:40.636  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 6 lines
+12-13 17:17:35.419  1419  1578 I am_pss  : [5305,10082,ru.yandex.yandexnavi,344295424,319193088,0,471318528,0,16,18]
+12-13 17:18:17.981  1419  3405 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:17.993  1419  3405 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:18.108  1419  1580 I am_wtf  : [0,724,system_server,-1,AppOps,Operation not started: uid=1000 pkg=com.byd.autovoice.aispeech op=RECORD_AUDIO]
+12-13 17:18:18.160  1419  3429 I am_proc_died: [0,2544,com.byd.bydbootguide,-800,0]
+12-13 17:18:18.239  1419  1581 I am_proc_start: [0,8108,1000,com.byd.bydbootguide,restart,com.byd.bydbootguide]
+12-13 17:18:18.290  1419  1827 I am_finish_activity: [0,195245954,3,ru.yandex.yandexnavi/.core.NavigatorActivity,remove-task]
+12-13 17:18:18.291  1419  1827 I am_destroy_activity: [0,195245954,3,ru.yandex.yandexnavi/.core.NavigatorActivity,finish-imm:finishActivityLocked]
+12-13 17:18:18.297  1419  3429 I am_proc_bound: [0,8108,com.byd.bydbootguide]
+12-13 17:18:18.318  1419  1523 I am_kill : [0,5305,ru.yandex.yandexnavi,905,remove task]
+12-13 17:18:18.320  1419  1523 I am_kill : [0,5406,ru.yandex.yandexnavi:Metrica,905,remove task]
+12-13 17:18:18.323  1419  1523 I am_kill : [0,6887,ru.yandex.yandexnavi:MusicSDK,915,remove task]
+12-13 17:18:18.325  1419  1523 I am_kill : [0,5381,ru.yandex.yandexnavi:passport,915,remove task]
+12-13 17:18:18.388  1419  1580 I am_kill : [0,5492,com.android.dynsystem,965,stop com.android.dynsystem]
+12-13 17:18:18.406  1419  1580 I am_uid_stopped: 10016
+12-13 17:18:18.406  1419  1580 I am_kill : [0,5657,com.android.providers.calendar,905,stop com.android.providers.calendar]
+12-13 17:18:18.414  1419  1580 I am_uid_stopped: 10012
+12-13 17:18:18.414  1419  1580 I am_kill : [0,4599,android.process.media,925,stop com.android.providers.media]
+12-13 17:18:18.482  1419  1580 I am_uid_stopped: 10027
+12-13 17:18:18.482  1419  1580 I am_kill : [0,6293,com.android.externalstorage,935,stop com.android.externalstorage]
+12-13 17:18:18.523  1419  1580 I am_kill : [0,2780,com.byd.systemsettings,945,stop com.byd.systemsettings]
+12-13 17:18:18.539  1419  1580 I am_uid_stopped: 10081
+12-13 17:18:18.540  1419  1580 I am_kill : [0,4416,com.ibramaswadeh.bydweather,100,stop com.ibramaswadeh.bydweather]
+12-13 17:18:18.573  1419  1580 I am_kill : [0,5748,com.byd.higpsdata,800,stop com.byd.higpsdata]
+12-13 17:18:18.613  1419  1601 I am_pause_activity: [0,94325590,cn.youth996.ui/.core.HomeAlias,userLeaving=false]
+12-13 17:18:18.627  4342  4342 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:18:18.630  4342  4342 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:18:18.636  1419  2828 I am_add_to_stopping: [0,94325590,cn.youth996.ui/.core.HomeAlias,completePauseLocked]
+12-13 17:18:18.645  1419  3429 I am_proc_died: [0,6887,ru.yandex.yandexnavi:MusicSDK,915,20]
+12-13 17:18:18.659  1419  1937 I am_proc_died: [0,5381,ru.yandex.yandexnavi:passport,915,20]
+12-13 17:18:18.663  1419  2828 I am_proc_died: [0,5406,ru.yandex.yandexnavi:Metrica,905,20]
+12-13 17:18:18.684  1419  3429 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.ACTION_A2DP_PERMISSION from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:19.215  1419  1580 I am_uid_stopped: 10067
+12-13 17:18:19.232  1419  1580 I am_kill : [0,5215,com.android.carrierconfig,975,stop com.android.carrierconfig]
+12-13 17:18:19.240  2679  3141 I chatty  : uid=1001(radio) Binder:2679_9 expire 1 line
+12-13 17:18:19.259  1419  1523 I am_stop_activity: [0,94325590,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:19.263  1419  1937 I am_proc_died: [0,5305,ru.yandex.yandexnavi,905,20]
+12-13 17:18:19.272  1419  1937 I am_uid_stopped: 10082
+12-13 17:18:19.274  1419  1937 I am_remove_task: [3,1]
+12-13 17:18:19.297  1419  8153 I am_proc_died: [0,2439,com.byd.condi,-800,0]
+12-13 17:18:19.299  1419  8153 I am_schedule_service_restart: [0,com.byd.condi/.service.CondiManagerService,0]
+12-13 17:18:19.299  1419  8153 I am_uid_stopped: 10048
+12-13 17:18:19.299  1419  8153 I am_uid_running: 10048
+12-13 17:18:19.343  1419  1580 I am_uid_stopped: 10077
+12-13 17:18:19.344  1419  1580 I am_kill : [0,6224,io.github.muntashirakon.setedit,500,stop io.github.muntashirakon.setedit]
+12-13 17:18:19.355  1419  1580 I am_kill : [0,3278,com.android.launcher3,500,stop com.android.launcher3]
+12-13 17:18:19.383  1419  1581 I am_proc_start: [0,8162,10048,com.byd.condi,restart,com.byd.condi]
+12-13 17:18:19.437  1419  1580 I am_kill : [0,4853,com.byd.candatacollectextract,945,stop com.byd.candatacollectextract]
+12-13 17:18:19.477  1419  1937 I am_proc_bound: [0,8162,com.byd.condi]
+12-13 17:18:19.480  1419  1937 I am_uid_active: 10048
+12-13 17:18:19.489  4342  4342 I am_on_stop_called: [0,cn.youth996.ui.core.HomeAlias,sleeping]
+12-13 17:18:19.516  1419  1580 I am_uid_stopped: 10044
+12-13 17:18:19.517  1419  1580 I am_kill : [0,5237,com.byd.auto_camera,965,stop com.byd.auto_camera]
+12-13 17:18:19.522  1419  1580 I am_mem_factor: [1,0]
+12-13 17:18:19.547  1419  2116 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:19.557  1419  2116 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:19.562  1419  3164 I am_mem_factor: [0,1]
+12-13 17:18:19.616  1419  2828 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:19.618  1419  2828 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 2053:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:19.629  1419  1580 I am_kill : [0,2944,ru.yandex.androidkeyboarf,200,stop ru.yandex.androidkeyboarf]
+12-13 17:18:19.635  1419  1580 I am_uid_stopped: 10076
+12-13 17:18:19.635  1419  1580 I am_kill : [0,4577,ru.yandex.androidkeyboarf:AppMetrica,0,stop ru.yandex.androidkeyboarf]
+12-13 17:18:19.673  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 6 lines
+12-13 17:18:19.692  1419  1580 I am_kill : [0,4928,com.byd.silentinstaller,945,stop com.byd.silentinstaller]
+12-13 17:18:19.695  1419  1580 I am_mem_factor: [1,0]
+12-13 17:18:19.707  1419  1580 I am_uid_stopped: 10063
+12-13 17:18:19.708  1419  1580 I am_kill : [0,5559,com.android.onetimeinitializer,965,stop com.android.onetimeinitializer]
+12-13 17:18:19.716  1419  2328 I am_proc_died: [0,4151,com.byd.mediacenter,-800,0]
+12-13 17:18:19.717  1419  2328 I am_schedule_service_restart: [0,com.byd.mediacenter/.main.MediaService,0]
+12-13 17:18:19.717  1419  2328 I am_broadcast_discard_filter: [0,156468453,android.intent.action.ACTION_SHUTDOWN,13,185716838]
+12-13 17:18:19.733  1419  1580 I am_kill : [0,6087,com.android.keychain,925,stop com.android.keychain]
+12-13 17:18:19.735  1419  1580 I am_uid_stopped: 10079
+12-13 17:18:19.736  1419  1580 I am_kill : [0,4459,com.bydmate.app,100,stop com.bydmate.app]
+12-13 17:18:19.739  1419  1580 I am_uid_stopped: 10024
+12-13 17:18:19.739  1419  1580 I am_kill : [0,2806,android.ext.services,100,stop android.ext.services]
+12-13 17:18:19.749  1419  1523 I sysui_multi_action: [757,856,758,1,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:18:19.769  1419  1419 I notification_enqueue: [1000,1419,android,0,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,0,Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE),0]
+12-13 17:18:19.769  1419  1580 I am_kill : [0,4635,com.android.localtransport,955,stop com.android.localtransport]
+12-13 17:18:19.773  1419  1581 I am_proc_start: [0,8198,1000,com.byd.mediacenter,restart,com.byd.mediacenter]
+12-13 17:18:19.777  1419  1580 I am_uid_stopped: 10014
+12-13 17:18:19.777  1419  1580 I am_kill : [0,5615,com.android.packageinstaller,955,stop com.android.packageinstaller]
+12-13 17:18:19.791  1419  1580 I am_uid_stopped: 10041
+12-13 17:18:19.791  1419  1580 I am_kill : [0,4657,com.android.carrierdefaultapp,955,stop com.android.carrierdefaultapp]
+12-13 17:18:19.797  1419  1580 I am_kill : [0,4360,com.icoolme.android.weather.bydauto:widget,200,stop com.icoolme.android.weather.bydauto]
+12-13 17:18:19.800  1419  1580 I am_uid_stopped: 10050
+12-13 17:18:19.800  1419  1580 I am_kill : [0,5006,com.icoolme.android.weather.bydauto,905,stop com.icoolme.android.weather.bydauto]
+12-13 17:18:19.809  1419  1580 I am_kill : [0,2755,com.byd.wallpaperhome,800,stop com.byd.wallpaperhome]
+12-13 17:18:19.813  1419  1580 I am_uid_stopped: 10052
+12-13 17:18:19.814  1419  1580 I am_kill : [0,4742,com.byd.auto_photo,975,stop com.byd.auto_photo]
+12-13 17:18:19.818  1419  1580 I am_kill : [0,4545,com.byd.btsetting,965,stop com.byd.btsetting]
+12-13 17:18:19.822  1419  1580 I am_uid_stopped: 10054
+12-13 17:18:19.822  1419  1580 I am_kill : [0,4491,com.android.smspush,100,stop com.android.smspush]
+12-13 17:18:19.827  1419  1580 I am_uid_stopped: 10097
+12-13 17:18:19.827  1419  1580 I am_kill : [0,4342,cn.youth996.ui,50,stop cn.youth996.ui]
+12-13 17:18:19.830  1419  1580 I am_finish_activity: [0,94325590,2,cn.youth996.ui/.core.HomeAlias,proc died without state saved]
+12-13 17:18:19.838  1419  1580 I am_remove_task: [2,0]
+12-13 17:18:19.857  1419  1580 I am_create_task: [0,4]
+12-13 17:18:19.857  1419  1580 I am_create_activity: [0,91456382,4,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:18:19.864  1419  1580 I am_finish_activity: [0,91456382,4,cn.youth996.ui/.core.HomeAlias,force-stop]
+12-13 17:18:19.864  1419  1580 I am_destroy_activity: [0,91456382,4,cn.youth996.ui/.core.HomeAlias,finish-imm:finishActivityLocked]
+12-13 17:18:19.865  1419  1580 I am_remove_task: [4,0]
+12-13 17:18:19.873  1419  1580 I am_create_task: [0,5]
+12-13 17:18:19.874  1419  1580 I am_create_activity: [0,171989386,5,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:18:19.881  1419  2321 I am_proc_bound: [0,8198,com.byd.mediacenter]
+12-13 17:18:19.888  1419  1580 I am_kill : [0,5786,com.byd.mediatesttool,500,stop com.byd.mediatesttool]
+12-13 17:18:19.890  1419  1419 I sysui_multi_action: [757,1501,758,1,793,124,794,0,795,124,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,0,1745,2098068913]
+12-13 17:18:19.895  1419  1580 I am_uid_stopped: 10089
+12-13 17:18:19.895  1419  1580 I am_kill : [0,5852,com.badmanners.murglar2,915,stop com.badmanners.murglar2]
+12-13 17:18:19.907  1419  1580 I am_kill : [0,6183,com.jazibkhan.equalizer:AppMetrica,925,stop com.jazibkhan.equalizer]
+12-13 17:18:19.909  1419  1580 I am_uid_stopped: 10088
+12-13 17:18:19.909  1419  1580 I am_kill : [0,6118,com.jazibkhan.equalizer,905,stop com.jazibkhan.equalizer]
+12-13 17:18:19.913  1419  1580 I am_mem_factor: [2,1]
+12-13 17:18:19.946  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:19.947  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:19.955  1419  1580 I am_uid_stopped: 10023
+12-13 17:18:19.956  1419  1580 I am_kill : [0,4522,android.process.acore,925,stop com.android.providers.userdictionary]
+12-13 17:18:19.958  1419  1580 I am_mem_factor: [3,2]
+12-13 17:18:19.973  1419  1580 I am_uid_stopped: 10017
+12-13 17:18:19.973  1419  1580 I am_kill : [0,5471,com.android.permissioncontroller,905,stop com.android.permissioncontroller]
+12-13 17:18:19.976  1419  1580 I am_uid_stopped: 10036
+12-13 17:18:19.976  1419  1580 I am_kill : [0,5699,com.android.traceur,915,stop com.android.traceur]
+12-13 17:18:19.995  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,296744,794,0,795,296744,796,17,806,com.ibramaswadeh.bydweather,857,byd_weather_service,858,2,947,0,1500,296639,1688,1]
+12-13 17:18:19.995  1419  1419 I notification_canceled: [0|com.ibramaswadeh.bydweather|17|null|10081,8,296744,296744,0,-1,-1,NULL]
+12-13 17:18:19.997  1419  1523 I am_uid_running: 10097
+12-13 17:18:19.999  1419  2321 I am_uid_running: 10023
+12-13 17:18:20.003  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,310401,794,0,795,310401,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,310299,1688,4,1689,2,1690,1]
+12-13 17:18:20.003  1419  1419 I notification_canceled: [0|cn.youth996.ui|1001|null|10097,8,310401,310401,0,-1,-1,NULL]
+12-13 17:18:20.008  1419  2828 I am_uid_running: 10012
+12-13 17:18:20.033  1419  1580 I am_broadcast_discard_app: [0,942944,android.bluetooth.adapter.action.STATE_CHANGED,0,ResolveInfo{4a7c019 com.byd.btsetting/.bluetooth.BluetoothPairingRequest m=0x108000}]
+12-13 17:18:20.035  1419  1580 I am_broadcast_discard_app: [0,942944,android.bluetooth.adapter.action.STATE_CHANGED,1,ResolveInfo{44a98de com.byd.btsetting/.bluetooth.BluetoothDisConnDialogReceiver m=0x108000}]
+12-13 17:18:20.094  1419  1581 I am_proc_start: [0,8247,10097,cn.youth996.ui,activity,{cn.youth996.ui/cn.youth996.ui.core.HomeAlias}]
+12-13 17:18:20.101  1419  1578 I am_meminfo: [1814925312,938917888,12288,411951104,825076736]
+12-13 17:18:20.111  1419  1578 I am_pss  : [6395,10061,com.qualcomm.timeservice,4608000,3047424,0,92942336,1,20,7]
+12-13 17:18:20.129  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,362,794,0,795,362,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,238,1688,1,1745,2098068913]
+12-13 17:18:20.129  1419  1419 I notification_canceled: [0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000,8,362,362,0,-1,-1,NULL]
+12-13 17:18:20.131  1419  1523 I sysui_multi_action: [757,856,758,2,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:18:20.148  1419  1578 I am_pss  : [4323,1000,com.example.amapservice,12809216,10489856,0,105512960,1,0,12]
+12-13 17:18:20.162  1419  1578 I am_pss  : [4305,1000,com.byd.smarttravel,11421696,9138176,0,120287232,1,0,8]
+12-13 17:18:20.168  1419  1581 I am_proc_start: [0,8271,10023,android.process.acore,content provider,{com.android.providers.contacts/com.android.providers.contacts.CallLogProvider}]
+12-13 17:18:20.174  1419  3405 I am_proc_bound: [0,8247,cn.youth996.ui]
+12-13 17:18:20.183  1419  3405 I am_restart_activity: [0,171989386,5,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:20.187  1419  3405 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,minimalResumeActivityLocked]
+12-13 17:18:20.191  1419  3405 I am_pause_activity: [0,171989386,cn.youth996.ui/.core.HomeAlias,userLeaving=false]
+12-13 17:18:20.211  1419  1578 I am_pss  : [4279,10049,com.byd.pushservice,12367872,9588736,0,118755328,1,0,7]
+12-13 17:18:20.216  1419  1581 I am_proc_start: [0,8291,10012,android.process.media,content provider,{com.android.providers.media/com.android.providers.media.MediaProvider}]
+12-13 17:18:20.222  1419  1578 I am_pss  : [4256,1000,com.byd.bydlogtool,8521728,6598656,0,112537600,1,0,8]
+12-13 17:18:20.229  1419  3405 I am_proc_bound: [0,8271,android.process.acore]
+12-13 17:18:20.238  1419  3405 I am_uid_active: 10023
+12-13 17:18:20.240  1419  1578 I am_pss  : [4227,10035,com.byd.weatherdata,15575040,13455360,0,115019776,1,0,8]
+12-13 17:18:20.252  1419  3405 I am_proc_bound: [0,8291,android.process.media]
+12-13 17:18:20.255  1419  3405 I am_uid_active: 10012
+12-13 17:18:20.258  1419  1578 I am_pss  : [4204,1000,com.byd.cdr,46004224,42786816,0,164229120,1,0,11]
+12-13 17:18:20.274  1419  1578 I am_pss  : [4175,1000,com.byd.avc,32920576,29192192,0,152973312,1,0,9]
+12-13 17:18:20.283  1419  1578 I am_pss  : [4113,1000,com.qualcomm.qti.services.secureui:sui_service,5671936,3846144,0,106332160,1,0,7]
+12-13 17:18:20.291  1419  1578 I am_pss  : [4090,1000,com.byd.WifiHotspotConnect,5252096,3543040,0,104271872,1,0,6]
+12-13 17:18:20.299  1419  1578 I am_pss  : [4065,1000,com.byd.bluetoothcall,6703104,4808704,0,108531712,1,0,6]
+12-13 17:18:20.308  1419  1578 I am_pss  : [4039,1000,com.byd.otgupdate,5385216,3731456,0,103079936,1,0,6]
+12-13 17:18:20.317  1419  1578 I am_pss  : [4010,1000,com.byd.camera.remotectrl,10378240,8036352,0,119771136,1,0,7]
+12-13 17:18:20.325  1419  1578 I am_pss  : [3989,1000,com.byd.cdrservice,5297152,3563520,0,104230912,1,0,6]
+12-13 17:18:20.335  1419  1578 I am_pss  : [3967,1000,com.byd.autovoice,17230848,15429632,0,119857152,1,0,8]
+12-13 17:18:20.358  1419  1578 I am_pss  : [3948,1000,com.byd.autovoice.aispeech,188708864,182456320,0,319438848,1,0,15]
+12-13 17:18:20.366  1419  1578 I am_pss  : [3924,1000,com.byd.clientconfigurationservice,6284288,4546560,0,107065344,1,0,6]
+12-13 17:18:20.378  1419  1578 I am_pss  : [3897,1000,com.byd.ditrainer.ditrainer_service,15012864,12701696,0,125931520,1,0,7]
+12-13 17:18:20.387  1419  1578 I am_pss  : [3852,1000,com.qualcomm.qti.workloadclassifier,7498752,5750784,0,106958848,1,0,6]
+12-13 17:18:20.396  1419  1578 I am_pss  : [3828,1000,com.byd.trafficmonitor,7910400,5988352,0,111116288,1,0,7]
+12-13 17:18:20.405  1419  1578 I am_pss  : [3806,1000,com.byd.rapidmode,5612544,3842048,0,106471424,1,0,7]
+12-13 17:18:20.414  1419  1578 I am_pss  : [3783,1000,com.byd.otaupdate,13306880,10989568,0,126296064,1,0,7]
+12-13 17:18:20.423  1419  1578 I am_pss  : [3752,1000,com.byd.clientstatuscollectionservice,9307136,7004160,0,118636544,1,0,8]
+12-13 17:18:20.433  1419  1578 I am_pss  : [3730,1000,com.byd.minikaraoke,23779328,20500480,0,142028800,1,0,8]
+12-13 17:18:20.442  1419  1578 I am_pss  : [3689,1068,com.android.se,5168128,3624960,0,94679040,1,0,7]
+12-13 17:18:20.450  1419  1578 I am_pss  : [3668,10071,com.qualcomm.qti.services.systemhelper:systemhelper_service,5322752,3682304,0,102440960,1,0,6]
+12-13 17:18:20.459  1419  1578 I am_pss  : [3644,1000,com.byd.accountservice,8339456,6406144,0,111939584,1,0,7]
+12-13 17:18:20.467  1419  1578 I am_pss  : [3614,1000,com.byd.cpdwarn,9419776,7692288,0,110219264,1,0,6]
+12-13 17:18:20.476  1419  1578 I am_pss  : [3586,1000,com.byd.cameramanager,22473728,20291584,0,131031040,1,0,8]
+12-13 17:18:20.483  1419  1578 I am_pss  : [3545,1000,com.byd.widget.mediacenter,7098368,5275648,0,108519424,1,0,6]
+12-13 17:18:20.490  1419  1578 I am_pss  : [3516,1000,com.byd.upgradeserver,5585920,3850240,0,105160704,1,0,6]
+12-13 17:18:20.499  1419  1578 I am_pss  : [3508,1000,com.byd.CanDataCollect,14509056,12222464,0,123437056,1,0,6]
+12-13 17:18:20.507  1419  1578 I am_pss  : [3477,1000,com.byd.gpsinfo,15121408,12800000,0,125321216,1,0,7]
+12-13 17:18:20.515  1419  1578 I am_pss  : [3449,1000,com.byd.xcall,8311808,6209536,0,115892224,1,0,6]
+12-13 17:18:20.523  1419  1578 I am_pss  : [3396,1000,com.byd.hicar,6001664,4313088,0,104808448,1,0,6]
+12-13 17:18:20.531  1419  1578 I am_pss  : [3356,1000,com.android.voicereminder,15214592,13033472,0,123482112,1,0,7]
+12-13 17:18:20.541  1419  1578 I am_pss  : [3338,1000,com.byd.updated,32734208,29626368,0,135340032,1,0,8]
+12-13 17:18:20.550  1419  1578 I am_pss  : [3311,1000,com.byd.acquisitioncontrol,10245120,8077312,0,116441088,1,0,6]
+12-13 17:18:20.558  1419  1578 I am_pss  : [2707,1000,com.byd.appserver,7218176,5222400,0,112594944,1,0,6]
+12-13 17:18:20.571  1419  1578 I am_pss  : [2679,1001,com.android.phone,55396352,49999872,0,179781632,1,0,11]
+12-13 17:18:20.579  1419  1578 I am_pss  : [2638,1000,com.byd.authservice,5366784,3751936,0,101752832,1,0,6]
+12-13 17:18:20.589  1419  1578 I am_pss  : [2588,1000,com.byd.customserver,14442496,11771904,0,127770624,1,0,7]
+12-13 17:18:20.597  1419  1578 I am_pss  : [8108,1000,com.byd.bydbootguide,7398400,5689344,0,106840064,1,0,6]
+12-13 17:18:20.606  1419  1578 I am_pss  : [2523,1001,com.qualcomm.qcrilmsgtunnel,6029312,4157440,0,108507136,1,0,7]
+12-13 17:18:20.615  1419  1578 I am_pss  : [2488,1001,com.xinsheng.videntityserver,10713088,8712192,0,110977024,1,0,7]
+12-13 17:18:20.625  1419  1578 I am_pss  : [8162,10048,com.byd.condi,33269760,31027200,0,138780672,1,0,8]
+12-13 17:18:20.633  1419  1578 I am_pss  : [2414,1001,com.qualcomm.qti.telephonyservice,6421504,4399104,0,110399488,1,0,7]
+12-13 17:18:20.642  1419  1578 I am_pss  : [2399,1001,.qtidataservices,18245632,15769600,0,130207744,1,0,8]
+12-13 17:18:20.651  1419  1578 I am_pss  : [2372,1001,.dataservices,7280640,5328896,0,109219840,1,0,7]
+12-13 17:18:20.659  1419  1578 I am_pss  : [2289,1001,com.qualcomm.uimremoteclient,5186560,3411968,0,103575552,1,0,6]
+12-13 17:18:20.673  1419  1578 I am_pss  : [2125,10069,com.android.systemui,82071552,63655936,0,228827136,1,0,11]
+12-13 17:18:20.685  1419  1578 I am_pss  : [2060,10069,com.android.systemui:wallpaper,87967744,77332480,0,207527936,1,0,10]
+12-13 17:18:20.693  1419  1523 I am_add_to_stopping: [0,171989386,cn.youth996.ui/.core.HomeAlias,completePauseLocked]
+12-13 17:18:20.696  1419  1578 I am_pss  : [2053,1002,com.android.bluetooth,38513664,33849344,0,159797248,1,0,9]
+12-13 17:18:20.699  1419  1523 I am_stop_activity: [0,171989386,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:20.716  1419  1578 I am_pss  : [1419,1000,system,168748032,148635648,0,350674944,1,0,17]
+12-13 17:18:20.723  2679  2701 I chatty  : uid=1001(radio) Binder:2679_1 expire 3 lines
+12-13 17:18:21.485  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:21.487  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:21.554  1419  8256 I am_proc_died: [0,2053,com.android.bluetooth,-800,0]
+12-13 17:18:21.556  1419  8256 I am_uid_stopped: 1002
+12-13 17:18:21.556  1419  8256 I am_uid_running: 1002
+12-13 17:18:21.594  1419  1581 I am_proc_start: [0,8352,1002,com.android.bluetooth,restart,com.android.bluetooth]
+12-13 17:18:21.646  1419  8256 I am_proc_bound: [0,8352,com.android.bluetooth]
+12-13 17:18:21.650  1419  8256 I am_uid_active: 1002
+12-13 17:18:21.884  8247  8247 I am_on_create_called: [0,cn.youth996.ui.core.HomeAlias,performCreate]
+12-13 17:18:21.908  8247  8247 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleStartActivity]
+12-13 17:18:22.432  1419  2827 I am_uid_active: 10097
+12-13 17:18:22.449  8247  8247 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:18:22.468  8247  8247 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:18:22.468  8247  8247 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:18:22.476  8247  8247 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:18:22.477  1419  8256 I am_failed_to_pause: [0,171989386,cn.youth996.ui/.core.HomeAlias,(none)]
+12-13 17:18:22.825  8247  8247 I am_on_stop_called: [0,cn.youth996.ui.core.HomeAlias,sleeping]
+12-13 17:18:22.842  1419  1419 I notification_enqueue: [10097,8247,cn.youth996.ui,1001,NULL,0,Notification(channel=global_bar pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:18:22.843  1419  1419 I sysui_multi_action: [757,1501,758,1,793,3,794,0,795,3,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,0,1688,4,1689,2,1690,1]
+12-13 17:18:22.928  1419  1580 I am_broadcast_discard_app: [0,18398069,android.os.storage.action.VOLUME_STATE_CHANGED,0,ResolveInfo{223a70a com.android.externalstorage/.MountReceiver m=0x108000}]
+12-13 17:18:22.948  1419  2827 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:22.950  1419  2827 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:22.965  1419  2827 I am_broadcast_discard_app: [0,30366587,android.intent.action.MEDIA_EJECT,1,ResolveInfo{f28fb44 com.byd.auto_photo/.MountedStateReceiver m=0x208000}]
+12-13 17:18:22.966  1419  1580 I am_broadcast_discard_app: [0,30366587,android.intent.action.MEDIA_EJECT,2,ResolveInfo{b99e42d com.byd.candatacollectextract/.UsbBroadcastReceiver m=0x208000}]
+12-13 17:18:23.746  1419  1580 I am_broadcast_discard_app: [0,48076329,android.os.storage.action.VOLUME_STATE_CHANGED,0,ResolveInfo{8cf9dae com.android.externalstorage/.MountReceiver m=0x108000}]
+12-13 17:18:23.757  1419  2328 I am_broadcast_discard_app: [0,84236111,android.intent.action.MEDIA_UNMOUNTED,1,ResolveInfo{9fa6edc com.byd.candatacollectextract/.UsbBroadcastReceiver m=0x208000}]
+12-13 17:18:23.964  1419  1523 I sysui_multi_action: [757,856,758,1,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:18:23.972  1419  1419 I notification_enqueue: [1000,1419,android,0,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,0,Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE),0]
+12-13 17:18:23.973  1419  1419 I sysui_multi_action: [757,1501,758,1,793,5,794,0,795,5,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,0,1745,2098068913]
+12-13 17:18:23.978  1419  1578 I sysui_multi_action: [319,352,322,4114,325,343,757,761,758,7,759,3,806,cn.youth996.ui,871,cn.youth996.ui.core.HomeAlias,905,0,1320,4,1321,3]
+12-13 17:18:23.982  1419  1578 I am_activity_launch_time: [0,171989386,cn.youth996.ui/.core.HomeAlias,4114]
+12-13 17:18:27.404  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:18:27.475  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:18:27.554  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:18:27.634  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:18:27.762  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:18:27.991  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:18:28.068  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:18:28.213  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:18:28.285  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:18:29.275  1419  8351 I am_broadcast_discard_app: [0,39072744,android.intent.action.MEDIA_REMOVED,1,ResolveInfo{31afa01 com.byd.candatacollectextract/.UsbBroadcastReceiver m=0x208000}]
+12-13 17:18:29.767  1419  1419 I am_uid_running: 10024
+12-13 17:18:29.840  1419  1581 I am_proc_start: [0,8585,10024,android.ext.services,service,{android.ext.services/android.ext.services.notification.Assistant}]
+12-13 17:18:29.846  1419  1580 I am_broadcast_discard_app: [0,101339561,com.bydmate.app.helper.BINDER,0,ResolveInfo{8fc732e com.bydmate.app/.helper.HelperBinderReceiver m=0x0}]
+12-13 17:18:29.876  1419  8256 I am_proc_bound: [0,8585,android.ext.services]
+12-13 17:18:29.879  1419  8256 I am_uid_active: 10024
+12-13 17:18:32.839  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:18:32.921  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:18:32.987  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:18:33.088  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:18:33.256  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:18:33.416  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:18:33.480  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:18:33.576  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:18:33.651  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:18:37.158  1419  8351 I am_uid_stopped: 10097
+12-13 17:18:37.159  1419  8351 I am_kill : [0,8247,cn.youth996.ui,200,stop cn.youth996.ui]
+12-13 17:18:37.164  1419  8351 I am_schedule_service_restart: [0,cn.youth996.ui/.service.GlobalBarService,1000]
+12-13 17:18:37.165  1419  8351 I am_finish_activity: [0,171989386,5,cn.youth996.ui/.core.HomeAlias,proc died without state saved]
+12-13 17:18:37.165  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,14325,794,0,795,14325,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,14322,1688,4,1689,2,1690,1]
+12-13 17:18:37.166  1419  1419 I notification_canceled: [0|cn.youth996.ui|1001|null|10097,8,14325,14325,0,-1,-1,NULL]
+12-13 17:18:37.177  1419  8351 I am_remove_task: [5,0]
+12-13 17:18:37.190  1419  8351 I am_create_task: [0,6]
+12-13 17:18:37.190  1419  8351 I am_create_activity: [0,66266394,6,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:18:37.196  1419  8351 I am_finish_activity: [0,66266394,6,cn.youth996.ui/.core.HomeAlias,force-stop]
+12-13 17:18:37.197  1419  8351 I am_destroy_activity: [0,66266394,6,cn.youth996.ui/.core.HomeAlias,finish-imm:finishActivityLocked]
+12-13 17:18:37.197  1419  8351 I am_remove_task: [6,0]
+12-13 17:18:37.204  1419  8351 I am_create_task: [0,7]
+12-13 17:18:37.204  1419  8351 I am_create_activity: [0,59668710,7,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:18:37.214  1419  1419 I notification_cancel_all: [1000,1419,cn.youth996.ui,0,0,0,5,NULL]
+12-13 17:18:37.221  1419  1523 I am_uid_running: 10097
+12-13 17:18:37.267  1419  1581 I am_proc_start: [0,8806,10097,cn.youth996.ui,activity,{cn.youth996.ui/cn.youth996.ui.core.HomeAlias}]
+12-13 17:18:37.340  1419  2827 I am_proc_bound: [0,8806,cn.youth996.ui]
+12-13 17:18:37.345  1419  2827 I am_restart_activity: [0,59668710,7,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:37.347  1419  2827 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,minimalResumeActivityLocked]
+12-13 17:18:37.352  1419  2827 I am_pause_activity: [0,59668710,cn.youth996.ui/.core.HomeAlias,userLeaving=false]
+12-13 17:18:37.370  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,13401,794,0,795,13401,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,13396,1688,1,1745,2098068913]
+12-13 17:18:37.370  1419  1419 I notification_canceled: [0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000,8,13401,13401,0,-1,-1,NULL]
+12-13 17:18:37.373  1419  1523 I sysui_multi_action: [757,856,758,2,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:18:37.853  1419  1523 I am_add_to_stopping: [0,59668710,cn.youth996.ui/.core.HomeAlias,completePauseLocked]
+12-13 17:18:37.857  1419  1523 I am_stop_activity: [0,59668710,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:38.360  1419  8153 I am_new_intent: [0,59668710,7,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:18:38.364  1419  8153 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,resumeTopActivityInnerLocked]
+12-13 17:18:38.365  1419  8153 I am_resume_activity: [0,59668710,7,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:38.369  1419  8153 I am_pause_activity: [0,59668710,cn.youth996.ui/.core.HomeAlias,userLeaving=false]
+12-13 17:18:38.871  1419  1523 I am_add_to_stopping: [0,59668710,cn.youth996.ui/.core.HomeAlias,completePauseLocked]
+12-13 17:18:38.876  1419  1523 I am_stop_activity: [0,59668710,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:39.004  8806  8806 I am_on_create_called: [0,cn.youth996.ui.core.HomeAlias,performCreate]
+12-13 17:18:39.029  8806  8806 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleStartActivity]
+12-13 17:18:39.543  1419  3067 I am_uid_active: 10097
+12-13 17:18:39.562  8806  8806 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:18:39.579  8806  8806 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:18:39.579  8806  8806 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:18:39.580  8806  8806 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:18:39.581  1419  3067 I am_failed_to_pause: [0,59668710,cn.youth996.ui/.core.HomeAlias,(none)]
+12-13 17:18:39.853  1419  1580 I am_broadcast_discard_app: [0,166875713,com.bydmate.app.helper.BINDER,0,ResolveInfo{8303e6 com.bydmate.app/.helper.HelperBinderReceiver m=0x0}]
+12-13 17:18:39.912  8806  8806 I am_on_stop_called: [0,cn.youth996.ui.core.HomeAlias,sleeping]
+12-13 17:18:39.916  8806  8806 I am_on_restart_called: [0,cn.youth996.ui.core.HomeAlias,performRestartActivity]
+12-13 17:18:39.917  8806  8806 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleStartActivity]
+12-13 17:18:40.131  8806  8806 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:18:40.131  8806  8806 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topWhenResuming]
+12-13 17:18:40.133  8806  8806 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:18:40.134  8806  8806 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:18:40.134  1419  3405 I am_failed_to_pause: [0,59668710,cn.youth996.ui/.core.HomeAlias,(none)]
+12-13 17:18:40.142  8806  8806 I am_on_stop_called: [0,cn.youth996.ui.core.HomeAlias,sleeping]
+12-13 17:18:40.154  1419  1419 I notification_enqueue: [10097,8806,cn.youth996.ui,1001,NULL,0,Notification(channel=global_bar pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:18:40.256  1419  1419 I sysui_multi_action: [757,1501,758,1,793,102,794,0,795,102,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,0,1688,4,1689,2,1690,1]
+12-13 17:18:41.025  1419  1523 I sysui_multi_action: [757,856,758,1,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:18:41.045  1419  1578 I sysui_multi_action: [319,172,322,3850,325,360,757,761,758,7,759,3,806,cn.youth996.ui,871,cn.youth996.ui.core.HomeAlias,905,0,1320,4,1321,3]
+12-13 17:18:41.047  1419  1578 I am_activity_launch_time: [0,59668710,cn.youth996.ui/.core.HomeAlias,3850]
+12-13 17:18:41.051  1419  1419 I notification_enqueue: [1000,1419,android,0,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,0,Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE),0]
+12-13 17:18:41.152  1419  1419 I sysui_multi_action: [757,1501,758,1,793,102,794,0,795,102,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,0,1688,1,1745,2098068913]
+12-13 17:18:49.858  1419  1580 I am_broadcast_discard_app: [0,194124162,com.bydmate.app.helper.BINDER,0,ResolveInfo{d86a893 com.bydmate.app/.helper.HelperBinderReceiver m=0x0}]
+12-13 17:18:50.057  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:18:50.133  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:18:50.215  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:18:50.310  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:18:50.471  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:18:50.658  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:18:50.725  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:18:50.797  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:18:50.874  1419  8196 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:18:53.576  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:18:53.647  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:18:53.741  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:18:53.857  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:18:53.989  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:18:54.201  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:18:54.316  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:18:54.385  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:18:54.458  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:18:55.239  1419  1601 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,resumeTopActivityInnerLocked]
+12-13 17:18:55.240  8806  8806 I am_on_restart_called: [0,cn.youth996.ui.core.HomeAlias,handleSleeping]
+12-13 17:18:55.248  1419  1601 I am_resume_activity: [0,59668710,7,cn.youth996.ui/.core.HomeAlias]
+12-13 17:18:55.269  8806  8806 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleSleeping]
+12-13 17:18:55.427  1206  1312 I chatty  : uid=1001(radio) HwBinder:1206_1 expire 1 line
+12-13 17:18:55.439  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 31 lines
+12-13 17:18:55.473  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:55.484  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:55.513  2679  3169 I chatty  : uid=1001(radio) Binder:2679_A expire 1 line
+12-13 17:18:55.522  8806  8806 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:18:55.523  8806  8806 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topWhenResuming]
+12-13 17:18:55.560  2679  2793 I chatty  : uid=1001(radio) HwBinder:2679_1 expire 9 lines
+12-13 17:18:55.581  1419  8153 I am_uid_running: 10079
+12-13 17:18:55.608  2679  3169 I chatty  : uid=1001(radio) Binder:2679_A expire 8 lines
+12-13 17:18:55.618  2679  2701 I chatty  : uid=1001(radio) Binder:2679_1 expire 1 line
+12-13 17:18:55.620  1419  1581 I am_proc_start: [0,9277,10079,com.bydmate.app,service,{com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService}]
+12-13 17:18:55.678  1419  3405 I am_proc_bound: [0,9277,com.bydmate.app]
+12-13 17:18:55.683  1419  3405 I am_uid_active: 10079
+12-13 17:18:55.753  2679  3034 I chatty  : uid=1001(radio) Binder:2679_4 expire 1 line
+12-13 17:18:55.968  1419  1523 I sysui_multi_action: [757,856,758,2,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:18:55.970  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,14919,794,0,795,14919,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,14817,1688,1,1745,2098068913]
+12-13 17:18:55.970  1419  1419 I notification_canceled: [0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000,8,14919,14919,0,-1,-1,NULL]
+12-13 17:18:57.107  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:57.114  1419  1521 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.bt_state_change from system 1419:system/1000 pkg android]
+12-13 17:18:57.174  1419  1581 I am_proc_start: [0,9399,1000,com.byd.btsetting,broadcast,{com.byd.btsetting/com.byd.btsetting.bluetooth.BluetoothPairingRequest}]
+12-13 17:18:57.225  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:57.239  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:57.253  1419  8153 I am_proc_bound: [0,9399,com.byd.btsetting]
+12-13 17:18:57.389  1419  3405 I am_mem_factor: [2,3]
+12-13 17:18:57.394  1419  1578 I am_pss  : [8806,10097,cn.youth996.ui,118699008,110149632,0,239910912,0,2,11]
+12-13 17:18:58.382  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:58.384  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast byd.intent.action.ALL_CALL_STATE from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:18:59.039  1419  1833 I am_new_intent: [0,59668710,7,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:18:59.062  8806  8806 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,pausing]
+12-13 17:18:59.063  8806  8806 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:18:59.212  8806  8806 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,LIFECYCLER_RESUME_ACTIVITY]
+12-13 17:18:59.213  8806  8806 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topWhenResuming]
+12-13 17:18:59.380  1419  1580 I am_uid_running: 10027
+12-13 17:18:59.414  1419  1581 I am_proc_start: [0,9468,10027,com.android.externalstorage,broadcast,{com.android.externalstorage/com.android.externalstorage.MountReceiver}]
+12-13 17:18:59.457  1419  3067 I am_proc_bound: [0,9468,com.android.externalstorage]
+12-13 17:18:59.576  1419  3405 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:59.578  1419  3405 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:18:59.645  1419  3067 I am_uid_running: 10052
+12-13 17:18:59.683  1419  1581 I am_proc_start: [0,9499,10052,com.byd.auto_photo,broadcast,{com.byd.auto_photo/com.byd.auto_photo.MountedStateReceiver}]
+12-13 17:18:59.720  1419  3067 I am_proc_bound: [0,9499,com.byd.auto_photo]
+12-13 17:19:00.009  1419  1581 I am_proc_start: [0,9522,1000,com.byd.candatacollectextract,broadcast,{com.byd.candatacollectextract/com.byd.candatacollectextract.UsbBroadcastReceiver}]
+12-13 17:19:00.061  1419  1578 I am_pss  : [8585,10024,android.ext.services,7388160,4841472,0,130723840,0,6,9]
+12-13 17:19:00.122  1419  3067 I am_proc_bound: [0,9522,com.byd.candatacollectextract]
+12-13 17:19:00.142  2679  2679 D PhoneSwitcher: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 1000] ]
+12-13 17:19:00.142  2679  2679 D TelephonyNetworkFactory[1]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 1000] ]
+12-13 17:19:00.143  2679  2679 D TelephonyNetworkFactory[0]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=36, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 1000] ]
+12-13 17:19:00.236  1419  8153 I am_mem_factor: [1,2]
+12-13 17:19:00.278  1419  1581 I am_proc_start: [0,9553,1000,com.byd.silentinstaller,broadcast,{com.byd.silentinstaller/com.byd.silentinstaller.USBBroadcastReceiver}]
+12-13 17:19:00.296  1419  3405 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.ACTION_A2DP_PERMISSION from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.306  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.bluetooth.connection from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.308  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.bluetooth.connection from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.354  1419  8218 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.360  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.366  1419  8218 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.370  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.398  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.402  1419  3405 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.408  1419  8153 I am_proc_bound: [0,9553,com.byd.silentinstaller]
+12-13 17:19:00.423  1419  3067 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.bluetooth.device.action.DEVICE_INFO_CHANGED from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.589  1419  8218 I am_uid_running: 10050
+12-13 17:19:00.625  1419  1581 I am_proc_start: [0,9615,10050,com.icoolme.android.weather.bydauto,broadcast,{com.icoolme.android.weather.bydauto/com.icoolme.android.weather.receiver.AutoUpdateReceiver}]
+12-13 17:19:00.668  1419  8218 I am_proc_bound: [0,9615,com.icoolme.android.weather.bydauto]
+12-13 17:19:00.686  1419  8218 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:19:00.742  1419  8218 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:19:00.796  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:19:00.797  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.802  1419  8153 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:00.841  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:19:00.913  1419  8218 I am_uid_active: 10050
+12-13 17:19:00.922  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:19:00.952  1419  1581 I am_proc_start: [0,9678,10050,com.icoolme.android.weather.bydauto:widget,service,{com.icoolme.android.weather.bydauto/com.icoolme.android.weather.widget.WeatherWidgetService}]
+12-13 17:19:00.994  1419  8153 I am_proc_bound: [0,9678,com.icoolme.android.weather.bydauto:widget]
+12-13 17:19:01.048  1419  8218 I am_uid_running: 10067
+12-13 17:19:01.082  1419  1419 I am_uid_running: 10044
+12-13 17:19:01.088  1419  1581 I am_proc_start: [0,9721,10067,com.android.carrierconfig,service,{com.android.carrierconfig/com.android.carrierconfig.DefaultCarrierConfigService}]
+12-13 17:19:01.111  2679  2679 D NRM-C-0 : Carrier config changed. Try to bind network service.
+12-13 17:19:01.116  1419  3405 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:19:01.131  1419  3405 I am_proc_bound: [0,9721,com.android.carrierconfig]
+12-13 17:19:01.146  1419  3405 I am_uid_active: 10067
+12-13 17:19:01.171  1419  1581 I am_proc_start: [0,9754,10044,com.byd.auto_camera,broadcast,{com.byd.auto_camera/com.byd.auto_camera.BootReceiver}]
+12-13 17:19:01.214  1419  8218 I am_proc_bound: [0,9754,com.byd.auto_camera]
+12-13 17:19:01.232  1419  3405 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:19:01.302  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:19:01.324  2679  2679 D DSM-C-0 : Carrier config changed. Try to bind data service.
+12-13 17:19:01.380  1419  8153 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:19:01.420  1419  3405 I am_uid_active: 10044
+12-13 17:19:01.481  1419  3405 I am_uid_running: 10082
+12-13 17:19:01.517  2679  2679 D SST     : [0] CarrierConfigChange PersistableBundle[{carrier_volte_provisioned_bool=false, disable_charge_indication_bool=false, support_tdscdma_bool=false, httpSocketTimeout=60000, disable_supplementary_services_in_airplane_mode_bool=false, call_redirection_service_component_name_string=null, carrier_wfc_supports_wifi_only_bool=false, carrier_default_actions_on_default_network_available_string_array=[false: 7, true: 8], operator_selection_expand_bool=true, disable_cdma_activation_code_bool=false, simplified_network_settings_bool=false, support_tdscdma_roaming_networks_string_array=null, gps.lpp_profile=0, call_barring_visibility_bool=true, gps.es_extension_sec=0, enable_apps_string_array=null, carrier_default_wfc_ims_roaming_enabled_bool=false, cdma_nonroaming_networks_string_array=null, aliasMinChars=2, wfc_data_spn_format_idx_int=0, hide_sim_lock_settings_bool=false, drop_video_call_when_answering_audio_call_bool=false, ci_action_on_sys_update_bool=false, carrier_certificate_string_array=null, convert_cdma_caller_id_mmi_codes_while_roaming_on_3gpp_bool=false, support_enhanced_call_blocking_bool=true, vvm_port_number_int=0, carrier_default_wfc_ims_enabled_bool=false, dial_string_replace_string_array=null, opportunistic_network_entry_threshold_bandwidth_int=1024, opportunistic_network_data_switch_exit_hysteresis_time_long=3000, gsm_nonroaming_networks_string_array=null, hide_ims_apn_bool=false, vvm_destination_number_string=, dtmf_type_enabled_bool=false, allow_video_calling_fallback_bool=true, config_ims_package_override_string=null, only_auto_select_in_home_network=false, show_data_connected_roaming_notification=false, gps.es_supl_data_plane_only_roaming_plmn_string_array=null, smsToMmsTextThreshold=-1, disable_severe_when_extreme_disabled_bool=true, force_home_network_bool=false, spdi_override_string_array=null, show_wfc_location_privacy_policy_bool=false, gps.supl_es=1, enableSMSDeliveryReports=true, auto_retry_enabled_bool=false, opportunistic_network_entry_threshold_rssnr_int=45, play_call_recording_tone_bool=false, unmetered_nr_nsa_sub6_bool=false, carrier_force_disable_etws_cmas_test_bool=false, call_waiting_service_class_int=1, allow_emergency_video_calls_bool=false, csp_enabled_bool=false, default_sim_call_manager_string=, rtt_always_enabled_bool=false, wifi.passpoint_profiles_string_array=null, carrier_app_required_during_setup_bool=false, call_forwarding_blocks_while_roaming_string_array=null, emergency_notification_delay_int=-1, support_video_conference_call_bool=false, ims_dtmf_tone_delay_int=0, carrier_wwan_disallowed_apn_types_string_array=[], show_signal_strength_in_sim_status_bool=true, data_rapid_notification_bool=true, carrier_instant_lettering_escaped_chars_string=, carrier_default_wfc_ims_roaming_mode_int=2, editable_wfc_mode_bool=true, support_direct_fdn_dialing_bool=false, carrier_ut_provisioning_required_bool=false, carrier_wifi_string_array=null, treat_downgraded_video_calls_as_video_calls_bool=false, wifi_calls_can_be_hd_audio=true, support_downgrade_vt_to_audio_bool=true, allow_merging_rtt_calls_bool=false, cdma_enhanced_roaming_indicator_for_home_network_int_array=[1], notify_handover_video_from_lte_to_wifi_bool=false, use_otasp_for_provisioning_bool=false, always_play_remote_hold_tone_bool=false, opportunistic_network_data_switch_hysteresis_time_long=10000, ping_test_before_data_switch_bool=true, maxMessageTextSize=-1, duration_blocking_disabled_after_emergency_int=7200, bandwidth_nr_nsa_use_lte_value_for_upstream_bool=false, carrier_metered_roaming_apn_types_strings=[default, mms, dun, supl], additional_settings_call_waiting_visibility_bool=true, show_video_call_charges_alert_dialog_bool=false, carrier_network_service_wlan_package_override_string=, show_apn_setting_cdma_bool=false, use_usim_bool=false, carrier_instant_lettering_length_limit_int=64, operator_name_filter_pattern_string=, data_switch_validation_min_gap_long=0, carrier_instant_lettering_invalid_chars_string=, carrier_setup_app_string=, editable_wfc_roaming_mode_bool=false, supportMmsContentDisposition=t
+12-13 17:19:01.552  1419  1581 I am_proc_start: [0,9826,10082,ru.yandex.yandexnavi,broadcast,{ru.yandex.yandexnavi/ru.yandex.searchlib.notification.NotificationBroadcastReceiver}]
+12-13 17:19:01.575  2679  2679 D TelephonyNetworkFactory[1]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10079] ]
+12-13 17:19:01.576  2679  2679 D PhoneSwitcher: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10079] ]
+12-13 17:19:01.578  2679  2679 D TelephonyNetworkFactory[0]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=38, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10079] ]
+12-13 17:19:01.587  1419  1937 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:19:01.590  1419  1937 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:19:01.637  1419  1937 I am_proc_bound: [0,9826,ru.yandex.yandexnavi]
+12-13 17:19:01.676  2679  2679 D NRM-C-1 : Carrier config changed. Try to bind network service.
+12-13 17:19:01.678  2679  2679 D DSM-C-1 : Carrier config changed. Try to bind data service.
+12-13 17:19:01.715  2679  2679 D SST     : [1] CarrierConfigChange PersistableBundle[{carrier_volte_provisioned_bool=false, disable_charge_indication_bool=false, support_tdscdma_bool=false, httpSocketTimeout=60000, disable_supplementary_services_in_airplane_mode_bool=false, call_redirection_service_component_name_string=null, carrier_wfc_supports_wifi_only_bool=false, carrier_default_actions_on_default_network_available_string_array=[false: 7, true: 8], operator_selection_expand_bool=true, disable_cdma_activation_code_bool=false, simplified_network_settings_bool=false, support_tdscdma_roaming_networks_string_array=null, gps.lpp_profile=0, call_barring_visibility_bool=true, gps.es_extension_sec=0, enable_apps_string_array=null, carrier_default_wfc_ims_roaming_enabled_bool=false, cdma_nonroaming_networks_string_array=null, aliasMinChars=2, wfc_data_spn_format_idx_int=0, hide_sim_lock_settings_bool=false, drop_video_call_when_answering_audio_call_bool=false, ci_action_on_sys_update_bool=false, carrier_certificate_string_array=null, convert_cdma_caller_id_mmi_codes_while_roaming_on_3gpp_bool=false, support_enhanced_call_blocking_bool=true, vvm_port_number_int=0, carrier_default_wfc_ims_enabled_bool=false, dial_string_replace_string_array=null, opportunistic_network_entry_threshold_bandwidth_int=1024, opportunistic_network_data_switch_exit_hysteresis_time_long=3000, gsm_nonroaming_networks_string_array=null, hide_ims_apn_bool=false, vvm_destination_number_string=, dtmf_type_enabled_bool=false, allow_video_calling_fallback_bool=true, config_ims_package_override_string=null, only_auto_select_in_home_network=false, show_data_connected_roaming_notification=false, gps.es_supl_data_plane_only_roaming_plmn_string_array=null, smsToMmsTextThreshold=-1, disable_severe_when_extreme_disabled_bool=true, force_home_network_bool=false, spdi_override_string_array=null, show_wfc_location_privacy_policy_bool=false, gps.supl_es=1, enableSMSDeliveryReports=true, auto_retry_enabled_bool=false, opportunistic_network_entry_threshold_rssnr_int=45, play_call_recording_tone_bool=false, unmetered_nr_nsa_sub6_bool=false, carrier_force_disable_etws_cmas_test_bool=false, call_waiting_service_class_int=1, allow_emergency_video_calls_bool=false, csp_enabled_bool=false, default_sim_call_manager_string=, rtt_always_enabled_bool=false, wifi.passpoint_profiles_string_array=null, carrier_app_required_during_setup_bool=false, call_forwarding_blocks_while_roaming_string_array=null, emergency_notification_delay_int=-1, support_video_conference_call_bool=false, ims_dtmf_tone_delay_int=0, carrier_wwan_disallowed_apn_types_string_array=[], show_signal_strength_in_sim_status_bool=true, data_rapid_notification_bool=true, carrier_instant_lettering_escaped_chars_string=, carrier_default_wfc_ims_roaming_mode_int=2, editable_wfc_mode_bool=true, support_direct_fdn_dialing_bool=false, carrier_ut_provisioning_required_bool=false, carrier_wifi_string_array=null, treat_downgraded_video_calls_as_video_calls_bool=false, wifi_calls_can_be_hd_audio=true, support_downgrade_vt_to_audio_bool=true, allow_merging_rtt_calls_bool=false, cdma_enhanced_roaming_indicator_for_home_network_int_array=[1], notify_handover_video_from_lte_to_wifi_bool=false, use_otasp_for_provisioning_bool=false, always_play_remote_hold_tone_bool=false, opportunistic_network_data_switch_hysteresis_time_long=10000, ping_test_before_data_switch_bool=true, maxMessageTextSize=-1, duration_blocking_disabled_after_emergency_int=7200, bandwidth_nr_nsa_use_lte_value_for_upstream_bool=false, carrier_metered_roaming_apn_types_strings=[default, mms, dun, supl], additional_settings_call_waiting_visibility_bool=true, show_video_call_charges_alert_dialog_bool=false, carrier_network_service_wlan_package_override_string=, show_apn_setting_cdma_bool=false, use_usim_bool=false, carrier_instant_lettering_length_limit_int=64, operator_name_filter_pattern_string=, data_switch_validation_min_gap_long=0, carrier_instant_lettering_invalid_chars_string=, carrier_setup_app_string=, editable_wfc_roaming_mode_bool=false, supportMmsContentDisposition=t
+12-13 17:19:02.150  1419  1581 I am_proc_start: [0,9927,10082,ru.yandex.yandexnavi:passport,content provider,{ru.yandex.yandexnavi/com.yandex.strannik.internal.provider.InternalProvider}]
+12-13 17:19:02.186  1419  1581 I am_proc_start: [0,9949,10082,ru.yandex.yandexnavi:Metrica,service,{ru.yandex.yandexnavi/com.yandex.metrica.MetricaService}]
+12-13 17:19:02.213  1419  3067 I am_proc_bound: [0,9927,ru.yandex.yandexnavi:passport]
+12-13 17:19:02.233  1419  8825 I am_proc_bound: [0,9949,ru.yandex.yandexnavi:Metrica]
+12-13 17:19:02.357  1419  1581 I am_proc_start: [0,9988,1000,com.android.dynsystem,broadcast,{com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}]
+12-13 17:19:02.458  1419  8218 I am_proc_bound: [0,9988,com.android.dynsystem]
+12-13 17:19:02.657  1419  2827 I am_uid_running: 10063
+12-13 17:19:02.699  1419  1581 I am_proc_start: [0,10086,10063,com.android.onetimeinitializer,broadcast,{com.android.onetimeinitializer/com.android.onetimeinitializer.OneTimeInitializerReceiver}]
+12-13 17:19:02.715  1419  8218 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:19:02.717  1419  8218 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast android.cdr.action.STATE_CHANGED from system 4204:com.byd.cdr/1000 pkg com.byd.cdr]
+12-13 17:19:02.823  1419  2827 I am_proc_bound: [0,10086,com.android.onetimeinitializer]
+12-13 17:19:02.963  1419  2360 I am_uid_running: 10014
+12-13 17:19:03.049  1419  1581 I am_proc_start: [0,10150,10014,com.android.packageinstaller,broadcast,{com.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}]
+12-13 17:19:03.143  1419  8153 I am_proc_bound: [0,10150,com.android.packageinstaller]
+12-13 17:19:03.255  1419  8153 I am_uid_running: 10017
+12-13 17:19:03.290  1419  1581 I am_proc_start: [0,10184,10017,com.android.permissioncontroller,broadcast,{com.android.permissioncontroller/com.android.packageinstaller.permission.service.LocationAccessCheck$SetupPeriodicBackgroundLocationAccessCheck}]
+12-13 17:19:03.318  1419  8153 I am_proc_bound: [0,10184,com.android.permissioncontroller]
+12-13 17:19:03.421  1419  8153 I am_mem_factor: [0,1]
+12-13 17:19:03.422  1419  8153 I am_uid_running: 10016
+12-13 17:19:03.450  1419  1581 I am_proc_start: [0,10210,10016,com.android.providers.calendar,broadcast,{com.android.providers.calendar/com.android.providers.calendar.CalendarReceiver}]
+12-13 17:19:03.477  1419  2360 I am_proc_bound: [0,10210,com.android.providers.calendar]
+12-13 17:19:03.685  1419  8153 I am_uid_running: 10036
+12-13 17:19:03.719  1419  1581 I am_proc_start: [0,10237,10036,com.android.traceur,broadcast,{com.android.traceur/com.android.traceur.Receiver}]
+12-13 17:19:03.755  1419  8153 I am_proc_bound: [0,10237,com.android.traceur]
+12-13 17:19:03.935  1419  1581 I am_proc_start: [0,10261,1000,com.byd.higpsdata,broadcast,{com.byd.higpsdata/com.byd.higpsdata.HiGpsDataBootReceiver}]
+12-13 17:19:03.981  1419  3067 I am_proc_bound: [0,10261,com.byd.higpsdata]
+12-13 17:19:04.091  1419  1581 I am_proc_start: [0,10284,1000,com.byd.mediatesttool,broadcast,{com.byd.mediatesttool/com.byd.mediatesttool.ToolReceiver}]
+12-13 17:19:04.157  1419  1937 I am_proc_bound: [0,10284,com.byd.mediatesttool]
+12-13 17:19:04.365  1419  8825 I am_new_intent: [0,59668710,7,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:04.376  1419  8825 I am_uid_running: 10089
+12-13 17:19:04.377  8806  8806 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,pausing]
+12-13 17:19:04.378  8806  8806 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:19:04.444  1419  1581 I am_proc_start: [0,10325,10089,com.badmanners.murglar2,broadcast,{com.badmanners.murglar2/com.badmanners.murglar.config.BootReceiver}]
+12-13 17:19:04.505  1419  2360 I am_proc_bound: [0,10325,com.badmanners.murglar2]
+12-13 17:19:04.516  1419  2360 I am_uid_stopped: 10097
+12-13 17:19:04.517  1419  2360 I am_kill : [0,8806,cn.youth996.ui,0,stop cn.youth996.ui]
+12-13 17:19:04.527  1419  2360 I am_schedule_service_restart: [0,cn.youth996.ui/.service.MediaNotificationListenerService,1000]
+12-13 17:19:04.527  1419  2360 I am_schedule_service_restart: [0,cn.youth996.ui/.service.GlobalBarService,11000]
+12-13 17:19:04.528  1419  2360 I am_finish_activity: [0,59668710,7,cn.youth996.ui/.core.HomeAlias,proc died without state saved]
+12-13 17:19:04.533  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,24380,794,0,795,24380,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,24278,1688,4,1689,2,1690,1]
+12-13 17:19:04.533  1419  1419 I notification_canceled: [0|cn.youth996.ui|1001|null|10097,8,24380,24380,0,-1,-1,NULL]
+12-13 17:19:04.534  1419  2360 I am_remove_task: [7,0]
+12-13 17:19:04.551  1419  2360 I am_create_task: [0,8]
+12-13 17:19:04.551  1419  2360 I am_create_activity: [0,26234948,8,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:04.572  1419  2360 I am_finish_activity: [0,26234948,8,cn.youth996.ui/.core.HomeAlias,force-stop]
+12-13 17:19:04.573  1419  2360 I am_destroy_activity: [0,26234948,8,cn.youth996.ui/.core.HomeAlias,finish-imm:finishActivityLocked]
+12-13 17:19:04.573  1419  2360 I am_remove_task: [8,0]
+12-13 17:19:04.588  1419  2360 I am_create_task: [0,9]
+12-13 17:19:04.588  1419  2360 I am_create_activity: [0,134112186,9,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:04.619  1419  1523 I am_uid_running: 10097
+12-13 17:19:04.627  1419  1419 I notification_cancel_all: [1000,1419,cn.youth996.ui,0,0,0,5,NULL]
+12-13 17:19:04.674  1419  1581 I am_proc_start: [0,10360,10097,cn.youth996.ui,activity,{cn.youth996.ui/cn.youth996.ui.core.HomeAlias}]
+12-13 17:19:04.799  1419  2828 I am_proc_bound: [0,10360,cn.youth996.ui]
+12-13 17:19:04.817  1419  2828 I am_restart_activity: [0,134112186,9,cn.youth996.ui/.core.HomeAlias]
+12-13 17:19:04.820  1419  2828 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,minimalResumeActivityLocked]
+12-13 17:19:04.839  1419  2828 I am_uid_active: 10097
+12-13 17:19:05.614  1419  6352 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:05.630  1419  6352 I am_wtf  : [0,1419,system_server,-1,ActivityManager,Sending non-protected broadcast com.byd.action.PBAP_TO_REFRESH_CONTACTS from system 8352:com.android.bluetooth/1002 pkg com.android.bluetooth]
+12-13 17:19:05.858  1419  3429 I am_new_intent: [0,134112186,9,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:06.431 10360 10360 I am_on_create_called: [0,cn.youth996.ui.core.HomeAlias,performCreate]
+12-13 17:19:06.497 10360 10360 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleStartActivity]
+12-13 17:19:06.531  2679  2679 D PhoneSwitcher: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10097] ]
+12-13 17:19:06.531  2679  2679 D TelephonyNetworkFactory[1]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10097] ]
+12-13 17:19:06.532  2679  2679 D TelephonyNetworkFactory[0]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=39, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10097] ]
+12-13 17:19:06.875 10360 10360 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:19:06.895 10360 10360 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:19:07.170 10360 10360 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,pausing]
+12-13 17:19:07.173 10360 10360 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:19:07.181  1419  1578 I sysui_multi_action: [319,289,321,273,322,2635,325,387,757,761,758,7,759,1,806,cn.youth996.ui,871,cn.youth996.ui.core.HomeAlias,905,0,1320,4,1321,3]
+12-13 17:19:07.185  1419  1578 I am_activity_launch_time: [0,134112186,cn.youth996.ui/.core.HomeAlias,2635]
+12-13 17:19:07.526 10360 10360 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,LIFECYCLER_RESUME_ACTIVITY]
+12-13 17:19:07.527 10360 10360 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topWhenResuming]
+12-13 17:19:07.544  1419  1419 I notification_enqueue: [10097,10360,cn.youth996.ui,1001,NULL,0,Notification(channel=global_bar pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:19:07.646  1419  1419 I sysui_multi_action: [757,1501,758,1,793,107,794,0,795,107,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,0,1688,4,1689,2,1690,1]
+12-13 17:19:07.656  1419  3429 I am_uid_running: 10076
+12-13 17:19:07.710  1419  1581 I am_proc_start: [0,10545,10076,ru.yandex.androidkeyboarf,service,{ru.yandex.androidkeyboarf/com.android.inputmethod.latin.LatinIME}]
+12-13 17:19:07.769  1419  1445 I am_proc_bound: [0,10545,ru.yandex.androidkeyboarf]
+12-13 17:19:07.772  1419  1445 I am_uid_active: 10076
+12-13 17:19:08.518  2679  2679 D TelephonyNetworkFactory[1]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076] ]
+12-13 17:19:08.518  2679  2679 D PhoneSwitcher: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076] ]
+12-13 17:19:08.518  2679  2679 D TelephonyNetworkFactory[0]: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=40, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10076] ]
+12-13 17:19:08.636  1419  1581 I am_proc_start: [0,10616,10076,ru.yandex.androidkeyboarf:AppMetrica,service,{ru.yandex.androidkeyboarf/io.appmetrica.analytics.internal.AppMetricaService}]
+12-13 17:19:08.779  1419  8207 I am_proc_bound: [0,10616,ru.yandex.androidkeyboarf:AppMetrica]
+12-13 17:19:09.053  1419  6352 I am_uid_running: 10081
+12-13 17:19:09.097  1419  1581 I am_proc_start: [0,10658,10081,com.ibramaswadeh.bydweather,broadcast,{com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.BootReceiver}]
+12-13 17:19:09.143  1419  6352 I am_proc_bound: [0,10658,com.ibramaswadeh.bydweather]
+12-13 17:19:09.285  1419  3429 I am_uid_active: 10081
+12-13 17:19:09.299  1419  8207 I am_uid_running: 10088
+12-13 17:19:09.320  1419  1419 I notification_enqueue: [10081,10658,com.ibramaswadeh.bydweather,17,NULL,0,Notification(channel=byd_weather_service pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:19:09.329  1419  1581 I am_proc_start: [0,10701,10088,com.jazibkhan.equalizer,broadcast,{com.jazibkhan.equalizer/com.jazibkhan.equalizer.receivers.BootCompleteReceiver}]
+12-13 17:19:09.383  1419  8207 I am_proc_bound: [0,10701,com.jazibkhan.equalizer]
+12-13 17:19:09.421  1419  1419 I sysui_multi_action: [757,1501,758,1,793,101,794,0,795,101,796,17,806,com.ibramaswadeh.bydweather,857,byd_weather_service,858,2,947,0,1500,0,1688,1]
+12-13 17:19:10.173  1419  1581 I am_proc_start: [0,10797,10088,com.jazibkhan.equalizer:AppMetrica,service,{com.jazibkhan.equalizer/io.appmetrica.analytics.internal.AppMetricaService}]
+12-13 17:19:10.240  1419  6352 I am_proc_bound: [0,10797,com.jazibkhan.equalizer:AppMetrica]
+12-13 17:19:10.380  1419  2828 I am_uid_running: 10077
+12-13 17:19:10.439  1419  1581 I am_proc_start: [0,10841,10077,io.github.muntashirakon.setedit,broadcast,{io.github.muntashirakon.setedit/io.github.muntashirakon.setedit.boot.BootReceiver}]
+12-13 17:19:10.550  1419  8196 I am_proc_bound: [0,10841,io.github.muntashirakon.setedit]
+12-13 17:19:10.780  2679  2679 D QtiRadioCapabilityController: updateStackBindingIfRequired
+12-13 17:19:10.780  2679  2679 D QtiRadioCapabilityController:  updateStackBindingIfRequired, required =  false
+12-13 17:19:11.013  1419  8217 I am_uid_active: 10077
+12-13 17:19:11.180  1419  8217 I am_uid_active: 10016
+12-13 17:19:13.880  2679  2701 I chatty  : uid=1001(radio) Binder:2679_1 identical 2 lines
+12-13 17:19:15.156  1419  1578 I am_pss  : [10360,10097,cn.youth996.ui,135844864,125464576,0,266248192,0,2,12]
+12-13 17:19:17.400  1419  1445 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:19:17.466  1419  6352 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:19:17.541  1419  6352 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:19:17.599  1419  6352 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:19:17.679  1419  6352 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:19:17.834  1419  1445 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:19:17.899  1419  1445 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:19:17.957  2679  3198 I chatty  : uid=1001(radio) Binder:2679_B identical 1 line
+12-13 17:19:17.977  1419  6352 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:19:18.052  1419  1445 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:19:19.945  1419  1578 I am_pss  : [9499,10052,com.byd.auto_photo,9100288,7782400,0,111906816,0,20,8]
+12-13 17:19:19.958  1419  1578 I am_pss  : [9468,10027,com.android.externalstorage,4502528,3346432,0,95608832,0,20,8]
+12-13 17:19:20.036  1419  1578 I am_pss  : [8585,10024,android.ext.services,9148416,5558272,0,139849728,0,6,8]
+12-13 17:19:20.158  1419  1593 I am_wtf  : [0,1419,system_server,-1,FileObserver,Unhandled exception in FileObserver com.android.server.BootReceiver$2@f397f8d]
+12-13 17:19:21.069  1419  1578 I am_pss  : [9615,10050,com.icoolme.android.weather.bydauto,10921984,6504448,0,120803328,0,20,7]
+12-13 17:19:21.080  1419  1578 I am_pss  : [9522,1000,com.byd.candatacollectextract,12174336,10887168,0,104828928,0,20,7]
+12-13 17:19:21.090  1419  1578 I am_pss  : [9553,1000,com.byd.silentinstaller,9790464,8486912,0,102465536,0,20,8]
+12-13 17:19:21.245  1419  1578 I am_pss  : [9277,10079,com.bydmate.app,63207424,55787520,0,186634240,0,3,10]
+12-13 17:19:21.254  1419  1578 I am_pss  : [9678,10050,com.icoolme.android.weather.bydauto:widget,12033024,7122944,0,128954368,0,3,7]
+12-13 17:19:22.541  1419 10391 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:19:22.622  1419 10391 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:19:22.684  1419  8218 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:19:22.766  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:19:22.882  1419 10391 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:19:23.000  1419  1578 I am_pss  : [10086,10063,com.android.onetimeinitializer,4200448,3162112,0,92946432,0,20,9]
+12-13 17:19:23.011  1419  1578 I am_pss  : [9988,1000,com.android.dynsystem,4374528,3227648,0,101142528,0,20,8]
+12-13 17:19:23.023  1419  1578 I am_pss  : [9927,10082,ru.yandex.yandexnavi:passport,37468160,16711680,0,142995456,0,20,9]
+12-13 17:19:23.032  1419  1578 I am_pss  : [9721,10067,com.android.carrierconfig,4973568,3751936,0,98287616,0,20,8]
+12-13 17:19:23.043  1419  1578 I am_pss  : [9754,10044,com.byd.auto_camera,8330240,6795264,0,104378368,0,20,8]
+12-13 17:19:23.110  1419 10391 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:19:23.176  1419 10391 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:19:23.258  1419 10391 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:19:23.357  1419  8351 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:19:24.386  1419  1578 I am_pss  : [10210,10016,com.android.providers.calendar,6219776,4943872,0,103604224,0,20,8]
+12-13 17:19:24.698  1419  1578 I am_pss  : [10261,1000,com.byd.higpsdata,4611072,3325952,0,105070592,0,11,9]
+12-13 17:19:24.723  1419  1578 I am_pss  : [10237,10036,com.android.traceur,7934976,6799360,0,99221504,0,20,8]
+12-13 17:19:24.734  1419  1578 I am_pss  : [8291,10012,android.process.media,9930752,8167424,0,121094144,0,20,8]
+12-13 17:19:24.754  1419  1578 I am_pss  : [10184,10017,com.android.permissioncontroller,8497152,7368704,0,99635200,0,20,9]
+12-13 17:19:24.812  1419  1578 I am_pss  : [10150,10014,com.android.packageinstaller,5334016,4304896,0,93757440,0,20,8]
+12-13 17:19:24.866  1419  1578 I am_pss  : [10284,1000,com.byd.mediatesttool,12158976,10772480,0,106213376,0,11,7]
+12-13 17:19:25.146  1419  1578 I am_pss  : [10360,10097,cn.youth996.ui,125908992,119562240,0,249475072,0,2,12]
+12-13 17:19:24.078  2679  6344 I chatty  : uid=1001(radio) Binder:2679_C identical 2 lines
+12-13 17:19:29.249  1419  1578 I am_pss  : [10545,10076,ru.yandex.androidkeyboarf,97934336,89116672,0,214867968,0,8,12]
+12-13 17:19:29.328  1419  3429 I am_uid_stopped: 10097
+12-13 17:19:29.328  1419  3429 I am_kill : [0,10360,cn.youth996.ui,0,stop cn.youth996.ui]
+12-13 17:19:29.330  1419  3429 I am_schedule_service_restart: [0,cn.youth996.ui/.service.MediaNotificationListenerService,1000]
+12-13 17:19:29.330  1419  3429 I am_schedule_service_restart: [0,cn.youth996.ui/.service.GlobalBarService,11000]
+12-13 17:19:29.331  1419  3429 I am_finish_activity: [0,134112186,9,cn.youth996.ui/.core.HomeAlias,proc died without state saved]
+12-13 17:19:29.332  1419  1419 I sysui_multi_action: [757,128,758,5,759,8,793,21793,794,0,795,21793,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,21686,1688,4,1689,2,1690,1]
+12-13 17:19:29.334  1419  1419 I notification_canceled: [0|cn.youth996.ui|1001|null|10097,8,21793,21793,0,-1,-1,NULL]
+12-13 17:19:29.338  1419  3429 I am_remove_task: [9,0]
+12-13 17:19:29.351  1419  3429 I am_create_task: [0,10]
+12-13 17:19:29.351  1419  3429 I am_create_activity: [0,45404230,10,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:29.358  1419  3429 I am_finish_activity: [0,45404230,10,cn.youth996.ui/.core.HomeAlias,force-stop]
+12-13 17:19:29.358  1419  3429 I am_destroy_activity: [0,45404230,10,cn.youth996.ui/.core.HomeAlias,finish-imm:finishActivityLocked]
+12-13 17:19:29.359  1419  3429 I am_remove_task: [10,0]
+12-13 17:19:29.370  1419  3429 I am_create_task: [0,11]
+12-13 17:19:29.370  1419  3429 I am_create_activity: [0,201118045,11,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:29.393  1419  1523 I am_uid_running: 10097
+12-13 17:19:29.394  1419  1578 I am_pss  : [10658,10081,com.ibramaswadeh.bydweather,4637696,3522560,0,94457856,0,3,8]
+12-13 17:19:29.397  1419  1419 I notification_cancel_all: [1000,1419,cn.youth996.ui,0,0,0,5,NULL]
+12-13 17:19:29.434  1419  1581 I am_proc_start: [0,11546,10097,cn.youth996.ui,activity,{cn.youth996.ui/cn.youth996.ui.core.HomeAlias}]
+12-13 17:19:29.517  1419 11552 I am_proc_bound: [0,11546,cn.youth996.ui]
+12-13 17:19:29.533  1419 11552 I am_restart_activity: [0,201118045,11,cn.youth996.ui/.core.HomeAlias]
+12-13 17:19:29.536  1419 11552 I am_set_resumed_activity: [0,cn.youth996.ui/.core.HomeAlias,minimalResumeActivityLocked]
+12-13 17:19:29.560  1419 11552 I am_uid_active: 10097
+12-13 17:19:30.531  1419 11552 I am_new_intent: [0,201118045,11,cn.youth996.ui/.core.HomeAlias,android.intent.action.MAIN,NULL,NULL,268435712]
+12-13 17:19:30.740 11546 11546 I am_on_create_called: [0,cn.youth996.ui.core.HomeAlias,performCreate]
+12-13 17:19:30.763 11546 11546 I am_on_start_called: [0,cn.youth996.ui.core.HomeAlias,handleStartActivity]
+12-13 17:19:30.775  2679  2679 D PhoneSwitcher: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=42, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10097] ]
+12-13 17:19:31.101  1419  1578 I am_pss  : [10841,10077,io.github.muntashirakon.setedit,8660992,7081984,0,112394240,0,11,7]
+12-13 17:19:31.117 11546 11546 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,RESUME_ACTIVITY]
+12-13 17:19:31.149 11546 11546 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:19:31.527 11546 11546 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,pausing]
+12-13 17:19:31.531 11546 11546 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:19:31.544  1419  1578 I sysui_multi_action: [319,200,321,187,322,2186,325,412,757,761,758,7,759,1,806,cn.youth996.ui,871,cn.youth996.ui.core.HomeAlias,905,0,1320,4,1321,3]
+12-13 17:19:31.548  1419  1578 I am_activity_launch_time: [0,201118045,cn.youth996.ui/.core.HomeAlias,2186]
+12-13 17:19:31.795 11546 11546 I am_on_resume_called: [0,cn.youth996.ui.core.HomeAlias,LIFECYCLER_RESUME_ACTIVITY]
+12-13 17:19:31.796 11546 11546 I am_on_top_resumed_gained_called: [0,cn.youth996.ui.core.HomeAlias,topWhenResuming]
+12-13 17:19:31.816  1419  1419 I notification_enqueue: [10097,11546,cn.youth996.ui,1001,NULL,0,Notification(channel=global_bar pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x42 color=0x00000000 vis=PRIVATE),0]
+12-13 17:19:31.917  1419  1419 I sysui_multi_action: [757,1501,758,1,793,104,794,0,795,104,796,1001,806,cn.youth996.ui,857,global_bar,858,2,947,0,1500,0,1688,4,1689,2,1690,1]
+12-13 17:19:34.013  2679  2712 I chatty  : uid=1001(radio) Binder:2679_3 identical 1 line
+12-13 17:19:35.417  1419  1578 I am_pss  : [9826,10082,ru.yandex.yandexnavi,41440256,20676608,0,147509248,0,20,9]
+12-13 17:19:35.427  1419  1578 I am_pss  : [9949,10082,ru.yandex.yandexnavi:Metrica,39538688,20115456,0,143867904,0,20,7]
+12-13 17:19:35.437  1419  1578 I am_pss  : [9399,1000,com.byd.btsetting,14733312,11640832,0,131600384,0,20,7]
+12-13 17:19:39.404  1419  1578 I am_pss  : [10701,10088,com.jazibkhan.equalizer,30247936,20295680,0,147218432,0,20,8]
+12-13 17:19:39.554  1419  1578 I am_pss  : [11546,10097,cn.youth996.ui,125520896,119218176,0,248881152,0,2,10]
+12-13 17:19:40.382  1419  3067 I am_focused_stack: [0,0,2,0,reuseOrNewTask]
+12-13 17:19:40.383  1419  3067 I am_create_task: [0,12]
+12-13 17:19:40.383  1419  3067 I am_create_activity: [0,58266188,12,com.lonelycatgames.Xplore/.Browser,android.intent.action.MAIN,NULL,NULL,268435456]
+12-13 17:19:40.388  1419  3067 I am_pause_activity: [0,201118045,cn.youth996.ui/.core.HomeAlias,userLeaving=true]
+12-13 17:19:40.395 11546 11546 I am_on_top_resumed_lost_called: [0,cn.youth996.ui.core.HomeAlias,topStateChangedWhenResumed]
+12-13 17:19:40.397 11546 11546 I am_on_paused_called: [0,cn.youth996.ui.core.HomeAlias,performPause]
+12-13 17:19:40.401  1419 11552 I am_add_to_stopping: [0,201118045,cn.youth996.ui/.core.HomeAlias,makeInvisible]
+12-13 17:19:40.407  1419  1523 I am_uid_running: 10078
+12-13 17:19:40.434  1419  1578 I am_pss  : [9499,10052,com.byd.auto_photo,9100288,7782400,0,111972352,0,20,11]
+12-13 17:19:40.448  1419  1578 I am_pss  : [9468,10027,com.android.externalstorage,4498432,3346432,0,95674368,0,20,8]
+12-13 17:19:40.462  1419  1581 I am_proc_start: [0,11730,10078,com.lonelycatgames.Xplore,activity,{com.lonelycatgames.Xplore/com.lonelycatgames.Xplore.Browser}]
+12-13 17:19:40.520  1419 11552 I am_proc_bound: [0,11730,com.lonelycatgames.Xplore]
+12-13 17:19:40.547  1419 11552 I am_restart_activity: [0,58266188,12,com.lonelycatgames.Xplore/.Browser]
+12-13 17:19:40.548  1419 11552 I am_set_resumed_activity: [0,com.lonelycatgames.Xplore/.Browser,minimalResumeActivityLocked]
+12-13 17:19:40.584  1419  1523 I am_uid_active: 10078
+12-13 17:19:40.858  1419  1523 I sysui_multi_action: [757,856,758,1,806,android,857,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,858,1]
+12-13 17:19:40.883  1419  1419 I notification_enqueue: [1000,1419,android,0,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,0,Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE),0]
+12-13 17:19:40.126  2679  2712 I chatty  : uid=1001(radio) Binder:2679_3 identical 4 lines
+12-13 17:19:40.948  2679  2679 D PhoneSwitcher: Skip non REQUEST/BACKGROUND_REQUEST type request: NetworkRequest [ TRACK_DEFAULT id=43, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED Uid: 10078] ]
+12-13 17:19:40.984  1419  1419 I sysui_multi_action: [757,1501,758,1,793,105,794,0,795,105,796,0,797,com.android.server.wm.AlertWindowNotification - cn.youth996.ui,806,android,857,com.android.server.wm.Alert-25a22851,858,1,947,0,1500,0,1688,1,1745,2098068913]
+12-13 17:19:41.465 11730 11730 I am_on_create_called: [0,com.lonelycatgames.Xplore.Browser,performCreate]
+12-13 17:19:41.471 11730 11730 I am_on_start_called: [0,com.lonelycatgames.Xplore.Browser,handleStartActivity]
+12-13 17:19:41.474 11730 11730 I am_on_resume_called: [0,com.lonelycatgames.Xplore.Browser,RESUME_ACTIVITY]
+12-13 17:19:41.488 11730 11730 I am_on_top_resumed_gained_called: [0,com.lonelycatgames.Xplore.Browser,topStateChangedWhenResumed]
+12-13 17:19:42.138  1419  1578 I sysui_multi_action: [319,201,321,69,322,1770,325,423,757,761,758,7,759,1,806,com.lonelycatgames.Xplore,871,com.lonelycatgames.Xplore.Browser,904,cn.youth996.ui,905,0,945,161,1320,8,1321,5]
+12-13 17:19:42.141  1419  1578 I am_activity_launch_time: [0,58266188,com.lonelycatgames.Xplore/.Browser,1770]
+12-13 17:19:42.157  1419  3431 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:19:42.250  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:19:42.320  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:19:42.428  1419  8825 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:19:42.526  1419  3431 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:19:42.733  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:19:42.779  1419  2360 I am_stop_activity: [0,201118045,cn.youth996.ui/.core.HomeAlias]
+12-13 17:19:42.804 11546 11546 I am_on_stop_called: [0,cn.youth996.ui.core.HomeAlias,STOP_ACTIVITY_ITEM]
+12-13 17:19:42.808  1419  1578 I am_pss  : [9615,10050,com.icoolme.android.weather.bydauto,10900480,6504448,0,120868864,0,20,8]
+12-13 17:19:42.815  1419  2328 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:19:42.823  1419  1578 I am_pss  : [10797,10088,com.jazibkhan.equalizer:AppMetrica,23268352,13725696,0,132534272,0,20,9]
+12-13 17:19:42.846  1419  1578 I am_pss  : [9277,10079,com.bydmate.app,65915904,58515456,0,190009344,0,3,16]
+12-13 17:19:42.859  1419  1578 I am_pss  : [9522,1000,com.byd.candatacollectextract,12176384,10907648,0,104906752,0,20,9]
+12-13 17:19:42.873  1419  1578 I am_pss  : [9678,10050,com.icoolme.android.weather.bydauto:widget,11974656,7122944,0,129019904,0,3,10]
+12-13 17:19:42.886  1419  1578 I am_pss  : [9553,1000,com.byd.silentinstaller,9791488,8507392,0,102543360,0,20,8]
+12-13 17:19:42.888  1419  2328 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:19:42.978  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:19:44.077  1419  1578 I am_pss  : [10086,10063,com.android.onetimeinitializer,4191232,3162112,0,93011968,0,20,8]
+12-13 17:19:44.086  1419  1578 I am_pss  : [9988,1000,com.android.dynsystem,4363264,3227648,0,101208064,0,20,6]
+12-13 17:19:44.097  1419  1578 I am_pss  : [9927,10082,ru.yandex.yandexnavi:passport,37431296,16707584,0,142995456,0,20,9]
+12-13 17:19:44.107  1419  1578 I am_pss  : [9721,10067,com.android.carrierconfig,4957184,3751936,0,98353152,0,20,8]
+12-13 17:19:44.115  1419  1578 I am_pss  : [9754,10044,com.byd.auto_camera,8312832,6795264,0,104443904,0,20,6]
+12-13 17:19:45.759  1419  1578 I am_pss  : [10325,10089,com.badmanners.murglar2,58919936,56999936,0,175534080,0,20,10]
+12-13 17:19:45.767  1419  1578 I am_pss  : [10210,10016,com.android.providers.calendar,6203392,4943872,0,103669760,0,20,6]
+12-13 17:19:45.775  1419  1578 I am_pss  : [8271,10023,android.process.acore,12396544,9879552,0,118112256,0,20,6]
+12-13 17:19:45.785  1419  1578 I am_pss  : [10284,1000,com.byd.mediatesttool,12145664,10776576,0,106278912,0,11,7]
+12-13 17:19:45.793  1419  1578 I am_pss  : [10261,1000,com.byd.higpsdata,4596736,3325952,0,105136128,0,11,7]
+12-13 17:19:45.802  1419  1578 I am_pss  : [10237,10036,com.android.traceur,7889920,6733824,0,99287040,0,20,7]
+12-13 17:19:45.813  1419  1578 I am_pss  : [8291,10012,android.process.media,9861120,8138752,0,121065472,0,20,8]
+12-13 17:19:45.823  1419  1578 I am_pss  : [10184,10017,com.android.permissioncontroller,8483840,7368704,0,99700736,0,20,8]
+12-13 17:19:45.833  1419  1578 I am_pss  : [10150,10014,com.android.packageinstaller,5047296,3751936,0,93822976,0,20,7]
+12-13 17:19:47.435  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:19:47.497  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:19:47.560  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:19:47.647  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:19:47.746  1419  2328 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:19:47.910  1419  2328 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:19:47.978  1419  2328 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:19:48.044  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:19:48.115  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:19:52.867  1419  1578 I am_pss  : [11730,10078,com.lonelycatgames.Xplore,110235648,102436864,0,252944384,0,2,11]
+12-13 17:19:52.880  1419  1578 I am_pss  : [11546,10097,cn.youth996.ui,112174080,105799680,0,237318144,0,5,11]
+12-13 17:19:52.894  1419  1578 I am_pss  : [10545,10076,ru.yandex.androidkeyboarf,97903616,89214976,0,215035904,0,8,11]
+12-13 17:19:52.902  1419  1578 I am_pss  : [10841,10077,io.github.muntashirakon.setedit,8676352,7081984,0,112459776,0,11,7]
+12-13 17:19:52.910  1419  1578 I am_pss  : [10658,10081,com.ibramaswadeh.bydweather,4612096,3522560,0,94523392,0,3,7]
+12-13 17:19:55.667  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:19:55.747  1419 11552 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:19:55.808  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:19:55.868  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:19:55.964  1419  3067 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:19:56.110  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:19:56.173  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:19:56.248  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:19:56.317  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:19:57.353  1419  1578 I am_pss  : [9826,10082,ru.yandex.yandexnavi,41585664,20676608,0,147509248,0,20,12]
+12-13 17:19:57.363  1419  1578 I am_pss  : [9949,10082,ru.yandex.yandexnavi:Metrica,39712768,20115456,0,143867904,0,20,7]
+12-13 17:19:57.372  1419  1578 I am_pss  : [9399,1000,com.byd.btsetting,14498816,11640832,0,131665920,0,20,8]
+12-13 17:20:01.482  1419  1580 I am_uid_idle: 10044
+12-13 17:20:01.615  1419  1580 I am_uid_idle: 10067
+12-13 17:20:02.017  1419  1580 I am_uid_idle: 10012
+12-13 17:20:02.584 11546 11546 D ViewRootImpl[]: debug_draw draw for:android.widget.LinearLayout{53bfd4e V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+12-13 17:20:02.750 11640 12204 D BYDAutoAcDevice: AC getAcStartState state is: 1
+12-13 17:20:02.800  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1504 stream_id 10001
+12-13 17:20:02.847  1106 10050 I chatty  : uid=1047(cameraserver) CAM_StrmAppDat identical 1 line
+12-13 17:20:02.993  1419  1580 I am_uid_idle: 10023
+12-13 17:20:03.800  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1529 stream_id 10001
+12-13 17:20:04.702  3508  6851 D [DataCollect]VehicleDataStorage: reset start time = 1797171575686
+12-13 17:20:04.706 11546 11585 I AdbAuthKeeper: ?????????? ???????????????? (?????????? 2): ?????????????????? ???????????????????????? YouthAccessibilityService (running=false, connectedAt=0ms)
+12-13 17:20:04.709  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/enabled_accessibility_services
+12-13 17:20:04.750 11640 12206 D BYDAutoAcDevice: AC getAcStartState state is: 1
+12-13 17:20:04.800  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1554 stream_id 10001
+12-13 17:20:05.061 11546 11585 I AdbAuthKeeper: enabled_accessibility_services ??????????????????: cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+12-13 17:20:05.247  1106 10050 I chatty  : uid=1047(cameraserver) CAM_StrmAppDat identical 1 line
+12-13 17:20:05.322  4279 11138 D m_tag_push: PushService -> start location
+12-13 17:20:05.061  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/enabled_accessibility_services
+12-13 17:20:05.397  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-13 17:20:05.632 11546 11546 W Looper  : Slow dispatch took 104ms main h=android.os.Handler c=cn.youth996.ui.service.MediaNotificationListenerService$2@77773 m=0
+12-13 17:20:05.669 11546 11546 D ViewRootImpl[]: debug_draw draw for:android.widget.LinearLayout{53bfd4e V.E....L. .......D 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+12-13 17:20:05.800  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1579 stream_id 10001
+12-13 17:20:06.262 11546 11585 I AdbAuthKeeper: ???????????????????????? YouthAccessibilityService ?????????? ADB...
+12-13 17:20:06.509  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-13 17:20:06.646  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_COARSE_LOCATION]
+12-13 17:20:06.715  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.ACCESS_FINE_LOCATION]
+12-13 17:20:06.761 11640 12263 D BYDAutoAcDevice: AC getAcStartState state is: 1
+12-13 17:20:06.799  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_PHONE_STATE]
+12-13 17:20:06.801  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1604 stream_id 10001
+12-13 17:20:06.867  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.READ_EXTERNAL_STORAGE]
+12-13 17:20:06.948  1419  2321 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.WRITE_EXTERNAL_STORAGE]
+12-13 17:20:07.131  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_SETTING_COMMON]
+12-13 17:20:07.069  1106  1266 I chatty  : uid=1047(cameraserver) BMMCam_QCamKern identical 1 line
+12-13 17:20:07.223  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_TYRE_COMMON]
+12-13 17:20:07.285  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_DOOR_LOCK_COMMON]
+12-13 17:20:07.358 11546 11546 D ViewRootImpl[]: debug_draw draw for:android.widget.LinearLayout{c4cab1c V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+12-13 17:20:07.366  1419  2360 I sysui_multi_action: [757,1243,758,4,806,cn.youth996.ui,1241,android.permission.BYDAUTO_INSTRUMENT_COMMON]
+12-13 17:20:07.589 11546 12219 D AdbProtocolClient: [?????????????????? ??????????????] settings get secure enabled_accessibility_services = com.ibramaswadeh.bydweather/com.ibramaswadeh.bydweather.WeatherRefreshAccessibilityService:com.iflytek.inputmethod/com.iflytek.libaccessibility.external.FlyIMEAccessibilityService:cn.youth996.ui/cn.youth996.ui.service.FloatingMapService:cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+12-13 17:20:07.649  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/enabled_accessibility_services
+12-13 17:20:07.652  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/accessibility_enabled
+12-13 17:20:07.649  1106 10050 I chatty  : uid=1047(cameraserver) CAM_StrmAppDat identical 1 line
+12-13 17:20:07.800  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1629 stream_id 10001
+12-13 17:20:08.081  1419  1419 V SettingsProvider: Notifying for 0: content://settings/secure/enabled_accessibility_services
+12-13 17:20:08.304 11546 12219 D AdbProtocolClient: [?????????????????? ??????????????] settings get secure accessibility_enabled = 1
+12-13 17:20:08.349  1419  2321 I ConditionProviders:  Allowing condition provider cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+12-13 17:20:08.349  1419  2321 I NotificationListeners:  Allowing notification listener cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+12-13 17:20:08.349  1419  2321 V NotificationListeners: enabling notification listener for 0: ComponentInfo{cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService}
+12-13 17:20:08.350   692   725 I /vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service: unbindService is called for service : cn.youth996.ui/.service.MediaNotificationListenerService and for client system
+12-13 17:20:08.350   692   725 I /vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service: size of service connections for service: cn.youth996.ui/.service.MediaNotificationListenerServiceafter removal is 0
+12-13 17:20:08.350   692   725 I /vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service: destroyService is called for service : cn.youth996.ui/.service.MediaNotificationListenerService
+12-13 17:20:08.350  1419  2321 V NotificationListeners: binding: Intent { act=android.service.notification.NotificationListenerService cmp=cn.youth996.ui/.service.MediaNotificationListenerService (has extras) }
+12-13 17:20:08.352  1419  2321 D ActivityManager: bindServiceLocked  1000 process android  want to bind 10097
+12-13 17:20:08.352   692   725 I /vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service: bindService is called for service : cn.youth996.ui/.service.MediaNotificationListenerService and for client system
+12-13 17:20:08.352   692   725 I /vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service: total connections for service : cn.youth996.ui/.service.MediaNotificationListenerServiceare :1
+12-13 17:20:08.355   692   725 I /vendor/bin/hw/vendor.qti.hardware.servicetracker@1.1-service: startService() is called for servicecn.youth996.ui/.service.MediaNotificationListenerService
+12-13 17:20:08.364  1419  1578 I am_pss  : [11730,10078,com.lonelycatgames.Xplore,110229504,102436864,0,253009920,0,2,10]
+12-13 17:20:08.365  1419  1419 V NotificationListeners: 0 notification listener service connected: ComponentInfo{cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService}
+12-13 17:20:08.390  1419  1578 I am_pss  : [10325,10089,com.badmanners.murglar2,58831872,56918016,0,175452160,0,20,10]
+12-13 17:20:08.400  1419  1578 I am_pss  : [10797,10088,com.jazibkhan.equalizer:AppMetrica,23185408,13565952,0,132599808,0,20,7]
+12-13 17:20:08.410  1419  1578 I am_pss  : [8271,10023,android.process.acore,12390400,9879552,0,118112256,0,20,8]
+12-13 17:20:08.543  4279 11138 D m_tag_push: PushService -> start location
+12-13 17:20:08.587 11546 12219 D AdbProtocolClient: [?????????????????? ??????????????] settings get secure enabled_notification_listeners = com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+12-13 17:20:08.755 11640 12355 D BYDAutoAcDevice: AC getAcStartState state is: 1
+12-13 17:20:08.779 11546 11546 D ViewRootImpl[]: debug_draw draw for:android.widget.LinearLayout{53bfd4e V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+12-13 17:20:08.800  1088 10053 E mm-camera: <IFACE ><ERROR> 2917: iface_axi_proc_subdev_event: buf_dbg  session id 3 buf_divert frame 1654 stream_id 10001
+12-13 17:20:08.828 11546 12219 D AdbProtocolClient: ?????????????? ???????????? ????????????????????: com.bydmate.app/com.bydmate.app.media.MediaSessionListenerService:cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService

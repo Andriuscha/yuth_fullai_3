@@ -27,6 +27,7 @@ import java.util.Set;
 
 import cn.youth996.ui.R;
 import cn.youth996.ui.telemetry.BydMetricRegistry;
+import cn.youth996.ui.telemetry.TripEnergyTracker;
 
 /**
  * Диалоги выбора выводимых параметров телеметрии и настройки размеров/содержимого карточек.
@@ -178,46 +179,32 @@ public final class CardConfigDialogs {
                 if (onChanged != null) onChanged.run();
             });
         } else if (CardPreferences.CARD_VEHICLE.equals(cardId)) {
-            Switch swLock = addSwitchRow(ctx, root, "Кнопка замка дверей",
-                    CardPreferences.isVehicleShowLock(ctx), textPrimary);
-            swLock.setOnCheckedChangeListener((b, on) -> {
-                CardPreferences.setVehicleShowLock(ctx, on);
-                notifyCardsAndWidgetsChanged(ctx);
-                if (onChanged != null) onChanged.run();
-            });
-            Switch swTrunk = addSwitchRow(ctx, root, "Кнопка багажника",
-                    CardPreferences.isVehicleShowTrunk(ctx), textPrimary);
-            swTrunk.setOnCheckedChangeListener((b, on) -> {
-                CardPreferences.setVehicleShowTrunk(ctx, on);
+            TextView info = new TextView(ctx);
+            info.setText("Строка 1: расход кВт·ч за поездку, от старта дня /100 км, в движении (> 5 км/ч, > 100 м) и на стоянке.\nСтрока 2: пробег, кВт·ч, средний /100 км и стоянка (% от дневного) за день.");
+            info.setTextColor(textSecondary);
+            info.setTextSize(13f);
+            info.setPadding(0, 0, 0, Math.round(8 * d));
+            root.addView(info);
+
+            TextView btnResetTrip = addClickableOptionRow(ctx, root, "Сбросить текущую поездку",
+                    "Обнулить счётчики текущей поездки от текущего остатка батареи",
+                    textPrimary, textSecondary);
+            btnResetTrip.setOnClickListener(v -> {
+                TripEnergyTracker.get().resetCurrentTrip(ctx);
+                Toast.makeText(ctx, "Текущая поездка сброшена", Toast.LENGTH_SHORT).show();
                 notifyCardsAndWidgetsChanged(ctx);
                 if (onChanged != null) onChanged.run();
             });
 
-            TextView slot1Btn = addClickableOptionRow(ctx, root, "Доп. параметр 1",
-                    metricLabelOrNone(CardPreferences.getVehicleExtraMetric1(ctx)),
+            TextView btnResetDay = addClickableOptionRow(ctx, root, "Сбросить статистику за день",
+                    "Обнулить дневной пробег, расход и траты на стоянке",
                     textPrimary, textSecondary);
-            slot1Btn.setOnClickListener(v -> showMetricSinglePickerDialog(ctx,
-                    "Параметр 1 на карточке авто",
-                    CardPreferences.getVehicleExtraMetric1(ctx),
-                    metricId -> {
-                        CardPreferences.setVehicleExtraMetric1(ctx, metricId);
-                        slot1Btn.setText(metricLabelOrNone(metricId));
-                        notifyCardsAndWidgetsChanged(ctx);
-                        if (onChanged != null) onChanged.run();
-                    }));
-
-            TextView slot2Btn = addClickableOptionRow(ctx, root, "Доп. параметр 2",
-                    metricLabelOrNone(CardPreferences.getVehicleExtraMetric2(ctx)),
-                    textPrimary, textSecondary);
-            slot2Btn.setOnClickListener(v -> showMetricSinglePickerDialog(ctx,
-                    "Параметр 2 на карточке авто",
-                    CardPreferences.getVehicleExtraMetric2(ctx),
-                    metricId -> {
-                        CardPreferences.setVehicleExtraMetric2(ctx, metricId);
-                        slot2Btn.setText(metricLabelOrNone(metricId));
-                        notifyCardsAndWidgetsChanged(ctx);
-                        if (onChanged != null) onChanged.run();
-                    }));
+            btnResetDay.setOnClickListener(v -> {
+                TripEnergyTracker.get().resetDailyStats(ctx);
+                Toast.makeText(ctx, "Дневная статистика сброшена", Toast.LENGTH_SHORT).show();
+                notifyCardsAndWidgetsChanged(ctx);
+                if (onChanged != null) onChanged.run();
+            });
         } else if (CardPreferences.CARD_TIRE.equals(cardId)) {
             Switch swTemp = addSwitchRow(ctx, root, "Показывать температуру шин (°C)",
                     CardPreferences.isTireShowTemp(ctx), textPrimary);
@@ -505,14 +492,6 @@ public final class CardConfigDialogs {
         row.setOnClickListener(view -> v.performClick());
         parent.addView(row);
         return v;
-    }
-
-    private static String metricLabelOrNone(String metricId) {
-        if (metricId == null || metricId.isEmpty()) {
-            return "Не показывать";
-        }
-        BydMetricRegistry.MetricDef def = BydMetricRegistry.find(metricId);
-        return def != null ? def.title : "Не показывать";
     }
 
     public static void showStatusBarConfigDialog(Context ctx, Runnable onChanged) {

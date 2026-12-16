@@ -66,52 +66,40 @@
             android:shadowDy="2"
             android:shadowRadius="10" />
 
-        <!-- Погода, местоположение и иконка прогноза прямо под часами и датой -->
+        <!-- Погода, местоположение, иконка и прогноз на 3 дня прямо под часами и датой -->
         <LinearLayout
             android:id="@+id/layout_weather_widget"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
             android:layout_gravity="center_horizontal"
-            android:layout_marginTop="14dp">
-
-            <ImageView
-                android:id="@+id/img_weather_icon"
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_weather_sunny" />
+            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:layout_marginStart="12dp">
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-                <TextView
-                    android:id="@+id/text_weather_city"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Поиск..."
-                    android:textSize="20sp"
-                    android:textColor="#E6FFFFFF"
-                    android:shadowColor="#66000000"
-                    android:shadowDx="0"
-                    android:shadowDy="1"
-                    android:shadowRadius="6" />
+                <ImageView
+                    android:id="@+id/img_weather_icon"
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_weather_sunny" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="4dp">
+                    android:orientation="vertical"
+                    android:layout_marginStart="12dp">
 
                     <TextView
-                        android:id="@+id/text_weather_desc"
+                        android:id="@+id/text_weather_city"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Погода --"
+                        android:text="Поиск..."
                         android:textSize="20sp"
                         android:textColor="#E6FFFFFF"
                         android:shadowColor="#66000000"
@@ -119,19 +107,304 @@
                         android:shadowDy="1"
                         android:shadowRadius="6" />
 
-                    <TextView
-                        android:id="@+id/text_weather_temp"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:text="--°C"
-                        android:textSize="20sp"
-                        android:textColor="#E6FFFFFF"
-                        android:shadowColor="#66000000"
-                        android:shadowDx="0"
-                        android:shadowDy="1"
-                        android:shadowRadius="6" />
+                        android:orientation="horizontal"
+                        android:layout_marginTop="4dp">
+
+                        <TextView
+                            android:id="@+id/text_weather_desc"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Погода --"
+                            android:textSize="20sp"
+                            android:textColor="#E6FFFFFF"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="6" />
+
+                        <TextView
+                            android:id="@+id/text_weather_temp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="--°C"
+                            android:textSize="20sp"
+                            android:textColor="#E6FFFFFF"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="6" />
+                    </LinearLayout>
                 </LinearLayout>
+            </LinearLayout>
+
+            <!-- Прогноз на 3 дня вперёд -->
+            <LinearLayout
+                android:id="@+id/layout_weather_forecast_3d"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center"
+                android:layout_marginTop="10dp"
+                android:visibility="gone">
+
+                <!-- День +1 -->
+                <LinearLayout
+                    android:id="@+id/layout_forecast_day_1"
+                    android:layout_width="106dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:background="@drawable/weather_forecast_chip_bg"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/text_fc_date_1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--.-- ---"
+                        android:textSize="11.5sp"
+                        android:textColor="#E6FFFFFF"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:includeFontPadding="false"
+                        android:shadowColor="#66000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="4" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="3dp">
+
+                        <ImageView
+                            android:id="@+id/img_fc_icon_1"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_weather_cloudy" />
+
+                        <TextView
+                            android:id="@+id/text_fc_temp_1"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="--..--°"
+                            android:textSize="12.5sp"
+                            android:textColor="#FFFFFFFF"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:includeFontPadding="false"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="4" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/text_fc_cond_1"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="--"
+                        android:textSize="10.5sp"
+                        android:textColor="#D0FFFFFF"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:id="@+id/text_fc_precip_1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Осадки: --%"
+                        android:textSize="10sp"
+                        android:textColor="#B8DCF8FF"
+                        android:maxLines="1"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <!-- День +2 -->
+                <LinearLayout
+                    android:id="@+id/layout_forecast_day_2"
+                    android:layout_width="106dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:background="@drawable/weather_forecast_chip_bg"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/text_fc_date_2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--.-- ---"
+                        android:textSize="11.5sp"
+                        android:textColor="#E6FFFFFF"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:includeFontPadding="false"
+                        android:shadowColor="#66000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="4" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="3dp">
+
+                        <ImageView
+                            android:id="@+id/img_fc_icon_2"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_weather_cloudy" />
+
+                        <TextView
+                            android:id="@+id/text_fc_temp_2"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="--..--°"
+                            android:textSize="12.5sp"
+                            android:textColor="#FFFFFFFF"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:includeFontPadding="false"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="4" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/text_fc_cond_2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="--"
+                        android:textSize="10.5sp"
+                        android:textColor="#D0FFFFFF"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:id="@+id/text_fc_precip_2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Осадки: --%"
+                        android:textSize="10sp"
+                        android:textColor="#B8DCF8FF"
+                        android:maxLines="1"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
+                <!-- День +3 -->
+                <LinearLayout
+                    android:id="@+id/layout_forecast_day_3"
+                    android:layout_width="106dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:background="@drawable/weather_forecast_chip_bg"
+                    android:paddingStart="7dp"
+                    android:paddingEnd="7dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp">
+
+                    <TextView
+                        android:id="@+id/text_fc_date_3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--.-- ---"
+                        android:textSize="11.5sp"
+                        android:textColor="#E6FFFFFF"
+                        android:fontFamily="sans-serif-medium"
+                        android:maxLines="1"
+                        android:includeFontPadding="false"
+                        android:shadowColor="#66000000"
+                        android:shadowDx="0"
+                        android:shadowDy="1"
+                        android:shadowRadius="4" />
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginTop="3dp">
+
+                        <ImageView
+                            android:id="@+id/img_fc_icon_3"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/ic_weather_cloudy" />
+
+                        <TextView
+                            android:id="@+id/text_fc_temp_3"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:text="--..--°"
+                            android:textSize="12.5sp"
+                            android:textColor="#FFFFFFFF"
+                            android:fontFamily="sans-serif-medium"
+                            android:maxLines="1"
+                            android:includeFontPadding="false"
+                            android:shadowColor="#66000000"
+                            android:shadowDx="0"
+                            android:shadowDy="1"
+                            android:shadowRadius="4" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/text_fc_cond_3"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="--"
+                        android:textSize="10.5sp"
+                        android:textColor="#D0FFFFFF"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:id="@+id/text_fc_precip_3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="Осадки: --%"
+                        android:textSize="10sp"
+                        android:textColor="#B8DCF8FF"
+                        android:maxLines="1"
+                        android:includeFontPadding="false" />
+                </LinearLayout>
+
             </LinearLayout>
         </LinearLayout>
 
@@ -289,6 +562,8 @@
                 android:src="@drawable/ic_previous"
                 android:scaleType="fitCenter"
                 android:padding="6dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless" />
 
             <ImageView
@@ -300,6 +575,8 @@
                 android:padding="8dp"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless" />
 
             <ImageView
@@ -309,6 +586,8 @@
                 android:src="@drawable/ic_next"
                 android:scaleType="fitCenter"
                 android:padding="6dp"
+                android:clickable="true"
+                android:focusable="true"
                 android:background="?attr/selectableItemBackgroundBorderless" />
         </LinearLayout>
 

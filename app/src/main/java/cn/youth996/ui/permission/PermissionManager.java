@@ -307,8 +307,15 @@ public class PermissionManager {
     }
 
     public void initializeAccessibilityService(PermissionCallback callback) {
+        if (AdbAuthorizationKeeper.isSleepBlocked(context)) {
+            Log.d(TAG, "Пропуск initializeAccessibilityService: ГУ в режиме сна");
+            return;
+        }
         new Thread(() -> {
             try {
+                if (AdbAuthorizationKeeper.isSleepBlocked(context)) {
+                    return;
+                }
                 String packageName = context.getPackageName();
                 String serviceClassName = YouthAccessibilityService.class.getName();
                 String serviceId = packageName + "/" + serviceClassName;
@@ -415,11 +422,17 @@ public class PermissionManager {
     }
 
     public void forceRestartAccessibilityService() {
+        if (AdbAuthorizationKeeper.isSleepBlocked(context)) {
+            return;
+        }
         new Thread(() -> {
             try {
                 Log.d(TAG, "Безопасная перепривязка спецвозможностей...");
 
                 for (int round = 0; round < 3; round++) {
+                    if (AdbAuthorizationKeeper.isSleepBlocked(context)) {
+                        return;
+                    }
                     Log.d(TAG, "Попытка перепривязки спецвозможностей (раунд " + (round + 1) + ")...");
 
                     if (AdbAuthorizationKeeper.forceRebindAccessibilityComponent(context, true)
@@ -450,7 +463,8 @@ public class PermissionManager {
         new Thread(() -> {
             while (true) {
                 try {
-                    if (!AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
+                    if (!AdbAuthorizationKeeper.isSleepBlocked(context)
+                            && !AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
                         Log.w(TAG, "Обнаружена остановка спецвозможностей, попытка перезапуска...");
 
                         String packageName = context.getPackageName();
@@ -460,7 +474,8 @@ public class PermissionManager {
 
                         Thread.sleep(1000);
 
-                        if (!AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
+                        if (!AdbAuthorizationKeeper.isSleepBlocked(context)
+                                && !AccessibilityHelper.isServiceRunning(context, YouthAccessibilityService.class)) {
                             forceRestartAccessibilityService();
                         }
                     }

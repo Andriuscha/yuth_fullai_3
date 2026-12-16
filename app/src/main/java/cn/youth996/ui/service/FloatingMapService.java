@@ -143,20 +143,78 @@ public class FloatingMapService extends AccessibilityService {
     @Override
     public void onDestroy() {
         Log.w(TAG, "[Плавающая карта] Служба уничтожается");
-        
+        if (mainHandler != null) {
+            mainHandler.removeCallbacksAndMessages(null);
+        }
         // 移除悬浮窗
         removeFloatingWindow();
         
-        instance = null;
-        isRunning = false;
+        if (instance == this) {
+            instance = null;
+            isRunning = false;
+        }
         super.onDestroy();
         
         Log.w(TAG, "[Плавающая карта] Служба уничтожена, экземпляр очищен");
     }
 
     @Override
+    public boolean onUnbind(Intent intent) {
+        Log.w(TAG, "[Плавающая карта] Служба отвязана (onUnbind)");
+        if (mainHandler != null) {
+            mainHandler.removeCallbacksAndMessages(null);
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                removeFloatingWindow();
+            } else {
+                mainHandler.post(this::removeFloatingWindow);
+            }
+        } else {
+            removeFloatingWindow();
+        }
+        if (instance == this) {
+            instance = null;
+            isRunning = false;
+        }
+        return super.onUnbind(intent);
+    }
+
+    /**
+     * Чисто отвязывает FloatingMapService в AccessibilityManagerService перед уходом ГУ в сон.
+     */
+    public static boolean disableSelfForSleep() {
+        final FloatingMapService service = instance;
+        if (service == null) {
+            return false;
+        }
+        try {
+            if (service.mainHandler != null) {
+                service.mainHandler.removeCallbacksAndMessages(null);
+                if (Looper.myLooper() == Looper.getMainLooper()) {
+                    service.removeFloatingWindow();
+                } else {
+                    service.mainHandler.post(service::removeFloatingWindow);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            service.disableSelf();
+            Log.i(TAG, "[Плавающая карта] Вызван disableSelf() перед сном");
+        } catch (Throwable t) {
+            Log.w(TAG, "[Плавающая карта] Ошибка disableSelf() перед сном: " + t.getMessage());
+        }
+        if (instance == service) {
+            instance = null;
+            isRunning = false;
+        }
+        return true;
+    }
+
+    @Override
     public void onServiceConnected() {
         super.onServiceConnected();
+        instance = this;
+        isRunning = true;
         Log.i(TAG, "[Плавающая карта] Служба подключена");
 
         // 配置无障碍服务信息

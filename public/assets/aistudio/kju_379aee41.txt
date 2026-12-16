@@ -1,0 +1,818 @@
+--------- beginning of system
+--------- beginning of crash
+2026-12-13 17:40:14.464  1419-1419  NotificationListeners   system_server                        E  notification listener ComponentInfo{cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService} could not be unbound (Fix with AI)
+                                                                                                    java.lang.IllegalArgumentException: Service not registered: com.android.server.notification.ManagedServices$1@e18e256
+                                                                                                    	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1751)
+                                                                                                    	at android.app.ContextImpl.unbindService(ContextImpl.java:1795)
+                                                                                                    	at com.android.server.notification.ManagedServices.unbindService(ManagedServices.java:1307)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1118)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1094)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerService(ManagedServices.java:1080)
+                                                                                                    	at com.android.server.notification.ManagedServices.bindToServices(ManagedServices.java:1067)
+                                                                                                    	at com.android.server.notification.ManagedServices.rebindServices(ManagedServices.java:1030)
+                                                                                                    	at com.android.server.notification.ManagedServices.onPackagesChanged(ManagedServices.java:633)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.handleOnPackageChanged(NotificationManagerService.java:6672)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.access$9000(NotificationManagerService.java:282)
+                                                                                                    	at com.android.server.notification.NotificationManagerService$WorkerHandler.handleMessage(NotificationManagerService.java:6710)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at com.android.server.SystemServer.run(SystemServer.java:562)
+                                                                                                    	at com.android.server.SystemServer.main(SystemServer.java:370)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:913)
+2026-12-13 17:40:14.787 24207-24207 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=2eed9630 mResDir=/data/app/cn.youth996.ui-sIilWnt3qEV2Ccpj21L2HA==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:40:14.844 24207-24207 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=c663b627 mResDir=/data/app/cn.youth996.ui-sIilWnt3qEV2Ccpj21L2HA==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:40:14.853 24207-24207 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=98115988 mResDir=/data/app/cn.youth996.ui-sIilWnt3qEV2Ccpj21L2HA==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:40:16.120 24207-24207 Looper                  cn.youth996.ui                       W  Slow delivery took 1496ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:40:16.395 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:16.496 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 368ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@d60d8f m=0
+2026-12-13 17:40:16.791 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 285ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:40:17.013 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 106ms main h=android.view.ViewRootImpl$ViewRootHandler c=cn.youth996.ui.core.MainActivity$2$$ExternalSyntheticLambda0@8df425c m=0
+2026-12-13 17:40:17.116 24207-24207 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:40:19.396 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:22.406 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:25.412 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:28.416 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:31.424 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:34.432 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:35.732 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{ab5dc5b V.E...... ......ID 0,0-645,366} of cn.youth996.ui
+2026-12-13 17:40:37.441 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:40.454 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:40.454 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{ab5dc5b V.E...... .......D 0,0-645,366} of cn.youth996.ui
+2026-12-13 17:40:43.456 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:44.350 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 169ms main h=android.os.Handler c=cn.youth996.ui.service.GlobalBarService$$ExternalSyntheticLambda3@4f2dd8c m=0
+2026-12-13 17:40:44.378 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{ec99bdb V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:40:44.413 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{ab9b9b5 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:40:44.433 24207-24207 Looper                  cn.youth996.ui                       W  Slow delivery took 205ms main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.ViewRootImpl$SendWindowContentChangedAccessibilityEvent@b2e8fb0 m=0
+2026-12-13 17:40:44.486 24207-24207 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:40:46.855 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 215ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:40:46.886 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:46.908 24207-24207 Looper                  cn.youth996.ui                       W  Slow delivery took 212ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@d60d8f m=0
+2026-12-13 17:40:46.978 24207-24207 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:40:49.889 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:52.897 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:55.905 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:40:58.912 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:01.918 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:04.926 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:07.933 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:10.941 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:13.948 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:41:16.955 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:19.965 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:22.970 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:28.986 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 17:41:31.993 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:35.003 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:41.015 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 17:41:44.025 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:47.032 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:50.038 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:53.046 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:41:56.049 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:41:59.060 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:02.068 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:05.076 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:08.083 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:42:11.091 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:14.101 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:17.105 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:20.113 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:42:23.121 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:26.129 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:29.136 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:32.143 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:42:35.150 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:35.774 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 105ms main h=android.os.Handler c=cn.youth996.ui.service.MediaNotificationListenerService$2@9ae68b0 m=0
+2026-12-13 17:42:38.158 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:41.164 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:42.005 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{ab5dc5b V.E...... ......I. 0,0-645,366} of cn.youth996.ui
+2026-12-13 17:42:44.172 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:47.181 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:50.187 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:53.196 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:56.203 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:42:57.084 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{33af9e1 V.E...... ......ID 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:42:59.210 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:00.447 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{33af9e1 V.E...... .......D 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:43:02.219 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:03.520 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{33af9e1 V.E...... .......D 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:43:05.225 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:06.579 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{33af9e1 V.E...... .......D 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:43:08.233 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:09.643 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{33af9e1 V.E...... .......D 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:43:11.241 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:14.248 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:17.256 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:43:20.262 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:23.270 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:32.293 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 3 lines
+2026-12-13 17:43:35.300 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:38.307 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:41.315 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:44.323 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:47.329 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:48.534 24207-24207 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{ab5dc5b V.E...... ......I. 0,0-645,366} of cn.youth996.ui
+2026-12-13 17:43:50.337 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:53.345 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:56.353 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:43:59.360 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:02.369 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:05.377 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:08.382 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:44:11.391 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:14.398 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:29.435 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 5 lines
+2026-12-13 17:44:32.443 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:35.452 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:38.459 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:41.466 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:44.473 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:50.488 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 17:44:53.496 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:56.504 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:44:59.511 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:02.518 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:05.525 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:08.533 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:11.540 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:29.585 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 6 lines
+2026-12-13 17:45:32.592 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:33.875 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 246ms main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.View$PerformClick@a291ba6 m=0
+2026-12-13 17:45:33.876 24207-24207 Looper                  cn.youth996.ui                       W  Slow delivery took 259ms main h=android.view.ViewRootImpl$ViewRootHandler c=android.view.View$UnsetPressedState@25189e7 m=0
+2026-12-13 17:45:33.947 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:33.981 24207-24207 Looper                  cn.youth996.ui                       W  Slow dispatch took 105ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@d60d8f m=0
+2026-12-13 17:45:34.029 24207-24207 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:45:35.600 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:36.953 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:38.612 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:39.979 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:41.615 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:43.419 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:44.623 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:46.731 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:47.634 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:50.070 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:50.636 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:53.644 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:56.656 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:45:59.661 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:46:02.669 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+--------- beginning of main
+2026-12-13 17:46:05.676 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:46:56.803 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 17 lines
+2026-12-13 17:46:59.813 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:02.820 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:05.826 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:14.848 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 3 lines
+2026-12-13 17:47:17.855 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:20.782 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@6709c3d[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:20.875 24207-24249 OpenGLRenderer          cn.youth996.ui                       D  endAllActiveAnimators on 0x73a0176e00 (RippleDrawable) with handle 0x7407c92e00
+2026-12-13 17:47:20.894 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:23.903 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:47:56.985 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 11 lines
+2026-12-13 17:47:59.993 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:03.000 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:06.008 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:09.016 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:12.023 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:21.045 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 3 lines
+2026-12-13 17:48:24.054 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:27.060 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:48:54.129 24207-24207 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 9 lines
+2026-12-13 17:48:57.136 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:00.142 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:03.150 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:06.157 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:09.166 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:12.173 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:15.180 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:18.188 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:21.195 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:24.204 24207-24207 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@c2a26bb[HomeAlias] of cn.youth996.ui
+2026-12-13 17:49:27.187  1419-1419  NotificationListeners   system_server                        E  notification listener ComponentInfo{cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService} could not be unbound (Fix with AI)
+                                                                                                    java.lang.IllegalArgumentException: Service not registered: com.android.server.notification.ManagedServices$1@62efaff
+                                                                                                    	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1751)
+                                                                                                    	at android.app.ContextImpl.unbindService(ContextImpl.java:1795)
+                                                                                                    	at com.android.server.notification.ManagedServices.unbindService(ManagedServices.java:1307)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1118)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1094)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerService(ManagedServices.java:1080)
+                                                                                                    	at com.android.server.notification.ManagedServices.bindToServices(ManagedServices.java:1067)
+                                                                                                    	at com.android.server.notification.ManagedServices.rebindServices(ManagedServices.java:1030)
+                                                                                                    	at com.android.server.notification.ManagedServices.onPackagesChanged(ManagedServices.java:633)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.handleOnPackageChanged(NotificationManagerService.java:6672)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.access$9000(NotificationManagerService.java:282)
+                                                                                                    	at com.android.server.notification.NotificationManagerService$WorkerHandler.handleMessage(NotificationManagerService.java:6710)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at com.android.server.SystemServer.run(SystemServer.java:562)
+                                                                                                    	at com.android.server.SystemServer.main(SystemServer.java:370)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:913)
+2026-12-13 17:49:27.264 27628-27628 cn.youth996.ui          cn.youth996.ui                       I  Late-enabling -Xcheck:jni
+2026-12-13 17:49:27.289 27628-27628 cn.youth996.ui          cn.youth996.ui                       E  Unknown bits set in runtime_flags: 0x8000
+2026-12-13 17:49:27.356 27628-27628 MagicWindo...agerGlobal cn.youth996.ui                       D  getFeatureState state:1,processName:cn.youth996.ui
+2026-12-13 17:49:27.356 27628-27628 MagicWindo...agerGlobal cn.youth996.ui                       D  initialize mFeatureState:1,processName:cn.youth996.ui
+2026-12-13 17:49:27.394 27628-27628 Perf                    cn.youth996.ui                       I  Connecting to perf service.
+2026-12-13 17:49:27.455 27628-27628 AdbAuthKeeper           cn.youth996.ui                       I  Мониторинг статуса разрешений зарегистрирован
+2026-12-13 17:49:27.471 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:27.471 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Служба создана
+2026-12-13 17:49:27.473 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] MediaSessionManager инициализирован
+2026-12-13 17:49:27.474 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Запущен опрос музыкальных приложений
+2026-12-13 17:49:27.474 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:27.484 27628-27663 AdbAuthKeeper           cn.youth996.ui                       I  enabled_accessibility_services добавлено: cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 17:49:27.490 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Слушатель уведомлений подключён
+2026-12-13 17:49:27.497 27628-27628 YouthAcces...ityService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:27.498 27628-27628 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Служба создана - YouthAccessibilityService
+2026-12-13 17:49:27.498 27628-27628 YouthAcces...ityService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:27.510 27628-27628 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Служба подключена (elapsed=2210769ms)
+2026-12-13 17:49:27.511 27628-27628 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Служба спецвозможностей подключена, счётчик автоперезапусков сброшен
+2026-12-13 17:49:27.514 27628-27628 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (onServiceConnected): FILTER_KEY_EVENTS включён
+2026-12-13 17:49:29.025 27628-27628 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (postConnectVerify): FILTER_KEY_EVENTS включён
+2026-12-13 17:49:32.794 27628-27699 ProfileInstaller        cn.youth996.ui                       D  Installing profile for cn.youth996.ui
+2026-12-13 17:49:34.598  2125-2125  LoadedApk               com.android.systemui                 E  Unable to instantiate appComponentFactory (Fix with AI)
+                                                                                                    java.lang.ClassNotFoundException: Didn't find class "androidx.core.app.CoreComponentFactory" on path: DexPathList[[],nativeLibraryDirectories=[/data/app/cn.youth996.ui-sIilWnt3qEV2Ccpj21L2HA==/lib/arm64, /system/lib64, /product/lib64, /vendor/lib64]]
+                                                                                                    	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:196)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+                                                                                                    	at android.app.LoadedApk.createAppFactory(LoadedApk.java:256)
+                                                                                                    	at android.app.LoadedApk.updateApplicationInfo(LoadedApk.java:370)
+                                                                                                    	at android.app.ActivityThread.handleDispatchPackageBroadcast(ActivityThread.java:6110)
+                                                                                                    	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1956)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 17:49:34.615  8585-8585  LoadedApk               android.ext.services                 E  Unable to instantiate appComponentFactory (Fix with AI)
+                                                                                                    java.lang.ClassNotFoundException: Didn't find class "androidx.core.app.CoreComponentFactory" on path: DexPathList[[],nativeLibraryDirectories=[/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/lib/arm64, /system/lib64, /product/lib64, /vendor/lib64]]
+                                                                                                    	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:196)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+                                                                                                    	at android.app.LoadedApk.createAppFactory(LoadedApk.java:256)
+                                                                                                    	at android.app.LoadedApk.updateApplicationInfo(LoadedApk.java:370)
+                                                                                                    	at android.app.ActivityThread.handleDispatchPackageBroadcast(ActivityThread.java:6110)
+                                                                                                    	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1956)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 17:49:34.762  1419-1419  LoadedApk               system_server                        E  Unable to instantiate appComponentFactory (Fix with AI)
+                                                                                                    java.lang.ClassNotFoundException: Didn't find class "androidx.core.app.CoreComponentFactory" on path: DexPathList[[],nativeLibraryDirectories=[/data/app/cn.youth996.ui-sIilWnt3qEV2Ccpj21L2HA==/lib/arm64, /system/lib64, /product/lib64, /vendor/lib64]]
+                                                                                                    	at dalvik.system.BaseDexClassLoader.findClass(BaseDexClassLoader.java:196)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:379)
+                                                                                                    	at java.lang.ClassLoader.loadClass(ClassLoader.java:312)
+                                                                                                    	at android.app.LoadedApk.createAppFactory(LoadedApk.java:256)
+                                                                                                    	at android.app.LoadedApk.updateApplicationInfo(LoadedApk.java:370)
+                                                                                                    	at android.app.ActivityThread.handleDispatchPackageBroadcast(ActivityThread.java:6110)
+                                                                                                    	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:1956)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at com.android.server.SystemServer.run(SystemServer.java:562)
+                                                                                                    	at com.android.server.SystemServer.main(SystemServer.java:370)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:913)
+2026-12-13 17:49:34.768 27628-27628 MediaNotif...ionService cn.youth996.ui                       D  MediaNotificationListenerService destroyed
+2026-12-13 17:49:34.789 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:34.789 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Служба создана
+2026-12-13 17:49:34.790 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] MediaSessionManager инициализирован
+2026-12-13 17:49:34.790 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Запущен опрос музыкальных приложений
+2026-12-13 17:49:34.790 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:34.801 27628-27628 MediaNotif...ionService cn.youth996.ui                       E  Error updating from notification: Disallowed call from unknown notification listener: android.service.notification.INotificationListener$Stub$Proxy@fc88a06 class android.service.notification.INotificationListener$Stub$Proxy
+2026-12-13 17:49:34.809 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Слушатель уведомлений подключён
+2026-12-13 17:49:34.817 27628-27628 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Слушатель уведомлений подключён
+2026-12-13 17:49:35.191  1419-1419  NotificationListeners   system_server                        E  notification listener ComponentInfo{cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService} could not be unbound (Fix with AI)
+                                                                                                    java.lang.IllegalArgumentException: Service not registered: com.android.server.notification.ManagedServices$1@914c8c7
+                                                                                                    	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1751)
+                                                                                                    	at android.app.ContextImpl.unbindService(ContextImpl.java:1795)
+                                                                                                    	at com.android.server.notification.ManagedServices.unbindService(ManagedServices.java:1307)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1118)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1094)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerService(ManagedServices.java:1080)
+                                                                                                    	at com.android.server.notification.ManagedServices.bindToServices(ManagedServices.java:1067)
+                                                                                                    	at com.android.server.notification.ManagedServices.rebindServices(ManagedServices.java:1030)
+                                                                                                    	at com.android.server.notification.ManagedServices.onPackagesChanged(ManagedServices.java:633)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.handleOnPackageChanged(NotificationManagerService.java:6672)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.access$9000(NotificationManagerService.java:282)
+                                                                                                    	at com.android.server.notification.NotificationManagerService$WorkerHandler.handleMessage(NotificationManagerService.java:6710)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at com.android.server.SystemServer.run(SystemServer.java:562)
+                                                                                                    	at com.android.server.SystemServer.main(SystemServer.java:370)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:913)
+2026-12-13 17:49:35.192  1419-1419  NotificationListeners   system_server                        E  notification listener ComponentInfo{cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService} could not be unbound (Fix with AI)
+                                                                                                    java.lang.IllegalArgumentException: Service not registered: com.android.server.notification.ManagedServices$1@dc8643a
+                                                                                                    	at android.app.LoadedApk.forgetServiceDispatcher(LoadedApk.java:1751)
+                                                                                                    	at android.app.ContextImpl.unbindService(ContextImpl.java:1795)
+                                                                                                    	at com.android.server.notification.ManagedServices.unbindService(ManagedServices.java:1307)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1118)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerServiceLocked(ManagedServices.java:1094)
+                                                                                                    	at com.android.server.notification.ManagedServices.registerService(ManagedServices.java:1080)
+                                                                                                    	at com.android.server.notification.ManagedServices.bindToServices(ManagedServices.java:1067)
+                                                                                                    	at com.android.server.notification.ManagedServices.rebindServices(ManagedServices.java:1030)
+                                                                                                    	at com.android.server.notification.ManagedServices.onPackagesChanged(ManagedServices.java:633)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.handleOnPackageChanged(NotificationManagerService.java:6672)
+                                                                                                    	at com.android.server.notification.NotificationManagerService.access$9000(NotificationManagerService.java:282)
+                                                                                                    	at com.android.server.notification.NotificationManagerService$WorkerHandler.handleMessage(NotificationManagerService.java:6710)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at com.android.server.SystemServer.run(SystemServer.java:562)
+                                                                                                    	at com.android.server.SystemServer.main(SystemServer.java:370)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:913)
+---------------------------- PROCESS STARTED (27732) for package cn.youth996.ui ----------------------------
+2026-12-13 17:49:35.473 27732-27732 MagicWindo...agerGlobal cn.youth996.ui                       D  getFeatureState state:1,processName:cn.youth996.ui
+2026-12-13 17:49:35.474 27732-27732 MagicWindo...agerGlobal cn.youth996.ui                       D  initialize mFeatureState:1,processName:cn.youth996.ui
+2026-12-13 17:49:36.031 27732-27732 Perf                    cn.youth996.ui                       I  Connecting to perf service.
+2026-12-13 17:49:36.134 27732-27732 AdbAuthKeeper           cn.youth996.ui                       I  Мониторинг статуса разрешений зарегистрирован
+2026-12-13 17:49:36.166 27732-27770 AdbAuthKeeper           cn.youth996.ui                       I  enabled_accessibility_services добавлено: cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 17:49:36.166 27732-27732 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=1963586d mResDir=/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:49:36.196 27732-27732 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden method Landroid/view/View;->getWindowInsetsController()Landroid/view/WindowInsetsController; (blacklist, linking, denied)
+2026-12-13 17:49:36.317 27732-27732 AppCompatDelegate       cn.youth996.ui                       D  Checking for metadata for AppLocalesMetadataHolderService : Service not found
+2026-12-13 17:49:36.325 27732-27732 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=b0d97864 mResDir=/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:49:36.335 27732-27732 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=82871bc5 mResDir=/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:49:36.444 27732-27732 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden method Landroid/view/View;->computeFitSystemWindows(Landroid/graphics/Rect;Landroid/graphics/Rect;)Z (greylist, reflection, allowed)
+2026-12-13 17:49:36.445 27732-27732 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+2026-12-13 17:49:36.609 27732-27732 MainActivity            cn.youth996.ui                       D  === INIT CENTER AREA ===
+2026-12-13 17:49:36.610 27732-27732 MainActivity            cn.youth996.ui                       D  Creating MusicPlayerManager...
+2026-12-13 17:49:36.648 27732-27732 MainActivity            cn.youth996.ui                       D  MusicPlayerManager created, setting listener...
+2026-12-13 17:49:36.648 27732-27732 MainActivity            cn.youth996.ui                       D  Starting music listening...
+2026-12-13 17:49:36.650 27732-27732 NotificationMonitor     cn.youth996.ui                       D  === START MONITORING ===
+2026-12-13 17:49:36.650 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:36.650 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       W  [Проверка уведомлений] ✗ MediaNotificationListenerService не запущен
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       W  [Проверка уведомлений] Подсказка: включите доступ к уведомлениям для Youth Desktop в настройках
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       D  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       D  [Проверка уведомлений] Статус: ✗ Не разрешено
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       D  [Проверка уведомлений] Требуется разрешение для отслеживания музыки
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       D  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:36.659 27732-27732 NotificationMonitor     cn.youth996.ui                       D  NotificationListenerService permission not granted, requesting permission...
+2026-12-13 17:49:36.660 27732-27732 MainActivity            cn.youth996.ui                       D  Music listening started
+2026-12-13 17:49:36.944 27732-27732 Glide                   cn.youth996.ui                       W  Failed to find GeneratedAppGlideModule. You should include an annotationProcessor compile dependency on com.github.bumptech.glide:compiler in your application and a @GlideModule annotated AppGlideModule implementation or LibraryGlideModules will be silently ignored
+2026-12-13 17:49:37.068 27732-27770 AdbAuthKeeper           cn.youth996.ui                       I  Служба спецвозможностей не запущена, перепривязка компонента без сброса глобального флага
+2026-12-13 17:49:37.072 27732-27768 AdbAuthKeeper           cn.youth996.ui                       I  Обнаружено изменение настроек уведомлений/спецвозможностей, запуск восстановления
+2026-12-13 17:49:37.072 27732-27768 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 17:49:37.229 27732-27786 UiStyleConfig           cn.youth996.ui                       D  STYLE_OCEAN -> cn.youth996.ui
+2026-12-13 17:49:37.230 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.appstartmanagement
+2026-12-13 17:49:37.238 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.bluetoothcall
+2026-12-13 17:49:37.252 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.carsettings
+2026-12-13 17:49:37.262 27732-27786 CarModeSkinManager      cn.youth996.ui                       D  sPersistCarAutoType: 190
+2026-12-13 17:49:37.263 27732-27786 SkinResource            cn.youth996.ui                       D  appSkinImpl change ->null
+2026-12-13 17:49:37.263 27732-27786 SkinResource            cn.youth996.ui                       D  setBackupFrameworkSkinImpl change ->null
+2026-12-13 17:49:37.263 27732-27786 SkinResource            cn.youth996.ui                       D  setBackupAppSkinImpl change ->null
+2026-12-13 17:49:37.270 27732-27786 SkinResource            cn.youth996.ui                       D  appSkinImpl change ->system/etc/AppSkins/LanSeMeiYing/ZuiMeiWeather.skin
+2026-12-13 17:49:37.274 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.icoolme.android.weather.bydauto
+2026-12-13 17:49:37.296 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.android.documentsui
+2026-12-13 17:49:37.305 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.auto_camera
+2026-12-13 17:49:37.313 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.auto_emanual
+2026-12-13 17:49:37.323 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.auto_photo
+2026-12-13 17:49:37.330 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.avc
+2026-12-13 17:49:37.337 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.bydlogtool
+2026-12-13 17:49:37.346 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.cdr
+2026-12-13 17:49:37.353 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.filemanager
+2026-12-13 17:49:37.355 27732-27732 BydTelemetryManager     cn.youth996.ui                       I  BydTelemetryManager запущен
+2026-12-13 17:49:37.361 27732-27732 ScenarioEngine          cn.youth996.ui                       I  ScenarioEngine запущен, правил=1
+2026-12-13 17:49:37.362 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.mediacenter
+2026-12-13 17:49:37.363 27732-27732 MainActivity            cn.youth996.ui                       I  [Разрешение наложения] ✓ Разрешение наложения предоставлено
+2026-12-13 17:49:37.363 27732-27732 MainActivity            cn.youth996.ui                       I  [Разрешение наложения] Настройка разрешения завершена
+2026-12-13 17:49:37.363 27732-27792 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:49:37.366 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.mediacenter.radio.view.RadioActivity
+2026-12-13 17:49:37.370 27732-27792 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:49:37.370 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.mediacenter.music.view.BTMusicActivity
+2026-12-13 17:49:37.379 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.rapidmode
+2026-12-13 17:49:37.386 27732-27786 BydIconUtil             cn.youth996.ui                       D  getDolphinResId item is :com.byd.smarttravel
+2026-12-13 17:49:37.408 27732-27732 YouthApp                cn.youth996.ui                       D  Возврат в MainActivity, восстановление плавающей карты
+2026-12-13 17:49:37.423 27732-27770 AdbAuthKeeper           cn.youth996.ui                       I  enabled_accessibility_services добавлено: cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 17:49:37.425 27732-27770 AdbAuthKeeper           cn.youth996.ui                       I  Служба уведомлений не запущена, перезапись списка слушателей
+2026-12-13 17:49:37.429 27732-27768 AdbAuthKeeper           cn.youth996.ui                       D  Слишком частые изменения настроек, пропуск
+2026-12-13 17:49:37.466 27732-27786 cn.youth996.ui          cn.youth996.ui                       W  Unknown chunk type '02'.
+2026-12-13 17:49:37.480 27732-27792 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:49:37.490 27732-27800 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:49:37.493 27732-27800 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:49:37.556 27732-27800 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:49:37.559 27732-27807 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:49:37.562 27732-27807 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:49:37.625 27732-27732 AdbAuthKeeper           cn.youth996.ui                       D  Восстановление разрешений уже выполняется, пропуск
+2026-12-13 17:49:37.644 27732-27732 Looper                  cn.youth996.ui                       W  Slow delivery took 2183ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:49:37.645 27732-27732 Choreographer           cn.youth996.ui                       I  Skipped 93 frames!  The application may be doing too much work on its main thread.
+2026-12-13 17:49:37.658 27732-27807 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:49:37.663 27732-27814 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:49:37.665 27732-27814 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:49:37.674 27732-27732 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+2026-12-13 17:49:37.674 27732-27732 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+2026-12-13 17:49:37.674 27732-27732 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+2026-12-13 17:49:37.751 27732-27773 AdrenoGLES              cn.youth996.ui                       I  QUALCOMM build                   : 5b7c7b4, Ia11ce2d146
+                                                                                                    Build Date                       : 10/19/20
+                                                                                                    OpenGL ES Shader Compiler Version: EV031.27.05.10
+                                                                                                    Local Branch                     : mybrancheb125764-8cdd-f19a-b50f-ac1f6bcc2cee
+                                                                                                    Remote Branch                    : quic/gfx-adreno.lnx.1.0.r123-rel
+                                                                                                    Remote Branch                    : NONE
+                                                                                                    Reconstruct Branch               : NOTHING
+2026-12-13 17:49:37.751 27732-27773 AdrenoGLES              cn.youth996.ui                       I  Build Config                     : S P 8.0.12 AArch64
+2026-12-13 17:49:37.754 27732-27773 AdrenoGLES              cn.youth996.ui                       I  PFP: 0x016ee187, ME: 0x00000000
+2026-12-13 17:49:37.815 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:49:37.828 27732-27770 AdbAuthKeeper           cn.youth996.ui                       I  enabled_notification_listeners добавлено: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:49:37.845 27732-27773 Gralloc3                cn.youth996.ui                       W  mapper 3.x is not supported
+2026-12-13 17:49:38.166 27732-27773 OpenGLRenderer          cn.youth996.ui                       I  Davey! duration=2085ms; Flags=1, IntendedVsync=2219338704050, Vsync=2220888703988, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=2220904249776, AnimationStart=2220904334932, PerformTraversalsStart=2220904580505, DrawStart=2221074448578, SyncQueued=2221100813057, SyncStart=2221101344516, IssueDrawCommandsStart=2221102533995, SwapBuffers=2221421913890, FrameCompleted=2221424900349, DequeueBufferDuration=869000, QueueBufferDuration=1296000, 
+2026-12-13 17:49:38.167 27732-27732 Looper                  cn.youth996.ui                       W  Slow dispatch took 522ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f23c1fa m=0
+2026-12-13 17:49:38.175 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.175 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Служба создана - YouthAccessibilityService
+2026-12-13 17:49:38.175 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.207 27732-27732 MediaNotif...ionService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.207 27732-27732 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Служба создана
+2026-12-13 17:49:38.214 27732-27732 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] MediaSessionManager инициализирован
+2026-12-13 17:49:38.215 27732-27732 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Запущен опрос музыкальных приложений
+2026-12-13 17:49:38.215 27732-27732 MediaNotif...ionService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.228 27732-27732 Notification            cn.youth996.ui                       D  setSmallIcon: getAppIcon packagesName = cn.youth996.ui
+2026-12-13 17:49:38.260 27732-27732 Choreographer           cn.youth996.ui                       I  Skipped 35 frames!  The application may be doing too much work on its main thread.
+2026-12-13 17:49:38.285 27732-27732 MainActivity            cn.youth996.ui                       I  [Адаптация макета] centerArea принудительная высота px=792 (80% экрана), внешний paddingBottom=846
+2026-12-13 17:49:38.299 27732-27732 CastDisplayManager      cn.youth996.ui                       I  Карточка трансляции закрыта
+2026-12-13 17:49:38.425 27732-27732 MainActivity            cn.youth996.ui                       D  [MusicCustomize] card not VISIBLE, skip (vis=4)
+2026-12-13 17:49:38.426 27732-27732 Looper                  cn.youth996.ui                       W  Slow dispatch took 132ms main h=android.view.ViewRootImpl$ViewRootHandler c=cn.youth996.ui.core.MainActivity$2$$ExternalSyntheticLambda0@b8aa9b0 m=0
+2026-12-13 17:49:38.425 27732-27732 MainActivity            cn.youth996.ui                       D  [MusicCustomize] card not VISIBLE, skip (vis=4)
+2026-12-13 17:49:38.430 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Служба подключена (elapsed=2221689ms)
+2026-12-13 17:49:38.431 27732-27732 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Служба спецвозможностей подключена, счётчик автоперезапусков сброшен
+2026-12-13 17:49:38.433 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (onServiceConnected): FILTER_KEY_EVENTS включён
+2026-12-13 17:49:38.444 27732-27732 MediaNotif...ionService cn.youth996.ui                       I  [MediaNotificationListenerService] Слушатель уведомлений подключён
+2026-12-13 17:49:38.514 27732-27732 MainActivity            cn.youth996.ui                       I  [Адаптация макета] Динамическая нижняя безопасная зона px=362 (taskbar=72, cardScrollMargin=84, cardScrollHeight=200)
+2026-12-13 17:49:38.515 27732-27732 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 2 lines
+2026-12-13 17:49:38.515 27732-27732 MainActivity            cn.youth996.ui                       I  [Адаптация макета] Динамическая нижняя безопасная зона px=362 (taskbar=72, cardScrollMargin=84, cardScrollHeight=200)
+2026-12-13 17:49:38.591 27732-27732 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:49:38.641 27732-27732 MainActivity            cn.youth996.ui                       I  [Проверка разрешений] Проверка статуса доступа к уведомлениям...
+2026-12-13 17:49:38.641 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.641 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:49:38.641 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] ✓ MediaNotificationListenerService запущен, доступ разрешён
+2026-12-13 17:49:38.641 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.641 27732-27732 MainActivity            cn.youth996.ui                       I  [Проверка разрешений] ✓ Разрешение предоставлено
+2026-12-13 17:49:38.641 27732-27732 MainActivity            cn.youth996.ui                       I  [Проверка разрешений] Перезапуск прослушивания...
+2026-12-13 17:49:38.641 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:38.641 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Перезапуск] Повторная проверка прав и запуск мониторинга...
+2026-12-13 17:49:38.742 27732-27789 AcCoreBridge            cn.youth996.ui                       I  Команда запуска сервиса климат-контроля отправлена
+2026-12-13 17:49:38.745 27732-27814 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:49:38.746 27732-27789 AcCoreBridge            cn.youth996.ui                       I  Сервис климат-контроля запущен, порт 18928 открыт
+2026-12-13 17:49:38.955 27732-27791 BydTelemetryManager     cn.youth996.ui                       I  Каталог FID прошивки загружен: symbols=6076 moved=1
+2026-12-13 17:49:39.103 27732-27790 BydTelemetryManager     cn.youth996.ui                       I  Push-подписка активна: ok=59/59 (catalogMoved=1)
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] ✓ MediaNotificationListenerService запущен, доступ разрешён
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Перезапуск] ✓ Доступ получен, запуск мониторинга...
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       D  === START MONITORING ===
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] ✓ MediaNotificationListenerService запущен, доступ разрешён
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       D  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       D  [Проверка уведомлений] Статус: ✓ Разрешено
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       D  [Проверка уведомлений] ✓ Доступ к уведомлениям предоставлен
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       D  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.157 27732-27732 NotificationMonitor     cn.youth996.ui                       D  NotificationListenerService permission granted, starting monitoring...
+2026-12-13 17:49:39.159 27732-27732 NotificationMonitor     cn.youth996.ui                       D  BroadcastReceiver registered successfully
+2026-12-13 17:49:39.159 27732-27732 NotificationMonitor     cn.youth996.ui                       D  Broadcast receiver registered
+2026-12-13 17:49:39.159 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:39.575 27732-27732 NotificationMonitor     cn.youth996.ui                       D  NotificationListenerService is now available!
+2026-12-13 17:49:39.951 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (postConnectVerify): FILTER_KEY_EVENTS включён
+2026-12-13 17:49:40.829 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:49:43.019 27732-27866 ProfileInstaller        cn.youth996.ui                       D  Installing profile for cn.youth996.ui
+2026-12-13 17:49:43.835 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:49:46.843 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:49:48.151 27732-27772 AdbAuthKeeper           cn.youth996.ui                       I  ✓ Разрешения ADB полностью восстановлены (проверка #1)
+2026-12-13 17:49:49.148 27732-27732 GlobalBarService        cn.youth996.ui                       I  Глобальная строка состояния показана
+2026-12-13 17:49:49.237 27732-27732 GlobalBarService        cn.youth996.ui                       I  Глобальная панель навигации показана
+2026-12-13 17:49:49.237 27732-27732 Looper                  cn.youth996.ui                       W  Slow dispatch took 274ms main h=android.os.Handler c=cn.youth996.ui.service.GlobalBarService$$ExternalSyntheticLambda3@68562b6 m=0
+2026-12-13 17:49:49.237 27732-27732 Looper                  cn.youth996.ui                       W  Slow delivery took 371ms main h=android.os.Handler c=android.view.-$$Lambda$1kvF4JuyM42-wmyDVPAIYdPz1jE@9a2abb7 m=0
+2026-12-13 17:49:49.267 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{57cf442 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:49:49.301 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{678ef84 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:49:49.386 27732-27732 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:49:52.044 27732-27732 FloatingMapService      cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:52.044 27732-27732 FloatingMapService      cn.youth996.ui                       I  [Плавающая карта] Служба создана - FloatingMapService
+2026-12-13 17:49:52.045 27732-27732 FloatingMapService      cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:52.063 27732-27732 FloatingMapService      cn.youth996.ui                       I  [Плавающая карта] Служба подключена
+2026-12-13 17:49:52.067 27732-27732 FloatingMapService      cn.youth996.ui                       I  [Плавающая карта] Служба настроена
+2026-12-13 17:49:52.557 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{57cf442 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:49:52.561 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{678ef84 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:49:54.546 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.byd.appstartmanagement
+2026-12-13 17:49:54.706 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.bydmate.app
+2026-12-13 17:49:55.614 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{678ef84 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:49:55.914 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{57cf442 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:49:58.605 27732-27732 YouthApp                cn.youth996.ui                       D  Возврат в MainActivity, восстановление плавающей карты
+2026-12-13 17:49:58.810 27732-27732 Looper                  cn.youth996.ui                       W  Slow dispatch took 212ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:49:58.850 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:49:58.875 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{678ef84 V.E....L. .......D 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:49:58.876 27732-27732 Looper                  cn.youth996.ui                       W  Slow delivery took 208ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f23c1fa m=0
+2026-12-13 17:49:58.887 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.bydmate.app
+2026-12-13 17:49:58.928 27732-27732 MainActivity            cn.youth996.ui                       I  [Адаптация макета] Динамическая нижняя безопасная зона px=362 (taskbar=72, cardScrollMargin=84, cardScrollHeight=200)
+2026-12-13 17:49:58.956 27732-27732 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:49:58.956 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:49:59.057 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:49:59.810 27732-27732 MainActivity            cn.youth996.ui                       I  [Проверка разрешений] Проверка статуса доступа к уведомлениям...
+2026-12-13 17:49:59.811 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:59.811 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:49:59.811 27732-27732 NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] ✓ MediaNotificationListenerService запущен, доступ разрешён
+2026-12-13 17:49:59.811 27732-27732 NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:49:59.811 27732-27732 MainActivity            cn.youth996.ui                       I  [Проверка разрешений] ✓ Разрешение предоставлено
+2026-12-13 17:50:00.685 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=304 scan=290 device=5 source=0x101
+2026-12-13 17:50:00.694 27732-27732 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=304 -> toggle_climate_popup
+2026-12-13 17:50:00.748 27732-27732 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{22a5a3f V.E...... ......ID 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:50:00.849 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:50:01.863 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:50:02.550 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=304 scan=290 device=5 source=0x101
+2026-12-13 17:50:02.551 27732-27732 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=304 -> toggle_climate_popup
+2026-12-13 17:50:04.246 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=289 scan=89 device=5 source=0x101
+2026-12-13 17:50:04.247 27732-27732 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=289 -> toggle_navi
+2026-12-13 17:50:04.248 27732-27732 MainActivity            cn.youth996.ui                       I  [PiP] Открытие карты
+2026-12-13 17:50:04.250 27732-27732 FloatingWindowManager   cn.youth996.ui                       I  [Плавающая карта] Навигатор установлен: ru.yandex.yandexnavi
+2026-12-13 17:50:04.277 27732-27732 PipDisplayManager       cn.youth996.ui                       I  Виртуальный экран создан: display=3 карточка=937x749 видео=937x749
+2026-12-13 17:50:04.279 27732-27732 PipDisplayManager       cn.youth996.ui                       I  Запуск приложения на виртуальном экране: ru.yandex.yandexnavi/.core.NavigatorActivity -> display 3
+2026-12-13 17:50:04.284 27732-27732 PipDisplayManager       cn.youth996.ui                       I  Окно PiP открыто: ru.yandex.yandexnavi display=3
+2026-12-13 17:50:04.293 27732-27945 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:50:04.295 27732-27945 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:50:04.301 27732-27949 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:50:04.305 27732-27949 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:50:04.345 27732-27752 Gralloc3                cn.youth996.ui                       W  allocator 3.x is not supported
+2026-12-13 17:50:04.374 27732-27732 ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{3ee511e V.E...... ......ID 0,0-398,95} of cn.youth996.ui
+2026-12-13 17:50:04.433  1419-1445  InputDispatcher         system_server                        E  Display #0 has focused window: 'Window{f97120a u0 cn.youth996.ui/cn.youth996.ui.core.MainActivity}'
+2026-12-13 17:50:04.470 27732-27945 PipDisplayManager       cn.youth996.ui                       I  Результат shell: success=true, output=PIP_WATCH_STARTED
+2026-12-13 17:50:04.473 27732-27945 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:50:04.489 27732-27946 PipDisplayManager       cn.youth996.ui                       I  Служба касаний уже запущена
+2026-12-13 17:50:04.492 27732-27949 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:50:04.633 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: ru.yandex.yandexnavi
+2026-12-13 17:50:04.885 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:50:05.363 27732-27732 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: ru.yandex.yandexnavi
+2026-12-13 17:50:07.900 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:50:09.801 27732-27732 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=289 scan=89 device=5 source=0x101
+2026-12-13 17:50:09.802 27732-27732 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=289 -> toggle_navi
+2026-12-13 17:50:09.804 27732-27732 MainActivity            cn.youth996.ui                       I  [PiP] Закрытие карты
+2026-12-13 17:50:09.833 27732-27732 PipDisplayManager       cn.youth996.ui                       I  Окно PiP скрыто: ru.yandex.yandexnavi
+2026-12-13 17:50:09.901 27732-27732 ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{4883932 V.E...... ......ID 0,0-398,95} of cn.youth996.ui
+2026-12-13 17:50:10.902 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+2026-12-13 17:50:13.910 27732-27732 ViewRootIm...nActivity] cn.youth996.ui                       D  debug_draw draw for:DecorView@e91de16[MainActivity] of cn.youth996.ui
+
+
+
+
+
+
+
+--------- beginning of system
+--------- beginning of main
+---------------------------- PROCESS STARTED (4353) for package cn.youth996.ui ----------------------------
+2026-12-13 17:52:12.670  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{294bb63 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:52:14.569  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{b305ffd V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:52:15.010  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.byd.carsettings
+2026-12-13 17:52:15.230  4353-4353  YouthApp                cn.youth996.ui                       D  Возврат в MainActivity, восстановление плавающей карты
+2026-12-13 17:52:15.341  4353-4353  Looper                  cn.youth996.ui                       W  Slow dispatch took 123ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:52:15.376  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:15.457  4353-4353  MainActivity            cn.youth996.ui                       I  [Адаптация макета] Динамическая нижняя безопасная зона px=362 (taskbar=72, cardScrollMargin=84, cardScrollHeight=200)
+2026-12-13 17:52:15.486  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:52:15.583  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:52:16.355  4353-4353  MainActivity            cn.youth996.ui                       I  [Проверка разрешений] Проверка статуса доступа к уведомлениям...
+2026-12-13 17:52:16.355  4353-4353  NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:52:16.355  4353-4353  NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:52:16.355  4353-4353  NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] ✓ MediaNotificationListenerService запущен, доступ разрешён
+2026-12-13 17:52:16.355  4353-4353  NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:52:16.355  4353-4353  MainActivity            cn.youth996.ui                       I  [Проверка разрешений] ✓ Разрешение предоставлено
+2026-12-13 17:52:18.242  4353-4353  GlobalBarService        cn.youth996.ui                       I  Глобальная строка состояния показана
+2026-12-13 17:52:18.340  4353-4353  GlobalBarService        cn.youth996.ui                       I  Глобальная панель навигации показана
+2026-12-13 17:52:18.341  4353-4353  Looper                  cn.youth996.ui                       W  Slow dispatch took 201ms main h=android.os.Handler c=cn.youth996.ui.service.GlobalBarService$$ExternalSyntheticLambda3@4afaca5 m=0
+2026-12-13 17:52:18.376  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{6936488 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:52:18.421  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{23bda V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:52:18.440  4353-4353  Looper                  cn.youth996.ui                       W  Slow delivery took 208ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f9ccdcb m=0
+2026-12-13 17:52:18.461  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.lonelycatgames.Xplore
+2026-12-13 17:52:18.481  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:18.580  4353-4353  Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:52:18.591  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.lonelycatgames.Xplore
+2026-12-13 17:52:21.553  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{6936488 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:52:21.556  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{23bda V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:52:24.836  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{23bda V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:52:25.438  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{6936488 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:52:28.285  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{23bda V.E....L. .......D 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:52:28.577  4353-4353  YouthApp                cn.youth996.ui                       D  Возврат в MainActivity, восстановление плавающей карты
+2026-12-13 17:52:28.715  4353-4353  Looper                  cn.youth996.ui                       W  Slow dispatch took 156ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:52:28.742  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:28.826  4353-4353  MainActivity            cn.youth996.ui                       I  [Адаптация макета] Динамическая нижняя безопасная зона px=362 (taskbar=72, cardScrollMargin=84, cardScrollHeight=200)
+2026-12-13 17:52:28.861  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:52:29.039  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: com.bydmate.app
+2026-12-13 17:52:29.728  4353-4353  MainActivity            cn.youth996.ui                       I  [Проверка разрешений] Проверка статуса доступа к уведомлениям...
+2026-12-13 17:52:29.729  4353-4353  NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:52:29.729  4353-4353  NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] Служба: cn.youth996.ui/cn.youth996.ui.service.MediaNotificationListenerService
+2026-12-13 17:52:29.729  4353-4353  NotificationMonitor     cn.youth996.ui                       I  [Проверка уведомлений] ✓ MediaNotificationListenerService запущен, доступ разрешён
+2026-12-13 17:52:29.729  4353-4353  NotificationMonitor     cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:52:29.729  4353-4353  MainActivity            cn.youth996.ui                       I  [Проверка разрешений] ✓ Разрешение предоставлено
+2026-12-13 17:52:31.755  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:33.043  4353-4353  YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=304 scan=290 device=2 source=0x101
+2026-12-13 17:52:33.060  4353-4353  SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=304 -> toggle_climate_popup
+2026-12-13 17:52:33.106  4353-4353  ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{7625931 V.E...... ......ID 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:52:33.208  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:52:34.031  4353-4353  YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=304 scan=290 device=2 source=0x101
+2026-12-13 17:52:34.031  4353-4353  SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=304 -> toggle_climate_popup
+2026-12-13 17:52:34.770  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:37.770  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:40.788  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:43.733  4353-4353  YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=289 scan=89 device=2 source=0x101
+2026-12-13 17:52:43.733  4353-4353  SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=289 -> toggle_navi
+2026-12-13 17:52:43.735  4353-4353  MainActivity            cn.youth996.ui                       I  [PiP] Открытие карты
+2026-12-13 17:52:43.737  4353-4353  FloatingWindowManager   cn.youth996.ui                       I  [Плавающая карта] Навигатор установлен: ru.yandex.yandexnavi
+2026-12-13 17:52:43.772  4353-4353  PipDisplayManager       cn.youth996.ui                       I  Виртуальный экран создан: display=1 карточка=937x749 видео=937x749
+2026-12-13 17:52:43.772  4353-4353  PipDisplayManager       cn.youth996.ui                       I  Запуск приложения на виртуальном экране: ru.yandex.yandexnavi/.core.NavigatorActivity -> display 1
+2026-12-13 17:52:43.773  4353-4353  PipDisplayManager       cn.youth996.ui                       I  Окно PiP открыто: ru.yandex.yandexnavi display=1
+2026-12-13 17:52:43.787  4353-7658  AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:52:43.791  4353-7658  AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:52:43.808  4353-7663  AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:52:43.814  4353-7663  AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:52:43.835  4353-4353  Looper                  cn.youth996.ui                       W  Slow dispatch took 103ms main h=com.android.internal.os.HandlerCaller$MyHandler c=null m=6
+2026-12-13 17:52:43.845  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:43.889  4353-4494  Gralloc3                cn.youth996.ui                       W  allocator 3.x is not supported
+2026-12-13 17:52:43.951  1418-2362  InputDispatcher         pid-1418                             E  Display #0 has focused window: 'Window{edaa4f0 u0 cn.youth996.ui/cn.youth996.ui.core.HomeAlias}'
+2026-12-13 17:52:43.980  4353-7658  PipDisplayManager       cn.youth996.ui                       I  Результат shell: success=true, output=PIP_WATCH_STARTED
+2026-12-13 17:52:43.981  4353-4353  ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{9fc0f8 V.E...... ......ID 0,0-398,95} of cn.youth996.ui
+2026-12-13 17:52:43.983  4353-7659  PipDisplayManager       cn.youth996.ui                       I  JAR службы касаний не изменился, отправка пропущена
+2026-12-13 17:52:43.987  4353-7658  AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:52:43.993  4353-7663  AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:52:44.002  4353-4353  Looper                  cn.youth996.ui                       W  Slow dispatch took 105ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f9ccdcb m=0
+2026-12-13 17:52:44.008  4353-7687  AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:52:44.013  4353-7687  AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:52:44.177  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: ru.yandex.yandexnavi
+2026-12-13 17:52:44.186  4353-7687  AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:52:44.192  4353-7699  AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:52:44.199  4353-7699  AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:52:44.499  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: ru.yandex.yandexnavi
+2026-12-13 17:52:45.338  4353-7659  PipDisplayManager       cn.youth996.ui                       I  Служба касаний запущена
+2026-12-13 17:52:45.346  4353-7699  AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:52:46.855  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:49.871  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:52.181  4353-4353  YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=289 scan=89 device=2 source=0x101
+2026-12-13 17:52:52.181  4353-4353  SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=289 -> toggle_navi
+2026-12-13 17:52:52.182  4353-4353  MainActivity            cn.youth996.ui                       I  [PiP] Закрытие карты
+2026-12-13 17:52:52.219  4353-4353  PipDisplayManager       cn.youth996.ui                       I  Окно PiP скрыто: ru.yandex.yandexnavi
+2026-12-13 17:52:52.287  4353-4353  ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{c1fa2a0 V.E...... ......ID 0,0-398,95} of cn.youth996.ui
+2026-12-13 17:52:52.888  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:55.904  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+2026-12-13 17:52:58.921  4353-4353  ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@d82c1d5[HomeAlias] of cn.youth996.ui
+--------- beginning of crash
+2026-12-13 17:53:00.124  4353-4353  Looper                  cn.youth996.ui                       W  Slow dispatch took 122ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@f9ccdcb m=0
+2026-12-13 17:53:00.317  4353-4353  IInputConnectionWrapper cn.youth996.ui                       W  getExtractedText on inactive InputConnection
+2026-12-13 17:53:00.437  4353-4353  FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+
+
+
+--------- beginning of system
+---------------------------- PROCESS STARTED (10362) for package cn.youth996.ui ----------------------------
+--------- beginning of crash
+2026-12-13 17:53:24.817  8380-8380  ExtAssistant            pid-8380                             E  Error occurred processing removal of StatusBarNotification(pkg=android user=UserHandle{0} id=0 tag=com.android.server.wm.AlertWindowNotification - cn.youth996.ui key=0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000: Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE)) (Fix with AI)
+                                                                                                    java.lang.NullPointerException: Attempt to invoke virtual method 'android.app.NotificationChannel android.ext.services.notification.NotificationEntry.getChannel()' on a null object reference
+                                                                                                    	at android.ext.services.notification.Assistant.onNotificationRemoved(Assistant.java:323)
+                                                                                                    	at android.service.notification.NotificationListenerService$MyHandler.handleMessage(NotificationListenerService.java:2045)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 17:53:51.772 10362-10362 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=1963586d mResDir=/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:53:51.862 10362-10362 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=b0d97864 mResDir=/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:53:51.871 10362-10362 ResourcesManager        cn.youth996.ui                       D  createResourcesForActivityLocked resourcesKey = ResourcesKey{ mHash=82871bc5 mResDir=/data/app/cn.youth996.ui-StY2AmDEn_q-gsxxdkyMHg==/base.apk mSplitDirs=[] mOverlayDirs=[] mLibDirs=[] mDisplayId=0 mOverrideConfig=mcc460-mnc13-ru-rRU-ldltr-sw720dp-w1280dp-h628dp-large-long-notround-nowidecg-lowdr-land-night-hdpi-finger-keysexposed-nokeys-navhidden-nonav-v29 mCompatInfo={240dpi always-compat}}
+2026-12-13 17:53:53.758 10362-10362 Looper                  cn.youth996.ui                       W  Slow delivery took 2178ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:53:53.966 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:53:54.069 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 307ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@77d38f2 m=0
+2026-12-13 17:53:55.180 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 1070ms main h=android.app.ActivityThread$H c=null m=115
+2026-12-13 17:53:55.274 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{79d3f26 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:53:55.331 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{a010c8 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:53:55.355 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 166ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@77d38f2 m=0
+2026-12-13 17:53:55.637 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 137ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@77d38f2 m=0
+2026-12-13 17:53:55.749 10362-10362 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:54:08.217 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 375ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:54:08.220 10362-10362 Looper                  cn.youth996.ui                       W  Slow delivery took 378ms main h=android.hardware.display.DisplayManagerGlobal$DisplayListenerDelegate c=null m=2
+2026-12-13 17:54:08.449 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:08.452 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{79d3f26 V.E...... ......ID 0,0-1920,42 #7f09025a app:id/status_bar} of cn.youth996.ui
+2026-12-13 17:54:08.461 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{a010c8 V.E....L. ......ID 0,0-1920,72 #7f090289 app:id/taskbar} of cn.youth996.ui
+2026-12-13 17:54:08.468 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 245ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@77d38f2 m=0
+2026-12-13 17:54:08.627 10590-10590 ExtAssistant            android.ext.services                 E  Error occurred processing removal of StatusBarNotification(pkg=android user=UserHandle{0} id=0 tag=com.android.server.wm.AlertWindowNotification - cn.youth996.ui key=0|android|0|com.android.server.wm.AlertWindowNotification - cn.youth996.ui|1000: Notification(channel=com.android.server.wm.AlertWindowNotification - cn.youth996.ui pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x102 color=0xff607d8b vis=PRIVATE)) (Fix with AI)
+                                                                                                    java.lang.NullPointerException: Attempt to invoke virtual method 'android.app.NotificationChannel android.ext.services.notification.NotificationEntry.getChannel()' on a null object reference
+                                                                                                    	at android.ext.services.notification.Assistant.onNotificationRemoved(Assistant.java:323)
+                                                                                                    	at android.service.notification.NotificationListenerService$MyHandler.handleMessage(NotificationListenerService.java:2045)
+                                                                                                    	at android.os.Handler.dispatchMessage(Handler.java:107)
+                                                                                                    	at android.os.Looper.loop(Looper.java:227)
+                                                                                                    	at android.app.ActivityThread.main(ActivityThread.java:7558)
+                                                                                                    	at java.lang.reflect.Method.invoke(Native Method)
+                                                                                                    	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:492)
+                                                                                                    	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:935)
+2026-12-13 17:54:08.644 10362-10362 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:54:11.457 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:11.937 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 260ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:54:12.003 10362-10362 Looper                  cn.youth996.ui                       W  Slow delivery took 250ms main h=android.view.Choreographer$FrameHandler c=android.view.Choreographer$FrameDisplayEventReceiver@77d38f2 m=0
+2026-12-13 17:54:12.062 10362-10362 Looper                  cn.youth996.ui                       W  Drained
+2026-12-13 17:54:14.465 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+--------- beginning of main
+2026-12-13 17:54:14.822 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wake:ACC/PowerState): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:15.084 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wakeVerify:ACC/PowerState): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:15.148 10362-10986 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Проверка после ScreenOn (running=true, enabled=true, connectedAt=224179, wakeAt=227466), выполняем перепривязку...
+2026-12-13 17:54:15.157 10362-10986 AdbAuthKeeper           cn.youth996.ui                       I  Служба спецвозможностей не запущена, перепривязка компонента без сброса глобального флага
+2026-12-13 17:54:15.168 10362-10441 AdbAuthKeeper           cn.youth996.ui                       D  Слишком частые изменения настроек, пропуск
+2026-12-13 17:54:15.172 10362-10362 YouthAcces...ityService cn.youth996.ui                       W  [Спец. возможности] Служба отвязана (onUnbind)
+2026-12-13 17:54:15.173 10362-10362 YouthAcces...ityService cn.youth996.ui                       W  [Спец. возможности] Служба уничтожается
+2026-12-13 17:54:15.173 10362-10362 YouthAcces...ityService cn.youth996.ui                       W  [Спец. возможности] Служба уничтожена, экземпляр очищен
+2026-12-13 17:54:15.426 10362-10362 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Обнаружено включение питания/ACC (acc=1, power=0)
+2026-12-13 17:54:15.437 10362-11546 AdbAuthKeeper           cn.youth996.ui                       I  enabled_accessibility_services добавлено: cn.youth996.ui/cn.youth996.ui.core.YouthAccessibilityService
+2026-12-13 17:54:15.449 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:54:15.449 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Служба создана - YouthAccessibilityService
+2026-12-13 17:54:15.449 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:54:15.462 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Служба подключена (elapsed=230996ms)
+2026-12-13 17:54:15.462 10362-10362 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Служба спецвозможностей подключена, счётчик автоперезапусков сброшен
+2026-12-13 17:54:15.471 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (onServiceConnected): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:16.373 10362-10362 BootReceiver            cn.youth996.ui                       D  Получен broadcast загрузки: android.intent.action.BOOT_COMPLETED
+2026-12-13 17:54:16.374 10362-10362 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden method Landroid/app/StatusBarManager;->disable(I)V (greylist, reflection, allowed)
+2026-12-13 17:54:16.387 10362-10362 BootReceiver            cn.youth996.ui                       E  Ошибка настройки статус-бара: null
+2026-12-13 17:54:16.387 10362-10362 cn.youth996.ui          cn.youth996.ui                       W  Accessing hidden method Landroid/app/StatusBarManager;->collapsePanels()V (greylist, reflection, allowed)
+2026-12-13 17:54:16.388 10362-10362 BootReceiver            cn.youth996.ui                       E  Ошибка сворачивания статус-бара: null
+2026-12-13 17:54:16.396 10362-10362 BootReceiver            cn.youth996.ui                       D  MainActivity запущена
+2026-12-13 17:54:16.404 10362-11653 BootReceiver            cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:54:16.406 10362-11653 BootReceiver            cn.youth996.ui                       I  [Слушатель уведомлений] Инициализация службы...
+2026-12-13 17:54:16.406 10362-11653 BootReceiver            cn.youth996.ui                       I  ═══════════════════════════════════════════════════════════
+2026-12-13 17:54:16.406 10362-11653 BootReceiver            cn.youth996.ui                       D  [Слушатель уведомлений] Проверка статуса через экземпляр службы...
+2026-12-13 17:54:16.410 10362-11653 BootReceiver            cn.youth996.ui                       I  [Слушатель уведомлений] ✓ MediaNotificationListenerService запущена
+2026-12-13 17:54:16.410 10362-11653 BootReceiver            cn.youth996.ui                       I  [Слушатель уведомлений] ✓ Слушатель уведомлений включён
+2026-12-13 17:54:16.411 10362-10362 YouthApp                cn.youth996.ui                       D  Возврат в MainActivity, восстановление плавающей карты
+2026-12-13 17:54:16.550 10362-10362 AdbAuthKeeper           cn.youth996.ui                       I  [A11yRecovery] Пробуждение экрана (running=true, newWake=true)
+2026-12-13 17:54:16.553 10362-10362 Looper                  cn.youth996.ui                       W  Slow dispatch took 146ms main h=android.app.ActivityThread$H c=null m=159
+2026-12-13 17:54:16.634 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wake:ScreenOn): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:16.638 10362-10362 MainActivity            cn.youth996.ui                       I  [Адаптация макета] Динамическая нижняя безопасная зона px=362 (taskbar=72, cardScrollMargin=84, cardScrollHeight=200)
+2026-12-13 17:54:16.715 10362-10986 AdbAuthKeeper           cn.youth996.ui                       I  ✓ YouthAccessibilityService перепривязана через Settings.Secure
+2026-12-13 17:54:17.472 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:18.479 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wakeVerify:ACC/PowerState): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:19.080 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wakeVerify:ACC/PowerState): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:19.531 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wake:ScreenOn:postRebind): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:19.716 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wakeVerify:ACC/PowerState): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:20.479 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:21.047 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Спец. возможности] Конфигурация (wakeVerify:ScreenOn:postRebind): FILTER_KEY_EVENTS включён
+2026-12-13 17:54:22.407 10362-11652 AdbAuthKeeper           cn.youth996.ui                       I  ✓ Разрешения ADB полностью восстановлены (проверка #1)
+2026-12-13 17:54:23.487 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:26.494 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:29.501 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:32.509 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:35.518 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:38.526 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:47.393 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=304 scan=290 device=2 source=0x101
+2026-12-13 17:54:47.399 10362-10362 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=304 -> toggle_climate_popup
+2026-12-13 17:54:41.533 10362-10362 chatty                  cn.youth996.ui                       I  uid=10097(cn.youth996.ui) identical 1 line
+2026-12-13 17:54:44.539 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:47.443 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{37da6ba V.E...... ......ID 0,0-585,526} of cn.youth996.ui
+2026-12-13 17:54:47.545 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:47.546 10362-10362 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:54:50.714 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=304 scan=290 device=2 source=0x101
+2026-12-13 17:54:50.715 10362-10362 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=304 -> toggle_climate_popup
+2026-12-13 17:54:50.554 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:51.842 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=289 scan=89 device=2 source=0x101
+2026-12-13 17:54:51.842 10362-10362 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=289 -> toggle_navi
+2026-12-13 17:54:51.844 10362-10362 MainActivity            cn.youth996.ui                       I  [PiP] Открытие карты
+2026-12-13 17:54:51.846 10362-10362 FloatingWindowManager   cn.youth996.ui                       I  [Плавающая карта] Навигатор установлен: ru.yandex.yandexnavi
+2026-12-13 17:54:51.870 10362-10362 PipDisplayManager       cn.youth996.ui                       I  Виртуальный экран создан: display=2 карточка=937x749 видео=937x749
+2026-12-13 17:54:51.871 10362-10362 PipDisplayManager       cn.youth996.ui                       I  Запуск приложения на виртуальном экране: ru.yandex.yandexnavi/.core.NavigatorActivity -> display 2
+2026-12-13 17:54:51.872 10362-10362 PipDisplayManager       cn.youth996.ui                       I  Окно PiP открыто: ru.yandex.yandexnavi display=2
+2026-12-13 17:54:51.894 10362-12279 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:54:51.897 10362-12279 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:54:51.900 10362-12283 AdbEnhancedClient       cn.youth996.ui                       D  Загрузка существующих ключей ADB
+2026-12-13 17:54:51.903 10362-12283 AdbEnhancedClient       cn.youth996.ui                       D  Ключи ADB загружены
+2026-12-13 17:54:51.986 10362-10676 Gralloc3                cn.youth996.ui                       W  allocator 3.x is not supported
+2026-12-13 17:54:52.023  1418-2347  InputDispatcher         system_server                        E  Display #0 has focused window: 'Window{96df757 u0 cn.youth996.ui/cn.youth996.ui.core.HomeAlias}'
+2026-12-13 17:54:52.048 10362-10362 ViewRootImpl[Toast]     cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{2159d7a V.E...... ......ID 0,0-398,95} of cn.youth996.ui
+2026-12-13 17:54:52.076 10362-12279 PipDisplayManager       cn.youth996.ui                       I  Результат shell: success=true, output=PIP_WATCH_STARTED
+2026-12-13 17:54:52.079 10362-12279 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:54:52.091 10362-12280 PipDisplayManager       cn.youth996.ui                       I  Служба касаний уже запущена
+2026-12-13 17:54:52.093 10362-12283 AdbEnhancedClient       cn.youth996.ui                       D  Соединение ADB закрыто
+2026-12-13 17:54:52.234 10362-10362 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: ru.yandex.yandexnavi
+2026-12-13 17:54:52.365 10362-10362 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: ru.yandex.yandexnavi
+2026-12-13 17:54:53.561 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:56.611 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:54:59.631 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:55:00.562 10362-10385 cn.youth996.ui          cn.youth996.ui                       I  Background concurrent copying GC freed 61855(2729KB) AllocSpace objects, 20(400KB) LOS objects, 49% free, 3313KB/6627KB, paused 202us total 112.664ms
+2026-12-13 17:55:02.634 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:55:05.642 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:55:06.614 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=312 scan=312 device=2 source=0x101
+2026-12-13 17:55:06.615 10362-10362 SteeringActionExec      cn.youth996.ui                       I  [Кнопка руля] keyCode=312 -> toggle_seat_heating_popup
+2026-12-13 17:55:06.716 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{53ed660 V.E...... ......ID 0,0-645,366} of cn.youth996.ui
+2026-12-13 17:55:06.819 10362-10362 FloatingMapService      cn.youth996.ui                       D  [Смена окна] Пакет: cn.youth996.ui
+2026-12-13 17:55:08.492 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=291 scan=115 device=2 source=0x101
+2026-12-13 17:55:08.502 10362-10362 QuickControlOverlay     cn.youth996.ui                       I  [Обогрев] Команда руля control=1
+2026-12-13 17:55:08.643 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:55:09.887 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=292 scan=114 device=2 source=0x101
+2026-12-13 17:55:09.903 10362-10362 QuickControlOverlay     cn.youth996.ui                       I  [Обогрев] Команда руля control=2
+2026-12-13 17:55:09.924 10362-10362 ViewRootImpl[]          cn.youth996.ui                       D  debug_draw draw for:android.widget.LinearLayout{53ed660 V.E...... .......D 0,0-645,366} of cn.youth996.ui
+2026-12-13 17:55:11.437 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=87 scan=270 device=2 source=0x101
+2026-12-13 17:55:11.442 10362-10362 QuickControlOverlay     cn.youth996.ui                       I  [Обогрев] Команда руля control=3
+2026-12-13 17:55:11.644 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+2026-12-13 17:55:12.314 10362-10362 YouthAcces...ityService cn.youth996.ui                       I  [Клавиша] code=291 scan=115 device=2 source=0x101
+2026-12-13 17:55:12.328 10362-10362 QuickControlOverlay     cn.youth996.ui                       I  [Обогрев] Команда руля control=1
+2026-12-13 17:55:14.648 10362-10362 ViewRootImpl[HomeAlias] cn.youth996.ui                       D  debug_draw draw for:DecorView@b2dde8e[HomeAlias] of cn.youth996.ui
+

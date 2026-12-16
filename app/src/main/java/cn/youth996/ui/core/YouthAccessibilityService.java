@@ -2,6 +2,7 @@ package cn.youth996.ui.core;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -118,6 +119,7 @@ public class YouthAccessibilityService extends AccessibilityService {
     @Override
     public void onDestroy() {
         Log.w(TAG, "[Спец. возможности] Служба уничтожается");
+        mainHandler.removeCallbacksAndMessages(null);
         learnCallback = null;
         consumedDownKeys.clear();
         consumedPopupDownKeys.clear();
@@ -126,6 +128,42 @@ public class YouthAccessibilityService extends AccessibilityService {
         }
         super.onDestroy();
         Log.w(TAG, "[Спец. возможности] Служба уничтожена, экземпляр очищен");
+    }
+
+    @Override
+    public boolean onUnbind(Intent intent) {
+        Log.w(TAG, "[Спец. возможности] Служба отвязана (onUnbind)");
+        mainHandler.removeCallbacksAndMessages(null);
+        if (instance == this) {
+            instance = null;
+        }
+        return super.onUnbind(intent);
+    }
+
+    /**
+     * Чисто отвязывает службу в AccessibilityManagerService перед уходом ГУ в сон,
+     * чтобы принудительная остановка пакета системой BYD не оставила компонент в mBindingServices.
+     */
+    public static boolean disableSelfForSleep() {
+        final YouthAccessibilityService service = instance;
+        if (service == null) {
+            return false;
+        }
+        try {
+            service.mainHandler.removeCallbacksAndMessages(null);
+        } catch (Throwable ignored) {
+        }
+        learnCallback = null;
+        try {
+            service.disableSelf();
+            Log.i(TAG, "[Спец. возможности] Вызван disableSelf() перед сном");
+        } catch (Throwable t) {
+            Log.w(TAG, "[Спец. возможности] Ошибка disableSelf() перед сном: " + t.getMessage());
+        }
+        if (instance == service) {
+            instance = null;
+        }
+        return true;
     }
 
     @Override
@@ -141,6 +179,23 @@ public class YouthAccessibilityService extends AccessibilityService {
         mainHandler.postDelayed(() -> {
             if (instance == this) {
                 applyServiceInfo("postConnectVerify");
+            }
+        }, 1500L);
+    }
+
+    public static void refreshServiceInfoOnWake(String reason) {
+        final YouthAccessibilityService service = instance;
+        if (service == null) {
+            return;
+        }
+        service.mainHandler.post(() -> {
+            if (instance == service) {
+                service.applyServiceInfo("wake:" + reason);
+            }
+        });
+        service.mainHandler.postDelayed(() -> {
+            if (instance == service) {
+                service.applyServiceInfo("wakeVerify:" + reason);
             }
         }, 1500L);
     }

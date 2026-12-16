@@ -201,23 +201,10 @@ public final class SteeringWheelActionExecutor {
 
     private static boolean tryMediaSessionTransport(Context ctx, int mediaKeyCode, Boolean explicitPlay) {
         try {
-            MediaSessionManager msm = (MediaSessionManager)
-                    ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
-            if (msm == null) {
+            long requiredAction = getRequiredPlaybackAction(mediaKeyCode, explicitPlay);
+            MediaController target = findBestMediaController(ctx, requiredAction);
+            if (target == null) {
                 return false;
-            }
-            ComponentName listenerComp = new ComponentName(ctx, MediaNotificationListenerService.class);
-            List<MediaController> controllers = msm.getActiveSessions(listenerComp);
-            if (controllers == null || controllers.isEmpty()) {
-                return false;
-            }
-            MediaController target = controllers.get(0);
-            for (MediaController c : controllers) {
-                PlaybackState st = c.getPlaybackState();
-                if (st != null && st.getState() == PlaybackState.STATE_PLAYING) {
-                    target = c;
-                    break;
-                }
             }
             MediaController.TransportControls tc = target.getTransportControls();
             if (explicitPlay != null) {
@@ -226,14 +213,17 @@ public final class SteeringWheelActionExecutor {
                 } else {
                     tc.pause();
                 }
+                Log.d(TAG, "[Медиа] Transport explicitPlay=" + explicitPlay + " -> " + target.getPackageName());
                 return true;
             }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
                 tc.skipToNext();
+                Log.d(TAG, "[Медиа] Transport skipToNext -> " + target.getPackageName());
                 return true;
             }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
                 tc.skipToPrevious();
+                Log.d(TAG, "[Медиа] Transport skipToPrevious -> " + target.getPackageName());
                 return true;
             }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
@@ -243,6 +233,7 @@ public final class SteeringWheelActionExecutor {
                 } else {
                     tc.play();
                 }
+                Log.d(TAG, "[Медиа] Transport play/pause -> " + target.getPackageName());
                 return true;
             }
         } catch (SecurityException ignored) {
@@ -251,6 +242,92 @@ public final class SteeringWheelActionExecutor {
             Log.w(TAG, "[Кнопка руля] MediaSession ошибка: " + t.getMessage());
         }
         return false;
+    }
+
+    public static MediaController findBestMediaController(Context ctx, long requiredAction) {
+        if (ctx == null) {
+            return null;
+        }
+        MediaNotificationListenerService svc = MediaNotificationListenerService.getInstance();
+        if (svc != null) {
+            MediaController svcController = svc.getMediaController();
+            if (svcController != null && supportsActionOrUnknown(svcController, requiredAction)) {
+                return svcController;
+            }
+        }
+        MediaSessionManager msm = (MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
+        if (msm == null) {
+            return null;
+        }
+        ComponentName listenerComp = new ComponentName(ctx, MediaNotificationListenerService.class);
+        List<MediaController> controllers = msm.getActiveSessions(listenerComp);
+        if (controllers == null || controllers.isEmpty()) {
+            return null;
+        }
+        String ownPkg = ctx.getPackageName();
+        String configuredPkg = DesktopCardSettings.getMusicPackage(ctx);
+        MediaController playingTarget = null;
+        MediaController configuredTarget = null;
+        MediaController fallbackMusicTarget = null;
+
+        for (MediaController c : controllers) {
+            if (c == null) continue;
+            String pkg = c.getPackageName();
+            if (pkg == null || pkg.equals(ownPkg) || isNonMusicSessionPackage(pkg)) {
+                continue;
+            }
+            if (!supportsActionOrUnknown(c, requiredAction)) {
+                continue;
+            }
+            PlaybackState st = c.getPlaybackState();
+            boolean isPlaying = st != null && st.getState() == PlaybackState.STATE_PLAYING;
+            if (isPlaying) {
+                playingTarget = c;
+                break;
+            }
+            if (configuredPkg != null && !configuredPkg.isEmpty() && configuredPkg.equalsIgnoreCase(pkg)) {
+                if (configuredTarget == null) configuredTarget = c;
+            } else if (fallbackMusicTarget == null) {
+                fallbackMusicTarget = c;
+            }
+        }
+        if (playingTarget != null) return playingTarget;
+        if (configuredTarget != null) return configuredTarget;
+        return fallbackMusicTarget;
+    }
+
+    private static boolean supportsActionOrUnknown(MediaController c, long requiredAction) {
+        if (requiredAction == 0L) return true;
+        PlaybackState st = c.getPlaybackState();
+        if (st == null) return true;
+        long actions = st.getActions();
+        if (actions == 0L) return true;
+        return (actions & requiredAction) != 0L;
+    }
+
+    private static long getRequiredPlaybackAction(int mediaKeyCode, Boolean explicitPlay) {
+        if (explicitPlay != null) {
+            return explicitPlay ? PlaybackState.ACTION_PLAY : PlaybackState.ACTION_PAUSE;
+        }
+        if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
+            return PlaybackState.ACTION_SKIP_TO_NEXT;
+        }
+        if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
+            return PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+        }
+        if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
+            return PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE;
+        }
+        return 0L;
+    }
+
+    private static boolean isNonMusicSessionPackage(String pkg) {
+        String lower = pkg.toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("autonavi")
+                || lower.contains("maps")
+                || lower.contains("yandexnavi")
+                || lower.contains("navigator")
+                || lower.contains("2gis");
     }
 
     private static void wakeBydVoice(Context ctx) {

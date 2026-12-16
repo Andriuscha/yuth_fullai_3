@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="240dp"
+    android:layout_width="380dp"
     android:layout_height="100dp"
     android:orientation="horizontal"
     android:background="@drawable/card_background_rounded"
@@ -9,126 +9,322 @@
     android:elevation="4dp"
     android:gravity="center_vertical">
 
-    <!-- Иконка автомобиля -->
+    <!-- Фото автомобиля (слева) -->
     <LinearLayout
         android:id="@+id/btn_vehicle_car"
-        android:layout_width="0dp"
+        android:layout_width="64dp"
         android:layout_height="match_parent"
-        android:layout_weight="1.15"
         android:orientation="vertical"
         android:gravity="center"
+        android:clickable="true"
+        android:focusable="true"
         android:background="?attr/selectableItemBackground">
 
         <ImageView
             android:id="@+id/img_car"
-            android:layout_width="60dp"
-            android:layout_height="60dp"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
             android:scaleType="fitCenter" />
     </LinearLayout>
 
-    <!-- Блокировка / разблокировка дверей -->
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
+        android:layout_marginStart="4dp"
+        android:layout_marginEnd="6dp"
+        android:background="#22FFFFFF" />
+
+    <!-- Информация о поездке и расходе за день (2 строки x 4 колонки) -->
     <LinearLayout
-        android:id="@+id/btn_lock_unlock"
+        android:id="@+id/vc_trip_grid"
         android:layout_width="0dp"
         android:layout_height="match_parent"
-        android:layout_weight="0.85"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:gravity="center"
-        android:background="?attr/selectableItemBackground">
+        android:gravity="center_vertical">
 
-        <ImageView
-            android:id="@+id/img_lock_unlock"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:scaleType="fitCenter" />
-    </LinearLayout>
-
-    <!-- Багажник -->
-    <LinearLayout
-        android:id="@+id/btn_trunk"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="0.85"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:background="?attr/selectableItemBackground">
-
-        <ImageView
-            android:id="@+id/img_trunk"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:scaleType="fitCenter" />
-    </LinearLayout>
-
-    <!-- Настраиваемые параметры телеметрии (12В, температура и т.д.) -->
-    <LinearLayout
-        android:id="@+id/vc_info_container"
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:layout_weight="1.25"
-        android:orientation="vertical"
-        android:gravity="center_vertical"
-        android:paddingStart="6dp">
-
+        <!-- Строка 1: текущая поездка / с момента запуска -->
         <LinearLayout
-            android:id="@+id/vc_slot_1"
+            android:id="@+id/vc_row_trip"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/text_vc_label_1"
-                android:layout_width="match_parent"
+            <!-- 3.1 Потрачено кВт·ч за текущую поездку -->
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="Бортсеть 12В"
-                android:textSize="9sp"
-                android:textColor="@color/dark_tech_text_secondary"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:includeFontPadding="false" />
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="3dp">
 
-            <TextView
-                android:id="@+id/text_vc_val_1"
-                android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/vc_lbl_trip_kwh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Поездка"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_trip_kwh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/card_accent"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- 3.2 Расход от старта в текущий день (кВт·ч/100км) -->
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="--"
-                android:textSize="13sp"
-                android:textColor="@color/card_accent"
-                android:fontFamily="sans-serif-medium"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:includeFontPadding="false" />
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:id="@+id/vc_lbl_start_100"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Старт/100"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_start_100"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/dark_tech_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- 3.3 Расход в движении (> 5 км/ч, > 100 м) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:id="@+id/vc_lbl_drive_100"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Движ/100"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_drive_100"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/dark_tech_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- 3.4 Траты на стоянке за поездку -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.25"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vc_lbl_park_trip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Стоянка"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_park_trip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0.00"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/dark_tech_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/vc_slot_2"
+        <View
+            android:id="@+id/vc_row_divider"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:orientation="vertical">
+            android:layout_height="1dp"
+            android:layout_marginTop="2dp"
+            android:layout_marginBottom="2dp"
+            android:background="#1FFFFFFF" />
 
-            <TextView
-                android:id="@+id/text_vc_label_2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Салон / Улица"
-                android:textSize="9sp"
-                android:textColor="@color/dark_tech_text_secondary"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:includeFontPadding="false" />
+        <!-- Строка 2: статистика за текущий день -->
+        <LinearLayout
+            android:id="@+id/vc_row_day"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/text_vc_val_2"
-                android:layout_width="match_parent"
+            <!-- 3.6.1 Пройдено за день (км) -->
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="--"
-                android:textSize="13sp"
-                android:textColor="@color/dark_tech_text"
-                android:fontFamily="sans-serif-medium"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:includeFontPadding="false" />
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:id="@+id/vc_lbl_day_km"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="День, км"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_day_km"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0.0"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/dark_tech_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- 3.6.2 Потрачено кВт·ч за день -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:id="@+id/vc_lbl_day_kwh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="День кВт·ч"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_day_kwh"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0.00"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/card_accent"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- 3.6.3 Средний расход за день (кВт·ч/100км) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingEnd="3dp">
+
+                <TextView
+                    android:id="@+id/vc_lbl_day_avg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Ср./100"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_day_avg"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="--"
+                    android:textSize="11.5sp"
+                    android:textColor="@color/dark_tech_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
+
+            <!-- 3.6.4 Траты на стоянке за день (0.01 кВт·ч и % от дневного) -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.25"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/vc_lbl_day_park"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Стоян.дн"
+                    android:textSize="8sp"
+                    android:textColor="@color/dark_tech_text_secondary"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+
+                <TextView
+                    android:id="@+id/vc_val_day_park"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="0.00 (0%)"
+                    android:textSize="10.5sp"
+                    android:textColor="@color/dark_tech_text"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
