@@ -8,9 +8,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 
 /**
- * 在应用进程内直接调用 BYD SDK。
- * 门锁等模块需要 BYDAUTO_*_COMMON 运行时权限，shell 进程没有该权限，
- * 所以不能走 accore 的 app_process。
+ * Прямой вызов BYD SDK из процесса приложения.
+ * Для модулей вроде замков дверей нужны runtime-разрешения BYDAUTO_*_COMMON, которых нет у shell,
+ * поэтому их нельзя выполнять через app_process accore.
  */
 public final class CarSdkHelper {
     private static final String TAG = "CarSdkHelper";
@@ -27,9 +27,9 @@ public final class CarSdkHelper {
     private static int lastDrivingRecorder = -1;
 
     /**
-     * 行车记录仪状态缓存时间。
-     * 车机 SDK 每次查询都会打印 getDrivingRecorderSwitchState 日志，
-     * 而桌面状态栏每秒轮询一次，这里做节流，避免日志刷屏。
+     * Время кэширования статуса видеорегистратора (DVR).
+     * Каждый запрос к SDK пишет в лог getDrivingRecorderSwitchState,
+     * а панель статуса опрашивает раз в секунду — троттлинг предотвращает спам в логах.
      */
     private static final long DRIVING_RECORDER_CACHE_MS = 10000L;
     private static int lastDrivingRecorderValue = -1;
@@ -58,7 +58,7 @@ public final class CarSdkHelper {
         if (instrumentInit) {
             return instrumentDevice != null;
         }
-        // 未就绪时最多每 60 秒重试一次，避免每秒轮询都初始化
+        // Если не готово — повторяем не чаще раза в 60 секунд
         long now = System.currentTimeMillis();
         if (now - lastInstrumentAttemptAt < 60000L) {
             return false;
@@ -68,7 +68,7 @@ public final class CarSdkHelper {
             instrumentClass = Class.forName("android.hardware.bydauto.instrument.BYDAutoInstrumentDevice");
             Method getInstance = instrumentClass.getMethod("getInstance", Context.class);
             instrumentDevice = getInstance.invoke(null, context.getApplicationContext());
-            // 权限尚未授予时 getInstance 可能返回 null，允许下次重试
+            // Если права ещё не выданы, getInstance может вернуть null — разрешаем повторную попытку
             instrumentInit = instrumentDevice != null;
             Log.i(TAG, "BYDAutoInstrumentDevice: " + (instrumentDevice != null ? "инициализирован" : "вернул null"));
         } catch (Throwable e) {
@@ -78,11 +78,11 @@ public final class CarSdkHelper {
     }
 
     /**
-     * 读取行车记录仪状态。
+     * Чтение статуса видеорегистратора (DVR).
      *
-     * 优先级与第三方桌面一致：
-     * 仪表 getDrivingRecorder -> 设置 getDrivingRecorder -> 设置 getDrivingRecorderSwitchState。
-     * 返回 1=录制/开启，0=关闭，-1=读取失败。
+     * Порядок приоритета:
+     * приборная панель getDrivingRecorder -> настройки getDrivingRecorder -> getDrivingRecorderSwitchState.
+     * Возвращает 1=пишет/вкл, 0=выкл, -1=ошибка чтения.
      */
     public static int readDrivingRecorder(Context context) {
         long now = SystemClock.elapsedRealtime();
@@ -91,7 +91,7 @@ public final class CarSdkHelper {
             return lastDrivingRecorderValue;
         }
         Integer value = null;
-        // 优先直接调用（不受 Hidden API 反射限制）
+        // Сначала прямой вызов (обходит ограничения рефлексии Hidden API)
         try {
             value = BydDeviceDirect.readInstrumentDrivingRecorder(context);
         } catch (Throwable e) {
@@ -104,7 +104,7 @@ public final class CarSdkHelper {
                 Log.w(TAG, "Ошибка прямого чтения видеорегистратора (настройки): " + e);
             }
         }
-        // 直读不可用时回退到反射
+        // При недоступности — переходим на рефлексию
         if (value == null && initInstrument(context)) {
             value = invokeInt(instrumentClass, instrumentDevice, "getDrivingRecorder");
         }
@@ -141,7 +141,7 @@ public final class CarSdkHelper {
     }
 
     /**
-     * 中控门锁，返回 0 表示命令下发成功。
+     * Управление центральным замком; 0 означает успешную отправку команды.
      */
     public static int setDoorLock(Context context, boolean locked) {
         if (!initSetting(context)) {

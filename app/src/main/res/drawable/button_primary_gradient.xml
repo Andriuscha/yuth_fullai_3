@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 主操作按钮（叁迪UI 蓝青色背景） -->
+<!-- Основная кнопка действия (сине-голубой фон) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="6dp" />

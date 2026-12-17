@@ -27,12 +27,12 @@ import java.util.concurrent.TimeUnit;
 import cn.youth996.ui.adb.AdbEnhancedClient;
 
 /**
- * 空调核心服务客户端（参考千古桌面方案）
+ * Клиент привилегированного автомобильного сервиса
  *
- * 桌面 UI 不直接调用比亚迪车辆 SDK，而是：
- *   1. 把 accore.jar 推送到 /data/local/tmp，用 app_process 以 shell 身份启动 AcCoreServer
- *   2. 特权进程内反射调用 android.hardware.bydauto.ac.BYDAutoAcDevice
- *   3. UI 通过 127.0.0.1:18928 的本地 Socket 读写空调状态
+ * Интерфейс лаунчера не вызывает BYD SDK напрямую, а:
+ *   1. Копирует accore.jar в /data/local/tmp и запускает AcCoreServer через app_process от имени shell
+ *   2. Внутри привилегированного процесса через рефлексию вызывает android.hardware.bydauto.ac.BYDAutoAcDevice
+ *   3. Общается с сервером по локальному сокету 127.0.0.1:18928
  */
 public final class AcCoreBridge {
 
@@ -55,7 +55,7 @@ public final class AcCoreBridge {
         return sInstance;
     }
 
-    /** 空调状态快照，-1 表示该车型未提供 */
+    /** Снимок состояния климата; -1 означает неподдерживаемый параметр */
     public static final class AcState {
         public int power = -1;
         public int temp = -1;
@@ -112,21 +112,21 @@ public final class AcCoreBridge {
         }
     }
 
-    /** 车辆状态快照：档位 / 电量 / 续航，-1 表示该车型未提供 */
+    /** Снимок состояния автомобиля: передача / заряд / запас хода; -1 если не поддерживается */
     public static final class VehicleState {
         public int gear = -1;
         public int elecPercent = -1;
         public int elecRange = -1;
         public int fuelPercent = -1;
         public int fuelRange = -1;
-        /** 1=录像中 0=未录像 -1=不可用 */
+        /** 1=запись, 0=не пишет, -1=недоступно */
         public int dvr = -1;
-        /** 胎压 kPa，-1 不可用；顺序：左前、右前、左后、右后 */
+        /** Давление в шинах (кПа), -1 если недоступно; порядок: ПЛ, ПП, ЗЛ, ЗП */
         public int tpFl = -1;
         public int tpFr = -1;
         public int tpRl = -1;
         public int tpRr = -1;
-        /** 1=已上锁 0=已解锁 -1=不可用 */
+        /** 1=заперто, 0=отперто, -1=недоступно */
         public int lock = -1;
 
         static VehicleState parse(String line) {
@@ -196,11 +196,11 @@ public final class AcCoreBridge {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Object startLock = new Object();
     private volatile boolean serviceReady;
-    /** 最近一次已知状态；语音兜底没有回读能力，用它做乐观更新 */
+    /** Последнее известное состояние; используется для оптимистичного UI при голосовом fallback */
     private volatile AcState lastState;
-    /** ADB/特权通道已确认不可用，后续直接走语音兜底，避免反复等待连接超时 */
+    /** Подтверждено, что канал ADB/shell недоступен — сразу используем голосовой fallback без ожидания таймаута */
     private volatile boolean transportUnavailable;
-    /** 服务进程异常时的冷却时间，期间直接走语音兜底 */
+    /** Пауза при сбое процесса сервиса: на время охлаждения используем голосовой fallback */
     private volatile long transportCooldownUntil;
     private static final long TRANSPORT_COOLDOWN_MS = 15_000L;
     /** Через сколько повторить проверку канала ADB, если он был недоступен */
@@ -221,7 +221,7 @@ public final class AcCoreBridge {
     }
 
     /**
-     * 提前部署并启动核心服务（应用启动时调用，避免首次点按钮等待）
+     * Предварительное развёртывание и запуск сервиса при старте приложения (чтобы кнопки откликались мгновенно)
      */
     public void ensureStarted(Context context) {
         final Context appContext = context.getApplicationContext();
@@ -235,8 +235,8 @@ public final class AcCoreBridge {
     }
 
     /**
-     * 读取当前空调状态。
-     * 核心服务不可用（未开 ADB / 非特权 / 车型不支持）时，退回本地乐观状态。
+     * Читает текущее состояние климата.
+     * Если сервис недоступен (нет ADB / прав / поддержки моделью), возвращает локальное оптимистичное состояние.
      */
     public void requestState(Context context, StateCallback callback) {
         final Context appContext = context.getApplicationContext();
@@ -274,8 +274,8 @@ public final class AcCoreBridge {
     }
 
     /**
-     * 读取车辆状态（档位、电量、续航）。
-     * 核心服务不可用（未开 ADB / 非特权 / 车型不支持）时回调失败，UI 保持当前显示。
+     * Читает состояние автомобиля (передача, заряд, запас хода).
+     * При недоступности сервиса вызывает ошибку колбэка, интерфейс сохраняет текущие данные.
      */
     public void requestVehicleState(Context context, VehicleStateCallback callback) {
         final Context appContext = context.getApplicationContext();
@@ -299,8 +299,8 @@ public final class AcCoreBridge {
     }
 
     /**
-     * 中控门锁控制：locked=true 上锁，false 解锁。
-     * 下发后由上层重新读取 VEHICLE 状态确认结果。
+     * Управление центральным замком: locked=true — закрыть, false — открыть.
+     * После отправки верхний уровень перечитывает состояние VEHICLE для подтверждения.
      */
     public void setDoorLock(Context context, boolean locked, SimpleCommandCallback callback) {
         final Context appContext = context.getApplicationContext();
@@ -314,8 +314,8 @@ public final class AcCoreBridge {
     }
 
     /**
-     * 后备箱控制：open=true 打开，false 关闭。
-     * 走 accore 的 TRUNK 指令（SET_VOICE_CTRL_BACK_DOOR_SET）。
+     * Управление багажником: open=true — открыть, false — закрыть.
+     * Выполняется через команду TRUNK сервиса accore (SET_VOICE_CTRL_BACK_DOOR_SET).
      */
     public void controlTrunk(Context context, boolean open, SimpleCommandCallback callback) {
         final Context appContext = context.getApplicationContext();
@@ -341,8 +341,8 @@ public final class AcCoreBridge {
     }
 
     /**
-     * 下发空调命令并回读最新状态。
-     * 核心服务/车机 SDK 不可用时，自动改用语音助手广播兜底，并做本地乐观更新。
+     * Отправляет команду климата и перечитывает актуальное состояние.
+     * Если сервис/SDK авто недоступны, автоматически переключается на broadcast голосовому ассистенту.
      *
      * @param key power / temp / wind / mode / cycle / frontDefrost / rearDefrost
      */
@@ -371,7 +371,7 @@ public final class AcCoreBridge {
 
             if (success) {
                 AcState next = parsed != null ? parsed : mergeState(lastState, key, value);
-                // 车机状态回读有延迟：命令成功后再重读确认，避免界面停留在旧状态
+                // Чтение с автомобиля происходит с задержкой: перечитываем для подтверждения после успешной команды
                 if (!matches(next, key, value)) {
                     for (int i = 0; i < 2 && !matches(next, key, value); i++) {
                         try {
@@ -386,7 +386,7 @@ public final class AcCoreBridge {
                         }
                     }
                     if (!matches(next, key, value)) {
-                        // 回读仍滞后时先按命令值显示，后续读取再校正
+                        // Если данные ещё не обновились, временно показываем новое значение и корректируем позже
                         next = mergeState(next, key, value);
                     }
                 }
@@ -398,7 +398,7 @@ public final class AcCoreBridge {
                 return;
             }
 
-            // SDK 不可用 / 没有对应 setter / 服务未响应 → 走语音兜底
+            // SDK недоступен / нет сеттера / сервис не отвечает -> голосовой fallback
             final String result = response;
             if (canFallback(result) && AcVoiceFallback.send(appContext, key, value)) {
                 AcState next = mergeState(lastState, key, value);
@@ -415,15 +415,15 @@ public final class AcCoreBridge {
         });
     }
 
-    /** 只有“服务不可用/能力缺失”才兜底，参数越界等错误直接报错 */
+    /** На голосовой fallback уходим только при недоступности сервиса/функции; выход параметров за диапазон — ошибка */
     private static boolean canFallback(String response) {
         return response == null
                 || response.contains("BYD_SDK_UNAVAILABLE")
                 || response.contains("NO_SETTER");
     }
 
-    /** 语音兜底场景下按指令类型更新本地状态 */
-    /** 判断回读状态是否已经反映刚下发的命令 */
+    /** Обновление локального состояния при срабатывании голосового fallback */
+    /** Проверяет, отражает ли прочитанное состояние только что отправленную команду */
     private static boolean matches(AcState state, String key, int value) {
         if (state == null) {
             return false;
@@ -478,7 +478,7 @@ public final class AcCoreBridge {
         return next;
     }
 
-    // ==================== 服务部署 ====================
+    // ==================== Развёртывание сервиса ====================
 
     private boolean transportSkipped() {
         if (transportUnavailable) {
@@ -852,7 +852,7 @@ public final class AcCoreBridge {
         return response.startsWith("ERR ") ? response.substring(4) : response;
     }
 
-    // ==================== shell 工具 ====================
+    // ==================== Утилиты shell ====================
 
     private String runShellSync(Context context, String command) throws Exception {
         final CountDownLatch latch = new CountDownLatch(1);

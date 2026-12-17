@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 雪天图标（云 + 雪花点，整体在可视区域内居中） -->
+<!-- Иконка снега (облако + снежинки по центру видимой области) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="72dp"
     android:height="72dp"

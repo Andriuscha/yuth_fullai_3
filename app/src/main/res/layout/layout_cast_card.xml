@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 手机投屏卡片：标题栏显示连接状态，正文为手机镜像画面 -->
+<!-- Карточка трансляции экрана: в шапке статус подключения, внутри — видеопоток -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"

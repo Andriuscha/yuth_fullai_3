@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-通用步进器（参考叁迪桌面：[ - ]  [蓝底数值]  [ + ]）。
-- 中间 EditText 支持直接输入数字（点击可唤起数字键盘）
-- Java 侧 bindStepperEditText 会把 +/- 按钮和 EditText 双向联动
-  （输入框文字变化会同步到内部值，步进按钮修改后也会更新输入框显示）。
+Универсальный степпер ([ - ] [синее поле значения] [ + ]):
+- Центральный EditText поддерживает прямой ввод цифр;
+- bindStepperEditText двусторонне связывает кнопки +/- и EditText
+  (изменение текста обновляет значение, нажатие кнопок обновляет поле ввода).
  -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"

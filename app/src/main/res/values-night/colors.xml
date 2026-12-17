@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============================================
-         values-night = 夜间覆盖（深色科技风）
-         仅定义与日间不同的颜色，其他自动继承 values/colors.xml
+         values-night = ночная тема (тёмная технологичная палитра)
+         Определены только цвета, отличающиеся от дневных; остальные наследуются из values/colors.xml.
          ============================================ -->
 
     <color name="dark_tech_bg">#CC1A1A2E</color>
@@ -15,10 +15,10 @@
     <color name="settings_bg_sidebar">#FF1D2536</color>
     <color name="settings_field_bg">#FF232C40</color>
     <color name="settings_field_stroke">#3DFFFFFF</color>
-    <!-- settings_tab_text 是 ColorStateList，在 color/settings_tab_text.xml；此处仅双写 checked 颜色 -->
-    <!-- 选中 Tab 背景为半透明青，文字用白色保证对比度 -->
+    <!-- settings_tab_text — ColorStateList в color/settings_tab_text.xml; здесь дублируется только цвет checked -->
+    <!-- Фон выбранной вкладки — полупрозрачный голубой, текст — белый для контраста -->
     <color name="settings_tab_text_checked">#FFFFFF</color>
-    <!-- 主题模式选中项的文字色：深色文字配高亮青底 -->
+    <!-- Цвет текста выбранного режима темы: тёмный текст на ярком голубом фоне -->
     <color name="theme_mode_text_checked">#0A1220</color>
     <color name="settings_divider">#26FFFFFF</color>
     <color name="settings_caret_color">#FFFFFFFF</color>
@@ -81,7 +81,7 @@
     <color name="pip_window_bg_night">#2D2D2D</color>
     <color name="pip_window_bar_night">#80000000</color>
 
-    <!-- 夜模式下遮罩很轻微（壁纸本身已够暗） -->
+    <!-- В ночной теме затемнение минимальное (обои сами достаточно тёмные) -->
     <color name="wallpaper_scrim_light">#1A000000</color>
     <color name="wallpaper_scrim_dark">#1A000000</color>
     <color name="icon_tint_light">#FFFFFFFF</color>

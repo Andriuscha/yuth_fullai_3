@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 多云图标（太阳 + 云，整体在可视区域内居中） -->
+<!-- Иконка переменной облачности (солнце + облако по центру видимой области) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="72dp"
     android:height="72dp"

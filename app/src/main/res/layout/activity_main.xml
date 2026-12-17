@@ -12,10 +12,10 @@
         android:paddingBottom="0dp"
         android:id="@+id/desktop_main_layout">
 
-        <!-- 状态栏（与全局悬浮栏共用 view_status_bar.xml） -->
+        <!-- Верхняя строка состояния (общая с глобальным оверлеем view_status_bar.xml) -->
         <include layout="@layout/view_status_bar" />
 
-        <!-- 中间区域：仅作为桌面中部的留白/占位（音乐卡为 overlay，地图卡为画中画窗口） -->
+        <!-- Центральная область: свободное пространство (музыкальная карточка в overlay, карта — в окне PiP) -->
         <LinearLayout
             android:id="@+id/center_area"
             android:layout_width="match_parent"
@@ -410,8 +410,8 @@
 
     </LinearLayout>
 
-    <!-- 右侧：音乐播放卡片（已从 center_area LinearLayout 移到 desktop_container overlay，
-         FrameLayout 里可以完全自由设置位置/尺寸，不再被流式布局约束） -->
+    <!-- Правая часть: карточка плеера (вынесена в overlay desktop_container,
+         внутри FrameLayout её позицию и размер можно задавать свободно без ограничений LinearLayout) -->
     <RelativeLayout
         android:id="@+id/music_player_card"
         android:layout_width="@dimen/music_card_width"
@@ -421,7 +421,7 @@
         android:background="@drawable/card_background_transparent_rounded"
         android:padding="16dp">
 
-        <!-- 封面模糊氛围背景（参考叁迪UI player_blur） -->
+        <!-- Размытый атмосферный фон обложки -->
         <ImageView
             android:id="@+id/img_music_blur_bg"
             android:layout_width="match_parent"
@@ -429,14 +429,14 @@
             android:scaleType="centerCrop"
             android:alpha="0.5" />
 
-        <!-- 过渡遮罩：上下融入卡片底色，中间透出封面模糊色 -->
+        <!-- Переходная маска: плавно сливается с фоном карточки сверху/снизу, открывая размытую обложку в центре -->
         <View
             android:id="@+id/view_music_blur_scrim"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/music_card_blur_scrim" />
 
-        <!-- 左上角：软件图标（仅在读取到有效音乐信息后显示） -->
+        <!-- Верхний левый угол: иконка источника звука (показывается только при наличии данных о треке) -->
         <ImageView
             android:id="@+id/img_music_source_icon"
             android:layout_width="28dp"
@@ -463,7 +463,7 @@
             android:layout_marginStart="6dp"
             android:layout_marginTop="10dp" />
 
-        <!-- 中间：黑胶唱片（底盘 + 圆形封面 + 唱针，参考叁迪UI） -->
+        <!-- Центр: виниловая пластинка (диск + круглая обложка + тонарм) -->
         <FrameLayout
             android:id="@+id/disc_container"
             android:layout_width="150dp"
@@ -472,14 +472,14 @@
             android:layout_marginTop="8dp"
             android:layout_centerHorizontal="true">
 
-            <!-- 黑胶底盘 -->
+            <!-- Диск пластинки -->
             <ImageView
                 android:id="@+id/img_music_disc"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="fitCenter" />
 
-            <!-- 圆形专辑封面（播放时旋转） -->
+            <!-- Круглая обложка альбома (вращается при воспроизведении) -->
             <ImageView
                 android:id="@+id/img_album_cover_center"
                 android:layout_width="92dp"
@@ -489,7 +489,7 @@
 
         </FrameLayout>
 
-        <!-- 唱针：放在唱片容器外层，避免摆动时被小容器裁切 -->
+        <!-- Тонарм: размещён снаружи контейнера диска, чтобы не обрезался при повороте -->
         <ImageView
             android:id="@+id/img_disc_pointer"
             android:layout_width="34dp"
@@ -500,7 +500,7 @@
             android:rotation="-15"
             android:scaleType="fitCenter" />
 
-        <!-- 歌曲名称（超长时跑马灯滚动） -->
+        <!-- Название трека (бегущая строка при длинном тексте) -->
         <TextView
             android:id="@+id/text_song_title_center"
             android:layout_width="match_parent"
@@ -518,7 +518,7 @@
             android:focusable="true"
             android:focusableInTouchMode="true" />
 
-        <!-- 歌手名称（仅在读取到有效音乐信息后显示） -->
+        <!-- Исполнитель (показывается только при наличии данных о треке) -->
         <TextView
             android:id="@+id/text_song_artist_center"
             android:layout_width="match_parent"
@@ -532,8 +532,8 @@
             android:maxLines="1"
             android:ellipsize="end" />
 
-        <!-- 歌词区域：行数由 MusicPlayerManager 按「歌手名下方 → 播放控制上方」的实际可用高度动态计算
-             当前行 17sp accent 色，其余行 13sp 淡色；卡片放大时可显示更多行 -->
+        <!-- Блок текста песни: число строк вычисляется в MusicPlayerManager по свободной высоте между исполнителем и кнопками;
+             текущая строка — 17sp акцентным цветом, остальные — 13sp полупрозрачные -->
         <LinearLayout
             android:id="@+id/layout_lyrics_center"
             android:layout_width="match_parent"
@@ -544,7 +544,7 @@
             android:layout_marginTop="8dp"
             android:layout_marginBottom="8dp" />
 
-        <!-- 控制按钮：贴卡片底部，利用下方留白 -->
+        <!-- Кнопки управления плеером у нижнего края карточки -->
         <LinearLayout
             android:id="@+id/layout_music_controls"
             android:layout_width="wrap_content"
@@ -593,7 +593,7 @@
 
     </RelativeLayout>
 
-    <!-- 卡片容器区域 - 显示在底部任务栏上方 -->
+    <!-- Контейнер малых карточек над нижней панелью -->
     <HorizontalScrollView
         android:id="@+id/card_scroll_view"
         android:layout_width="match_parent"
@@ -614,7 +614,7 @@
 
     </HorizontalScrollView>
 
-    <!-- 任务栏（与全局悬浮任务栏共用 view_taskbar.xml） -->
+    <!-- Нижняя панель (общая с глобальной панелью view_taskbar.xml) -->
     <include
         layout="@layout/view_taskbar"
         android:layout_width="match_parent"

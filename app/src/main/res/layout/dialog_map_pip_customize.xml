@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-窗口自定义面板（参考叁迪桌面的悬浮地图窗口自定义）：
+Панель настройки позиции и размеров окна (плавающая карта / карточка / PiP):
   ┌──────────────────────────────────────────┐
-  │ 悬浮地图窗口自定义                        │
-  │        顶部距离   [ - ]  50  [ + ]        │
-  │        左侧距离   [ - ]  55  [ + ]        │
-  │        窗口宽度   [ - ] 847  [ + ]        │
-  │        窗口高度   [ - ] 450  [ + ]        │
-  │        窗口圆角   [ - ]  20  [ + ]        │
-  │  ┌──────────── 预览区 ───────────────┐   │
-  │  │        悬浮地图模拟窗口            │   │
+  │ Настройка плавающего окна                │
+  │        Отступ сверху [ - ]  50  [ + ]     │
+  │        Отступ слева  [ - ]  55  [ + ]     │
+  │        Ширина окна   [ - ] 847  [ + ]     │
+  │        Высота окна   [ - ] 450  [ + ]     │
+  │        Скругление    [ - ]  20  [ + ]     │
+  │  ┌──────────── Предпросмотр ─────────┐    │
+  │  │       Макет плавающего окна       │    │
   │  └──────────────────────────────────┘   │
-  │ [恢复默认]                        [确定] │
+  │ [Сбросить]                         [ОК]   │
   └──────────────────────────────────────────┘
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -30,14 +30,14 @@
         android:textStyle="bold"
         android:textColor="@color/dark_tech_text" />
 
-    <!-- 步进器区 -->
+    <!-- Блок степперов -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:layout_marginTop="10dp">
 
-        <!-- 顶部距离 -->
+        <!-- Отступ сверху -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -58,7 +58,7 @@
                 layout="@layout/layout_map_custom_stepper" />
         </LinearLayout>
 
-        <!-- 左侧距离 -->
+        <!-- Отступ слева -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -79,7 +79,7 @@
                 layout="@layout/layout_map_custom_stepper" />
         </LinearLayout>
 
-        <!-- 窗口宽度 -->
+        <!-- Ширина окна -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -100,7 +100,7 @@
                 layout="@layout/layout_map_custom_stepper" />
         </LinearLayout>
 
-        <!-- 窗口高度 -->
+        <!-- Высота окна -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -121,7 +121,7 @@
                 layout="@layout/layout_map_custom_stepper" />
         </LinearLayout>
 
-        <!-- 窗口圆角 -->
+        <!-- Радиус скругления углов -->
         <LinearLayout
             android:id="@+id/row_corner"
             android:layout_width="match_parent"
@@ -144,7 +144,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 模拟预览区：窗口位置/大小/圆角实时更新 -->
+    <!-- Область предпросмотра: позиция, размер и скругление обновляются в реальном времени -->
     <FrameLayout
         android:id="@+id/preview_container"
         android:layout_width="match_parent"
@@ -164,14 +164,14 @@
             android:textColor="#26FFFFFF"
             android:fontFamily="sans-serif-medium" />
 
-        <!-- 模拟悬浮窗口：position/size/corner 由 Java 动态更新 -->
+        <!-- Макет плавающего окна: позиция/размер/скругление обновляются из Java -->
         <FrameLayout
             android:id="@+id/frame_pip_preview"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
     </FrameLayout>
 
-    <!-- 底部按钮：竖排，保证窄边框（音乐卡片）里面板也不会被截断 -->
+    <!-- Нижние кнопки: вертикально, чтобы помещаться даже внутри узкой музыкальной карточки -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

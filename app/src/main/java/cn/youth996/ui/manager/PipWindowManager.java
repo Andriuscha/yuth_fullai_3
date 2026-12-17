@@ -19,8 +19,8 @@ import android.widget.TextView;
 import cn.youth996.ui.R;
 
 /**
- * 高德地图悬浮窗管理器
- * 使用 ImageView 显示静态地图预览，点击打开高德地图应用
+ * Менеджер плавающего окна AutoNavi
+ * Показывает статичное превью карты в ImageView; по нажатию открывает приложение навигатора
  */
 public class PipWindowManager {
     private static final String TAG = "PipWindowManager";
@@ -36,7 +36,7 @@ public class PipWindowManager {
     private int screenHeight;
     private boolean isPortrait = true;
 
-    // 悬浮窗位置和大小
+    // Позиция и размер плавающего окна
     private int floatingWidth = 400;
     private int floatingHeight = 300;
     private int floatingX = 20;
@@ -58,7 +58,7 @@ public class PipWindowManager {
     }
 
     /**
-     * 更新屏幕尺寸
+     * Обновление размеров экрана
      */
     private void updateScreenMetrics() {
         DisplayMetrics metrics = new DisplayMetrics();
@@ -66,7 +66,7 @@ public class PipWindowManager {
         screenWidth = metrics.widthPixels;
         screenHeight = metrics.heightPixels;
         
-        // 根据屏幕方向调整悬浮窗大小
+        // Коррекция размера окна в зависимости от ориентации экрана
         isPortrait = screenHeight > screenWidth;
         if (isPortrait) {
             floatingWidth = Math.min(400, screenWidth - 40);
@@ -105,7 +105,7 @@ public class PipWindowManager {
         try {
             activity.runOnUiThread(() -> {
                 try {
-                    // 使用布局文件创建悬浮窗
+                    // Создание плавающего окна из файла разметки
                     LayoutInflater inflater = LayoutInflater.from(activity);
                     floatingView = (FrameLayout) inflater.inflate(
                             R.layout.layout_pip_float_window, 
@@ -156,7 +156,7 @@ public class PipWindowManager {
     }
 
     /**
-     * 显示悬浮窗
+     * Показать плавающее окно
      */
     public void showFloatingWindow() {
         if (floatingView != null && !isFloatingWindowVisible) {
@@ -232,21 +232,21 @@ public class PipWindowManager {
     }
 
     /**
-     * 检查悬浮窗是否可见
+     * Видимо ли плавающее окно
      */
     public boolean isVisible() {
         return isFloatingWindowVisible && floatingView != null;
     }
 
     /**
-     * 检查悬浮窗是否已创建
+     * Создано ли плавающее окно
      */
     public boolean isCreated() {
         return floatingView != null;
     }
 
     /**
-     * 释放资源
+     * Освобождение ресурсов
      */
     public void release() {
         removeFloatingWindow();

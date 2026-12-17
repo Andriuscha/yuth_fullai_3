@@ -21,7 +21,7 @@
             android:paddingStart="28dp"
             android:paddingEnd="28dp">
 
-            <!-- 当前壁纸预览 -->
+            <!-- Предпросмотр текущих обоев -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -46,7 +46,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- 选择壁纸 -->
+            <!-- Выбор обоев -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- 主题模式 -->
+            <!-- Режим темы -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -172,7 +172,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- 壁纸来源 -->
+            <!-- Источник обоев -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -248,7 +248,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- 自动轮播（单位：秒，0 表示关闭） -->
+            <!-- Автосмена обоев (в секундах, 0 = выкл.) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -4,7 +4,7 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
 
-    <!-- 悬浮窗口外框 -->
+    <!-- Рамка плавающего окна -->
     <path
         android:pathData="M6.5,5 H17.5 A2.5,2.5 0 0 1 20,7.5 V16.5 A2.5,2.5 0 0 1 17.5,19 H6.5 A2.5,2.5 0 0 1 4,16.5 V7.5 A2.5,2.5 0 0 1 6.5,5 Z"
         android:fillColor="#00000000"
@@ -12,7 +12,7 @@
         android:strokeWidth="1.6"
         android:strokeLineJoin="round" />
 
-    <!-- 关闭叉号 -->
+    <!-- Крестик закрытия -->
     <path
         android:pathData="M9,9 L15,15 M15,9 L9,15"
         android:strokeColor="#FFFFFF"

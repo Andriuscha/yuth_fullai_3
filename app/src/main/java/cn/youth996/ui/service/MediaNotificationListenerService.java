@@ -44,10 +44,10 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     private static MediaNotificationListenerService instance = null;
     private static final int POLL_INTERVAL = 500;
     private static final int MAX_COVER_DIM_PX = 512;
-    /** LRC 时间标签：[mm:ss]、[mm:ss.xx]、[mm:ss.xxx] */
+    /** Тег времени LRC: [mm:ss], [mm:ss.xx], [mm:ss.xxx] */
     private static final Pattern LRC_TAG_PATTERN =
             Pattern.compile("\\[\\d+:\\d+(?:[.:]\\d+)?\\]");
-    /** 带分组的 LRC 时间标签，用于逐行解析 */
+    /** Тег времени LRC с группами для построчного разбора */
     private static final Pattern LRC_LINE_PATTERN =
             Pattern.compile("\\[(\\d+):(\\d+)(?:[.:](\\d+))?\\]");
     
@@ -64,16 +64,16 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     private boolean isPlaying = false;
     private List<LyricLine> currentLyrics = new ArrayList<>();
     private long currentPosition = 0;
-    /** 上一次解析的歌词原文，避免轮询时反复重解析同一份歌词 */
+    /** Предыдущий сырой текст песни во избежание повторного парсинга при опросе */
     private String lastParsedLyric = null;
-    /** 在线歌词匹配与本地缓存 */
+    /** Поиск текстов песен онлайн и локальное кэширование */
     private LyricsFetcher lyricsFetcher;
     private ExecutorService lyricExecutor;
     private ExecutorService artExecutor;
-    /** 在线歌词请求序号，切歌后丢弃过期结果 */
+    /** Порядковый номер онлайн-запроса для отбрасывания устаревших ответов после смены трека */
     private int lyricRequestSeq = 0;
     private int artRequestSeq = 0;
-    /** 当前已处理歌词的歌曲标识（播放器|歌名|歌手） */
+    /** Ключ текущего трека (плеер|название|исполнитель), для которого загружен текст */
     private String currentLyricSongKey = null;
     private String currentTrackKey = null;
     private String lastLoadedArtUri = null;
@@ -214,8 +214,8 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         if (sbn == null) return;
         String packageName = sbn.getPackageName();
         
-        // 只有当媒体会话也已销毁时才清空当前播放器信息；
-        // 否则通知被临时移除会让 currentPackage 变成空，影响词源优先级判断
+        // Очищаем данные плеера только если уничтожена и сама медиасессия;
+        // временное удаление уведомления не должно затирать currentPackage
         if ((isMusicApp(packageName) || packageName.equals(currentPackage))
                 && packageName.equals(currentPackage)
                 && mediaController == null) {
@@ -442,7 +442,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                 }
 
                 try {
-                    // 图片字段：只对明确的图片 key 调用 getBitmap()
+                    // Поля изображений: вызываем getBitmap() только для известных ключей изображений
                     if (MediaMetadata.METADATA_KEY_ART.equals(key)
                             || MediaMetadata.METADATA_KEY_ALBUM_ART.equals(key)
                             || MediaMetadata.METADATA_KEY_DISPLAY_ICON.equals(key)) {
@@ -454,7 +454,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                         continue;
                     }
 
-                    // Rating 字段：只对明确的 Rating key 调用 getRating()
+                    // Поля Rating: вызываем getRating() только для известных Rating-ключей
                     if (MediaMetadata.METADATA_KEY_RATING.equals(key)
                             || MediaMetadata.METADATA_KEY_USER_RATING.equals(key)) {
 
@@ -465,7 +465,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                         continue;
                     }
 
-                    // 已知的数值字段
+                    // Известные числовые поля
                     if (MediaMetadata.METADATA_KEY_DURATION.equals(key)
                             || MediaMetadata.METADATA_KEY_TRACK_NUMBER.equals(key)
                             || MediaMetadata.METADATA_KEY_NUM_TRACKS.equals(key)
@@ -477,14 +477,14 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                         continue;
                     }
 
-                    // 其他字段优先按文本读取
+                    // Остальные поля читаем в первую очередь как текст
                     CharSequence text = metadata.getText(key);
                     if (text != null) {
                         result.putCharSequence(key, text);
                         continue;
                     }
 
-                    // 自定义字段，包括歌词、媒体 ID、URI
+                    // Пользовательские поля, включая текст песни, mediaId, URI
                     String value = metadata.getString(key);
                     if (value != null) {
                         result.putString(key, value);
@@ -613,7 +613,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         if (lyrics == null || lyrics.isEmpty()) {
             return;
         }
-        // 轮询会反复读到同一份元数据，内容未变时跳过，避免歌词反复重置
+        // При опросе приходят те же метаданные — пропускаем без сброса текста песни
         if (lyrics.equals(lastParsedLyric)) {
             return;
         }
@@ -634,7 +634,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             if (times.isEmpty() || lastTagEnd < 0) {
                 continue;
             }
-            // 一行可能有多个时间标签，标签之后才是歌词正文
+            // В одной строке может быть несколько тегов времени; текст начинается после последнего
             String text = line.substring(lastTagEnd).trim();
             if (text.isEmpty()) {
                 continue;
@@ -643,7 +643,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                 currentLyrics.add(new LyricLine(time, text));
             }
         }
-        // 多时间标签可能导致行序错乱，统一按时间排序
+        // Несколько тегов времени могут нарушать порядок — сортируем все строки по времени
         Collections.sort(currentLyrics, (a, b) -> Long.compare(a.time, b.time));
         
         lastParsedLyric = lyrics;
@@ -654,8 +654,8 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
 
     /**
-     * 歌曲唯一标识：播放器 + 歌名 + 歌手，用于去重和丢弃过期联网结果。
-     * 汽水音乐的 MEDIA_ID 即 track_id，优先用它，避免歌名/歌手轻微变化导致重复请求。
+     * Уникальный ключ трека: плеер + название + исполнитель для дедупликации онлайн-запросов.
+     * Для Qishui Music MEDIA_ID является track_id — используем в первую очередь.
      */
     private String buildSongKey(String pkg, String mediaId, String title, String artist) {
         if (title == null || title.isEmpty()) {
@@ -669,8 +669,8 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
 
     /**
-     * 播放器没有自带歌词时，用「歌名 + 歌手 + 时长」联网匹配（子线程执行），
-     * 匹配成功后复用本地歌词解析与滚动逻辑，结果写入本地缓存。
+     * Если плеер не отдаёт текст песни, ищем его онлайн по «название + исполнитель + длительность»
+     * в фоновом потоке и сохраняем результат в локальный кэш.
      */
     private void fetchLyricsOnline(final String songKey, final String pkg,
                                    final String mediaId, final String title,
@@ -761,8 +761,8 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
 
     /**
-     * 在 Bundle 中挑选 LRC 歌词：先看标准 key，再扫描含 lyric / lrc 的自定义 key，
-     * 多个候选取时间标签最多的一份（通常是完整歌词）。
+     * Выбор LRC из Bundle: сначала стандартные ключи, затем ключи с lyric/lrc;
+     * из нескольких вариантов выбирается версия с наибольшим числом временных меток.
      */
     private String pickLyricFromBundle(Bundle bundle) {
         if (bundle == null || bundle.isEmpty()) {
@@ -821,7 +821,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
 
     /**
-     * 小数部分转毫秒：1 位 = 百毫秒，2 位 = 十毫秒，3 位 = 毫秒
+     * Перевод дробной части в миллисекунды: 1 знак = сотни мс, 2 = десятки мс, 3 = мс
      */
     private long parseFractionMs(String fraction) {
         if (fraction == null || fraction.isEmpty()) {
@@ -841,7 +841,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
 
     /**
-     * 清空当前歌词并通知 UI，用于切歌、切换播放器或歌曲无歌词的场景
+     * Очистка текущего текста песни и уведомление UI при смене трека или отсутствии текста
      */
     private void clearLyricsAndNotify() {
         if (currentLyrics.isEmpty() && lastParsedLyric == null) {
@@ -877,8 +877,8 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         
         try {
             PlaybackState state = mediaController.getPlaybackState();
-            // 部分播放器（如汽水音乐）会返回 POSITION_UNKNOWN(-1)，
-            // 按 0 处理，保证歌词至少能显示，后续位置恢复后继续滚动
+            // Некоторые плееры (например, Qishui Music) возвращают POSITION_UNKNOWN (-1);
+            // трактуем как 0, чтобы текст хотя бы отображался и продолжил скроллиться позже
             long position = state == null ? 0 : state.getPosition();
             if (position < 0) {
                 position = 0;
@@ -889,7 +889,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                 int index = findCurrentLyricIndex(position);
                 if (index >= 0) {
                     currentLyricIndex = index;
-                    // 传递完整歌词列表，由 UI 层根据可用空间决定显示多少行
+                    // Передаём полный список строк; число видимых строк рассчитывает UI по доступной высоте
                     List<String> texts = new ArrayList<>(currentLyrics.size());
                     for (LyricLine line : currentLyrics) {
                         texts.add(line.text);
@@ -960,7 +960,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                         currentTrackKey = newKey;
                         if (trackChanged) {
                             currentAlbumArt = largeIcon;
-                            // 通知方式拿不到歌词，切歌/切应用时清掉上一首的歌词
+                            // Если текст через уведомление не получен — при смене трека/плеера очищаем предыдущий
                             clearLyricsAndNotify();
                         } else if (largeIcon != null) {
                             currentAlbumArt = largeIcon;

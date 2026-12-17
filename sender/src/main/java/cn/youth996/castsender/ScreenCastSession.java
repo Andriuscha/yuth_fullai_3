@@ -27,11 +27,11 @@ import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 /**
- * 最小验证版投屏会话：屏幕采集 -> H.264 编码 -> TCP 推送到车机
+ * Сессия трансляции экрана: захват -> кодирование H.264 -> отправка по TCP на ГУ
  *
- * 与车机接收端约定：
- *   [4 字节长度 大端][1 字节类型][payload]
- *   type 1 = AnnexB SPS/PPS，type 2 = H.264 帧，type 3 = JSON 控制
+ * Протокол с приёмником на ГУ:
+ *   [4 байта длина big-endian][1 байт тип][payload]
+ *   type 1 = AnnexB SPS/PPS, type 2 = кадр H.264, type 3 = JSON-команда
  */
 public class ScreenCastSession {
 
@@ -39,17 +39,17 @@ public class ScreenCastSession {
 
     public static final int PORT = 9010;
 
-    /** 采集画面长边上限：车机端全屏显示足够清晰，同时控制手机编码压力 */
+    /** Ограничение длинной стороны захвата: чётко на экране ГУ и умеренная нагрузка на телефон */
     private static final int MAX_LONG_SIDE = 1600;
     private static final int DPI = 160;
-    /** 基准帧率与码率：用户调整帧率时按比例换算码率 */
+    /** Базовые FPS и битрейт: при изменении FPS битрейт масштабируется пропорционально */
     private static final int BASE_FRAME_RATE = 30;
     private static final int BASE_BIT_RATE = 4_000_000;
     private static final int MIN_BIT_RATE = 1_500_000;
     private static final int MAX_BIT_RATE = 8_000_000;
     private static final int I_FRAME_INTERVAL = 2;
 
-    /** 画面填充方式：完整显示 / 铺满裁切 / 拉伸铺满 */
+    /** Режимы заполнения экрана: поместиться / обрезка / растянуть */
     public static final int FILL_FIT = 0;
     public static final int FILL_CROP = 1;
     public static final int FILL_STRETCH = 2;
@@ -63,17 +63,17 @@ public class ScreenCastSession {
     private final String host;
     private final Listener listener;
 
-    /** 编码帧率，由用户选择 */
+    /** Выбранная частота кадров */
     private final int frameRate;
-    /** 车机端显示比例（宽/高），0 表示跟随手机原始比例 */
+    /** Соотношение сторон на ГУ (ширина/высота), 0 = исходное */
     private volatile float displayAspect;
-    /** 车机端填充方式，见 FILL_* 常量 */
+    /** Режим заполнения на ГУ (константы FILL_*) */
     private volatile int fillMode;
 
-    /** 采集分辨率：跟随手机当前横竖屏方向，旋转后重新计算 */
+    /** Разрешение захвата: подстраивается под текущую ориентацию телефона */
     private volatile int captureWidth;
     private volatile int captureHeight;
-    /** 最近一次检测到的屏幕方向，用于感知横竖屏切换 */
+    /** Последняя зафиксированная ориентация экрана для отслеживания поворота */
     private volatile int lastRotation;
     private long lastRotationCheckMs;
 
@@ -108,7 +108,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 投屏过程中实时调整车机端画面比例与填充方式（无需重新建立连接）
+     * Обновляет пропорции и режим заполнения на лету без переподключения
      */
     public void updateDisplayConfig(float aspect, int mode) {
         this.displayAspect = aspect;
@@ -125,7 +125,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * H.264 要求宽高为偶数，避免编码器拒绝或裁切
+     * Кодек H.264 требует чётные ширина и высота во избежание отказа или обрезки
      */
     private static int toEvenSize(int value) {
         int even = value & ~1;
@@ -133,7 +133,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 按手机当前方向计算采集尺寸（横屏时长边为宽），并限制长边上限
+     * Вычисляет разрешение захвата по ориентации (в ландшафте длинная сторона — ширина) с ограничением максимума
      */
     private int[] computeCaptureSize() {
         int width = 0;
@@ -176,7 +176,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 帧率越高分配越多码率，避免高帧率下画面发糊
+     * Увеличивает битрейт с ростом FPS для сохранения чёткости картинки
      */
     private int computeBitRate() {
         int bitRate = (int) ((long) BASE_BIT_RATE * frameRate / BASE_FRAME_RATE);
@@ -227,13 +227,13 @@ public class ScreenCastSession {
         socket = s;
         out = new DataOutputStream(s.getOutputStream());
         in = new DataInputStream(s.getInputStream());
-        // 告知车机解码分辨率与画面显示配置（纵向画面也原样呈现）
+        // Сообщаем ГУ разрешение декодера и параметры отображения
         sendControl(buildDisplayJson());
         startControlReader();
     }
 
     /**
-     * 画面配置随每个连接下发一次，车机据此决定缩放方式
+     * Параметры отображения отправляются при каждом подключении для корректного масштабирования на ГУ
      */
     private String buildDisplayJson() {
         return "{\"width\":" + captureWidth + ",\"height\":" + captureHeight
@@ -256,7 +256,7 @@ public class ScreenCastSession {
 
         MediaCodec.BufferInfo info = new MediaCodec.BufferInfo();
         while (!stopped) {
-            // 横竖屏切换后重建编码器，避免车机画面被拉伸或留大片黑边
+            // При смене ориентации пересоздаём кодек во избежание растяжения или чёрных полос
             maybeSwitchForRotation();
             MediaCodec current = codec;
             if (current == null) {
@@ -287,7 +287,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 创建 H.264 Surface 输入编码器
+     * Создаёт кодек H.264 с входом через Surface
      */
     private MediaCodec createEncoder(int width, int height) throws IOException {
         MediaCodec encoder = MediaCodec.createEncoderByType("video/avc");
@@ -297,7 +297,7 @@ public class ScreenCastSession {
         format.setInteger(MediaFormat.KEY_BIT_RATE, computeBitRate());
         format.setInteger(MediaFormat.KEY_FRAME_RATE, frameRate);
         format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL);
-        // Android 10 起支持让 Surface 输入的编码器按上限丢帧，帧率设置才能真正生效
+        // С Android 10 позволяет кодеку отбрасывать лишние кадры для соблюдения выбранного FPS
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             format.setInteger(MediaFormat.KEY_MAX_FPS_TO_ENCODER, frameRate);
         }
@@ -306,7 +306,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 轮询屏幕方向，横竖屏切换时按新方向重建编码器
+     * Опрашивает ориентацию экрана и пересоздаёт кодек при повороте
      */
     private void maybeSwitchForRotation() {
         long now = SystemClock.elapsedRealtime();
@@ -331,8 +331,8 @@ public class ScreenCastSession {
     }
 
     /**
-     * 保持同一个 MediaProjection / VirtualDisplay，仅替换编码器并调整采集尺寸。
-     * Android 14 起每个 MediaProjection 只能创建一次 VirtualDisplay，因此必须走 resize。
+     * Сохраняет те же MediaProjection / VirtualDisplay, заменяя только кодек и размер (resize).
+     * С Android 14 один MediaProjection допускает лишь один VirtualDisplay, поэтому обязателен resize.
      */
     private void switchEncoder(int width, int height) throws IOException {
         Log.i(TAG, "Ориентация изменена, разрешение захвата: " + width + "x" + height);
@@ -358,7 +358,7 @@ public class ScreenCastSession {
                 display.setSurface(newSurface);
                 display.resize(width, height, DPI);
             }
-            // 先告知车机新的解码分辨率，再推送新编码参数与画面
+            // Сначала отправляем новое разрешение, затем новые параметры кодека и кадр
             sendControl(buildDisplayJson());
         } finally {
             releaseCodec(oldCodec, oldSurface);
@@ -407,7 +407,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 车机在解码器就绪后会下发 {"cmd":"keyframe"}，这里请求编码器立刻输出关键帧
+     * По команде {"cmd":"keyframe"} от ГУ немедленно запрашивает ключевой кадр у кодека
      */
     private void startControlReader() {
         controlThread = new Thread(() -> {
@@ -516,7 +516,7 @@ public class ScreenCastSession {
     }
 
     /**
-     * 把网络异常转换成用户能看懂的提示
+     * Преобразует сетевые ошибки в понятные пользователю сообщения
      */
     private String describeError(Exception e) {
         if (e instanceof java.net.SocketTimeoutException) {

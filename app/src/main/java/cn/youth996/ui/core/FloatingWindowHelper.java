@@ -15,57 +15,57 @@ import android.view.WindowManager;
 import androidx.annotation.Keep;
 
 /**
- * 悬浮窗管理辅助类
+ * Вспомогательный класс управления плавающими окнами
  * 
- * 功能说明：
- * 1. 管理悬浮窗的创建、显示、隐藏和销毁
- * 2. 处理悬浮窗权限检查和请求
- * 3. 提供统一的悬浮窗配置接口
+ * Описание:
+ * 1. Создание, показ, скрытие и удаление плавающего окна
+ * 2. Проверка и запрос разрешения на показ поверх других окон
+ * 3. Единый интерфейс настройки плавающего окна
  * 
- * 使用方式：
- * - 首先检查悬浮窗权限
- * - 然后创建悬浮窗并添加视图
- * - 通过服务控制悬浮窗的显示/隐藏
+ * Использование:
+ * - Сначала проверяем разрешение SYSTEM_ALERT_WINDOW
+ * - Затем создаём и добавляем View в окно
+ * - Управляем показом/скрытием через сервис
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 @Keep
 public class FloatingWindowHelper {
 
     private static final String TAG = "FloatingWindowHelper";
     
-    /** 单例实例 */
+    /** Экземпляр синглтона */
     private static FloatingWindowHelper instance;
     
-    /** 上下文对象 */
+    /** Контекст приложения */
     private Context context;
     
-    /** 窗口管理器 */
+    /** Оконный менеджер */
     private WindowManager windowManager;
     
-    /** 悬浮窗布局参数 */
+    /** Параметры макета плавающего окна */
     private WindowManager.LayoutParams layoutParams;
     
-    /** 当前是否已添加悬浮窗 */
+    /** Добавлено ли плавающее окно */
     private boolean isFloatingWindowAdded = false;
     
-    /** 悬浮窗视图 */
+    /** View плавающего окна */
     private View floatingView;
     
-    /** 悬浮窗宽度（像素） */
+    /** Ширина плавающего окна (px) */
     private int floatingWidth = 600;
     
-    /** 悬浮窗高度（像素） */
+    /** Высота плавающего окна (px) */
     private int floatingHeight = 400;
     
-    /** 悬浮窗初始X位置 */
+    /** Начальная позиция X плавающего окна */
     private int floatingX = 100;
     
-    /** 悬浮窗初始Y位置 */
+    /** Начальная позиция Y плавающего окна */
     private int floatingY = 100;
 
     /**
-     * 私有构造函数（单例模式）
+     * Приватный конструктор (синглтон)
      */
     private FloatingWindowHelper(Context context) {
         this.context = context.getApplicationContext();
@@ -73,10 +73,10 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 获取单例实例
+     * Возвращает экземпляр синглтона
      *
-     * @param context 上下文对象
-     * @return FloatingWindowHelper实例
+     * @param context контекст
+     * @return экземпляр FloatingWindowHelper
      */
     public static synchronized FloatingWindowHelper getInstance(Context context) {
         if (instance == null) {
@@ -86,12 +86,12 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 检查是否有悬浮窗权限
+     * Проверка разрешения на показ поверх других приложений
      *
-     * Android 6.0及以上需要用户授权
-     * Android 6.0以下系统自动授权
+     * На Android 6.0+ требуется ручное подтверждение пользователя
+     * На Android ниже 6.0 выдаётся автоматически
      *
-     * @return true表示有权限，false表示无权限
+     * @return true при наличии разрешения, иначе false
      */
     public boolean hasOverlayPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -101,11 +101,11 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 请求悬浮窗权限
+     * Запрос разрешения на показ поверх других приложений
      *
-     * 打开系统设置页面让用户授权
+     * Открывает экран системных настроек для выдачи доступа
      *
-     * @param activity Activity实例（用于启动设置页面）
+     * @param activity экземпляр Activity
      */
     public void requestOverlayPermission(Activity activity) {
         if (!hasOverlayPermission()) {
@@ -119,36 +119,36 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 创建悬浮窗布局参数
+     * Создаёт LayoutParams плавающего окна
      *
-     * 根据Android版本选择合适的窗口类型
-     * - Android 8.0+ 使用 TYPE_APPLICATION_OVERLAY
-     * - Android 7.0及以下 使用 TYPE_PHONE
+     * Выбирает тип окна под версию Android:
+     * - Android 8.0+: TYPE_APPLICATION_OVERLAY
+     * - Android 7.0 и ниже: TYPE_PHONE
      *
-     * @return WindowManager.LayoutParams实例
+     * @return экземпляр WindowManager.LayoutParams
      */
     public WindowManager.LayoutParams createLayoutParams() {
         layoutParams = new WindowManager.LayoutParams();
 
-        // 设置窗口类型
+        // Задаём тип окна
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Android 8.0+ 使用 TYPE_APPLICATION_OVERLAY
+            // Для Android 8.0+ используется TYPE_APPLICATION_OVERLAY
             layoutParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         } else {
-            // Android 7.0及以下使用 TYPE_PHONE
+            // Для Android 7.0 и ниже используется TYPE_PHONE
             layoutParams.type = WindowManager.LayoutParams.TYPE_PHONE;
         }
 
-        // 设置像素格式
+        // Формат пикселей
         layoutParams.format = PixelFormat.TRANSLUCENT;
 
-        // 设置窗口标志
-        // FLAG_NOT_FOCUSABLE - 不获取焦点，点击事件传递到下层窗口
-        // FLAG_NOT_TOUCH_MODAL - 允许触摸事件穿透到下层窗口
+        // Флаги окна
+        // FLAG_NOT_FOCUSABLE — не перехватывает фокус, клики передаются ниже
+        // FLAG_NOT_TOUCH_MODAL — позволяет касаниям вне окна проходить в нижележащие окна
         layoutParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL;
 
-        // 设置位置和尺寸
+        // Задаём позицию и размеры
         layoutParams.gravity = Gravity.TOP | Gravity.START;
         layoutParams.x = floatingX;
         layoutParams.y = floatingY;
@@ -163,12 +163,12 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 添加悬浮窗
+     * Добавить плавающее окно
      *
-     * 将指定的视图添加到窗口管理器中显示
+     * Добавляет указанную View в WindowManager для отображения
      *
-     * @param view 要显示的悬浮窗视图
-     * @return true表示添加成功，false表示添加失败
+     * @param view View плавающего окна
+     * @return true при успешном добавлении, иначе false
      */
     public boolean addFloatingWindow(View view) {
         if (!hasOverlayPermission()) {
@@ -201,9 +201,9 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 移除悬浮窗
+     * Удалить плавающее окно
      *
-     * 将悬浮窗从窗口管理器中移除
+     * Удаляет плавающее окно из WindowManager
      */
     public void removeFloatingWindow() {
         if (isFloatingWindowAdded && floatingView != null) {
@@ -223,10 +223,10 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 更新悬浮窗位置
+     * Обновить позицию плавающего окна
      *
-     * @param x 新的X坐标
-     * @param y 新的Y坐标
+     * @param x новая координата X
+     * @param y новая координата Y
      */
     public void updatePosition(int x, int y) {
         if (isFloatingWindowAdded && layoutParams != null) {
@@ -240,10 +240,10 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 更新悬浮窗尺寸
+     * Обновить размер плавающего окна
      *
-     * @param width 新的宽度
-     * @param height 新的高度
+     * @param width новая ширина
+     * @param height новая высота
      */
     public void updateSize(int width, int height) {
         if (isFloatingWindowAdded && layoutParams != null) {
@@ -257,9 +257,9 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 显示悬浮窗
+     * Показать плавающее окно
      *
-     * 如果悬浮窗已添加但被隐藏，可以调用此方法显示
+     * Если окно добавлено, но скрыто — показывает его снова
      */
     public void showFloatingWindow() {
         if (floatingView != null && !isFloatingWindowAdded) {
@@ -280,9 +280,9 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 隐藏悬浮窗
+     * Скрыть плавающее окно
      *
-     * 将悬浮窗从窗口中移除（不销毁，下次可以重新显示）
+     * Убирает окно с экрана без уничтожения (можно показать повторно)
      */
     public void hideFloatingWindow() {
         if (isFloatingWindowAdded && floatingView != null) {
@@ -300,9 +300,9 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 切换悬浮窗显示状态
+     * Переключение видимости плавающего окна
      *
-     * @return 切换后的显示状态，true为显示，false为隐藏
+     * @return новое состояние: true = показано, false = скрыто
      */
     public boolean toggleFloatingWindow() {
         if (isFloatingWindowAdded) {
@@ -315,28 +315,28 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 检查悬浮窗是否正在显示
+     * Проверка, отображается ли плавающее окно
      *
-     * @return true表示正在显示，false表示未显示
+     * @return true если показано, иначе false
      */
     public boolean isFloatingWindowShowing() {
         return isFloatingWindowAdded;
     }
 
     /**
-     * 获取悬浮窗视图
+     * Получить View плавающего окна
      *
-     * @return 当前的悬浮窗视图，如果未创建则返回null
+     * @return текущая View плавающего окна или null
      */
     public View getFloatingView() {
         return floatingView;
     }
 
     /**
-     * 设置悬浮窗初始位置
+     * Задать начальную позицию плавающего окна
      *
-     * @param x X坐标
-     * @param y Y坐标
+     * @param x координата X
+     * @param y координата Y
      */
     public void setInitialPosition(int x, int y) {
         this.floatingX = x;
@@ -348,10 +348,10 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 设置悬浮窗默认尺寸
+     * Задать размер плавающего окна по умолчанию
      *
-     * @param width 宽度
-     * @param height 高度
+     * @param width ширина
+     * @param height высота
      */
     public void setDefaultSize(int width, int height) {
         this.floatingWidth = width;
@@ -363,9 +363,9 @@ public class FloatingWindowHelper {
     }
 
     /**
-     * 销毁悬浮窗助手
+     * Освобождение ресурсов помощника плавающего окна
      *
-     * 移除悬浮窗并清空实例
+     * Удаляет окно и очищает экземпляр
      */
     public void destroy() {
         removeFloatingWindow();

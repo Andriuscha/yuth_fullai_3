@@ -5,14 +5,14 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * 空调语音广播兜底（参考迪粉桌面 com.miktone.dilauncher 的实现）
+ * Голосовой fallback для управления климатом (через системного ассистента BYD)
  *
- * 当 BYD 车机 SDK 不可用（非系统签名、非特权进程、车型不支持等）时，
- * 把自然语言指令广播给车机自带语音助手，由语音助手代执行。
+ * Когда BYD SDK недоступен (нет системной подписи, прав или поддержки моделью),
+ * отправляет естественную голосовую команду системному ассистенту через broadcast.
  *
- * 协议来自迪粉桌面反编译：
+ * Формат протокола:
  *   action : com.intent.action.Voice_self_From_Screen
- *   extra  : Scrren_ViewText（原样拼写，接收方按此键取值）
+ *   extra  : Scrren_ViewText (оригинальное написание ключа на стороне получателя)
  */
 public final class AcVoiceFallback {
 
@@ -25,15 +25,15 @@ public final class AcVoiceFallback {
     }
 
     /**
-     * 该指令是否支持语音兜底
+     * Поддерживается ли команда голосовым fallback
      */
     public static boolean supports(String key) {
         return buildCommand(key, 0) != null;
     }
 
     /**
-     * 把 key/value 翻译成车机语音助手能识别的中文指令。
-     * 指令文案与迪粉桌面保持一致。
+     * Преобразует пару key/value в команду, распознаваемую голосовым ассистентом BYD.
+     * Формулировки соответствуют распознаванию штатного ассистента.
      */
     public static String buildCommand(String key, int value) {
         switch (key) {
@@ -42,10 +42,10 @@ public final class AcVoiceFallback {
             case "temp":
                 return "空调温度" + value + "度";
             case "wind":
-                // 与迪粉桌面一致：风量为 0 时发送“关闭空调”
+                // При скорости вентилятора = 0 отправляем команду выключения климата
                 return value > 0 ? "风量" + value : "关闭空调";
             case "cycle":
-                // 与迪粉桌面一致：0=内循环，1=外循环
+                // 0 = внутренняя рециркуляция, 1 = наружный воздух
                 return value == 0 ? "内循环" : "外循环";
             case "frontDefrost":
                 return value != 0 ? "打开前除霜" : "关闭前除霜";
@@ -58,13 +58,13 @@ public final class AcVoiceFallback {
             case "airClean":
                 return value != 0 ? "空气净化" : null;
             default:
-                // auto / separate / mode 等没有可靠的语音文案，保持不支持
+                // Режимы auto / separate / mode не имеют надёжных голосовых фраз и не поддерживаются
                 return null;
         }
     }
 
     /**
-     * 发送语音指令，返回是否已成功发出广播
+     * Отправка голосовой команды; возвращает признак успешной отправки broadcast
      */
     public static boolean send(Context context, String key, int value) {
         String command = buildCommand(key, value);

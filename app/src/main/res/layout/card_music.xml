@@ -9,7 +9,7 @@
     android:elevation="4dp"
     android:gravity="center_vertical">
 
-    <!-- 专辑封面 -->
+    <!-- Обложка альбома -->
     <ImageView
         android:id="@+id/img_album_cover"
         android:layout_width="64dp"
@@ -18,7 +18,7 @@
         android:scaleType="centerCrop"
         android:background="@drawable/album_cover_background" />
 
-    <!-- 歌曲信息 -->
+    <!-- Информация о треке -->
     <LinearLayout
         android:id="@+id/layout_music_card_text"
         android:layout_width="0dp"
@@ -51,7 +51,7 @@
             android:ellipsize="end" />
     </LinearLayout>
 
-    <!-- 播放控制按钮 -->
+    <!-- Кнопки управления воспроизведением -->
     <LinearLayout
         android:id="@+id/layout_music_card_controls"
         android:layout_width="wrap_content"

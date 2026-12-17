@@ -12,7 +12,7 @@
         <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:windowTranslucentNavigation">true</item>
         <item name="android:windowTranslucentStatus">true</item>
-        <!-- 允许在夜间模式下自动切换 values-night 资源 -->
+        <!-- Разрешаем автоматическое переключение ресурсов values-night в ночном режиме -->
         <item name="android:forceDarkAllowed">false</item>
     </style>
 

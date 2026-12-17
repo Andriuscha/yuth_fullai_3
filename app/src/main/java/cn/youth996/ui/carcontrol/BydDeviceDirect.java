@@ -4,22 +4,22 @@ import android.content.Context;
 import android.util.Log;
 
 /**
- * 直接调用 BYD 隐藏接口（编译期 stub，运行时解析到车机 framework）。
+ * Прямой вызов скрытого API BYD (заглушки при сборке, в рантайме связываются с framework ГУ).
  *
- * 反射调用隐藏 API 在 Android P+ 会被 blacklist 拒绝，但直接字节码调用不受 Hidden API 限制。
- * 仅在 BYD 车机上可用；其它设备引用此类会抛 NoClassDefFoundError，由调用方捕获。
+ * Рефлексия на скрытом API на Android P+ блокируется blacklist, а прямые вызовы байткода проходят.
+ * Работает только на ГУ BYD; на обычных устройствах выбросит NoClassDefFoundError (перехватывается вызывающим кодом).
  */
 final class BydDeviceDirect {
 
     private static final String TAG = "BydDeviceDirect";
 
-    /** 该车型仪表设备没有 getDrivingRecorder 方法，首次失败后不再尝试 */
+    /** На этой модели в приборной панели нет getDrivingRecorder — после первой ошибки не повторяем */
     private static boolean instrumentMethodMissing;
 
     private BydDeviceDirect() {
     }
 
-    /** 仪表 getDrivingRecorder，失败返回 null */
+    /** getDrivingRecorder приборной панели, при ошибке возвращает null */
     static Integer readInstrumentDrivingRecorder(Context context) {
         if (instrumentMethodMissing) {
             return null;
@@ -39,7 +39,7 @@ final class BydDeviceDirect {
         }
     }
 
-    /** 设置 getDrivingRecorder，失败再试 getDrivingRecorderSwitchState，均失败返回 null */
+    /** getDrivingRecorder настроек, затем getDrivingRecorderSwitchState; при ошибке null */
     static Integer readSettingDrivingRecorder(Context context) {
         android.hardware.bydauto.setting.BYDAutoSettingDevice device =
                 android.hardware.bydauto.setting.BYDAutoSettingDevice

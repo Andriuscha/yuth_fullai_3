@@ -16,292 +16,292 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 窗口管理辅助类
+ * Вспомогательный класс управления окнами
  *
- * 功能说明：
- * 1. 管理最近运行的应用列表
- * 2. 提供应用缩略图缓存功能
- * 3. 支持窗口切换和任务管理
- * 4. 实现内存优化的图片缓存
+ * Описание:
+ * 1. Список недавно запущенных приложений
+ * 2. Кэширование миниатюр иконок приложений
+ * 3. Переключение окон и управление задачами
+ * 4. Оптимизированный по памяти кэш изображений
  *
- * 技术特性：
- * - 使用LruCache实现高效的内存缓存
- * - 自动适配不同Android版本的API
- * - 支持应用图标的快速获取和转换
+ * Особенности:
+ * - Эффективный кэш на базе LruCache
+ * - Адаптация под разные API Android
+ * - Быстрое получение и преобразование иконок
  *
- * 缓存策略：
- * - 使用应用包名作为缓存Key
- * - 缓存大小限制为最大可用内存的1/8
- * - 支持手动清除缓存
+ * Стратегия кэширования:
+ * - Ключ кэша — имя пакета приложения
+ * - Размер кэша — 1/8 максимальной доступной памяти
+ * - Поддержка ручной очистки кэша
  *
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class WindowManagerHelper {
 
-    // ==================== 系统服务 ====================
-    /** 上下文对象 - 用于访问系统服务和资源 */
+    // ==================== Системные службы ====================
+    /** Контекст приложения для доступа к системным службам и ресурсам */
     private Context context;
 
-    /** 缩略图缓存 - LruCache用于缓存应用缩略图 */
+    /** Кэш миниатюр приложений (LruCache) */
     private LruCache<String, Bitmap> thumbnailCache;
 
-    /** 活动管理器 - 用于获取运行中的应用信息 */
+    /** ActivityManager для получения списка запущенных приложений */
     private ActivityManager activityManager;
 
-    /** 包管理器 - 用于获取应用信息和图标 */
+    /** PackageManager для получения сведений об apps и их иконок */
     private PackageManager packageManager;
 
     /**
-     * 构造函数
+     * Конструктор:
      *
-     * 初始化窗口管理辅助类,
-     * 获取系统服务,
-     * 创建缩略图缓存
+     * инициализирует вспомогательный класс управления окнами,
+     * получает системные службы и
+     * создаёт кэш миниатюр
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public WindowManagerHelper(Context context) {
         this.context = context;
 
-        // 获取活动管理器服务
+        // Получаем ActivityManager
         this.activityManager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-        // 获取包管理器服务
+        // Получаем PackageManager
         this.packageManager = context.getPackageManager();
 
-        // 计算最大可用内存（单位：KB）
+        // Вычисляем максимальную доступную память (в КБ)
         int maxMemory = (int) (Runtime.getRuntime().maxMemory() / 1024);
-        // 设置缓存大小为最大内存的1/8
+        // Задаём размер кэша как 1/8 максимальной памяти
         int cacheSize = maxMemory / 8;
 
-        // 创建LruCache缓存实例
+        // Создаём экземпляр LruCache
         thumbnailCache = new LruCache<String, Bitmap>(cacheSize) {
             /**
-             * 计算单个缓存项的大小
+             * Возвращает размер одного элемента кэша
              *
-             * @param key 缓存键
-             * @param bitmap 位图对象
-             * @return 位图占用的内存大小（KB）
+             * @param key ключ кэша
+             * @param bitmap изображение
+             * @return занимаемая память в КБ
              */
             @Override
             protected int sizeOf(String key, Bitmap bitmap) {
-                // 返回位图的字节数除以1024得到KB
+                // Размер в байтах делим на 1024 для получения КБ
                 return bitmap.getByteCount() / 1024;
             }
         };
     }
 
     /**
-     * 获取最近运行的应用列表
+     * Возвращает список недавно запущенных приложений
      *
-     * 查询系统中的最近任务,
-     * 根据Android版本使用不同的API,
-     * 返回包含应用包名和启动Intent的列表
+     * Запрашивает недавние задачи системы
+     * с учётом версии Android
+     * и возвращает список с packageName и Launch Intent.
      *
-     * Android 5.0+适配：
-     * - 使用getAppTasks()获取任务列表
-     * - 从AppTask获取RecentTaskInfo
+     * Android 5.0+:
+     * - getAppTasks()
+     * - RecentTaskInfo из AppTask
      *
-     * Android 5.0以前：
-     * - 使用getRecentTasks()直接获取
+     * До Android 5.0:
+     * - getRecentTasks()
      *
-     * @return 最近运行的应用信息列表
+     * @return список запущенных приложений
      */
     public List<RunningAppInfo> getRunningApps() {
-        // 创建返回列表
+        // Создаём итоговый список
         List<RunningAppInfo> runningApps = new ArrayList<>();
 
-        // 判断Android版本
+        // Проверяем версию Android
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            // Android 5.0及以上版本
-            // 获取应用任务列表
+            // Android 5.0 и выше
+            // Получаем список задач приложения
             List<ActivityManager.AppTask> appTasks = activityManager.getAppTasks();
 
-            // 遍历每个应用任务
+            // Перебираем каждую задачу
             for (ActivityManager.AppTask task : appTasks) {
-                // 获取任务信息
+                // Получаем сведения о задаче
                 ActivityManager.RecentTaskInfo taskInfo = task.getTaskInfo();
 
-                // 检查任务信息是否有效
+                // Проверяем корректность данных задачи
                 if (taskInfo != null && taskInfo.baseIntent != null) {
-                    // 创建应用信息对象
+                    // Создаём объект AppInfo
                     RunningAppInfo info = new RunningAppInfo();
 
-                    // 获取包名
+                    // Получаем packageName
                     if (taskInfo.baseIntent.getComponent() != null) {
                         info.packageName = taskInfo.baseIntent.getComponent().getPackageName();
                     } else {
                         info.packageName = "";
                     }
 
-                    // 设置启动Intent
+                    // Задаём Intent запуска
                     info.intent = taskInfo.baseIntent;
 
-                    // 添加到列表
+                    // Добавляем в список
                     runningApps.add(info);
                 }
             }
         } else {
-            // Android 5.0以前版本
-            // 获取最近的20个任务
+            // До Android 5.0
+            // Получаем последние 20 задач
             List<ActivityManager.RecentTaskInfo> recentTasks = activityManager.getRecentTasks(20,
                 ActivityManager.RECENT_IGNORE_UNAVAILABLE);
 
-            // 遍历任务列表
+            // Перебираем список задач
             for (ActivityManager.RecentTaskInfo taskInfo : recentTasks) {
-                // 检查任务信息有效性
+                // Проверяем корректность данных задачи
                 if (taskInfo.baseIntent != null && taskInfo.baseIntent.getComponent() != null) {
-                    // 创建应用信息对象
+                    // Создаём объект AppInfo
                     RunningAppInfo info = new RunningAppInfo();
-                    // 获取包名
+                    // Получаем packageName
                     info.packageName = taskInfo.baseIntent.getComponent().getPackageName();
-                    // 设置启动Intent
+                    // Задаём Intent запуска
                     info.intent = taskInfo.baseIntent;
-                    // 添加到列表
+                    // Добавляем в список
                     runningApps.add(info);
                 }
             }
         }
 
-        // 返回运行应用列表
+        // Возвращаем список приложений
         return runningApps;
     }
 
     /**
-     * 获取应用缩略图
+     * Возвращает миниатюру (иконку) приложения
      *
-     * 首先检查缓存中是否存在,
-     * 如果存在则直接返回,
-     * 不存在则从包管理器获取图标并转换为位图,
-     * 最后存入缓存
+     * Сначала проверяет кэш;
+     * если есть — сразу возвращает,
+     * иначе берёт иконку из PackageManager, переводит в Bitmap
+     * и сохраняет в кэш
      *
-     * 缓存机制：
-     * - Key格式：包名 + "_thumbnail"
-     * - 使用LruCache自动管理内存
+     * Стратегия кэширования:
+     * - Ключ: packageName + "_thumbnail"
+     * - Автоматическое управление памятью через LruCache
      *
-     * @param packageName 应用包名
-     * @return 应用缩略图位图
+     * @param packageName имя пакета приложения
+     * @return Bitmap миниатюры приложения
      */
     public Bitmap getAppThumbnail(String packageName) {
-        // 创建缓存键
+        // Формируем ключ кэша
         String key = packageName + "_thumbnail";
 
-        // 尝试从缓存获取
+        // Пробуем получить из кэша
         Bitmap cached = thumbnailCache.get(key);
         if (cached != null) {
-            // 缓存命中,直接返回
+            // Попадание в кэш — возвращаем сразу
             return cached;
         }
 
         try {
-            // 获取应用图标
+            // Получаем иконку приложения
             Drawable icon = packageManager.getApplicationIcon(packageName);
-            // 将Drawable转换为Bitmap
+            // Конвертируем Drawable в Bitmap
             Bitmap bitmap = drawableToBitmap(icon);
-            // 存入缓存
+            // Сохраняем в кэш
             thumbnailCache.put(key, bitmap);
-            // 返回位图
+            // Возвращаем Bitmap
             return bitmap;
         } catch (PackageManager.NameNotFoundException e) {
-            // 应用未找到,返回默认缩略图
+            // Приложение не найдено — возвращаем миниатюру по умолчанию
             return createDefaultThumbnail();
         }
     }
 
     /**
-     * 将Drawable转换为Bitmap
+     * Преобразует Drawable в Bitmap:
      *
-     * 处理Drawable到Bitmap的转换,
-     * 处理无效尺寸的特殊情况,
-     * 使用Canvas绘制Drawable内容
+     * выполняет конвертацию Drawable в Bitmap,
+     * обрабатывает граничные случаи нулевых размеров
+     * и рисует Drawable на Canvas
      *
-     * @param drawable 要转换的Drawable对象
-     * @return 转换后的Bitmap对象
+     * @param drawable исходный Drawable
+     * @return полученный Bitmap
      */
     private Bitmap drawableToBitmap(Drawable drawable) {
-        // 检查Drawable尺寸是否有效
+        // Проверка корректности размеров Drawable
         if (drawable.getIntrinsicWidth() <= 0 || drawable.getIntrinsicHeight() <= 0) {
-            // 返回一个1x1的透明位图
+            // Возвращаем прозрачный Bitmap 1x1
             return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
         }
 
-        // 使用Drawable的固有尺寸创建位图
+        // Создаём Bitmap по исходным размерам Drawable
         Bitmap bitmap = Bitmap.createBitmap(
-            drawable.getIntrinsicWidth(),     // 宽度
-            drawable.getIntrinsicHeight(),    // 高度
-            Bitmap.Config.ARGB_8888           // 32位ARGB格式
+            drawable.getIntrinsicWidth(),     // Ширина
+            drawable.getIntrinsicHeight(),    // Высота
+            Bitmap.Config.ARGB_8888           // Формат ARGB_8888 (32 бита)
         );
 
-        // 创建画布
+        // Создаём Canvas
         Canvas canvas = new Canvas(bitmap);
-        // 设置Drawable的绘制区域
+        // Задаём границы отрисовки Drawable
         drawable.setBounds(0, 0, canvas.getWidth(), canvas.getHeight());
-        // 在画布上绘制Drawable
+        // Рисуем Drawable на Canvas
         drawable.draw(canvas);
 
-        // 返回绘制的位图
+        // Возвращаем готовый Bitmap
         return bitmap;
     }
 
     /**
-     * 创建默认缩略图
+     * Создаёт миниатюру по умолчанию:
      *
-     * 当无法获取应用图标时调用,
-     * 创建一个带有"APP"文字的灰色位图,
-     * 作为默认占位图
+     * используется, если не удалось получить иконку;
+     * рисует серый квадрат с текстом «APP»
+     * в качестве заглушки
      *
-     * @return 默认缩略图
+     * @return миниатюра по умолчанию
      */
     private Bitmap createDefaultThumbnail() {
-        // 创建72x72的灰色位图
+        // Создаём серый Bitmap 72x72
         Bitmap bitmap = Bitmap.createBitmap(72, 72, Bitmap.Config.ARGB_8888);
-        // 创建画布
+        // Создаём Canvas
         Canvas canvas = new Canvas(bitmap);
 
-        // 绘制灰色背景
+        // Заливаем серым фоном
         canvas.drawColor(Color.GRAY);
 
-        // 创建画笔用于绘制文字
+        // Создаём Paint для текста
         Paint paint = new Paint();
-        // 设置文字颜色为白色
+        // Белый цвет текста
         paint.setColor(Color.WHITE);
-        // 设置文字大小为24
+        // Размер текста 24
         paint.setTextSize(24);
-        // 设置文字居中对齐
+        // Выравнивание текста по центру
         paint.setTextAlign(Paint.Align.CENTER);
 
-        // 绘制"APP"文字（居中位置）
+        // Рисуем текст «APP» по центру
         canvas.drawText("APP", 36, 45, paint);
 
-        // 返回默认缩略图
+        // Возвращаем миниатюру по умолчанию
         return bitmap;
     }
 
     /**
-     * 清除缩略图缓存
+     * Очистка кэша миниатюр:
      *
-     * 调用LruCache的evictAll方法,
-     * 清空所有缓存的缩略图,
-     * 释放内存空间
+     * вызывает LruCache.evictAll(),
+     * очищает все кэшированные изображения
+     * и освобождает память
      */
     public void clearThumbnailCache() {
-        // 清空所有缓存
+        // Очищаем весь кэш
         thumbnailCache.evictAll();
     }
 
     /**
-     * 运行中的应用信息内部类
+     * Внутренняя модель информации о запущенном приложении
      *
-     * 用于封装最近运行应用的数据,
-     * 包含包名、启动Intent和缩略图
+     * Хранит данные недавнего приложения:
+     * packageName, Launch Intent и миниатюру
      */
     public static class RunningAppInfo {
-        /** 应用包名 */
+        /** Имя пакета приложения */
         public String packageName;
 
-        /** 启动Intent */
+        /** Intent запуска */
         public Intent intent;
 
-        /** 应用缩略图 */
+        /** Миниатюра приложения */
         public Bitmap thumbnail;
     }
 }

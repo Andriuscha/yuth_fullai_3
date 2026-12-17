@@ -17,7 +17,7 @@ public class BatteryView extends View {
     private Paint textPaint;
     private RectF batteryRect;
     
-    /** -1 表示车机暂未提供数据 */
+    /** -1 означает, что данные пока не поступили от автомобиля */
     private int batteryLevel = -1;
     private int range = -1;
     private static final int BORDER_WIDTH = 3;
@@ -38,7 +38,7 @@ public class BatteryView extends View {
     }
     
     private void init() {
-        // 随日/夜间模式取色：日间深色文字保证浅色状态栏上的可读性，夜间保持白色
+        // Выбор цвета по теме DayNight: днём тёмный для читаемости на светлом фоне, ночью белый
         int foregroundColor = getContext().getResources()
             .getColor(R.color.statusbar_text, getContext().getTheme());
         int fillColor = getContext().getResources()

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 桌面与全局悬浮窗共用的状态栏 -->
+<!-- Общая строка состояния для рабочего стола и глобального оверлея -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/status_bar"
     android:layout_width="match_parent"

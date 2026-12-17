@@ -20,9 +20,9 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * 投屏发送端（最小验证版）
+ * Передатчик трансляции экрана (OceanCast)
  *
- * 使用方式：手机与车机连同一热点 -> 输入车机卡片上显示的 IP -> 开始投屏。
+ * Использование: телефон и ГУ в одной сети -> ввести IP с экрана ГУ -> начать трансляцию.
  */
 public class CastSenderActivity extends Activity {
 
@@ -35,16 +35,16 @@ public class CastSenderActivity extends Activity {
     private static final String KEY_ASPECT = "aspect";
     private static final String KEY_FILL_MODE = "fill_mode";
 
-    /** 可选帧率 */
+    /** Доступные значения FPS */
     private static final int[] FRAME_RATES = {15, 24, 30, 45, 60};
     private static final String[] FRAME_RATE_LABELS = {"15 кадр/с", "24 кадр/с", "30 кадр/с", "45 кадр/с", "60 кадр/с"};
 
-    /** 车机端画面比例，0 表示跟随手机原始比例 */
+    /** Соотношение сторон на ГУ (0 = исходное пропорционально телефону) */
     private static final float[] ASPECT_VALUES = {0f, 16f / 9f, 4f / 3f, 1f, 21f / 9f};
     private static final String[] ASPECT_LABELS =
             {"Авто (как на телефоне)", "16:9", "4:3", "1:1", "21:9"};
 
-    /** 车机端填充方式，与 ScreenCastSession.FILL_* 对应 */
+    /** Режим заполнения на ГУ (соответствует ScreenCastSession.FILL_*) */
     private static final int[] FILL_VALUES = {
             ScreenCastSession.FILL_FIT, ScreenCastSession.FILL_CROP,
             ScreenCastSession.FILL_STRETCH};
@@ -93,7 +93,7 @@ public class CastSenderActivity extends Activity {
     }
 
     /**
-     * 自动扫描车机：优先 mDNS，失败后扫描局域网端口，找到后回填 IP
+     * Автопоиск ГУ: сначала mDNS, затем сканирование подсети с подстановкой найденного IP
      */
     private void startScan() {
         if (casting || scanning) {
@@ -127,7 +127,7 @@ public class CastSenderActivity extends Activity {
     }
 
     /**
-     * 初始化帧率 / 画面比例 / 显示方式选择，并持久化用户偏好
+     * Инициализация выбора FPS / пропорций / режима заполнения с сохранением настроек
      */
     private void setupSpinners(SharedPreferences prefs) {
         bindSpinner(spinnerFps, FRAME_RATE_LABELS);
@@ -172,7 +172,7 @@ public class CastSenderActivity extends Activity {
     }
 
     /**
-     * 投屏中修改比例/填充方式时立即通知车机，无需重连
+     * При изменении пропорций/заполнения во время трансляции сразу уведомляет ГУ без переподключения
      */
     private void applyDisplayConfigLive() {
         if (!casting) {
@@ -213,7 +213,7 @@ public class CastSenderActivity extends Activity {
             Toast.makeText(this, "Введите IP-адрес ГУ", Toast.LENGTH_SHORT).show();
             return;
         }
-        // 用户可能直接粘贴了“IP:9010”，统一回填为纯地址
+        // Пользователь мог вставить «IP:9010» — очищаем до чистого адреса
         editHost.setText(host);
         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit().putString(KEY_LAST_HOST, host).apply();
@@ -267,7 +267,7 @@ public class CastSenderActivity extends Activity {
         btnStop.setEnabled(casting);
         btnScan.setEnabled(!busy);
         editHost.setEnabled(!busy);
-        // 帧率需要重建编码器，投屏中不可改；比例/填充方式支持实时调整
+        // Смена FPS требует пересоздания кодека (недоступна в процессе), пропорции/заполнение — на лету
         spinnerFps.setEnabled(!casting);
     }
 
@@ -279,7 +279,7 @@ public class CastSenderActivity extends Activity {
             textLocalIp.setText("IP телефона: " + (ip == null ? "неизвестен (подключитесь к Wi-Fi)" : ip)
                     + " (должен быть в одной сети с ГУ)");
         }
-        // 首次进入且没有历史地址时自动扫描一次
+        // При первом входе без сохранённого адреса запускаем автопоиск один раз
         if (!autoScanTried && !casting && !scanning
                 && normalizeHost(editHost.getText().toString()).isEmpty()) {
             autoScanTried = true;
@@ -288,7 +288,7 @@ public class CastSenderActivity extends Activity {
     }
 
     /**
-     * 容忍用户粘贴 "192.168.1.2:9010"、"http://192.168.1.2/" 等写法
+     * Очистка введённого адреса от «:9010», «http://» и т.п.
      */
     private static String normalizeHost(String raw) {
         if (raw == null) {

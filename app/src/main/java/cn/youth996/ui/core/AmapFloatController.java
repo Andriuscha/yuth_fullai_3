@@ -5,53 +5,53 @@ import android.content.Intent;
 import android.util.Log;
 
 /**
- * 高德地图悬浮窗控制器
+ * Контроллер плавающего окна навигатора AutoNavi (Amap)
  * 
- * 功能说明：
- * 通过发送广播命令控制高德地图车机版的悬浮窗显示/隐藏
+ * Описание:
+ * Управляет показом и скрытием плавающего окна автомобильной версии AutoNavi через broadcast-команды.
  * 
- * 关键发现（基于布丁UI反编译）：
- * - 显示悬浮窗: Intent Action = "com.autonavi.plus.showmap"
- * - 关闭悬浮窗: Intent Action = "com.autonavi.plus.closemap"
- * - 目标包名: "com.autonavi.amapauto" (高德地图车机版)
+ * Используемые Intent-команды:
+ * - Показать окно: Intent Action = "com.autonavi.plus.showmap"
+ * - Скрыть окно: Intent Action = "com.autonavi.plus.closemap"
+ * - Целевой пакет: "com.autonavi.amapauto" (AutoNavi Auto)
  * 
- * 使用方式：
- * 1. 直接调用 showFloatMap() / hideFloatMap()
- * 2. 或通过 FloatingWindowManager 调用
+ * Использование:
+ * 1. Напрямую через showFloatMap() / hideFloatMap()
+ * 2. Либо через FloatingWindowManager
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class AmapFloatController {
 
     private static final String TAG = "AmapFloatController";
     
-    /** 高德地图包名 */
+    /** Имя пакета AutoNavi (Amap) */
     private static final String AMAP_PACKAGE = "com.autonavi.amapauto";
     
-    /** 显示悬浮窗广播 Action */
+    /** Broadcast Action показа плавающего окна */
     private static final String ACTION_SHOW_MAP = "com.autonavi.plus.showmap";
     
-    /** 关闭悬浮窗广播 Action */
+    /** Broadcast Action скрытия плавающего окна */
     private static final String ACTION_CLOSE_MAP = "com.autonavi.plus.closemap";
     
-    /** 单例实例 */
+    /** Экземпляр синглтона */
     private static AmapFloatController instance;
     
-    /** 上下文对象 */
+    /** Контекст приложения */
     private Context context;
 
     /**
-     * 私有构造函数（单例模式）
+     * Приватный конструктор (синглтон)
      */
     private AmapFloatController(Context context) {
         this.context = context.getApplicationContext();
     }
 
     /**
-     * 获取单例实例
+     * Возвращает экземпляр синглтона
      *
-     * @param context 上下文对象
-     * @return AmapFloatController实例
+     * @param context контекст
+     * @return экземпляр AmapFloatController
      */
     public static synchronized AmapFloatController getInstance(Context context) {
         if (instance == null) {
@@ -61,14 +61,14 @@ public class AmapFloatController {
     }
 
     /**
-     * 显示高德地图悬浮窗
+     * Показать плавающее окно навигатора
      *
-     * 发送广播命令给高德地图，让它在指定位置显示悬浮窗
+     * Отправляет broadcast на показ окна в заданных координатах
      *
-     * @param x      X坐标（像素）
-     * @param y      Y坐标（像素）
-     * @param width  宽度（像素）
-     * @param height 高度（像素）
+     * @param x      координата X (px)
+     * @param y      координата Y (px)
+     * @param width  ширина (px)
+     * @param height высота (px)
      */
     public void showFloatMap(int x, int y, int width, int height) {
         Log.i(TAG, "[Плавающая карта] Показ окна: x=" + x + ", y=" + y + 
@@ -78,7 +78,7 @@ public class AmapFloatController {
             Intent intent = new Intent(ACTION_SHOW_MAP);
             intent.setPackage(AMAP_PACKAGE);
             
-            // 设置悬浮窗位置和尺寸
+            // Установка позиции и размеров плавающего окна
             intent.putExtra("x", x);
             intent.putExtra("y", y);
             intent.putExtra("w", width);
@@ -94,38 +94,38 @@ public class AmapFloatController {
     }
 
     /**
-     * 显示高德地图悬浮窗（使用默认位置）
+     * Показать плавающее окно навигатора в позиции по умолчанию
      *
-     * 默认显示在屏幕左侧中部，尺寸较大便于查看
+     * По умолчанию размещается слева по центру экрана крупным размером для удобного обзора
      */
     public void showFloatMap() {
-        // 获取屏幕尺寸
+        // Получение размеров экрана
         float density = context.getResources().getDisplayMetrics().density;
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
 
-        // 顶部留出真实 statusBar 高度（系统可能切了刘海/挖孔，固定 32dp 不准）
+        // Отступ сверху = реальная высота statusBar (системная шторка может иметь нестандартную высоту)
         int systemStatusBarPx = getSystemStatusBarHeightPx();
 
-        // 尺寸与删除前的「左侧导航卡片」完全对齐：
-        //   - 顶部 = statusBar(真实高度) + centerArea_marginTop(8dp)
-        //   - 高度 = 屏幕 70%
-        //   - 左边 = centerArea_padding_h(16dp)
-        //   - 右边与音乐卡(300dp)对齐：宽度 = 屏宽 - 左边 - 音乐卡(300dp) - 间隙(8dp) - 右边距(16dp)
+        // Размеры выровнены под область навигационной карточки:
+        //   - Сверху = statusBar + centerArea_marginTop (8dp)
+        //   - Высота = 70% экрана
+        //   - Слева = centerArea_padding_h (16dp)
+        //   - Справа выровнено до музыкальной карточки (300dp): ширина = экран - левый отступ - 300dp - зазор 8dp - правый отступ 16dp
         int topMarginPx = systemStatusBarPx + (int) (8 * density);
         int y = topMarginPx;
-        int x = (int) (16 * density);                              // 16dp 左边距
-        int musicCardWidthPx = (int) (300 * density);              // 音乐卡片宽度 300dp
-        int gapPx = (int) (8 * density);                           // 中间间隙 8dp
-        int rightPaddingPx = (int) (16 * density);                 // 右边距 16dp
+        int x = (int) (16 * density);                              // Левый отступ 16dp
+        int musicCardWidthPx = (int) (300 * density);              // Ширина музыкальной карточки 300dp
+        int gapPx = (int) (8 * density);                           // Зазор между карточками 8dp
+        int rightPaddingPx = (int) (16 * density);                 // Правый отступ 16dp
         int width = screenWidth - x - musicCardWidthPx - gapPx - rightPaddingPx;
-        int height = (int) (screenHeight * 0.70f);                 // 70% 屏幕高度（紧凑）
+        int height = (int) (screenHeight * 0.70f);                 // Высота 70% экрана (компактный режим)
 
         showFloatMap(x, y, width, height);
     }
 
     /**
-     * 获取系统 statusBar 高度（像素）。
+     * Возвращает системную высоту statusBar (в пикселях).
      */
     private int getSystemStatusBarHeightPx() {
         try {
@@ -140,16 +140,16 @@ public class AmapFloatController {
     }
 
     /**
-     * 显示高德地图悬浮窗（使用屏幕百分比）
+     * Показать плавающее окно навигатора в процентах от экрана
      *
-     * @param xPercent      X坐标百分比 (0-100)
-     * @param yPercent      Y坐标百分比 (0-100)
-     * @param widthPercent  宽度百分比 (0-100)
-     * @param heightPercent 高度百分比 (0-100)
+     * @param xPercent      координата X в % (0-100)
+     * @param yPercent      координата Y в % (0-100)
+     * @param widthPercent  ширина в % (0-100)
+     * @param heightPercent высота в % (0-100)
      */
     public void showFloatMapPercent(int xPercent, int yPercent, 
                                    int widthPercent, int heightPercent) {
-        // 获取屏幕尺寸
+        // Получение размеров экрана
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
         
@@ -162,9 +162,9 @@ public class AmapFloatController {
     }
 
     /**
-     * 关闭高德地图悬浮窗
+     * Скрыть плавающее окно навигатора
      *
-     * 发送广播命令给高德地图，让它关闭悬浮窗
+     * Отправляет broadcast-команду закрытия плавающего окна
      */
     public void hideFloatMap() {
         Log.i(TAG, "[Плавающая карта] Скрытие окна");
@@ -183,9 +183,9 @@ public class AmapFloatController {
     }
 
     /**
-     * 切换高德地图悬浮窗显示状态
+     * Переключить видимость плавающего окна навигатора
      *
-     * @param currentlyShowing 当前是否正在显示
+     * @param currentlyShowing отображается ли окно сейчас
      */
     public void toggleFloatMap(boolean currentlyShowing) {
         if (currentlyShowing) {
@@ -196,9 +196,9 @@ public class AmapFloatController {
     }
 
     /**
-     * 检查高德地图是否已安装
+     * Проверить, установлен ли AutoNavi (Amap)
      *
-     * @return true表示已安装，false表示未安装
+     * @return true если установлен, иначе false
      */
     public boolean isAmapInstalled() {
         try {
@@ -212,27 +212,27 @@ public class AmapFloatController {
     }
 
     /**
-     * 获取高德地图包名
+     * Получить имя пакета AutoNavi
      *
-     * @return 高德地图包名
+     * @return имя пакета
      */
     public String getAmapPackageName() {
         return AMAP_PACKAGE;
     }
 
     /**
-     * 获取显示悬浮窗的广播 Action
+     * Получить Intent Action показа окна
      *
-     * @return 广播 Action
+     * @return строка Action
      */
     public String getShowMapAction() {
         return ACTION_SHOW_MAP;
     }
 
     /**
-     * 获取关闭悬浮窗的广播 Action
+     * Получить Intent Action скрытия окна
      *
-     * @return 广播 Action
+     * @return строка Action
      */
     public String getCloseMapAction() {
         return ACTION_CLOSE_MAP;

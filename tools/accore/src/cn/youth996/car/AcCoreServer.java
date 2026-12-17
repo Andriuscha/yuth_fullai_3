@@ -23,21 +23,21 @@ import java.util.Map;
 import cn.youth996.car.push.BydPushRegistry;
 
 /**
- * 空调核心服务
+ * Привилегированный сервис управления автомобилем (AcCore)
  *
- * 比亚迪车辆 SDK（android.hardware.bydauto.*）需要系统/特权权限，普通应用进程无法直接调用。
- * 这里通过 app_process 以 shell 身份启动本服务，在特权进程中反射调用 BYD SDK，
- * 再通过本地 Socket 暴露给桌面 UI 使用。
+ * Автомобильный SDK BYD (android.hardware.bydauto.*) требует системных привилегий и недоступен напрямую.
+ * Сервис запускается через app_process от имени shell и вызывает BYD SDK внутри через рефлексию,
+ * предоставляя доступ лаунчеру по локальному сокету.
  *
- * 支持两套 BYD SDK：
- *   1) android.hardware.bydauto.ac.BYDAutoAcDevice —— 设备对象，按方法名反射（千古桌面方案）
- *   2) android.hardware.BYDAutoManager           —— 通用管理器，按特性 ID 读写（迪粉桌面方案）
- * 两套都不可用时，由 App 侧的 AcVoiceFallback 走语音助手广播兜底。
+ * Поддерживает два интерфейса BYD SDK:
+ *   1) android.hardware.bydauto.ac.BYDAutoAcDevice — вызов методов по имени
+ *   2) android.hardware.BYDAutoManager — чтение/запись по Feature ID
+ * При недоступности обоих AcVoiceFallback отправляет команду через broadcast голосовому ассистенту.
  *
- * 协议（每行一条，端口 18928）：
+ * Протокол (построчно, порт 18928):
  *   STATE                  -> STATE power=1 temp=26 wind=3 mode=0 cycle=0 front=0 rear=0
  *   VEHICLE                -> VEHICLE gear=4 elec=85 elecRange=120 fuel=-1 fuelRange=-1 dvr=0 tpfl=230 tpfr=231 tprl=229 tprr=232 lock=1
- *   TRUNK 1|2|3            -> OK TRUNK 1|2|3（1=打开 2=暂停 3=关闭）
+ *   TRUNK 1|2|3            -> OK TRUNK 1|2|3 (1=открыть 2=пауза 3=закрыть)
  *   SET power 0|1          -> OK power=1
  *   SET temp 16..33        -> OK temp=24
  *   SET wind 0..7          -> OK wind=2
@@ -50,7 +50,7 @@ import cn.youth996.car.push.BydPushRegistry;
  *   SET ventilation 0|1    -> OK ventilation=1
  *   SET separate 0|1       -> OK separate=1
  *   SET airClean 0|1       -> OK airClean=1
- *   失败时返回 ERR <原因>
+ *   при ошибке возвращается ERR <причина>
  */
 public final class AcCoreServer {
 
@@ -67,43 +67,43 @@ public final class AcCoreServer {
     private static Method managerSetInt;
     private static boolean managerReady;
 
-    /** 档位设备 */
+    /** Устройство КПП */
     private static Object gearboxDevice;
     private static Class<?> gearboxClass;
 
-    /** 能耗统计设备（电量、续航、油耗等） */
+    /** Устройство статистики энергопотребления (заряд, запас хода, расход) */
     private static Object statisticDevice;
     private static Class<?> statisticClass;
 
-    /** 仪表设备（行车记录仪状态） */
+    /** Устройство приборной панели (статус видеорегистратора) */
     private static Object instrumentDevice;
     private static Class<?> instrumentClass;
 
-    /** 系统设置设备（行车记录仪状态兜底） */
+    /** Устройство системных настроек (запасной статус видеорегистратора) */
     private static Object settingDevice;
     private static Class<?> settingClass;
 
-    /** 胎压设备 */
+    /** Устройство контроля давления в шинах (TPMS) */
     private static Object tyreDevice;
     private static Class<?> tyreClass;
 
-    /** 车机事件订阅：shell 主动 getInt 前需先注册监听，否则门锁等模块读到的总是 0 */
+    /** Подписка на события авто: перед getInt из shell нужна регистрация слушателей, иначе замок и др. вернут 0 */
     private static boolean managerSubscribed;
 
-    /** 运行时从 BYDAutoFeatureIds 读到的 特性名 -> ID */
+    /** Карта имя -> ID, загружаемая в рантайме из BYDAutoFeatureIds */
     private static final Map<String, Integer> FEATURE_IDS = new HashMap<>();
 
-    /** 写入特性兜底 ID（迪粉桌面反编译所得） */
+    /** Резервные ID записи фич BYD */
     private static final Map<String, Integer> SET_FALLBACK = new HashMap<>();
 
-    /** 读取特性兜底 ID（迪粉桌面反编译所得） */
+    /** Резервные ID чтения фич BYD */
     private static final Map<String, Integer> STATE_FALLBACK = new HashMap<>();
 
     private static final Map<String, String[]> DEVICE_GETTERS = new HashMap<>();
     private static final Map<String, String[]> DEVICE_SETTERS = new HashMap<>();
 
     static {
-        // ---------- 写入特性 ----------
+        // ---------- Запись фич ----------
         SET_FALLBACK.put("AC_POWER_STATE_SET", 501219364);
         SET_FALLBACK.put("AC_REAR_POWER_STATE_SET", 1337982988);
         SET_FALLBACK.put("AC_COMPRESSOR_MODE_SET", 501219344);
@@ -119,7 +119,7 @@ public final class AcCoreServer {
         SET_FALLBACK.put("AC_DEFROST_REAR_STATE_SET", 501219357);
         SET_FALLBACK.put("AC_QUICK_CLEAN_AIR_SET", 1330642960);
 
-        // ---------- 读取特性 ----------
+        // ---------- Чтение фич ----------
         STATE_FALLBACK.put("AC_POWER_STATE", 1077936144);
         STATE_FALLBACK.put("AC_CYCLE_MODE", 1077936148);
         STATE_FALLBACK.put("AC_VENTILATION_STATE", 1314914314);
@@ -130,7 +130,7 @@ public final class AcCoreServer {
         STATE_FALLBACK.put("AC_DEFROST_FRONT_STATE", 1077936150);
         STATE_FALLBACK.put("AC_DEFROST_REAR_STATE", 1128267825);
 
-        // ---------- BYDAutoAcDevice 方法名 ----------
+        // ---------- Методы BYDAutoAcDevice ----------
         DEVICE_GETTERS.put("power", new String[]{"getAcPowerState", "getAcPower", "getAcStartState", "getAcState"});
         DEVICE_GETTERS.put("temp", new String[]{"getAcTemperature", "getAcMainTemp", "getAcTemp"});
         DEVICE_GETTERS.put("wind", new String[]{"getAcWindLevel", "getAcWindSpeed"});
@@ -200,7 +200,7 @@ public final class AcCoreServer {
     }
 
     /**
-     * 获取系统 Context（app_process 中通过 ActivityThread 反射获取）
+     * Получение системного Context (в app_process через рефлексию ActivityThread)
      */
     private static Context systemContext() throws Exception {
         Class<?> activityThread = Class.forName("android.app.ActivityThread");
@@ -250,9 +250,9 @@ public final class AcCoreServer {
     }
 
     /**
-     * 初始化档位 / 能耗统计设备（参考千古桌面）
-     * 档位：android.hardware.bydauto.gearbox.BYDAutoGearboxDevice
-     * 能耗：android.hardware.bydauto.statistic.BYDAutoStatisticDevice
+     * Инициализация устройств КПП и статистики энергопотребления:
+     * КПП: android.hardware.bydauto.gearbox.BYDAutoGearboxDevice
+     * Статистика: android.hardware.bydauto.statistic.BYDAutoStatisticDevice
      */
     private static void initVehicleDevices(Context context) {
         try {
@@ -308,7 +308,7 @@ public final class AcCoreServer {
     }
 
     /**
-     * 读取 android.hardware.bydauto.BYDAutoFeatureIds 的静态常量，建立 名称 -> ID 映射
+     * Загружает статические константы android.hardware.bydauto.BYDAutoFeatureIds в карту имя -> ID
      */
     private static void loadFeatureIds() {
         try {
@@ -495,7 +495,7 @@ public final class AcCoreServer {
         if (command.isEmpty()) {
             return "ERR EMPTY";
         }
-        // 车辆状态查询会被 UI 周期性调用，避免刷屏只打 debug 日志
+        // Запрос статуса авто вызывается периодически — пишем только debug-лог во избежание спама
         if ("VEHICLE".equalsIgnoreCase(command)) {
             Log.d(TAG, "命令: " + command);
             return vehicleLine();
@@ -629,13 +629,13 @@ public final class AcCoreServer {
     }
 
     /**
-     * 车辆状态：档位 + 电量/续航 + 油量/续航
-     * 协议：VEHICLE gear=4 elec=85 elecRange=120 fuel=-1 fuelRange=-1 dvr=0
+     * Состояние автомобиля: передача + заряд/запас хода + топливо/запас хода
+     * Формат: VEHICLE gear=4 elec=85 elecRange=120 fuel=-1 fuelRange=-1 dvr=0
      *        tpfl=230 tpfr=231 tprl=229 tprr=232 lock=1
-     *   gear: 1=P 2=R 3=N 4=D 5=M 6=S，-1 表示该车型未提供
-     *   dvr: 1=录像中 0=未录像 -1=不可用
-     *   tp*: 胎压 kPa，-1 不可用
-     *   lock: 1=已上锁 0=已解锁 -1=不可用
+     *   gear: 1=P 2=R 3=N 4=D 5=M 6=S, -1 если не поддерживается моделью
+     *   dvr: 1=запись, 0=не пишет, -1=недоступно
+     *   tp*: давление в шинах (кПа), -1 если недоступно
+     *   lock: 1=заперто, 0=отперто, -1=недоступно
      */
     private static String vehicleLine() {
         StringBuilder builder = new StringBuilder("VEHICLE");
@@ -655,8 +655,8 @@ public final class AcCoreServer {
     }
 
     /**
-     * 胎压：getTyrePressureValue(area)，单位 kPa
-     * area：1=左前 2=右前 3=左后 4=右后
+     * Давление в шинах: getTyrePressureValue(area), в кПа
+     * area: 1=ПЛ, 2=ПП, 3=ЗЛ, 4=ЗП
      */
     private static int readTyrePressure(int area) {
         if (tyreClass == null || tyreDevice == null) {
@@ -673,7 +673,7 @@ public final class AcCoreServer {
                 return -1;
             }
             int value = (int) Math.round(((Number) result).doubleValue());
-            // 0 或超出量程视为未采集到
+            // 0 или выход за пределы диапазона считаются отсутствием данных
             return value > 0 && value <= 4094 ? value : -1;
         } catch (Throwable e) {
             Log.d(TAG, "读取胎压失败: " + e);
@@ -682,13 +682,13 @@ public final class AcCoreServer {
     }
 
     /**
-     * 车门锁状态：1=已上锁 0=已解锁 -1=不可用
-     * 1) 门锁设备 1041 的各门锁状态（1=解锁 2=上锁）
-     * 2) OTA 左前门锁（特性号随车型 CAN 类型变化，运行时反射获取）
-     * 3) 车身设备 1001 的整车锁类型兜底（1=解锁 2=上锁）
+     * Состояние замков дверей: 1=заперто, 0=отперто, -1=недоступно
+     * 1) Устройство замков 1041 (1=отперто, 2=заперто)
+     * 2) OTA-замок передней левой двери (FID зависит от CAN-типа модели, определяется в рантайме)
+     * 3) Общий замок кузова 1001 как запасной вариант (1=отперто, 2=заперто)
      */
     private static int readDoorLock() {
-        // 1) 门锁设备 1041 是最直接的状态源，优先用左前门判断
+        // 1) Устройство замков 1041 — самый прямой источник, приоритет по передней левой двери
         int lf = readManagerInt(1041, 0x39400034);
         if (lf == 1) {
             return 0;
@@ -713,7 +713,7 @@ public final class AcCoreServer {
         if (hasUnlocked) {
             return 0;
         }
-        // 2) OTA 左前门锁：特性号随车型变化，运行时获取；1=上锁 2=解锁（与 1041 相反）
+        // 2) OTA-замок передней левой двери: 1=заперто, 2=отперто (инверсия относительно 1041)
         Integer otaId = otaFeatureId("OTA_LF_DOOR_LOCK");
         if (otaId != null) {
             int otaLock = readManagerInt(1032, otaId);
@@ -724,7 +724,7 @@ public final class AcCoreServer {
                 return 0;
             }
         }
-        // 3) 车身设备整车锁
+        // 3) Общий замок устройства кузова
         int whole = readManagerInt(1001, 0x38400032);
         if (whole == 1) {
             return 0;
@@ -756,7 +756,7 @@ public final class AcCoreServer {
         }
     }
 
-    /** 运行时读取 OTA 特性号：不同车型（CAN/CANFD/丰田）特性号不同 */
+    /** Чтение OTA Feature ID в рантайме (различается для CAN / CANFD / других моделей) */
     private static Integer otaFeatureId(String fieldName) {
         try {
             Class<?> otaClass = Class.forName("android.hardware.bydauto.BYDAutoFeatureIds$Ota");
@@ -771,7 +771,7 @@ public final class AcCoreServer {
 
     private static Field forbidField;
 
-    /** 清除 BYDAutoManager 的调用禁令（shell 语境下会被策略服务置为 true） */
+    /** Сброс запрета вызова BYDAutoManager (в контексте shell выставляется политикой в true) */
     private static void ensureCallable() {
         if (managerClass == null) {
             return;
@@ -798,8 +798,8 @@ public final class AcCoreServer {
     }
 
     /**
-     * 后备箱控制：SET_VOICE_CTRL_BACK_DOOR_SET（设备 1023）
-     * cmd：1=打开 2=暂停 3=关闭
+     * Управление багажником: SET_VOICE_CTRL_BACK_DOOR_SET (устройство 1023)
+     * cmd: 1=открыть, 2=пауза, 3=закрыть
      */
     private static String controlTrunk(int cmd) {
         if (cmd < 1 || cmd > 3) {
@@ -838,8 +838,8 @@ public final class AcCoreServer {
     }
 
     /**
-     * 行车记录仪：优先仪表 getDrivingRecorder，其次设置设备
-     * 状态值 > 0 视为录像中
+     * Видеорегистратор: приоритет у getDrivingRecorder приборной панели, затем настроек
+     * Значение > 0 считается активной записью
      */
     private static int readDrivingRecorder() {
         int value = readInstrumentInt("getDrivingRecorder");
@@ -865,7 +865,7 @@ public final class AcCoreServer {
         return result instanceof Number ? ((Number) result).intValue() : Integer.MIN_VALUE;
     }
 
-    /** 档位：BYDAutoGearboxDevice.getGearboxAutoModeType() */
+    /** Передача: BYDAutoGearboxDevice.getGearboxAutoModeType() */
     private static int readGear() {
         Object result = invokeNoArg(gearboxClass, gearboxDevice,
                 new String[]{"getGearboxAutoModeType", "getCurrentGear"});
@@ -913,7 +913,7 @@ public final class AcCoreServer {
         }
     }
 
-    /** 优先 AcDevice 方法，其次 Manager 特性 ID */
+    /** Приоритет у методов AcDevice, затем по Feature ID через Manager */
     private static int readState(String key) {
         int value = readDevice(key);
         if (value < 0) {

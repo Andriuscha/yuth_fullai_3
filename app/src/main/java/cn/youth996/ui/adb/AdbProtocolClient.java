@@ -149,7 +149,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 连接 ADB 并依次执行一组 shell 命令（设置默认桌面、撤销授权等）
+     * Подключается к ADB и последовательно выполняет список shell-команд
      */
     public void executeShellCommands(String[] commands, AdbCallback callback) {
         executor.execute(() -> {
@@ -243,7 +243,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 撤销通过 ADB 授予本应用的特殊权限
+     * Отзывает спецправа, выданные через ADB
      */
     public void revokePermissions(String packageName, AdbCallback callback) {
         executor.execute(() -> {
@@ -294,7 +294,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 从 "a/b:c/d" 形式的组件列表中移除指定包名的条目
+     * Удаляет компоненты указанного пакета из списка вида "a/b:c/d"
      */
     private static String removeComponent(String rawList, String packageName) {
         if (rawList == null) return "";
@@ -311,7 +311,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 一键完成所有设置：授予权限 + 重启桌面（带多轮重试机制）
+     * Полная настройка в один клик: выдача прав + перезапуск рабочего стола с повторами
      */
     public void setupComplete(String packageName, boolean restartDesktop, AdbCallback callback) {
         connectAndGrantPermission(packageName, new AdbCallback() {
@@ -341,7 +341,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 重启桌面（多轮重试机制，参考BYD Launcher）
+     * Перезапуск рабочего стола (с несколькими попытками)
      */
     private void restartDesktopWithRetry(String packageName, AdbCallback callback) {
         executor.execute(() -> {
@@ -353,7 +353,7 @@ public class AdbProtocolClient {
                 String serviceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
                 String shortId = packageName + "/.core.YouthAccessibilityService";
 
-                // Round 1: 直接重启（保留其它无障碍服务，如 BYDMate）
+                // Раунд 1: прямой перезапуск (сохраняя сторонние Accessibility-сервисы вроде BYDMate)
                 Log.d(TAG, "[Перезапуск рабочего стола] Раунд 1: прямой перезапуск...");
                 String existingAcc = executeCommandWithResult("settings get secure enabled_accessibility_services");
                 String mergedAcc;
@@ -371,7 +371,7 @@ public class AdbProtocolClient {
                     executeCommand("settings put secure accessibility_enabled 1");
                 }
 
-                // 等待
+                // Ожидание
                 for (int i = 0; i < 6; i++) {
                     Thread.sleep(500);
                     Log.d(TAG, "[Перезапуск рабочего стола] Ожидание " + i + "/6...");
@@ -406,7 +406,7 @@ public class AdbProtocolClient {
     }
     
     /**
-     * 执行命令并返回结果（同步方法）
+     * Выполняет команду и возвращает результат (синхронно)
      */
     private String executeCommandWithResult(String command) {
         try {
@@ -462,9 +462,9 @@ public class AdbProtocolClient {
         output.append("=== Результат выдачи разрешений ===\n\n");
 
         try {
-            // 系统设置权限
+            // Разрешение на изменение системных настроек
             output.append("[Системные разрешения]\n");
-            // WRITE_SETTINGS 属于 appop 权限，pm grant 无效，需要用 appops 授予
+            // WRITE_SETTINGS — appop-право, pm grant не работает, выдаём через appops
             executeCommandAndReport(
                 "appops set " + packageName + " WRITE_SETTINGS allow",
                 "WRITE_SETTINGS",
@@ -477,7 +477,7 @@ public class AdbProtocolClient {
                 output
             );
 
-            // 悬浮窗权限
+            // Разрешение на отображение поверх других окон
             output.append("\n[Наложение окон и статистика]\n");
             executeCommandAndReport(
                 "appops set " + packageName + " SYSTEM_ALERT_WINDOW allow",
@@ -491,7 +491,7 @@ public class AdbProtocolClient {
                 output
             );
 
-            // 运行时权限（仅保留可通过 pm grant 授予的权限，剔除普通/签名级权限）
+            // Runtime-разрешения (только те, что выдаются через pm grant; без normal/signature)
             output.append("\n[Разрешения времени выполнения]\n");
             String[] permissions = {
                 "android.permission.ACCESS_COARSE_LOCATION",
@@ -511,7 +511,7 @@ public class AdbProtocolClient {
                 executeCommandAndReport("pm grant " + packageName + " " + permission, permName, output);
             }
 
-            // 无障碍服务配置（保留 BYD / BYDMate 等第三方无障碍服务，绝不关闭全局 accessibility_enabled）
+            // Настройка Accessibility (сохраняем сторонние сервисы BYD/BYDMate, не выключая глобальный accessibility_enabled)
             String accessibilityServiceId = packageName + "/" + packageName + ".core.YouthAccessibilityService";
             output.append("\n[Спецвозможности]\n");
             output.append("[Спецвозможности] Целевая служба: " + accessibilityServiceId + "\n");
@@ -551,7 +551,7 @@ public class AdbProtocolClient {
                     output
                 );
             } else if (forceRebindServices || cn.youth996.ui.core.YouthAccessibilityService.getInstance() == null) {
-                // 仅移除并重新追加自身组件以触发系统重绑，避免关闭全局开关影响 BYDMate 等服务
+                // Переподключаем только собственный компонент во избежание влияния на BYDMate и другие сервисы
                 executeCommandAndReport(
                     "settings put secure enabled_accessibility_services '" + (preservedOthers.isEmpty() ? "" : preservedOthers) + "'",
                     "Сброс привязки собственной службы",
@@ -582,7 +582,7 @@ public class AdbProtocolClient {
                 output.append("✓ Спецвозможности уже включены (глобальный флаг не сбрасывался)\n");
             }
 
-            // 通知监听器
+            // Слушатель уведомлений
             output.append("\n[Слушатель уведомлений]\n");
 
             if (android.os.Build.VERSION.SDK_INT >= 33) {
@@ -624,7 +624,7 @@ public class AdbProtocolClient {
                 );
             }
 
-            // 如果服务已在列表但尚未绑定，仅通过 disallow_listener + allow_listener 重绑
+            // Если служба в списке, но не привязана — переподключаем через disallow_listener + allow_listener
             if (cn.youth996.ui.service.MediaNotificationListenerService.getInstance() == null) {
                 executeCommandAndReport(
                     "cmd notification disallow_listener " + listenerService,
@@ -643,7 +643,7 @@ public class AdbProtocolClient {
                 );
             }
 
-            // 应用操作权限（移除 Android 10 不存在的 AppOps）
+            // Разрешения AppOps (без позиций, отсутствующих в Android 10)
             output.append("\n[Операции приложений (AppOps)]\n");
             String[] appOps = {
                 "REQUEST_INSTALL_PACKAGES",
@@ -658,7 +658,7 @@ public class AdbProtocolClient {
                 );
             }
 
-            // 验证 enabled_notification_listeners 设置
+            // Проверка настройки enabled_notification_listeners
             output.append("\n[Проверка] Проверка настроек слушателя уведомлений...\n");
             executeCommandAndReport(
                 "settings get secure enabled_notification_listeners",
@@ -822,7 +822,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 验证权限是否已授予
+     * Проверка выдачи прав
      */
     public void verifyPermissions(String packageName, AdbCallback callback) {
         executor.execute(() -> {
@@ -850,7 +850,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 设置应用为默认桌面
+     * Назначение приложения лаунчером по умолчанию
      */
     public void setAsDefaultLauncher(String packageName, AdbCallback callback) {
         executor.execute(() -> {
@@ -905,7 +905,7 @@ public class AdbProtocolClient {
     }
 
     /**
-     * 重启设备
+     * Перезагрузка устройства
      */
     public void rebootDevice(AdbCallback callback) {
         executor.execute(() -> {

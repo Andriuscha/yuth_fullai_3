@@ -14,26 +14,26 @@ import androidx.constraintlayout.widget.ConstraintLayout;
 import cn.youth996.ui.R;
 
 /**
- * 高德地图悬浮窗角落视图
+ * Угловое View плавающей карты
  * 
- * 继承自 ConstraintLayout，支持九宫格位置调整
+ * Наследуется от ConstraintLayout, поддерживает 9-точечное позиционирование
  * 
- * 功能：
- * 1. 显示地图悬浮窗背景和前景
- * 2. 提供九宫格控制点用于调整位置
- * 3. 支持拖拽操作
+ * Функции:
+ * 1. Фон и передний план окна карты
+ * 2. Маркеры настройки по 9 точкам
+ * 3. Перетаскивание
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class FloatAmapCorner extends ConstraintLayout {
 
-    /** 背景层 */
+    /** Фоновый слой */
     private ImageView bgImageView;
     
-    /** 前景层 */
+    /** Передний слой */
     private ImageView fgImageView;
     
-    /** 九宫格控制点 */
+    /** Маркеры 9 точек */
     private ImageView leftUpView;
     private ImageView rightUpView;
     private ImageView leftDownView;
@@ -43,19 +43,19 @@ public class FloatAmapCorner extends ConstraintLayout {
     private ImageView leftMiddleView;
     private ImageView rightMiddleView;
     
-    /** 回调接口 */
+    /** Интерфейс обратного вызова */
     private OnCornerDragListener cornerDragListener;
 
     /**
-     * 拖拽回调接口
+     * Интерфейс колбэка перетаскивания:
      */
     public interface OnCornerDragListener {
         /**
-         * 当拖拽结束时调用
-         * @param x 新的X坐标
-         * @param y 新的Y坐标
-         * @param width 新的宽度
-         * @param height 新的高度
+         * вызывается по окончании перетаскивания
+         * @param x новая координата X
+         * @param y новая координата Y
+         * @param width новая ширина
+         * @param height новая высота
          */
         void onDragEnd(int x, int y, int width, int height);
     }
@@ -76,21 +76,21 @@ public class FloatAmapCorner extends ConstraintLayout {
     }
 
     /**
-     * 初始化视图
+     * Инициализация View
      */
     private void init(Context context) {
-        // 加载布局
+        // Загрузка разметки
         LayoutInflater.from(context).inflate(R.layout.layout_float_amap_corner, this, true);
         
-        // 初始化视图引用
+        // Инициализация ссылок на View
         initViews();
         
-        // 设置点击事件
+        // Назначение обработчиков
         setupClickListeners();
     }
 
     /**
-     * 初始化视图引用
+     * Инициализация ссылок на View
      */
     private void initViews() {
         bgImageView = findViewById(R.id.bg);
@@ -106,10 +106,10 @@ public class FloatAmapCorner extends ConstraintLayout {
     }
 
     /**
-     * 设置点击事件
+     * Назначение обработчиков нажатия
      */
     private void setupClickListeners() {
-        // 设置九宫格控制点的点击和拖拽事件
+        // Настройка кликов и перетаскивания маркеров 9 точек
         setupCornerView(leftUpView, CornerPosition.LEFT_UP);
         setupCornerView(rightUpView, CornerPosition.RIGHT_UP);
         setupCornerView(leftDownView, CornerPosition.LEFT_DOWN);
@@ -121,29 +121,29 @@ public class FloatAmapCorner extends ConstraintLayout {
     }
 
     /**
-     * 设置角落视图的拖拽
+     * Настройка перетаскивания углового View
      */
     private void setupCornerView(ImageView view, CornerPosition position) {
         if (view == null) return;
         
         view.setOnTouchListener((v, event) -> {
             if (cornerDragListener != null) {
-                // 这里可以添加实际的拖拽逻辑
-                // 目前只是通知拖拽开始
+                // Точка расширения для логики перетаскивания
+                // Уведомление о начале перетаскивания
             }
             return false;
         });
     }
 
     /**
-     * 设置拖拽回调
+     * Установка колбэка перетаскивания
      */
     public void setOnCornerDragListener(OnCornerDragListener listener) {
         this.cornerDragListener = listener;
     }
 
     /**
-     * 设置背景图片
+     * Установка фонового изображения
      */
     public void setBackgroundImage(int resId) {
         if (bgImageView != null) {
@@ -152,7 +152,7 @@ public class FloatAmapCorner extends ConstraintLayout {
     }
 
     /**
-     * 设置前景图片
+     * Установка изображения переднего плана
      */
     public void setForegroundImage(int resId) {
         if (fgImageView != null) {
@@ -161,35 +161,35 @@ public class FloatAmapCorner extends ConstraintLayout {
     }
 
     /**
-     * 获取背景视图
+     * Возвращает фоновый View
      */
     public ImageView getBgImageView() {
         return bgImageView;
     }
 
     /**
-     * 获取前景视图
+     * Возвращает View переднего плана
      */
     public ImageView getFgImageView() {
         return fgImageView;
     }
 
     /**
-     * 显示控制点
+     * Показать маркеры настройки
      */
     public void showControlPoints() {
         setControlPointsVisibility(View.VISIBLE);
     }
 
     /**
-     * 隐藏控制点
+     * Скрыть маркеры настройки
      */
     public void hideControlPoints() {
         setControlPointsVisibility(View.GONE);
     }
 
     /**
-     * 设置控制点可见性
+     * Задаёт видимость маркеров настройки
      */
     private void setControlPointsVisibility(int visibility) {
         if (leftUpView != null) leftUpView.setVisibility(visibility);
@@ -203,7 +203,7 @@ public class FloatAmapCorner extends ConstraintLayout {
     }
 
     /**
-     * 角落位置枚举
+     * Перечисление угловых позиций
      */
     private enum CornerPosition {
         LEFT_UP,

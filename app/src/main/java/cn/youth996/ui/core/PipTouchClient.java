@@ -9,12 +9,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 画中画触摸转发客户端
+ * Клиент передачи касаний для окон PiP
  *
- * 与 shell 侧 {@code cn.youth996.pip.TouchServer} 通过本机 18927 端口通信，
- * 每条事件携带 displayId，因此一个连接即可同时服务多个画中画窗口。
+ * Общается с {@code cn.youth996.pip.TouchServer} на стороне shell по локальному порту 18927;
+ * каждое событие содержит displayId, поэтому одно соединение обслуживает все окна PiP.
  *
- * 协议：{@code displayId action x y}
+ * Протокол: {@code displayId action x y}
  */
 public final class PipTouchClient {
 
@@ -35,7 +35,7 @@ public final class PipTouchClient {
     }
 
     /**
-     * 转发一次触摸事件（非阻塞，内部串行写出）
+     * Отправка события касания (неблокирующая, внутренняя последовательная запись)
      */
     public void send(int displayId, int action, float x, float y) {
         if (displayId < 0) {
@@ -66,7 +66,7 @@ public final class PipTouchClient {
     }
 
     /**
-     * 断开连接（触摸服务重启后调用，下次发送会自动重连）
+     * Закрытие соединения (после перезапуска службы переподключится автоматически)
      */
     public void close() {
         synchronized (lock) {

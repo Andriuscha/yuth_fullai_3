@@ -22,61 +22,61 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 主题管理类
+ * Менеджер тем и обоев рабочего стола
  *
- * 功能说明：
- * 1. 管理桌面主题配置
- * 2. 存储和读取壁纸设置
- * 3. 管理主题模式和强调色
- * 4. 提供预设主题方案
- * 5. 管理图标样式偏好
+ * Описание:
+ * 1. Управление конфигурацией тем
+ * 2. Хранение и загрузка настроек обоев
+ * 3. Управление режимом темы и акцентным цветом
+ * 4. Предустановленные цветовые схемы
+ * 5. Настройка стиля иконок
  *
- * 数据持久化：
- * - 使用SharedPreferences存储主题配置
- * - 壁纸使用URI存储
- * - 主题颜色使用整数值存储
+ * Хранение данных:
+ * - Конфигурация в SharedPreferences
+ * - Обои хранятся в виде URI
+ * - Цвета темы хранятся как целые числа (ARGB)
  *
- * 预设主题：
- * - 默认蓝色
- * - 清新绿色
- * - 热情红色
- * - 优雅紫色
- * - 活力橙色
- * - 科技青色
+ * Предустановленные темы:
+ * - Классический синий
+ * - Свежий зелёный
+ * - Яркий красный
+ * - Элегантный фиолетовый
+ * - Энергичный оранжевый
+ * - Технологичный бирюзовый
  *
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class ThemeManager {
 
-    // ==================== 存储键常量 ====================
-    /** 存储文件名 - SharedPreferences文件名 */
+    // ==================== Ключи хранения ====================
+    /** Имя файла SharedPreferences */
     private static final String PREFS_NAME = "theme_prefs";
 
-    /** 壁纸URI键 - 存储壁纸图片的URI */
+    /** Ключ URI обоев */
     private static final String KEY_WALLPAPER_URI = "wallpaper_uri";
 
-    /** 自定义壁纸列表键 - 存储已添加到壁纸列表的本地图片URI（换行分隔） */
+    /** Ключ списка пользовательских обоев (URI локальных изображений через перенос строки) */
     private static final String KEY_CUSTOM_WALLPAPERS = "custom_wallpapers";
 
-    /** 动态壁纸URI键 - 存储视频/GIF 动态壁纸（优先于静态壁纸显示） */
+    /** Ключ живых обоев — URI видео/GIF (приоритет выше статических обоев) */
     private static final String KEY_DYNAMIC_WALLPAPER = "dynamic_wallpaper_uri";
 
-    /** 已使用过的 Bing 壁纸地址键 - 轮换使用，避免每次都是同一张 */
+    /** Ключ списка использованных обоев Bing (для ротации без повторов) */
     private static final String KEY_BING_USED_URLS = "bing_used_urls";
 
-    /** 壁纸自动轮播间隔键 - 单位秒，0 表示关闭 */
+    /** Ключ интервала автосмены обоев (секунды, 0 = выкл.) */
     private static final String KEY_WALLPAPER_ROTATE_SECONDS = "wallpaper_rotate_seconds";
 
-    /** 旧版本壁纸自动轮播间隔键 - 单位分钟（仅用于读取时换算，不再写入） */
+    /** Устаревший ключ интервала в минутах (только для пересчёта при чтении) */
     private static final String KEY_WALLPAPER_ROTATE_MINUTES = "wallpaper_rotate_minutes";
 
-    /** 内置壁纸索引键 - 存储当前选中的内置壁纸 */
+    /** Ключ индекса встроенных обоев */
     private static final String KEY_WALLPAPER_INDEX = "wallpaper_index";
 
-    /** 壁纸变更广播 - 设置页修改壁纸后通知桌面刷新 */
+    /** Broadcast-событие смены обоев для обновления рабочего стола */
     public static final String ACTION_WALLPAPER_CHANGED = "cn.youth996.ui.action.WALLPAPER_CHANGED";
 
-    /** 内置壁纸资源路径 */
+    /** Каталог встроенных обоев в assets */
     public static final String[] BUILT_IN_WALLPAPERS = {
         "webui/wallpaper/0.jpg",
         "webui/wallpaper/0_cockpit.jpg",
@@ -97,19 +97,19 @@ public class ThemeManager {
         "webui/wallpaper/10.jpg"
     };
 
-    /** 内置壁纸的 asset URI 前缀 */
+    /** Префикс asset URI встроенных обоев */
     private static final String ASSET_URI_PREFIX = "file:///android_asset/";
 
     /**
-     * 主题模式键 - 存储当前主题模式
-     * 取值见 {@link ThemeMode}: LIGHT=0 / DARK=1 / AUTO=2
+     * Ключ режима темы:
+     * см. {@link ThemeMode}: LIGHT=0 / DARK=1 / AUTO=2
      */
     private static final String KEY_THEME_MODE = "theme_mode";
 
-    /** 主题变更广播 - 设置页修改昼夜模式后通知 Activity 刷新 */
+    /** Broadcast-событие смены темы для обновления Activity */
     public static final String ACTION_THEME_CHANGED = "cn.youth996.ui.action.THEME_CHANGED";
 
-    /** 强调色键 - 存储主题强调色 */
+    /** Ключ акцентного цвета */
     private static final String KEY_ACCENT_COLOR = "accent_color";
 
     /** Выбранная цветовая палитра для тёмной темы */
@@ -120,65 +120,65 @@ public class ThemeManager {
     public static final int SURFACE_STATUSBAR = 1;
     public static final int SURFACE_TASKBAR = 2;
 
-    /** 图标样式键 - 存储图标样式偏好 */
+    /** Ключ стиля иконок */
     private static final String KEY_ICON_STYLE = "icon_style";
 
-    // ==================== 成员变量 ====================
-    /** 上下文对象 - 用于访问SharedPreferences */
+    // ==================== Поля класса ====================
+    /** Контекст приложения для доступа к SharedPreferences */
     private Context context;
 
-    /** 偏好设置 - SharedPreferences实例 */
+    /** Экземпляр SharedPreferences */
     private SharedPreferences prefs;
 
     /**
-     * 构造函数
+     * Конструктор:
      *
-     * 初始化主题管理器,
-     * 创建SharedPreferences实例
+     * Инициализация менеджера тем и создание SharedPreferences
+     * Создаёт SharedPreferences
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public ThemeManager(Context context) {
         this.context = context;
-        // 使用私有模式创建SharedPreferences
+        // Открываем SharedPreferences в приватном режиме
         this.prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     /**
-     * 设置壁纸
+     * Установка обоев:
      *
-     * 将壁纸URI保存到SharedPreferences,
-     * 使用Uri的toString()方法转换为字符串存储
+     * сохраняет URI обоев в SharedPreferences
+     * в виде строки Uri.toString()
      *
-     * @param uri 壁纸图片的URI
+     * @param uri URI изображения обоев
      */
     public void setWallpaper(Uri uri) {
-        // 将URI转换为字符串并存储
+        // Преобразуем URI в строку и сохраняем
         prefs.edit().putString(KEY_WALLPAPER_URI, uri.toString()).apply();
     }
 
     /**
-     * 清除自定义壁纸
+     * Сброс пользовательских обоев
      *
-     * 切换回内置壁纸时调用
+     * Вызывается при возврате к встроенным обоям
      */
     public void clearWallpaperUri() {
         prefs.edit().remove(KEY_WALLPAPER_URI).apply();
     }
 
     /**
-     * 设置内置壁纸索引
+     * Установка индекса встроенных обоев
      *
-     * @param index 内置壁纸列表中的下标
+     * @param index индекс в списке встроенных обоев
      */
     public void setWallpaperIndex(int index) {
         prefs.edit().putInt(KEY_WALLPAPER_INDEX, index).apply();
     }
 
     /**
-     * 获取内置壁纸索引
+     * Получение индекса встроенных обоев
      *
-     * @return 当前内置壁纸下标，默认0
+     * @return текущий индекс встроенных обоев (по умолчанию 0)
      */
     public int getWallpaperIndex() {
         int index = prefs.getInt(KEY_WALLPAPER_INDEX, 0);
@@ -189,9 +189,9 @@ public class ThemeManager {
     }
 
     /**
-     * 获取已添加到壁纸列表的本地壁纸
+     * Получение списка добавленных локальных обоев
      *
-     * @return 本地壁纸URI列表（按添加顺序）
+     * @return список URI локальных обоев в порядке добавления
      */
     public List<Uri> getCustomWallpapers() {
         List<Uri> list = new ArrayList<>();
@@ -208,10 +208,10 @@ public class ThemeManager {
     }
 
     /**
-     * 添加本地壁纸到壁纸列表（自动去重）
+     * Добавляет локальные обои в список (с автоматической дедупликацией)
      *
-     * @param uri 本地图片URI
-     * @return true 表示新增成功，false 表示已存在或参数为空
+     * @param uri URI локального изображения
+     * @return true если добавлено, false если уже существует или пусто
      */
     public boolean addCustomWallpaper(Uri uri) {
         if (uri == null) {
@@ -227,11 +227,11 @@ public class ThemeManager {
     }
 
     /**
-     * 从壁纸列表中删除一张本地壁纸，同时删除本地副本文件；
-     * 如果删除的是当前正在使用的壁纸，则恢复为默认壁纸。
+     * Удаляет локальные обои из списка вместе с локальной копией файла;
+     * если удаляются текущие активные обои, возвращает обои по умолчанию.
      *
-     * @param uri 本地壁纸URI
-     * @return true 表示删除成功
+     * @param uri URI локальных обоев
+     * @return true при успешном удалении
      */
     public boolean removeCustomWallpaper(Uri uri) {
         if (uri == null) {
@@ -243,7 +243,7 @@ public class ThemeManager {
         }
         saveCustomWallpapers(list);
 
-        // 删除导入时复制到壁纸目录的本地副本
+        // Удаляем локальную копию, созданную при импорте в каталог обоев
         if ("file".equals(uri.getScheme()) && uri.getPath() != null) {
             File file = new File(uri.getPath());
             File parent = file.getParentFile();
@@ -261,7 +261,7 @@ public class ThemeManager {
         return wasCurrent;
     }
 
-    /** 保存本地壁纸列表 */
+    /** Сохранение списка локальных обоев */
     private void saveCustomWallpapers(List<Uri> list) {
         StringBuilder sb = new StringBuilder();
         for (Uri item : list) {
@@ -274,13 +274,13 @@ public class ThemeManager {
     }
 
     /**
-     * 把本地选择的图片复制到应用外部存储目录（Android/data/包名/files/Pictures/wallpapers），
-     * 该目录在文件管理器中可直接查看，之后壁纸列表和桌面只依赖这份本地副本，
-     * 原文件删除/移动也不受影响。外部目录不可用时回退到内部私有目录。
+     * Копирует выбранное изображение во внешнюю директорию приложения (Android/data/<пакет>/files/Pictures/wallpapers),
+     * доступную в файловом менеджере, чтобы удаление исходника не влияло на обои.
+     * При недоступности внешнего каталога используется внутренний приватный каталог.
      *
-     * @param context 上下文
-     * @param source  用户选择的图片URI
-     * @return 本地副本的 file URI；导入失败返回 null
+     * @param context контекст
+     * @param source исходный URI изображения, выбранного пользователем
+     * @return file URI локальной копии или null при ошибке импорта
      */
     public Uri importWallpaper(Context context, Uri source) {
         if (source == null) {
@@ -289,18 +289,18 @@ public class ThemeManager {
         try (InputStream in = context.getContentResolver().openInputStream(source)) {
             return saveWallpaperStream(context, in);
         } catch (Exception e) {
-            // 选择器返回的 URI 可能没有读取授权（SecurityException），统一按导入失败处理
+            // URI из системного пикера может не иметь права чтения (SecurityException) — возвращаем null
             android.util.Log.w("ThemeManager", "Ошибка импорта обоев: " + source, e);
             return null;
         }
     }
 
     /**
-     * 下载网络壁纸（如 Bing 每日壁纸）并保存到本地壁纸目录。
+     * Скачивает сетевые обои (например, «Обои дня» Bing) в локальный каталог обоев.
      *
-     * @param context   上下文
-     * @param imageUrl 图片地址
-     * @return 本地副本的 file URI；下载失败返回 null
+     * @param context  контекст
+     * @param imageUrl URL изображения
+     * @return file URI локальной копии или null при ошибке
      */
     public Uri importWallpaperFromUrl(Context context, String imageUrl) {
         if (imageUrl == null || imageUrl.isEmpty()) {
@@ -326,17 +326,17 @@ public class ThemeManager {
     }
 
     /**
-     * 导入动态壁纸（视频 / GIF）到本地壁纸目录。
-     * 保留正确扩展名，便于播放器识别格式。
+     * Импортирует живые обои (видео / GIF) в локальный каталог обоев
+     * с сохранением расширения файла для корректного распознавания форматом плеера.
      *
-     * 传入的输入流必须在 ActivityResult 回调中打开：车机上选择结果 URI
-     * 的读取授权只在回调期间有效，回调结束后再打开会抛 SecurityException。
+     * Входной поток должен быть открыт в колбэке ActivityResult, так как разрешение на чтение URI
+     * на ГУ действует только внутри этого колбэка.
      *
-     * @param context  上下文
-     * @param source   用户选择的视频/GIF URI
-     * @param in       已打开的输入流
-     * @param mimeType 选择结果 URI 的 MIME 类型，可为 null
-     * @return 本地副本 file URI；导入失败返回 null
+     * @param context  контекст
+     * @param source   URI выбранного видео/GIF
+     * @param in       открытый InputStream
+     * @param mimeType MIME-тип URI или null
+     * @return file URI локальной копии или null при ошибке
      */
     public Uri importDynamicWallpaper(Context context, Uri source, InputStream in, String mimeType) {
         if (source == null || in == null) {
@@ -361,7 +361,7 @@ public class ThemeManager {
         }
     }
 
-    /** 获取当前动态壁纸（视频/GIF），未设置时返回 null */
+    /** Возвращает текущие живые обои (видео/GIF) или null */
     public Uri getDynamicWallpaper() {
         String raw = prefs.getString(KEY_DYNAMIC_WALLPAPER, null);
         if (raw == null || raw.isEmpty()) {
@@ -370,7 +370,7 @@ public class ThemeManager {
         return Uri.parse(raw);
     }
 
-    /** 设置动态壁纸（视频/GIF） */
+    /** Устанавливает живые обои (видео/GIF) */
     public void setDynamicWallpaper(Uri uri) {
         if (uri == null) {
             clearDynamicWallpaper();
@@ -379,7 +379,7 @@ public class ThemeManager {
         prefs.edit().putString(KEY_DYNAMIC_WALLPAPER, uri.toString()).apply();
     }
 
-    /** 清除动态壁纸，同时删除本地副本文件 */
+    /** Очищает живые обои и удаляет их локальную копию */
     public void clearDynamicWallpaper() {
         Uri current = getDynamicWallpaper();
         prefs.edit().remove(KEY_DYNAMIC_WALLPAPER).apply();
@@ -393,12 +393,12 @@ public class ThemeManager {
         }
     }
 
-    /** 把输入流写入壁纸目录，返回本地 file URI */
+    /** Записывает поток в каталог обоев, возвращает file URI */
     private Uri saveWallpaperStream(Context context, InputStream in) {
         return saveWallpaperStream(context, in, ".jpg");
     }
 
-    /** 把输入流写入壁纸目录（指定扩展名），返回本地 file URI */
+    /** Записывает поток в каталог обоев с указанным расширением, возвращает file URI */
     private Uri saveWallpaperStream(Context context, InputStream in, String extension) {
         if (in == null) {
             return null;
@@ -420,7 +420,7 @@ public class ThemeManager {
                 out.write(buffer, 0, len);
             }
         } catch (IOException e) {
-            // 写入失败时清理半成品文件
+            // При ошибке записи удаляем недописанный файл
             if (target.exists()) {
                 //noinspection ResultOfMethodCallIgnored
                 target.delete();
@@ -431,11 +431,11 @@ public class ThemeManager {
     }
 
     /**
-     * 获取壁纸自动轮播间隔
+     * Возвращает интервал автосмены обоев
      *
-     * 兼容旧版本按分钟保存的配置：读取到秒值不存在时用旧的分钟值换算。
+     * Поддерживает миграцию со старой версии (минуты -> секунды).
      *
-     * @return 秒数，0 表示不自动轮播
+     * @return интервал в секундах (0 = выкл.)
      */
     public int getWallpaperRotateSeconds() {
         int seconds = prefs.getInt(KEY_WALLPAPER_ROTATE_SECONDS, -1);
@@ -447,37 +447,37 @@ public class ThemeManager {
     }
 
     /**
-     * 设置壁纸自动轮播间隔
+     * Задаёт интервал автосмены обоев
      *
-     * @param seconds 秒数，0 表示关闭
+     * @param seconds секунды (0 = выкл.)
      */
     public void setWallpaperRotateSeconds(int seconds) {
         prefs.edit().putInt(KEY_WALLPAPER_ROTATE_SECONDS, Math.max(0, seconds)).apply();
     }
 
-    /** 获取已使用过的 Bing 壁纸地址集合 */
+    /** Возвращает множество использованных адресов обоев Bing */
     public java.util.Set<String> getUsedBingWallpapers() {
         return new java.util.HashSet<>(
                 prefs.getStringSet(KEY_BING_USED_URLS, new java.util.HashSet<>()));
     }
 
-    /** 记录一张 Bing 壁纸已使用，后续优先切换其它图片 */
+    /** Помечает обои Bing как использованные для ротации без повторов */
     public void markBingWallpaperUsed(String url) {
         java.util.Set<String> used = getUsedBingWallpapers();
         used.add(url);
         prefs.edit().putStringSet(KEY_BING_USED_URLS, used).apply();
     }
 
-    /** 清空 Bing 壁纸使用记录（所有图片都轮换过一遍后重新开始） */
+    /** Очищает историю обоев Bing после полного круга */
     public void clearUsedBingWallpapers() {
         prefs.edit().remove(KEY_BING_USED_URLS).apply();
     }
 
     /**
-     * 获取内置壁纸的 asset URI
+     * Возвращает asset URI встроенных обоев
      *
-     * @param index 内置壁纸下标
-     * @return 可直接交给图片加载库使用的URI字符串
+     * @param index индекс встроенных обоев
+     * @return строка URI для загрузчика изображений
      */
     public static String getBuiltInWallpaperUri(int index) {
         if (index < 0 || index >= BUILT_IN_WALLPAPERS.length) {
@@ -487,11 +487,11 @@ public class ThemeManager {
     }
 
     /**
-     * 通知桌面壁纸已变更
+     * Уведомляет рабочий стол о смене обоев
      *
-     * 由设置页在修改壁纸后调用，桌面收到广播后立即刷新壁纸
+     * Вызывается из настроек после изменения; стол обновляется по broadcast
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public static void notifyWallpaperChanged(Context context) {
         Intent intent = new Intent(ACTION_WALLPAPER_CHANGED);
@@ -500,55 +500,55 @@ public class ThemeManager {
     }
 
     /**
-     * 获取壁纸URI
+     * Получает URI текущих обоев из SharedPreferences
      *
-     * 从SharedPreferences读取壁纸URI字符串,
-     * 转换为Uri对象返回
+     * и преобразует его в объект Uri
+     * (или null, если не задан)
      *
-     * @return 壁纸URI,如果未设置则返回null
+     * @return URI обоев или null
      */
     public Uri getWallpaperUri() {
-        // 读取URI字符串
+        // Читаем строку URI
         String uriString = prefs.getString(KEY_WALLPAPER_URI, null);
-        // 如果不为空则转换为Uri返回
+        // Если не пуста — преобразуем в Uri
         return uriString != null ? Uri.parse(uriString) : null;
     }
 
     /**
-     * 获取壁纸位图
+     * Загружает Bitmap текущих обоев:
      *
-     * 获取壁纸URI后,
-     * 打开输入流读取图片,
-     * 解码为Bitmap对象
+     * получает URI обоев,
+     * открывает входной поток изображения
+     * и декодирует Bitmap
      *
-     * @return 壁纸位图,如果获取失败返回null
+     * @return Bitmap обоев или null при ошибке
      */
     public Bitmap getWallpaperBitmap() {
-        // 获取壁纸URI
+        // Получаем URI обоев
         Uri uri = getWallpaperUri();
-        // 如果URI为空则返回null
+        // Если URI пуст — возвращаем null
         if (uri == null) {
             return null;
         }
 
         try {
-            // 打开内容解析器获取输入流
+            // Открываем поток через ContentResolver
             InputStream inputStream = context.getContentResolver().openInputStream(uri);
-            // 解码为Bitmap并返回
+            // Декодируем Bitmap и возвращаем
             return BitmapFactory.decodeStream(inputStream);
         } catch (FileNotFoundException e) {
-            // 文件未找到,返回null
+            // Файл не найден — возвращаем null
             return null;
         }
     }
 
     /**
-     * 设置主题模式并立即应用
+     * Устанавливает режим темы и применяет немедленно:
      *
-     * 保存偏好后同步调用 AppCompatDelegate.setDefaultNightMode，
-     * 使 Activity 在 recreate 后按 values-night 自动切换配色。
+     * сохраняет настройку и вызывает AppCompatDelegate.setDefaultNightMode,
+     * чтобы Activity переключилась на values / values-night после recreate.
      *
-     * @param mode 主题模式（0-浅色, 1-深色, 2-自动）
+     * @param mode режим темы (0=светлая, 1=тёмная, 2=авто)
      */
     public void setThemeMode(int mode) {
         if (mode < ThemeMode.LIGHT || mode > ThemeMode.AUTO) {
@@ -559,9 +559,9 @@ public class ThemeManager {
     }
 
     /**
-     * 仅持久化主题模式（不立即应用）
+     * Сохраняет режим темы без немедленного применения
      *
-     * 一般用 {@link #setThemeMode(int)}；此方法用于需要批量保存后统一 apply 的场景。
+     * (для пакетного сохранения перед общим apply; обычно используют {@link #setThemeMode(int)})
      */
     public void persistThemeMode(int mode) {
         if (mode < ThemeMode.LIGHT || mode > ThemeMode.AUTO) {
@@ -571,25 +571,25 @@ public class ThemeManager {
     }
 
     /**
-     * 获取主题模式
+     * Возвращает режим темы из SharedPreferences
      *
-     * 从SharedPreferences读取主题模式,
-     * 默认为自动跟随系统
+     * (по умолчанию следует за системой)
+     * (см. {@link ThemeMode})
      *
-     * @return 当前主题模式常量 {@link ThemeMode}
+     * @return константа режима темы {@link ThemeMode}
      */
     public int getThemeMode() {
         return prefs.getInt(KEY_THEME_MODE, ThemeMode.AUTO);
     }
 
     /**
-     * 应用已保存的昼夜模式
+     * Применяет сохранённый дневной/ночной режим
      *
-     * 在 Application.onCreate 或首个 Activity.onCreate 早期调用，
-     * 保证任何 Activity 加载 resources 前已选对 notnight/night 目录。
-     * 幂等：setDefaultNightMode 仅当值变更时才触发后续 recreate。
+     * Вызывается в начале Application.onCreate или первой Activity.onCreate,
+     * чтобы каталоги notnight/night были выбраны до загрузки ресурсов.
+     * Идемпотентно: setDefaultNightMode вызывает recreate только при смене значения.
      *
-     * @param context 任意 Context
+     * @param context любой Context
      */
     public static void applyNightMode(Context context) {
         int mode = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -598,9 +598,9 @@ public class ThemeManager {
     }
 
     /**
-     * 发送主题变更广播
+     * Отправляет broadcast о смене темы
      *
-     * 设置页修改昼夜模式后，Activity.onResume 收到广播可主动 recreate 刷新。
+     * После изменения режима в настройках Activity.onResume пересоздаётся по этому событию.
      */
     public static void notifyThemeChanged(Context context) {
         Intent intent = new Intent(ACTION_THEME_CHANGED);
@@ -608,7 +608,7 @@ public class ThemeManager {
         context.sendBroadcast(intent);
     }
 
-    /** 将本类的 ThemeMode 常量映射到 AppCompatDelegate 的 NightMode 常量 */
+    /** Преобразует константу ThemeMode в NightMode для AppCompatDelegate */
     private static int toNightMode(int mode) {
         switch (mode) {
             case ThemeMode.LIGHT:
@@ -622,75 +622,75 @@ public class ThemeManager {
     }
 
     /**
-     * 设置强调色
+     * Задаёт акцентный цвет темы
      *
-     * 保存主题强调色到SharedPreferences,
-     * 强调色用于状态栏、按钮等主要强调元素
+     * Сохраняет в SharedPreferences для элементов интерфейса (строка состояния, кнопки и др.)
+     * (в формате ARGB)
      *
-     * @param color ARGB格式的颜色值
+     * @param color цвет ARGB
      */
     public void setAccentColor(int color) {
-        // 保存强调色
+        // Сохраняем акцентный цвет
         prefs.edit().putInt(KEY_ACCENT_COLOR, color).apply();
     }
 
     /**
-     * 获取强调色
+     * Возвращает акцентный цвет темы из SharedPreferences
      *
-     * 从SharedPreferences读取强调色,
-     * 默认为蓝色（#2196F3）
+     * (по умолчанию синий #2196F3)
+     * (в формате ARGB)
      *
-     * @return 当前强调色（ARGB格式）
+     * @return текущий акцентный цвет (ARGB)
      */
     public int getAccentColor() {
-        // 读取强调色,默认为蓝色
+        // Читаем акцентный цвет (по умолчанию синий)
         return prefs.getInt(KEY_ACCENT_COLOR, 0xFF2196F3);
     }
 
     /**
-     * 设置图标样式
+     * Задаёт стиль иконок приложений
      *
-     * 保存图标样式偏好,
-     * 样式包括：圆角、方形、自适应
+     * Варианты: скруглённые, квадратные, адаптивные
+     * (0=скруглённые, 1=квадратные, 2=адаптивные)
      *
-     * @param style 图标样式（0-圆角,1-方形,2-自适应）
+     * @param style стиль иконок (0=скруглённые, 1=квадратные, 2=адаптивные)
      */
     public void setIconStyle(int style) {
-        // 保存图标样式
+        // Сохраняем стиль иконок
         prefs.edit().putInt(KEY_ICON_STYLE, style).apply();
     }
 
     /**
-     * 获取图标样式
+     * Возвращает стиль иконок из SharedPreferences
      *
-     * 从SharedPreferences读取图标样式,
-     * 默认为圆角样式
+     * (по умолчанию скруглённые)
+     * (0=скруглённые, 1=квадратные, 2=адаптивные)
      *
-     * @return 当前图标样式
+     * @return текущий стиль иконок
      */
     public int getIconStyle() {
-        // 读取图标样式,默认为圆角
+        // Читаем стиль иконок (по умолчанию скруглённые)
         return prefs.getInt(KEY_ICON_STYLE, IconStyle.ROUND);
     }
 
     /**
-     * 获取预设主题列表
+     * Возвращает список 6 предустановленных тем:
      *
-     * 返回系统预设的6种主题方案,
-     * 每种主题包含名称、主色和背景色
+     * каждая тема содержит название, основной цвет и цвет фона
+     * (классический синий, зелёный, красный, фиолетовый, оранжевый, бирюзовый)
      *
-     * 预设主题：
-     * 1. 默认蓝色 - #2196F3
-     * 2. 清新绿色 - #4CAF50
-     * 3. 热情红色 - #F44336
-     * 4. 优雅紫色 - #9C27B0
-     * 5. 活力橙色 - #FF9800
-     * 6. 科技青色 - #00BCD4
+     * Предустановленные темы:
+     * 1. Синий — #2196F3
+     * 2. Зелёный — #4CAF50
+     * 3. Красный — #F44336
+     * 4. Фиолетовый — #9C27B0
+     * 5. Оранжевый — #FF9800
+     * 6. Бирюзовый — #00BCD4
      *
-     * @return 预设主题列表
+     * @return список предустановленных тем
      */
     public List<ThemePreset> getPresetThemes() {
-        // 创建预设主题列表
+        // Создаём список предустановленных тем
         List<ThemePreset> presets = new ArrayList<>();
 
         presets.add(new ThemePreset("Синий", 0xFF2196F3, 0xFFE3F2FD));
@@ -700,46 +700,46 @@ public class ThemeManager {
         presets.add(new ThemePreset("Оранжевый", 0xFFFF9800, 0xFFFFF3E0));
         presets.add(new ThemePreset("Бирюзовый", 0xFF00BCD4, 0xFFE0F7FA));
 
-        // 返回预设列表
+        // Возвращаем список
         return presets;
     }
 
     /**
-     * 应用预设主题
+     * Применяет предустановленную тему
      *
-     * 将预设主题的颜色应用到当前主题
+     * Устанавливает цвета выбранной предустановленной темы
      *
-     * @param preset 要应用的预设主题
+     * @param preset предустановленная тема
      */
     public void applyPreset(ThemePreset preset) {
-        // 设置预设的主色
+        // Применяем основной цвет темы
         setAccentColor(preset.primaryColor);
     }
 
     /**
-     * 预设主题数据模型
+     * Модель данных предустановленной темы
      *
-     * 封装预设主题的配置信息,
-     * 包括主题名称、主色和背景色
+     * Хранит название, основной цвет и цвет фона
+     * (используется для настроек оформления)
      */
     public static class ThemePreset {
-        /** 主题名称 */
+        /** Название темы */
         public String name;
 
-        /** 主色 - 用于状态栏、按钮等 */
+        /** Основной цвет (строка состояния, кнопки и др.) */
         public int primaryColor;
 
-        /** 背景色 - 用于背景和卡片 */
+        /** Цвет фона (подложки и карточки) */
         public int backgroundColor;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * 创建预设主题实例
+         * Создаёт экземпляр предустановленной темы
          *
-         * @param name 主题名称
-         * @param primaryColor 主色（ARGB格式）
-         * @param backgroundColor 背景色（ARGB格式）
+         * @param name            название темы
+         * @param primaryColor    основной цвет (ARGB)
+         * @param backgroundColor цвет фона (ARGB)
          */
         public ThemePreset(String name, int primaryColor, int backgroundColor) {
             this.name = name;
@@ -749,34 +749,34 @@ public class ThemeManager {
     }
 
     /**
-     * 主题模式常量
+     * Константы режимов темы
      *
-     * 定义三种主题模式
+     * Доступны три режима:
      */
     public static class ThemeMode {
-        /** 浅色模式 */
+        /** Светлая тема */
         public static final int LIGHT = 0;
 
-        /** 深色模式 */
+        /** Тёмная тема */
         public static final int DARK = 1;
 
-        /** 自动模式 - 根据系统设置自动切换 */
+        /** Авторежим — переключение по системе */
         public static final int AUTO = 2;
     }
 
     /**
-     * 图标样式常量
+     * Константы стиля иконок
      *
-     * 定义三种图标样式
+     * Доступны три стиля:
      */
     public static class IconStyle {
-        /** 圆角图标 */
+        /** Скруглённые иконки */
         public static final int ROUND = 0;
 
-        /** 方形图标 */
+        /** Квадратные иконки */
         public static final int SQUARE = 1;
 
-        /** 自适应图标 - 根据系统配置自动选择 */
+        /** Адаптивные иконки — подбираются системой */
         public static final int ADAPTIVE = 2;
     }
 

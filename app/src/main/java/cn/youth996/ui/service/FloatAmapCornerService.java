@@ -11,28 +11,28 @@ import androidx.annotation.Nullable;
 import cn.youth996.ui.core.FloatAmapCornerWindow;
 
 /**
- * 高德地图悬浮窗角落服务
+ * Служба углового плавающего окна AutoNavi
  * 
- * 参考布丁UI的 FloatAmapCornerService 实现
- * 提供悬浮窗的显示、隐藏、位置调整等功能
+ * Реализация службы FloatAmapCornerService
+ * Показ, скрытие и изменение позиции плавающего окна
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class FloatAmapCornerService extends Service {
 
     private static final String TAG = "FloatAmapCornerService";
 
-    /** 单例实例 */
+    /** Экземпляр синглтона */
     private static FloatAmapCornerService instance;
 
-    /** 悬浮窗窗口管理器 */
+    /** Менеджер плавающего окна */
     private FloatAmapCornerWindow floatAmapCornerWindow;
 
-    /** 是否正在运行 */
+    /** Выполняется ли служба */
     private boolean isRunning = false;
 
     /**
-     * 获取单例实例
+     * Возвращает экземпляр синглтона
      */
     public static FloatAmapCornerService getInstance() {
         return instance;
@@ -54,12 +54,12 @@ public class FloatAmapCornerService extends Service {
             return START_NOT_STICKY;
         }
 
-        // 获取命令
+        // Получение команды
         String command = intent.getStringExtra("command");
         Log.i(TAG, "Получена команда: " + command);
 
         if (command == null) {
-            // 默认显示悬浮窗
+            // Показ окна по умолчанию
             showFloatWindow();
         } else {
             switch (command) {
@@ -94,7 +94,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 显示悬浮窗（带参数）
+     * Показать плавающее окно с параметрами
      */
     private void showFloatWindow(Intent intent) {
         int x = intent.getIntExtra("x", -1);
@@ -105,16 +105,16 @@ public class FloatAmapCornerService extends Service {
         Log.i(TAG, "Показ плавающего окна: x=" + x + ", y=" + y + 
               ", width=" + width + ", height=" + height);
 
-        // 获取或创建窗口管理器
+        // Получаем или создаём менеджер окна
         if (floatAmapCornerWindow == null) {
             floatAmapCornerWindow = FloatAmapCornerWindow.getInstance(this);
         }
 
         if (x >= 0 && y >= 0 && width > 0 && height > 0) {
-            // 使用指定位置和尺寸
+            // С указанной позицией и размерами
             floatAmapCornerWindow.show(this, x, y, width, height);
         } else {
-            // 使用默认位置
+            // С позицией по умолчанию
             floatAmapCornerWindow.show(this);
         }
 
@@ -123,14 +123,14 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 显示悬浮窗（使用默认位置）
+     * Показать плавающее окно в позиции по умолчанию
      */
     private void showFloatWindow() {
         showFloatWindow(null);
     }
 
     /**
-     * 隐藏悬浮窗
+     * Скрыть плавающее окно
      */
     private void hideFloatWindow() {
         Log.i(TAG, "Скрытие плавающего окна");
@@ -143,7 +143,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 切换悬浮窗显示状态
+     * Переключение видимости плавающего окна
      */
     private void toggleFloatWindow() {
         Log.i(TAG, "Переключение плавающего окна");
@@ -160,7 +160,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 更新悬浮窗位置
+     * Обновить позицию плавающего окна
      */
     private void updatePosition(Intent intent) {
         int x = intent.getIntExtra("x", 0);
@@ -175,7 +175,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 更新悬浮窗尺寸
+     * Обновить размер плавающего окна
      */
     private void updateSize(Intent intent) {
         int width = intent.getIntExtra("width", -1);
@@ -192,7 +192,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 显示控制点
+     * Показать маркеры настройки
      */
     private void showControlPoints() {
         Log.i(TAG, "Показ точек управления");
@@ -204,7 +204,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 隐藏控制点
+     * Скрыть маркеры настройки
      */
     private void hideControlPoints() {
         Log.i(TAG, "Скрытие точек управления");
@@ -220,7 +220,7 @@ public class FloatAmapCornerService extends Service {
         super.onDestroy();
         Log.i(TAG, "Служба onDestroy");
 
-        // 隐藏悬浮窗
+        // Скрыть плавающее окно
         if (floatAmapCornerWindow != null) {
             floatAmapCornerWindow.hide();
             floatAmapCornerWindow = null;
@@ -238,7 +238,7 @@ public class FloatAmapCornerService extends Service {
     }
 
     /**
-     * 检查服务是否正在运行
+     * Проверяет, запущена ли служба
      */
     public static boolean isServiceRunning() {
         return instance != null && instance.isRunning;

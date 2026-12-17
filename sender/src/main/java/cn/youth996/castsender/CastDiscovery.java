@@ -18,17 +18,17 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * 自动发现车机：
- *   1) 优先通过 mDNS(NSD) 发现车机投屏卡片注册的 _youthcast._tcp 服务；
- *   2) 一段时间内没找到，则并发扫描本机所在 /24 网段的投屏端口。
+ * Автопоиск ГУ в сети:
+ *   1) Сначала через mDNS (NSD) ищет службу _youthcast._tcp, зарегистрированную ГУ;
+ *   2) Если не найдено — параллельно сканирует порт трансляции в текущей подсети /24.
  */
 final class CastDiscovery {
 
     private static final String TAG = "CastDiscovery";
     private static final String SERVICE_TYPE = "_youthcast._tcp";
-    /** 等待 mDNS 结果的时间，超时后改用端口扫描 */
+    /** Таймаут ожидания mDNS перед переходом к сканированию портов */
     private static final long NSD_TIMEOUT_MS = 2500;
-    /** 整体扫描超时 */
+    /** Общий таймаут сканирования */
     private static final long TOTAL_TIMEOUT_MS = 8000;
     private static final int CONNECT_TIMEOUT_MS = 250;
     private static final int SCAN_THREADS = 32;
@@ -60,7 +60,7 @@ final class CastDiscovery {
     }
 
     /**
-     * Activity 销毁时调用，避免回调持有页面
+     * Вызывается при уничтожении Activity во избежание утечки колбэка
      */
     void cancel() {
         callback = null;
@@ -114,7 +114,7 @@ final class CastDiscovery {
             return;
         }
         synchronized (this) {
-            // 同一时间只允许一个解析请求
+            // Разрешаем только один запрос resolve одновременно
             if (resolving) {
                 return;
             }
@@ -149,7 +149,7 @@ final class CastDiscovery {
         }
     }
 
-    // ==================== 端口扫描 ====================
+    // ==================== Сканирование портов ====================
 
     private void startTcpScan() {
         String localIp = getLocalIp();
@@ -188,7 +188,7 @@ final class CastDiscovery {
         executor.shutdown();
     }
 
-    // ==================== 结果 ====================
+    // ==================== Результат ====================
 
     private void found(String host, int port) {
         if (host == null || !finished.compareAndSet(false, true)) {
@@ -235,10 +235,10 @@ final class CastDiscovery {
         }
     }
 
-    // ==================== 网络工具 ====================
+    // ==================== Сетевые утилиты ====================
 
     /**
-     * 取局域网 IPv4 地址（优先 Wi-Fi / 热点网卡），未连接时返回 null
+     * Возвращает локальный IPv4-адрес (приоритет Wi-Fi / точки доступа) или null
      */
     static String getLocalIp() {
         String fallback = null;

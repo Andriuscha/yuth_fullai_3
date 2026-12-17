@@ -63,7 +63,7 @@ public class SettingsThemeFragment extends Fragment {
     private Button btnBingWallpaper;
     private Button btnDynamicWallpaper;
 
-    /** 自动轮播间隔（秒），0 表示关闭 */
+    /** Интервал автосмены обоев (сек), 0 = выкл. */
     private final int[] rotateSeconds = new int[]{0};
     private static final int ROTATE_STEP_SECONDS = 10;
     private static final int ROTATE_MAX_SECONDS = 86400;
@@ -71,7 +71,7 @@ public class SettingsThemeFragment extends Fragment {
     private ThemeManager themeManager;
     private WallpaperAdapter adapter;
     private DarkPaletteAdapter darkPaletteAdapter;
-    /** 已添加到壁纸列表的本地壁纸 */
+    /** Локальные обои, добавленные в список */
     private List<Uri> customWallpapers = new ArrayList<>();
 
     private final ActivityResultLauncher<Intent> galleryLauncher =
@@ -81,7 +81,7 @@ public class SettingsThemeFragment extends Fragment {
             }
         });
 
-    /** 选择动态壁纸（视频） */
+    /** Выбор живых обоев (видео) */
     private final ActivityResultLauncher<Intent> dynamicWallpaperLauncher =
         registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
             if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
@@ -152,9 +152,9 @@ public class SettingsThemeFragment extends Fragment {
     }
 
     /**
-     * 读取并回显已保存的主题模式。
+     * Читает и отображает сохранённый режим темы.
      *
-     * 默认值为 AUTO（跟随系统），即首次启动时不覆盖系统昼夜设置。
+     * По умолчанию AUTO (как в системе), чтобы при первом запуске не менять настройки системы.
      */
     private void loadSettings() {
         int mode = getThemeManager().getThemeMode();
@@ -236,7 +236,7 @@ public class SettingsThemeFragment extends Fragment {
         }
     }
 
-    /** 在能处理该 Intent 的应用中查找指定包名的入口 Activity */
+    /** Ищет входную Activity указанного пакета среди обработчиков Intent */
     @Nullable
     private ComponentName findActivityByPackage(Intent intent, String packageName) {
         List<ResolveInfo> candidates = requireContext().getPackageManager()
@@ -250,8 +250,8 @@ public class SettingsThemeFragment extends Fragment {
     }
 
     /**
-     * 绑定自动轮播步进器（单位：秒，0 表示关闭），
-     * 值变化后立即保存并重新安排桌面轮播定时器。
+     * Привязка степпера интервала автосмены обоев (в секундах, 0 = выкл.)
+     * с немедленным сохранением и перезапуском таймера.
      */
     private void bindRotateStepper() {
         if (stepperWallpaperRotate == null) {
@@ -261,7 +261,7 @@ public class SettingsThemeFragment extends Fragment {
         ImageView btnMinus = stepperWallpaperRotate.findViewById(R.id.btn_minus);
         ImageView btnPlus = stepperWallpaperRotate.findViewById(R.id.btn_plus);
 
-        // 标记：防止代码 setText 时触发 TextWatcher 再次回调
+        // Защита от повторного срабатывания TextWatcher при программном setText
         final boolean[] fromCode = new boolean[]{false};
         edit.setText(String.valueOf(rotateSeconds[0]));
 
@@ -278,7 +278,7 @@ public class SettingsThemeFragment extends Fragment {
                     return;
                 }
                 try {
-                    // 输入过程中不回写文本，避免中间值被裁剪后无法继续输入
+                    // Не перезаписываем текст во время набора, чтобы промежуточные значения не ломали ввод
                     rotateSeconds[0] = clamp(Integer.parseInt(s.toString()));
                     saveRotateSeconds();
                 } catch (NumberFormatException ignored) {
@@ -288,7 +288,7 @@ public class SettingsThemeFragment extends Fragment {
 
         edit.setOnFocusChangeListener((v, hasFocus) -> {
             if (!hasFocus) {
-                // 失焦时裁剪并清理空值
+                // При потере фокуса ограничиваем и восстанавливаем пустое значение
                 try {
                     rotateSeconds[0] = clamp(Integer.parseInt(edit.getText().toString()));
                 } catch (NumberFormatException e) {
@@ -302,7 +302,7 @@ public class SettingsThemeFragment extends Fragment {
         });
     }
 
-    /** 设置步进器数值（裁剪后刷新输入框并保存） */
+    /** Устанавливает значение степпера, обновляет поле и сохраняет */
     private void applyRotateSeconds(int seconds, EditText edit, boolean[] fromCode) {
         rotateSeconds[0] = clamp(seconds);
         fromCode[0] = true;
@@ -316,7 +316,7 @@ public class SettingsThemeFragment extends Fragment {
         return Math.max(0, Math.min(ROTATE_MAX_SECONDS, seconds));
     }
 
-    /** 保存轮播间隔并让桌面按新间隔重新计时 */
+    /** Сохраняет интервал смены обоев и перезапускает таймер на рабочем столе */
     private void saveRotateSeconds() {
         getThemeManager().setWallpaperRotateSeconds(rotateSeconds[0]);
         if (getActivity() instanceof cn.youth996.ui.core.MainActivity) {
@@ -324,7 +324,7 @@ public class SettingsThemeFragment extends Fragment {
         }
     }
 
-    /** 获取 Bing 每日壁纸：下载到本地壁纸目录、加入列表并立即应用 */
+    /** Загрузка «Обоев дня» Bing: скачивание в каталог обоев, добавление и применение */
     private void fetchBingWallpaper() {
         final Context appContext = requireContext().getApplicationContext();
         final android.os.Handler mainHandler =
@@ -398,7 +398,7 @@ public class SettingsThemeFragment extends Fragment {
                 }
             }
             if (candidates.isEmpty()) {
-                // 最近 8 张都用过了，清空记录重新轮换
+                // Если последние 8 уже использовались — сбрасываем историю и начинаем заново
                 themeManager.clearUsedBingWallpapers();
                 candidates = allUrls;
             }
@@ -420,7 +420,7 @@ public class SettingsThemeFragment extends Fragment {
     }
 
     /**
-     * 选择动态壁纸（视频 / GIF）：复制到本地壁纸目录并立即应用
+     * Выбор живых обоев (видео / GIF): копирование в локальную папку обоев и применение
      */
     private void onDynamicWallpaperPicked(@Nullable Uri uri) {
         if (uri == null || getContext() == null) {
@@ -430,8 +430,8 @@ public class SettingsThemeFragment extends Fragment {
         final android.os.Handler mainHandler =
                 new android.os.Handler(android.os.Looper.getMainLooper());
 
-        // 车机上选择结果 URI 的读取授权只在结果回调期间有效，必须先在主线程打开流，
-        // 再把流交给后台线程复制，否则后台访问会抛 SecurityException
+        // На ГУ права чтения выбранного URI действуют только внутри колбэка: открываем поток в главном потоке,
+        // а копирование отдаём фоновому потоку во избежание SecurityException
         final InputStream input;
         final String mimeType;
         try {
@@ -598,7 +598,7 @@ public class SettingsThemeFragment extends Fragment {
             int builtInCount = ThemeManager.BUILT_IN_WALLPAPERS.length;
             int addPosition = builtInCount + customWallpapers.size();
 
-            // 末尾的"添加本地壁纸"卡片
+            // Карточка «Добавить локальные обои» в конце списка
             if (position == addPosition) {
                 Glide.with(SettingsThemeFragment.this).clear(holder.image);
                 holder.image.setPadding(dp(38), dp(24), dp(38), dp(24));
@@ -615,7 +615,7 @@ public class SettingsThemeFragment extends Fragment {
             holder.image.setScaleType(ImageView.ScaleType.CENTER_CROP);
 
             if (position < builtInCount) {
-                // 内置壁纸
+                // Встроенные обои
                 Glide.with(SettingsThemeFragment.this)
                     .load(ThemeManager.getBuiltInWallpaperUri(position))
                     .override(dp(120), dp(68))
@@ -636,7 +636,7 @@ public class SettingsThemeFragment extends Fragment {
                     }
                 });
             } else {
-                // 本地添加的壁纸
+                // Локально добавленные обои
                 int customIndex = position - builtInCount;
                 if (customIndex < 0 || customIndex >= customWallpapers.size()) {
                     return;
@@ -651,7 +651,7 @@ public class SettingsThemeFragment extends Fragment {
                 boolean selected = uri.equals(getThemeManager().getWallpaperUri());
                 holder.check.setVisibility(selected ? View.VISIBLE : View.GONE);
                 holder.container.setOnClickListener(v -> applyCustomWallpaper(uri));
-                // 长按删除本地壁纸
+                // Долгое нажатие удаляет локальные обои
                 holder.container.setOnLongClickListener(v -> {
                     showDeleteWallpaperDialog(uri);
                     return true;
@@ -661,7 +661,7 @@ public class SettingsThemeFragment extends Fragment {
 
         @Override
         public int getItemCount() {
-            // 内置壁纸 + 本地壁纸 + 末尾添加入口
+            // Встроенные обои + локальные обои + кнопка добавления в конце
             return ThemeManager.BUILT_IN_WALLPAPERS.length + customWallpapers.size() + 1;
         }
 

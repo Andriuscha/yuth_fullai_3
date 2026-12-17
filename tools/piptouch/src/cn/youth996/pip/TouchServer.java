@@ -14,21 +14,21 @@ import java.net.ServerSocket;
 import java.net.Socket;
 
 /**
- * 画中画触摸转发服务（以 shell 身份通过 app_process 运行）
+ * Сервис проброса касаний для окон PiP (запускается от имени shell через app_process)
  *
- * 桌面 App 把画中画窗口上的触摸事件通过本机 TCP socket 发送过来，
- * 本服务将其转换为 MotionEvent 并注入到对应虚拟屏。
+ * Принимает события касания из окон PiP лаунчера по локальному TCP-сокету,
+ * преобразует их в MotionEvent и инжектирует на нужный виртуальный экран.
  *
- * 支持多个画中画同时存在：一个服务进程固定监听 18927 端口，
- * 每条事件都携带 displayId，多个连接并发处理。
+ * Поддерживает несколько окон PiP одновременно: один процесс слушает порт 18927,
+ * каждое событие содержит displayId, соединения обрабатываются параллельно.
  *
- * 协议（每行一条）：
- *   "displayId action x y"  多画中画模式（推荐）
- *   "action x y"            兼容单屏模式，使用启动参数里的 displayId
+ * Протокол (построчно):
+ *   "displayId action x y"  режим нескольких PiP (рекомендуется)
+ *   "action x y"            совместимость с одним экраном (используется displayId из запуска)
  *   action: 0=DOWN 1=UP 2=MOVE 3=CANCEL
- *   x, y: 虚拟屏像素坐标
+ *   x, y: пиксельные координаты виртуального экрана
  *
- * 启动方式：
+ * Способ запуска:
  *   CLASSPATH=/data/local/tmp/pip_touch_server.jar \
  *   app_process /system/bin cn.youth996.pip.TouchServer &
  */
@@ -44,14 +44,14 @@ public final class TouchServer {
     public static void main(String[] args) {
         final int defaultDisplayId = args.length > 0 ? Integer.parseInt(args[0]) : -1;
         try {
-            // Android 13+ 的 InputManager 构造依赖主线程 Looper，app_process 进程需先准备
+            // С Android 13 InputManager требует Looper главного потока — готовим его заранее в app_process
             try {
                 android.os.Looper.prepareMainLooper();
             } catch (Throwable ignored) {
             }
 
-            // Android 14+ 起 InputManager.getInstance() 依赖 Application 上下文（app_process 里没有），
-            // 注入需改用 InputManagerGlobal.getInstance().injectInputEvent()
+            // С Android 14 InputManager.getInstance() требует Context приложения (которого нет в app_process),
+            // поэтому инжект выполняем через InputManagerGlobal.getInstance().injectInputEvent()
             try {
                 Class<?> globalClass = Class.forName("android.hardware.input.InputManagerGlobal");
                 injector = globalClass.getMethod("getInstance").invoke(null);
@@ -72,7 +72,7 @@ public final class TouchServer {
             try {
                 setDisplayId = InputEvent.class.getMethod("setDisplayId", int.class);
             } catch (NoSuchMethodException ignored) {
-                // Android 10 以下没有公开/隐藏的 setDisplayId 方法，改反射 mDisplayId 字段
+                // До Android 10 нет метода setDisplayId — меняем поле mDisplayId через рефлексию
                 try {
                     displayIdField = InputEvent.class.getDeclaredField("mDisplayId");
                     displayIdField.setAccessible(true);
@@ -88,7 +88,7 @@ public final class TouchServer {
             while (true) {
                 final Socket socket = serverSocket.accept();
                 if (!canTargetDisplay) {
-                    // 无法定向虚拟屏时直接丢弃，避免事件泄漏到主屏误触桌面
+                    // Если нельзя направить на виртуальный экран — отбрасываем во избежание случайных нажатий на основном экране
                     System.out.println("TOUCH_SERVER_DROP 系统版本不支持定向注入");
                     try { socket.close(); } catch (Throwable ignored) {}
                     continue;
@@ -137,8 +137,8 @@ public final class TouchServer {
                     downTime = now;
                 }
                 MotionEvent event = MotionEvent.obtain(downTime, now, action, x, y, 0);
-                // 必须标记为触摸源：source=0 时 InputDispatcher 不会把事件当作指针事件，
-                // 注入虽然返回 true，但不会派发给任何窗口（迪粉桌面转发时也保留了原始 source）
+                // Обязательно задаём source касания: при source=0 InputDispatcher не считает событие pointer-событием
+                // и не доставляет его ни в одно окно (даже если injectInputEvent возвращает true)
                 event.setSource(InputDevice.SOURCE_TOUCHSCREEN);
                 if (setDisplayId != null) {
                     setDisplayId.invoke(event, displayId);

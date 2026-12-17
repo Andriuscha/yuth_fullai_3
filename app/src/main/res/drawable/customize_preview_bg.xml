@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 窗口自定义里的模拟预览区背景（淡描边区域） -->
+<!-- Фон зоны предпросмотра в настройке окна (слегка обведённая область) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <corners android:radius="12dp" />

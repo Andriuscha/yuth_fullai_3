@@ -51,25 +51,25 @@ public class MusicPlayerManager {
     private int lastRenderedIndex = -1;
     private List<String> lastRenderedLyrics = null;
     private int lastRenderedLineCount = -1;
-    /** 歌词区域最多显示的行数（含当前行），避免超大卡片铺满 */
+    /** Максимальное число строк текста песни (включая текущую) во избежание перегрузки крупных карточек */
     private static final int LYRIC_LINE_MAX = 9;
-    /** 歌词字号：当前行 / 上下行（sp） */
+    /** Размер шрифта текста песни: текущая строка / соседние строки (sp) */
     private static final int LYRIC_CURRENT_SIZE_SP = 20;
     private static final int LYRIC_NEIGHBOR_SIZE_SP = 15;
-    /** 歌词行上下内边距（dp），拉开行间距，避免多行歌词挤在一起 */
+    /** Вертикальный отступ строк текста песни (dp) для разделения многострочного текста */
     private static final int LYRIC_CURRENT_PADDING_DP = 4;
     private static final int LYRIC_NEIGHBOR_PADDING_DP = 3;
     private ImageView btnPlayPause;
     private Bitmap btnPlayBitmap;
     private Bitmap btnPauseBitmap;
 
-    // 封面模糊氛围背景（参考叁迪UI player_blur）
+    // Размытый атмосферный фон обложки
     private ImageView imgBlurBackground;
     private Bitmap lastCoverBitmap = null;
     private Bitmap defaultCoverBitmap = null;
     private String lastTrackKey = "";
 
-    // 状态栏灵动岛歌词
+    // Текст песни в «Динамическом острове» строки состояния
     private View islandContainer;
     private ImageView islandWave;
     private TextView islandTitle;
@@ -113,7 +113,7 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 加载播放控制按钮素材（叁迪UI风格）
+     * Загрузка ресурсов кнопок управления плеером
      */
     private void loadControlButtonBitmaps() {
         try {
@@ -127,9 +127,9 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 切换播放/暂停按钮图标（叁迪UI风格素材）
-     * 注意素材命名与直觉相反：music_btn_play.png 是暂停双杠（播放中显示），
-     * music_btn_pause.png 是三角（暂停时显示）
+     * Переключение иконки кнопки «Play / Pause»
+     * Примечание к именам файлов ресурсов: music_btn_play.png — иконка паузы (показывается во время игры),
+     * music_btn_pause.png — треугольник (показывается на паузе)
      */
     public void updatePlayPauseButton(boolean playing) {
         if (btnPlayPause != null && btnPlayBitmap != null && btnPauseBitmap != null) {
@@ -138,14 +138,14 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 绑定封面模糊氛围背景（参考叁迪UI player_blur）
+     * Привязка размытого атмосферного фона обложки
      */
     public void bindBlurBackground(ImageView blurBackground) {
         this.imgBlurBackground = blurBackground;
     }
 
     /**
-     * 生成封面模糊背景：先缩小再交由 ImageView 双线性放大，等效柔化模糊
+     * Генерация размытого фона обложки: сжатие с последующим билинейным увеличением в ImageView
      */
     private void updateBlurBackground(Bitmap cover) {
         if (imgBlurBackground == null || cover == null) {
@@ -174,13 +174,13 @@ public class MusicPlayerManager {
     public void bindLyricsViews(ViewGroup container) {
         this.lyricsContainer = container;
         if (container != null) {
-            // 布局完成或高度变化后，重新按可用高度计算可显示的歌词行数
+            // После завершения или изменения разметки пересчитываем число видимых строк текста песни
             container.getViewTreeObserver().addOnGlobalLayoutListener(this::updateLyricsDisplay);
         }
     }
     
     /**
-     * 绑定状态栏灵动岛视图：波形动画图标 + 固定歌名 + 当前歌词
+     * Привязка «Динамического острова» в строке состояния: анимация волны + название + текущая строка
      */
     public void bindIslandViews(View container, ImageView wave, TextView title, TextView lyric) {
         this.islandContainer = container;
@@ -188,7 +188,7 @@ public class MusicPlayerManager {
         this.islandTitle = title;
         this.islandLyric = lyric;
         if (lyric != null) {
-            lyric.setSelected(true); // 触发跑马灯滚动
+            lyric.setSelected(true); // Запуск бегущей строки
         }
         loadWaveFrames();
     }
@@ -226,8 +226,8 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 仅在文本变化时才 setText，避免跑马灯/单行 TextView 反复触发
-     * StaticLayout 的 "maxLineHeight should not be -1" 警告
+     * Вызываем setText только при смене текста, чтобы избежать лишнего срабатывания марquee и
+     * предупреждения StaticLayout «maxLineHeight should not be -1»
      */
     private void setTextIfChanged(TextView tv, String text) {
         if (tv == null) return;
@@ -348,7 +348,7 @@ public class MusicPlayerManager {
         }
 
         setTextIfChanged(textSongArtist, currentArtist);
-        // 未读取到有效歌曲信息时，不展示歌手占位
+        // При отсутствии сведений о треке скрываем заглушку исполнителя
         if (textSongArtist != null) {
             textSongArtist.setVisibility(hasTitle && hasArtist ? View.VISIBLE : View.GONE);
         }
@@ -378,7 +378,7 @@ public class MusicPlayerManager {
             }
         }
         
-        // 未读取到有效歌曲信息时，不展示来源图标和名称（避免露出默认占位）
+        // При отсутствии сведений о треке скрываем иконку и название источника
         String sourceName = hasTitle && !currentPackageName.isEmpty()
                 ? getAppName(currentPackageName) : "";
         if (textMusicSource != null) {
@@ -442,7 +442,7 @@ public class MusicPlayerManager {
 
         updateIslandLyric(lyricTexts.get(currentLyricIndex));
 
-        // 歌词更换或卡片尺寸变化（可用高度变化）时重新渲染
+        // Перерисовка при смене текста песни или изменении размеров карточки
         int lineCount = computeLyricLineCount();
         if (currentLyricIndex == lastRenderedIndex
                 && lyricTexts == lastRenderedLyrics
@@ -457,8 +457,8 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 根据歌词区域到控制按钮之间的实际可用高度，计算能显示多少行
-     * （当前行 20sp，其余行 15sp），默认 3 行。
+     * Расчёт числа видимых строк по доступной высоте между текстом и кнопками
+     * (текущая строка 20sp, остальные 15sp), по умолчанию 3 строки.
      */
     private int computeLyricLineCount() {
         int available = computeAvailableLyricHeight();
@@ -472,7 +472,7 @@ public class MusicPlayerManager {
         }
         int count = 1;
         int used = currentH;
-        // 上下对称增加，保持当前行居中
+        // Увеличиваем симметрично вверх и вниз, сохраняя текущую строку по центру
         while (count + 2 <= LYRIC_LINE_MAX && used + neighborH * 2 <= available) {
             count += 2;
             used += neighborH * 2;
@@ -480,7 +480,7 @@ public class MusicPlayerManager {
         return count;
     }
 
-    /** 歌词容器下方到控制按钮上方的可用高度（px），布局未完成时返回 0 */
+    /** Доступная высота под текст песни над кнопками управления (px), 0 если разметка не завершена */
     private int computeAvailableLyricHeight() {
         if (!(lyricsContainer.getParent() instanceof View)) {
             return 0;
@@ -491,7 +491,7 @@ public class MusicPlayerManager {
         if (controls == null || artist == null) {
             return 0;
         }
-        // 两侧各留 8dp 边距（容器 marginTop/marginBottom）
+        // Оставляем по 8dp отступов сверху и снизу (marginTop/marginBottom контейнера)
         return controls.getTop() - artist.getBottom() - dpToPx(16);
     }
 
@@ -508,8 +508,8 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 按可用行数渲染歌词：当前行（高亮）居中，上下各显示若干行（淡色小号）
-     * 参考叁迪UI 音乐卡歌词显示风格
+     * Отрисовка текста песни: текущая строка (акцент) по центру, сверху и снизу — соседние строки
+     * (стиль карточки музыкального плеера)
      */
     private void renderLyricLines(int lineCount) {
         lyricsContainer.removeAllViews();
@@ -519,7 +519,7 @@ public class MusicPlayerManager {
         Typeface mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
 
         int size = lyricTexts.size();
-        // 当前行始终居中：上下各 (lineCount-1)/2 行，超出歌词范围的行留空占位
+        // Текущая строка всегда по центру: по (lineCount-1)/2 строк сверху и снизу, пустые строки для центровки
         int start = currentLyricIndex - (lineCount - 1) / 2;
         int end = start + lineCount;
 
@@ -528,14 +528,14 @@ public class MusicPlayerManager {
             if (idx >= 0 && idx < size) {
                 tv.setText(lyricTexts.get(idx));
             } else {
-                tv.setText(" "); // 占位，保证当前行居中且高度稳定
+                tv.setText(" "); // Пустая строка-заглушка для центровки и стабильной высоты
             }
             tv.setGravity(Gravity.CENTER);
             tv.setSingleLine(true);
             tv.setEllipsize(TextUtils.TruncateAt.END);
 
             if (idx == currentLyricIndex) {
-                // 当前行：20sp + accent 色 + 粗体
+                // Текущая строка: 20sp + акцентный цвет + жирный шрифт
                 tv.setTextSize(LYRIC_CURRENT_SIZE_SP);
                 tv.setTextColor(accentColor);
                 tv.setTypeface(mediumTypeface);
@@ -544,7 +544,7 @@ public class MusicPlayerManager {
                 int padding = dpToPx(LYRIC_CURRENT_PADDING_DP);
                 tv.setPadding(0, padding, 0, padding);
             } else {
-                // 上下行：15sp + 淡色（不透明度提高，保证在模糊背景上可读）
+                // Соседние строки: 15sp + полупрозрачный цвет (повышенная непрозрачность для читаемости на размытом фоне)
                 tv.setTextSize(LYRIC_NEIGHBOR_SIZE_SP);
                 tv.setTextColor(secondaryColor);
                 tv.setAlpha(0.9f);
@@ -557,8 +557,8 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 歌词文字加投影：封面模糊背景明暗不一，投影可保证歌词清晰可读
-     * （API 28 以下硬件加速会忽略文字投影，这里对歌词行启用软件层）
+     * Тень текста песни для контраста на светлых и тёмных участках размытой обложки
+     * (до API 28 аппаратное ускорение игнорирует тень, поэтому включаем программный слой)
      */
     private void applyLyricShadow(TextView tv, int shadowColor) {
         tv.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
@@ -589,15 +589,15 @@ public class MusicPlayerManager {
     }
 
     /**
-     * 由外部歌词服务驱动：传入完整歌词文本（已去除时间标签）和当前行索引。
-     * 传空列表表示当前歌曲无歌词，用于清空卡片与灵动岛上的残留歌词。
+     * Внешнее управление текстом: передаётся полный список строк (без тегов времени) и индекс текущей.
+     * Пустой список очищает остаточный текст на карточке и в «Динамическом острове».
      */
     public void updateLyrics(List<String> lyrics, int index) {
         if (lyrics == null) {
             lyrics = new ArrayList<>();
         }
         this.lyricTexts = lyrics;
-        // 置空内置歌词源，避免内置定时器与外部驱动互相覆盖
+        // Обнуляем встроенный источник текста во избежание конфликта с внешним сервисом
         this.currentLyrics = new String[0];
         this.currentLyricIndex = lyrics.isEmpty()
                 ? 0
@@ -815,15 +815,15 @@ public class MusicPlayerManager {
     }
     
     /**
-     * 获取 NotificationMonitor 实例
-     * 用于外部检查权限状态
+     * Возвращает экземпляр NotificationMonitor
+     * Внешняя проверка состояния разрешения
      */
     public NotificationMonitor getNotificationMonitor() {
         return notificationMonitor;
     }
     
     /**
-     * 重新启动音乐监听（ADB 设置权限后调用）
+     * Перезапуск слушателя музыки (после выдачи прав ADB)
      */
     public void restartListening() {
         stopListening();

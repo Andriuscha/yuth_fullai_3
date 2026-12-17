@@ -18,20 +18,20 @@ import cn.youth996.ui.R;
 import cn.youth996.ui.service.CastReceiverService;
 
 /**
- * 手机投屏卡片管理器
+ * Менеджер карточки трансляции экрана смартфона
  *
- * 在三栏布局的中间栏位置显示一张投屏卡片：标题栏展示连接状态，
- * 正文用 TextureView 承载手机镜像画面（由 {@link CastReceiverManager} 的 MediaCodec 输出）。
+ * Отображает карточку в центральной колонке 3-колонного макета:
+ * в шапке — статус соединения, в теле — TextureView с потоком экрана ({@link CastReceiverManager} через MediaCodec).
  */
 public final class CastDisplayManager {
 
     private static final String TAG = "CastDisplayManager";
 
-    /** 拖动调整尺寸时的最小宽高（dp） */
+    /** Минимальные ширина/высота при изменении размера перетаскиванием (dp) */
     private static final int MIN_WIDTH_DP = 220;
     private static final int MIN_HEIGHT_DP = 160;
 
-    /** 卡片关闭回调（用户在卡片上点 ✕） */
+    /** Обратный вызов закрытия карточки (нажатие пользователем на крестик) */
     public interface OnCloseListener {
         void onClose();
     }
@@ -63,11 +63,11 @@ public final class CastDisplayManager {
     private int height;
     private int videoWidth = 1280;
     private int videoHeight = 720;
-    /** 手机端下发的目标宽高比，0 表示跟随视频原始比例 */
+    /** Целевое соотношение сторон от телефона (0 = исходное пропорционально видео) */
     private float displayAspect;
-    /** 0=完整显示 1=铺满裁切 2=拉伸铺满 */
+    /** 0=поместиться целиком, 1=заполнить с обрезкой, 2=растянуть */
     private int fillMode;
-    /** 非全屏时的卡片位置与尺寸，用于退出全屏还原 */
+    /** Позиция и размеры карточки вне полноэкранного режима для восстановления */
     private final int[] normalRect = new int[4];
     private boolean fullscreen;
 
@@ -111,7 +111,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 绑定宿主桌面与卡片容器
+     * Привязка к рабочему столу и контейнеру карточек
      */
     public void attach(Activity activity, FrameLayout overlay, OnCloseListener listener) {
         if (activity == null) {
@@ -128,14 +128,14 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 在指定矩形显示投屏卡片，并启动接收服务
+     * Показ карточки трансляции в заданном прямоугольнике и запуск сервиса приёма
      */
     public void show(int x, int y, int w, int h) {
         if (host == null || layer == null) {
             Log.w(TAG, "Контейнер карточки трансляции не привязан");
             return;
         }
-        // 若用户拖动调整过尺寸，优先沿用自定义尺寸（并限制在容器内）
+        // Если пользователь менял размер перетаскиванием — используем сохранённый (с ограничением по контейнеру)
         int targetW = w;
         int targetH = h;
         int customW = DesktopCardSettings.getCastCardWidth(host);
@@ -148,7 +148,7 @@ public final class CastDisplayManager {
             targetW = Math.min(customW, maxW);
             targetH = Math.min(customH, maxH);
         }
-        // 若用户拖动调整过位置，优先沿用自定义位置
+        // Если пользователь перемещал карточку — используем сохранённую позицию
         int targetX = x;
         int targetY = y;
         int customX = DesktopCardSettings.getCastCardX(host);
@@ -171,7 +171,7 @@ public final class CastDisplayManager {
             card = LayoutInflater.from(host).inflate(R.layout.layout_cast_card, layer, false);
             layer.addView(card, new FrameLayout.LayoutParams(targetW, targetH));
             layer.bringChildToFront(card);
-            // 消费卡片区域的触摸，避免点击穿透到下层导航卡片（否则会弹出“打开导航应用”）
+            // Поглощаем касания области карточки, чтобы не проваливались на нижележащую карточку навигации
             card.setClickable(true);
             card.setFocusable(true);
 
@@ -184,7 +184,7 @@ public final class CastDisplayManager {
             hintTitle = card.findViewById(R.id.cast_card_hint_title);
             hintDesc = card.findViewById(R.id.cast_card_hint_desc);
             textureView = card.findViewById(R.id.cast_card_texture);
-            // 视频区域同样吞掉触摸，避免事件下传
+            // Поглощаем касания и на области видео
             textureView.setOnTouchListener((v, event) -> true);
             textureView.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
                 if (r - l > 0 && b - t > 0) {
@@ -240,7 +240,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 按当前全屏状态摆放卡片：全屏铺满整个桌面容器，否则恢复到第三栏矩形
+     * Размещает карточку: на весь контейнер в полноэкранном режиме или в прямоугольнике 3-й колонки
      */
     private void applyCardLayout() {
         if (card == null || layer == null) {
@@ -269,7 +269,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 切换全屏：隐藏标题栏与状态提示条，只保留画面和右上角“退出全屏”按钮
+     * Переключение полноэкранного режима: скрывает шапку и статус-бар, оставляя видео и кнопку выхода
      */
     private void setFullscreen(boolean on) {
         if (fullscreen == on || card == null) {
@@ -291,7 +291,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 按住标题栏拖动卡片位置（与画中画地图一致），松手后记住位置
+     * Перемещение карточки за заголовок с запоминанием позиции при отпускании
      */
     private void setupDrag() {
         if (headerView == null) {
@@ -345,7 +345,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 右下角手柄拖拽缩放卡片（与画中画地图一致），松手后记住尺寸
+     * Изменение размера за правый нижний маркер с запоминанием при отпускании
      */
     private void setupResize() {
         if (resizeView == null) {
@@ -418,7 +418,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 隐藏卡片并停止接收服务
+     * Скрытие карточки и остановка сервиса приёма
      */
     public void hide() {
         detachSurface();
@@ -468,7 +468,7 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 从状态信息中解析视频分辨率（形如 1280x720）
+     * Извлекает разрешение видео (например, 1280x720) из строки статуса
      */
     private void updateVideoSize(String info) {
         if (info == null) {
@@ -491,10 +491,10 @@ public final class CastDisplayManager {
     }
 
     /**
-     * 按手机端下发的比例与填充方式缩放画面：
-     * 比例可覆盖手机原始宽高比（例如手机竖屏内容按 4:3 显示，画面更宽、黑边更少）；
-     * 填充方式决定完整显示（可能留黑边）/ 铺满裁切 / 拉伸铺满。
-     * 全屏时默认采用铺满，保持原有全屏观感。
+     * Масштабирует изображение согласно пропорциям и режиму заполнения с телефона:
+     * пропорции могут переопределять исходные (например, портретный экран в 4:3);
+     * режим заполнения задаёт: целиком / обрезка / растягивание.
+     * В полноэкранном режиме по умолчанию используется заполнение с обрезкой.
      */
     private void applyAspect() {
         if (textureView == null) {
@@ -515,11 +515,11 @@ public final class CastDisplayManager {
         float scaleX;
         float scaleY;
         if (mode == 2) {
-            // 拉伸铺满：直接铺满整个画面区域
+            // Растягивание: заполняем всю область без сохранения пропорций
             scaleX = 1f;
             scaleY = 1f;
         } else {
-            // 先把视频映射到目标比例的矩形，再按适应/裁切计算缩放
+            // Сначала проецируем видео в целевой прямоугольник, затем масштабируем по режиму заполнения
             float boxWidth = videoWidth;
             float boxHeight = videoHeight;
             if (targetAspect > videoAspect) {

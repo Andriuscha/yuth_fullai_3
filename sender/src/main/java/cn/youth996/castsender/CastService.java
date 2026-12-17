@@ -13,8 +13,8 @@ import android.os.IBinder;
 import android.util.Log;
 
 /**
- * 投屏前台服务：持有 MediaProjection，负责启动屏幕采集会话。
- * Android 14 起屏幕采集必须运行在 mediaProjection 类型的前台服务中。
+ * Foreground-служба трансляции экрана: хранит MediaProjection и запускает сессию захвата.
+ * С Android 14 захват экрана обязан работать в foreground-службе типа mediaProjection.
  */
 public class CastService extends Service {
 
@@ -32,7 +32,7 @@ public class CastService extends Service {
     private static final String CHANNEL_ID = "cast_sender";
     private static final int NOTIFICATION_ID = 7010;
 
-    /** 当前运行中的服务实例，用于投屏过程中实时调整画面配置 */
+    /** Активный экземпляр службы для обновления конфигурации во время трансляции */
     private static volatile CastService sActive;
 
     private MediaProjection projection;
@@ -51,7 +51,7 @@ public class CastService extends Service {
     }
 
     /**
-     * 投屏中调整画面比例/填充方式，实时下发给车机
+     * Изменяет пропорции/режим заполнения во время трансляции с отправкой на ГУ
      */
     static void updateDisplayConfig(float aspect, int fillMode) {
         CastService service = sActive;
@@ -73,7 +73,7 @@ public class CastService extends Service {
         }
         Notification notification = builder
                 .setSmallIcon(R.drawable.ic_cast_notification)
-                .setContentTitle("Youth Cast")
+                .setContentTitle("OceanCast")
                 .setContentText("Идёт трансляция экрана на ГУ")
                 .setOngoing(true)
                 .build();
@@ -168,7 +168,7 @@ public class CastService extends Service {
         if (manager == null) {
             return;
         }
-        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "Youth Cast",
+        NotificationChannel channel = new NotificationChannel(CHANNEL_ID, "OceanCast",
                 NotificationManager.IMPORTANCE_LOW);
         manager.createNotificationChannel(channel);
     }

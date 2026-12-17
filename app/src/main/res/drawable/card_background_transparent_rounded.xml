@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 透明圆角卡片背景：填充全透明，仅保留圆角轮廓用于 clipToOutline -->
+<!-- Прозрачный скруглённый фон карточки: только скруглённый контур для clipToOutline -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@android:color/transparent" />

@@ -88,17 +88,17 @@ import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 import cn.youth996.ui.view.BatteryView;
 
 /**
- * 主桌面Activity - Youth桌面系统的主入口
+ * Главная Activity рабочего стола — основная точка входа OceanLauncher
  *
- * 功能说明：
- * 1. 管理桌面图标网格布局
- * 2. 显示状态栏(时间和日期)
- * 3. 管理任务栏(导航、空调控制、桌面设置)
- * 4. 处理应用启动和图标管理
- * 5. 实时更新时间显示
- * 6. 模拟空调控制功能
+ * Описание:
+ * 1. Управление сеткой ярлыков и карточками рабочего стола
+ * 2. Строка состояния (время, дата, индикаторы авто)
+ * 3. Нижняя панель (навигация, климат, настройки)
+ * 4. Запуск приложений и управление окнами
+ * 5. Обновление времени и погоды
+ * 6. Управление климатом и системами автомобиля
  *
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class MainActivity extends AppCompatActivity {
     
@@ -107,7 +107,7 @@ public class MainActivity extends AppCompatActivity {
     private final Set<Integer> fallbackSteeringDownKeys = new HashSet<>();
     private final SparseLongArray fallbackSteeringLastExecMs = new SparseLongArray();
 
-    // ==================== 视图组件声明 ====================
+    // ==================== Поля и компоненты интерфейса ====================
     private FrameLayout desktopContainer;
     private LinearLayout statusBar;
     private StatusBarViewController statusBarController;
@@ -121,18 +121,18 @@ public class MainActivity extends AppCompatActivity {
     private LinearLayout desktopMainLayout;
     private LinearLayout centerArea;
 
-    // 当前已用画中画窗口替代卡片的包名（用于设置变更时切换/关闭）
+    // Имена пакетов приложений, заменяющих карточки окнами PiP (для переключения при смене настроек)
     private String appliedMusicPipPackage;
     private String appliedMapPipPackage;
     private String appliedThirdPipPackage;
 
-    // 音乐卡片模式下，用户通过 taskbar 按钮手动隐藏了音乐卡片
+    // В режиме карточки музыки пользователь скрыл её вручную кнопкой на нижней панели
     private boolean musicCardHidden = false;
 
-    // 三栏投屏模式下，用户通过 taskbar 按钮手动隐藏了投屏卡片
+    // В режиме 3-й колонки с трансляцией пользователь скрыл карточку вручную
     private boolean castCardHidden = false;
     
-    // 状态栏组件声明
+    // Компоненты строки состояния
     private ImageView imgVoiceAssistant;
     private ImageView imgWifi;
     private ImageView imgBluetooth;
@@ -143,11 +143,11 @@ public class MainActivity extends AppCompatActivity {
     private TextView textGearN;
     private TextView textGearD;
     private TextView textTimeOnly;
-    // 左侧时间组件
+    // Левый блок времени
     private TextView textWidgetTime;
     private TextView textWidgetDate;
 
-    // 右侧天气组件
+    // Правый блок погоды
     private View layoutWeatherWidget;
     private View layoutWeatherForecast3d;
     private final View[] fcDayCards = new View[3];
@@ -161,33 +161,33 @@ public class MainActivity extends AppCompatActivity {
     private TextView textWeatherTemp;
     private TextView textWeatherDesc;
     private WeatherManager weatherManager;
-    /** 天气缓存有效期：30 分钟 */
+    /** Срок актуальности кэша погоды: 30 минут */
     private static final long WEATHER_REFRESH_INTERVAL_MS = 30 * 60 * 1000L;
     private BatteryView batteryView;
     
-    // 高德地图悬浮窗检测（主包名在系统设置-地图设置中可配置）
+    // Отслеживание плавающего окна навигатора (пакет выбирается в системных настройках)
     private static final String AMAP_STANDALONE_PACKAGE = "com.autonavi.map";
     private boolean isAutoNaviFloating = false;
     private Runnable navMonitorRunnable;
 
-    // 空调命令下发后的短暂冷却：期间丢弃轮询回读，避免旧状态覆盖刚下发的指令
+    // Кратковременная пауза опроса после отправки команды климата во избежание перезаписи старым состоянием
     private long acStateCooldownUntil = 0L;
 
-    // 音乐大卡片（黑胶唱片风格，参考叁迪UI）
+    // Большая музыкальная карточка (стиль винилового проигрывателя)
     private ImageView imgMusicDisc;
 
-    // ==================== 桌面组件设置（基本设置页） ====================
-    /** 基本设置变更广播：设置页修改组件开关后通知桌面实时应用 */
+    // ==================== Настройки компонентов стола (Основные) ====================
+    /** Broadcast изменения основных настроек для мгновенного обновления рабочего стола */
     public static final String ACTION_DESKTOP_WIDGETS_CHANGED =
             "cn.youth996.ui.action.DESKTOP_WIDGETS_CHANGED";
     public static final String EXTRA_STEERING_ACTION = "extra_steering_action";
     public static final String EXTRA_OPEN_TASKBAR_CONFIG = "extra_open_taskbar_config";
-    /** 与 SettingsBasicFragment 共用的偏好文件名 */
+    /** Имя файла настроек, общее с SettingsBasicFragment */
     private static final String BASIC_PREFS_NAME = DesktopWidgetPreferences.PREFS_NAME;
     private static final String KEY_TIME_WIDGET_MODE = DesktopWidgetPreferences.KEY_TIME_MODE;
     private static final String KEY_WEATHER_VISIBLE = DesktopWidgetPreferences.KEY_WEATHER_VISIBLE;
 
-    /** 时间组件显示模式：0=一直隐藏 1=动态显示（闲置后淡出） 2=固定显示 */
+    /** Режим отображения часов: 0=скрыто, 1=динамически (затухают при бездействии), 2=постоянно */
     private int timeWidgetMode = 2;
     private boolean weatherWidgetVisible = true;
     private boolean isDraggingTimeWidget = false;
@@ -195,7 +195,7 @@ public class MainActivity extends AppCompatActivity {
     private BroadcastReceiver desktopWidgetsReceiver;
     private BroadcastReceiver packageChangeReceiver;
     private final Handler widgetHandler = new Handler(Looper.getMainLooper());
-    /** 动态显示模式下，桌面闲置一段时间后自动隐藏时间组件（若天气开启则保留天气） */
+    /** В динамическом режиме автоматически скрывает часы после бездействия (погода сохраняется) */
     private final Runnable timeWidgetAutoHideRunnable = new Runnable() {
         @Override
         public void run() {
@@ -223,34 +223,34 @@ public class MainActivity extends AppCompatActivity {
     private ImageView imgMusicBlurBg;
     private ObjectAnimator discRotateAnimator;
     
-    // 档位状态 (0=P, 1=R, 2=N, 3=D)
+    // Текущая передача (0=P, 1=R, 2=N, 3=D)
     private int currentGear = 0;
     
-    // 状态栏图标状态
+    // Иконки состояния в строке статуса
     private boolean isWifiOn = true;
     private boolean isBluetoothOn = true;
     private boolean is4gSignalOn = true;
     private boolean isDrivingRecorderOn = false;
     private boolean isDrivingRecorderKnown = false;
-    /** 是否已尝试过直读 SDK（BYD SDK 每次查询都会打日志，只在拿不到推送到时读一次） */
+    /** Выполнялось ли прямое чтение SDK (BYD SDK логирует каждый запрос, поэтому читаем однократно при отсутствии push) */
     private boolean dvrDirectReadTried = false;
     
-    // 壁纸相关
+    // Обои
     private int currentWallpaperIndex = 0;
     private ImageView wallpaperImageView;
-    /** 动态壁纸：GIF 图层 */
+    /** Живые обои: слой GIF */
     private ImageView wallpaperGifView;
-    /** 动态壁纸：视频图层 */
+    /** Живые обои: слой видео */
     private VideoView wallpaperVideoView;
     private GestureDetector gestureDetector;
     private ThemeManager themeManager;
     private BroadcastReceiver wallpaperReceiver;
 
-    // ==================== 数据和处理器 ====================
+    // ==================== Данные и обработчики ====================
     private Handler handler;
     private Runnable timeUpdateRunnable;
 
-    // 档位 / 续航状态轮询
+    // Опрос передачи / запаса хода
     private static final long VEHICLE_POLL_INTERVAL_MS = 1000L;
     private boolean vehicleStatePolling = false;
     private Runnable vehicleStatePollRunnable;
@@ -275,12 +275,12 @@ public class MainActivity extends AppCompatActivity {
     private final QuickControlOverlayManager.SeatStateListener seatStateListener =
             (driverStage, passengerStage) -> refreshSeatHeatingButtonIcon();
 
-    // ==================== 应用数据管理 ====================
+    // ==================== Управление приложениями ====================
     private Set<String> pinnedApps = new HashSet<>();
     private List<AppInfo> installedApps = new ArrayList<>();
     private List<AppInfo> desktopIcons = new ArrayList<>();
 
-    // ==================== 布局配置常量 ====================
+    // ==================== Константы компоновки ====================
     private static final int DESKTOP_COLUMNS = 8;
     private static final int DESKTOP_ROWS = 3;
 
@@ -290,21 +290,21 @@ public class MainActivity extends AppCompatActivity {
 
         instance = this;
 
-        // 保证 resources 已按 values / values-night 选择好再加载布局
+        // Гарантируем, что ресурсы выбраны по values / values-night до загрузки разметки
         ThemeManager.applyNightMode(this);
 
-        // 隐藏系统导航栏和状态栏
+        // Скрытие системной панели навигации и строки состояния
         hideSystemUI();
         
         setContentView(R.layout.activity_main);
 
         initViews();
-        // 绑定多画中画管理器（画中画浮层挂在桌面根容器上）
+        // Привязка менеджера множественных окон PiP к корневому контейнеру стола
         PipDisplayManager.get().attach(this, desktopContainer);
         TechPanelWindowManager.get().attach(this, desktopContainer, showing -> refreshTechPanelButtonIcon());
-        // 地图/音乐画中画被拖动或缩放后，把当前大小与位置记录为默认值
+        // После перетаскивания/масштабирования PiP сохраняем текущие координаты и размер как базовые
         PipDisplayManager.get().setBoundsChangeListener(this::savePipBoundsAsDefault);
-        // 应用抽屉长按“画中画”进入时，可能冷启动直接携带包名
+        // При холодном запуске через «Открыть в PiP» из списка приложений может прийти packageName
         String pipPackage = getIntent().getStringExtra(PipDisplayManager.EXTRA_PIP_PACKAGE);
         if (pipPackage != null) {
             getWindow().getDecorView().post(() -> openInPip(pipPackage));
@@ -318,7 +318,7 @@ public class MainActivity extends AppCompatActivity {
                     CardConfigDialogs.showTaskbarConfigDialog(this, null));
         }
         initCardManager();
-        // 底部音乐小卡片接管真实播放控制（必须在 CardManager 创建后绑定）
+        // Нижняя музыкальная карточка берёт управление воспроизведением (после создания CardManager)
         if (cardManager != null && musicPlayerManager != null) {
             cardManager.bindMusicCardControls(musicPlayerManager);
         }
@@ -333,32 +333,32 @@ public class MainActivity extends AppCompatActivity {
             taskbarController.applyAcState(null);
         }
 
-        // 空调改为与千古桌面一致：app_process 特权服务内调用 BYD SDK
+        // Управление климатом: вызов BYD SDK через привилегированный процесс app_process
         AcCoreBridge.get().ensureStarted(this);
         BydTelemetryManager.get().addListener(telemetryListener);
         BydTelemetryManager.get().start(this);
         cn.youth996.ui.scenarios.ScenarioEngine.get().init(this);
         refreshAcStateFromCar();
 
-        // 启动悬浮窗权限检查（参考BYD Launcher）
+        // Запуск проверки разрешения на наложение поверх окон
         checkOverlayPermission();
         checkLocationPermission();
 
-        // 初始化导航监控
+        // Инициализация мониторинга навигации
 //        initNavigationMonitor();
-        // 检查并请求权限
+        // Проверка и запрос разрешений
 //        checkAndRequestPermissions();
 
-        // 动态计算外层主布局的底部安全区，避免中间卡片与底部小卡片/taskbar 重叠
+        // Динамический расчёт нижнего отступа безопасности, чтобы карточки не перекрывались нижней панелью
         adjustMainLayoutBottomSafeArea();
-        // 给中间主区域一个最小高度（占屏幕 50%），保证中间两张主卡足够大
+        // Минимальная высота центральной области (50% экрана) для достаточного размера карточек
         applyCenterAreaMinHeight();
-        // 按设置用画中画窗口替代音乐/地图卡片
+        // Замена карточек музыки/карты окнами PiP согласно настройкам
         setupCardPipWindows();
     }
 
     /**
-     * 首帧布局完成后按卡片实际位置应用画中画卡片设置
+     * Применяет настройки PiP после первого прохода разметки и получения реальных координат карточек
      */
     private void setupCardPipWindows() {
         if (centerArea == null) {
@@ -370,7 +370,7 @@ public class MainActivity extends AppCompatActivity {
                                        int oldLeft, int oldTop, int oldRight, int oldBottom) {
                 if (right - left > 0 && bottom - top > 0) {
                     v.removeOnLayoutChangeListener(this);
-                    // 布局回调内视图在窗口中的坐标尚未最终确定，等下一帧再取卡片位置
+                    // Внутри layout-колбэка координаты ещё не финализированы, ждём следующий кадр
                     v.post(() -> {
                         applyCardPipWindows();
                         applyMusicCardCustomize();
@@ -381,24 +381,24 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 应用「音乐/地图卡片画中画」设置
+     * Применяет режим PiP для карточек музыки и карты
      *
-     * - 音乐画中画：隐藏音乐卡片，在原位置/尺寸上显示默认音乐应用的画中画窗口
-     * - 地图画中画：在导航卡片位置/尺寸上显示默认地图应用的画中画窗口
+     * - PiP музыки: скрывает карточку плеера и открывает окно PiP на её месте
+     * - PiP карты: открывает окно PiP навигатора в зоне карточки навигации
      */
     public void applyCardPipWindows() {
         View musicCard = findViewById(R.id.music_player_card);
         if (musicCard == null || centerArea == null
                 || musicCard.getWidth() <= 0 || centerArea.getWidth() <= 0) {
-            // 布局尚未完成，等下一次布局回调
+            // Разметка ещё не готова — ждём следующий проход layout
             return;
         }
         PipDisplayManager pip = PipDisplayManager.get();
         boolean threeColumn = DesktopCardSettings.getLayoutMode(this)
                 == DesktopCardSettings.LAYOUT_THREE_COLUMN;
 
-        // 音乐卡片：画中画模式下隐藏卡片；
-        // 画中画窗口只在应用被打开过（已有会话）时显示，开启画中画模式本身不再自动拉起应用
+        // Карточка музыки: скрывается в режиме PiP;
+        // окно PiP показывается только если приложение уже открывалось (есть сессия), без автозапуска
         boolean musicPip = DesktopCardSettings.isMusicPipMode(this);
         String musicPackage = DesktopCardSettings.getMusicPackage(this);
         boolean musicReady = musicPip && !musicPackage.isEmpty()
@@ -421,8 +421,8 @@ public class MainActivity extends AppCompatActivity {
             appliedMusicPipPackage = null;
         }
 
-        // 地图卡片：三栏布局下缩窄到左栏，给中间栏留出第三栏画中画位置
-        // 同样只在应用已经打开过（画中画窗口已存在）时同步位置，不主动拉起地图应用
+        // Карточка карты: в 3-колонном режиме сужается влево под центральное окно
+        // Синхронизируем позицию только при уже существующем окне PiP, не запускаем навигатор принудительно
         boolean mapPip = FloatingWindowManager.isMapPipMode(this);
         String mapPackage = getMapPackage();
         if (mapPip) {
@@ -440,7 +440,7 @@ public class MainActivity extends AppCompatActivity {
             appliedMapPipPackage = null;
         }
 
-        // 第三栏画中画：仅三栏布局启用，占用中间栏
+        // 3-я колонка PiP: только в 3-колонном макете, занимает центральную зону
         String thirdPackage = DesktopCardSettings.getThirdPipPackage(this);
         int thirdSource = DesktopCardSettings.getThirdColumnSource(this);
         boolean castMode = threeColumn && thirdSource == DesktopCardSettings.THIRD_SOURCE_CAST;
@@ -466,12 +466,12 @@ public class MainActivity extends AppCompatActivity {
             appliedThirdPipPackage = null;
         }
 
-        // 第三栏内容：手机投屏（与第三栏应用画中画互斥）
+        // Содержимое 3-й колонки: трансляция экрана (взаимоисключающе с PiP-приложением)
         CastDisplayManager cast = CastDisplayManager.get();
         if (castMode && !castCardHidden) {
             int[] rect = getPipRect(THIRD_PIP_RECT);
             cast.attach(this, desktopContainer, () -> {
-                // 用户点卡片关闭：回退为第三栏应用画中画
+                // Пользователь закрыл карточку трансляции: откат к PiP-приложению 3-й колонки
                 DesktopCardSettings.setThirdColumnSource(this,
                         DesktopCardSettings.THIRD_SOURCE_APP);
                 applyCardPipWindows();
@@ -480,7 +480,7 @@ public class MainActivity extends AppCompatActivity {
         } else {
             cast.hide();
             if (!castMode) {
-                // 退出投屏模式后重置手动隐藏状态，下次切回投屏时正常显示
+                // При выходе из режима трансляции сбрасываем флаг ручного скрытия
                 castCardHidden = false;
             }
         }
@@ -498,7 +498,7 @@ public class MainActivity extends AppCompatActivity {
         refreshMusicButtonIcon();
         refreshTechPanelButtonIcon();
 
-        // 音乐卡片位置/尺寸自定义（在非音乐画中画模式下生效）
+        // Пользовательская позиция/размер музыкальной карточки (когда не используется PiP)
         applyMusicCardCustomize();
 
         // Позиционирование единого блока «Часы + Дата + Погода» с учётом границ и музыки
@@ -608,7 +608,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** 注册「基本设置」组件开关的变更广播 */
+    /** Регистрация broadcast-приёмника изменений базовых настроек */
     private void registerDesktopWidgetsReceiver() {
         if (desktopWidgetsReceiver != null) {
             return;
@@ -863,7 +863,7 @@ public class MainActivity extends AppCompatActivity {
                 && rawY >= loc[1] && rawY <= loc[1] + view.getHeight();
     }
 
-    /** 动态显示模式：重置计时，闲置 30 秒后隐藏时间组件 */
+    /** Динамический режим: перезапуск таймера скрытия часов через 30 с бездействия */
     private void scheduleTimeWidgetAutoHide() {
         widgetHandler.removeCallbacks(timeWidgetAutoHideRunnable);
         widgetHandler.postDelayed(timeWidgetAutoHideRunnable, 30 * 1000L);
@@ -871,7 +871,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        // 动态显示模式下，触摸桌面重新显示时间组件并重新计时
+        // В динамическом режиме касание рабочего стола снова показывает часы и сбрасывает таймер
         if (ev.getActionMasked() == MotionEvent.ACTION_DOWN && timeWidgetMode == 1) {
             View timeWidget = findViewById(R.id.layout_time_widget);
             if (timeWidget != null && timeWidget.getVisibility() != View.VISIBLE) {
@@ -889,10 +889,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 画中画窗口拖动/缩放结束后，把当前大小与位置记录为默认值
+     * Сохраняет текущие позицию и размер окна PiP как значения по умолчанию после перетаскивания/масштабирования
      *
-     * 地图/音乐画中画各自保存到现有的画中画自定义设置中，
-     * 下次应用布局时直接按记录的位置与尺寸显示。
+     * Координаты PiP карты и музыки сохраняются в свои настройки
+     * и используются при следующем обновлении макета.
      */
     private void savePipBoundsAsDefault(String packageName, int x, int y, int width, int height) {
         if (packageName == null || width <= 0 || height <= 0) {
@@ -916,13 +916,13 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 应用用户自定义的音乐卡片位置/尺寸/圆角。
+     * Применяет пользовательские позицию, размер и скругление музыкальной карточки.
      *
-     * 生效条件：音乐卡当前 VISIBLE（即非音乐画中画模式）。
-     * 如果用户没启用自定义（isMusicCustomizeEnabled=false）或值等于默认值，不做任何 LayoutParams 修改
-     * （避免每次 setVisibility 都改 margin 造成布局抖动）。
+     * Действует только когда карточка VISIBLE (вне режима PiP).
+     * Без кастомизации (или при значениях по умолчанию) LayoutParams не меняются,
+     * чтобы избежать лишних скачков макета.
      *
-     * 调用时机：首次布局完成 / 音乐卡显隐切换 / 设置返回。
+     * Вызывается после первой разметки, смены видимости и возврата из настроек.
      */
     public void applyMusicCardCustomize() {
         View musicCard = findViewById(R.id.music_player_card);
@@ -937,7 +937,7 @@ public class MainActivity extends AppCompatActivity {
         boolean enabled = cn.youth996.ui.core.FloatingWindowManager.isMusicCustomizeEnabled(this);
         Log.d(TAG, "[MusicCustomize] enabled=" + enabled);
         if (!enabled) {
-            // 未启用自定义：恢复 XML 初始 gravity（end|center_vertical）+ marginEnd=16dp
+            // Без кастомизации: восстанавливаем исходные gravity (end|center_vertical) и marginEnd=16dp
             ViewGroup.LayoutParams lp = musicCard.getLayoutParams();
             if (lp instanceof FrameLayout.LayoutParams) {
                 FrameLayout.LayoutParams mlp = (FrameLayout.LayoutParams) lp;
@@ -1055,11 +1055,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 点击底部小卡片时调用：若对应画中画模式已开启，则用画中画窗口打开对应应用
+     * Вызывается при нажатии на малую карточку: если включён режим PiP, открывает приложение в окне PiP
      *
-     * @param music true=音乐卡片，false=地图卡片
-     * @return true 表示已按画中画模式处理（调用方不再执行默认打开逻辑）；
-     *         窗口已显示时也返回 true，避免重复打开
+     * @param music true = музыкальная карточка, false = карточка карты
+     * @return true если обработано через PiP (обычный запуск не требуется)
+     *
      */
     public boolean openCardPipIfNeeded(boolean music) {
         PipDisplayManager pip = PipDisplayManager.get();
@@ -1101,11 +1101,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 画中画窗口默认矩形（相对屏幕的比例）
+     * Прямоугольники окон PiP по умолчанию (в долях экрана)
      *
-     * 数值来自 2560×1440 下手工调校的结果：
-     *   地图：x=30, y=75, 宽=1723, 高=999
-     *   音乐：x=1812, y=74, 宽=716, 高=996
+     * Значения откалиброваны под 2560x1440:
+     *   Карта: x=30, y=75, w=1723, h=999
+     *   Музыка: x=1812, y=74, w=716, h=996
      */
     private static final float[] MAP_PIP_RECT =
             {30f / 2560f, 75f / 1440f, 1723f / 2560f, 999f / 1440f};
@@ -1113,8 +1113,8 @@ public class MainActivity extends AppCompatActivity {
             {1812f / 2560f, 74f / 1440f, 716f / 2560f, 996f / 1440f};
 
     /**
-     * 三栏布局下的窗口矩形：地图缩窄到左栏，中间栏留给第三栏画中画应用。
-     * 地图 30..820，第三栏 850..1780，音乐仍为 1812..2528。
+     * Прямоугольники в 3-колонном макете: карта сужена влево, центр отдан под 3-ю колонку.
+     * Карта 30..820, 3-я колонка 850..1780, музыка 1812..2528.
      */
     private static final float[] MAP_PIP_RECT_THREE =
             {30f / 2560f, 75f / 1440f, 790f / 2560f, 999f / 1440f};
@@ -1122,7 +1122,7 @@ public class MainActivity extends AppCompatActivity {
             {850f / 2560f, 75f / 1440f, 930f / 2560f, 999f / 1440f};
 
     /**
-     * 按屏幕比例换算画中画窗口的像素矩形：x、y、宽、高
+     * Пересчёт долей экрана в пиксельный прямоугольник окна PiP: x, y, width, height
      */
     private int[] getPipRect(float[] ratio) {
         android.util.DisplayMetrics metrics = getResources().getDisplayMetrics();
@@ -1136,7 +1136,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 地图画中画窗口矩形：优先使用系统设置中自定义的位置/尺寸，否则用布局预设比例
+     * Прямоугольник PiP карты: пользовательские настройки или пропорции макета по умолчанию
      */
     private int[] getMapPipRect(boolean threeColumn) {
         if (FloatingWindowManager.isMapPipCustomizeEnabled(this)) {
@@ -1146,7 +1146,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 音乐画中画窗口矩形：优先使用系统设置中自定义的位置/尺寸，否则用预设比例
+     * Прямоугольник PiP музыки: пользовательские настройки или пропорции по умолчанию
      */
     private int[] getMusicPipRect() {
         if (FloatingWindowManager.isMusicPipCustomizeEnabled(this)) {
@@ -1156,23 +1156,23 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 把 dp 自定义值换算成屏幕像素矩形，并限制不出屏
+     * Переводит значения dp в пиксельный прямоугольник экрана с ограничением границ
      */
     private int[] customizeToPipRect(FloatingWindowManager.MapCustomize c) {
         return FloatingWindowManager.getPipRect(this, c);
     }
 
     /**
-     * 动态计算并设置桌面主布局（外层 vertical LinearLayout）的底部 padding。
-     * 预留空间 = taskbar 实际高度 + 小卡片容器距屏底距离 + 小卡片容器本身高度。
-     * 这样无论屏幕尺寸如何变化，中间两张主卡片都会恰好显示在
-     * "状态栏" 与 "小卡片+taskbar" 之间的可用空间里。
+     * Динамический расчёт нижнего paddingBottom главного вертикального LinearLayout.
+     * Резерв = высота taskbar + отступ контейнера карточек + высота контейнера карточек.
+     * Так центральные карточки всегда ровно помещаются между строкой статуса и нижней панелью на любом экране.
+     * «строкой статуса» и «малыми карточками + taskbar».
      */
     private void adjustMainLayoutBottomSafeArea() {
         if (desktopMainLayout == null || taskbar == null || cardScrollView == null) {
             return;
         }
-        // 等小卡片容器首次布局完成后再测量（此时 CardManager 已设置好 minHeight）
+        // Измеряем после первой разметки контейнера малых карточек (когда CardManager уже задал minHeight)
         cardScrollView.post(() -> cardScrollView.post(this::applyBottomSafeArea));
     }
 
@@ -1181,8 +1181,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 实际把"taskbar + 小卡片 + 间距"的总和写到外层 LinearLayout 的 paddingBottom 上。
-     * 该方法在 cardScrollView 二次 post 后被调用，确保 minHeight 已生效。
+     * Записывает сумму «taskbar + малые карточки + отступы» в paddingBottom внешнего LinearLayout.
+     * Вызывается после второго post() для cardScrollView, когда minHeight уже применён.
      */
     private void applyBottomSafeArea() {
         try {
@@ -1212,10 +1212,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 强制设置中间主区域（左侧导航卡 + 右侧音乐卡）高度 = 屏幕高度的 80%，
-     * 让两张主卡在桌面布局中占绝对主体。
-     * 并把外层 LinearLayout 的 paddingBottom 同步增大，
-     * 保证底部小卡片容器和 taskbar 始终在中间区域下方。
+     * Задаёт центральной области (карта + музыка) высоту = 80% высоты экрана,
+     * чтобы две главные карточки доминировали на рабочем столе,
+     * синхронно увеличивая paddingBottom внешнего контейнера для нижней панели,
+     * чтобы нижние карточки и taskbar всегда оставались ниже центральной области.
      */
     private void applyCenterAreaMinHeight() {
         if (centerArea == null) {
@@ -1225,11 +1225,11 @@ public class MainActivity extends AppCompatActivity {
             float density = getResources().getDisplayMetrics().density;
             int screenHeightPx = getResources().getDisplayMetrics().heightPixels;
             int targetHeightPx = (int) (screenHeightPx * 0.80f);
-            // 强制覆盖 wrap_content：直接设 layoutParams.height
+            // Переопределяем wrap_content прямой установкой layoutParams.height
             android.view.ViewGroup.LayoutParams lp = centerArea.getLayoutParams();
             lp.height = targetHeightPx;
             centerArea.setLayoutParams(lp);
-            // 同步外层 paddingBottom = statusBar + centerArea + 8dp 缓冲
+            // Синхронизируем paddingBottom = statusBar + centerArea + буфер 8dp
             centerArea.post(() -> {
                 int realHeight = centerArea.getHeight();
                 int statusBarHeight = statusBar != null ? statusBar.getHeight() : 0;
@@ -1251,7 +1251,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 检查悬浮窗权限（参考BYD Launcher启动流程）
+     * Проверка разрешения на наложение поверх других окон
      */
     private void checkOverlayPermission() {
         if (!android.provider.Settings.canDrawOverlays(this)) {
@@ -1318,7 +1318,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 悬浮窗权限授予结果处理
+     * Обработка результата выдачи разрешения на наложение
      */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -1335,21 +1335,21 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 悬浮窗权限授予后的回调
+     * Колбэк после выдачи разрешения на наложение
      */
     private void onOverlayPermissionGranted() {
         android.util.Log.i(TAG, "[Разрешение наложения] Настройка разрешения завершена");
-        // 可以继续其他初始化流程
+        // Можно продолжать дальнейшую инициализацию
     }
     
     /**
-     * 隐藏系统导航栏和状态栏
+     * Скрытие системной панели навигации и строки состояния
      */
     private void hideSystemUI() {
         View decorView = getWindow().getDecorView();
         
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
-            // Android 11 (API 30) 及以上使用 WindowInsetsController
+            // Android 11 (API 30) и выше: WindowInsetsController
             WindowInsetsController controller = decorView.getWindowInsetsController();
             if (controller != null) {
                 controller.hide(android.view.WindowInsets.Type.navigationBars());
@@ -1358,7 +1358,7 @@ public class MainActivity extends AppCompatActivity {
                 );
             }
         } else {
-            // Android 10 (API 29) 及以下使用 setSystemUiVisibility
+            // Android 10 (API 29) и ниже: setSystemUiVisibility
             decorView.setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                 | View.SYSTEM_UI_FLAG_FULLSCREEN
@@ -1369,7 +1369,7 @@ public class MainActivity extends AppCompatActivity {
             );
         }
         
-        // 设置窗口标志,确保内容延伸到系统栏区域
+        // Флаги окна для растяжения содержимого под системные панели
         getWindow().setFlags(
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS
@@ -1393,10 +1393,10 @@ public class MainActivity extends AppCompatActivity {
         statusBar = findViewById(R.id.status_bar);
         taskbar = findViewById(R.id.taskbar);
 
-        // 初始化中间区域组件
+        // Инициализация центральной области
         initCenterArea();
 
-        // 初始化状态栏组件
+        // Инициализация строки состояния
         imgVoiceAssistant = findViewById(R.id.img_voice_assistant);
         imgWifi = findViewById(R.id.img_wifi);
         imgBluetooth = findViewById(R.id.img_bluetooth);
@@ -1444,14 +1444,14 @@ public class MainActivity extends AppCompatActivity {
         initTaskbarController();
         applyStatusBarConfig();
 
-        // 初始化壁纸
+        // Инициализация обоев
         initWallpaper();
         // Настройка перетаскивания блока «Часы + Дата + Погода» долгим нажатием
         setupTimeWidgetDrag();
     }
     
     /**
-     * 初始化中间区域：导航预览和音乐播放卡片
+     * Инициализация центральной области: превью навигации и музыкальная карточка
      */
     private void initCenterArea() {
         Log.d("MainActivity", "=== INIT CENTER AREA ===");
@@ -1472,7 +1472,7 @@ public class MainActivity extends AppCompatActivity {
         
         ViewGroup layoutLyrics = findViewById(R.id.layout_lyrics_center);
 
-        // 状态栏灵动岛歌词
+        // Текст песни в «Динамическом острове» строки состояния
         View islandContainer = findViewById(R.id.island_lyric_container);
         ImageView imgIslandWave = findViewById(R.id.img_island_wave);
         TextView textIslandTitle = findViewById(R.id.text_island_title);
@@ -1484,7 +1484,7 @@ public class MainActivity extends AppCompatActivity {
                                      textSongTitle, textSongArtist, btnPlayPauseCenter);
         musicPlayerManager.bindLyricsViews(layoutLyrics);
         musicPlayerManager.bindIslandViews(islandContainer, imgIslandWave, textIslandTitle, textIslandLyric);
-        // 封面模糊氛围背景（参考叁迪UI player_blur）
+        // Размытый атмосферный фон обложки
         musicPlayerManager.bindBlurBackground(imgMusicBlurBg);
         musicPlayerManager.setOnIslandVisibilityChangedListener(() -> {
             if (statusBarController != null) {
@@ -1495,7 +1495,7 @@ public class MainActivity extends AppCompatActivity {
                 ? cn.youth996.ui.core.FloatingWindowManager.getMusicCustomize(this).cornerDp
                 : CardPreferences.getCardCornerRadiusDp(this);
         applyMusicCardAppearance(musicPlayerCard, initialCornerDp);
-        // 歌名超长时跑马灯滚动
+        // Бегущая строка при длинном названии трека
         if (textSongTitle != null) {
             textSongTitle.setSelected(true);
         }
@@ -1548,10 +1548,10 @@ public class MainActivity extends AppCompatActivity {
         ImageView btnNextCenter = findViewById(R.id.btn_next_center);
         View musicPlayerCard = findViewById(R.id.music_player_card);
 
-        // 黑胶唱片底盘（参考叁迪UI）
+        // Подложка винилового диска
         loadImageFromAssets("webui/img/widget/music_disc.png", imgMusicDisc);
 
-        // 唱针：以顶部圆盘（转轴）圆心为支点摆动（暂停 -15°，播放 0°）
+        // Тонарм: качается вокруг оси верхнего круга (пауза -15°, воспроизведение 0°)
         loadImageFromAssets("webui/img/widget/music_pointer.png", imgDiscPointer);
         if (imgDiscPointer != null) {
             imgDiscPointer.post(() -> {
@@ -1561,14 +1561,14 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
-        // 播放控制按钮使用叁迪UI风格图标
+        // Иконки кнопок управления плеером
         loadUiIcon("webui/img/widget/music_btn_prev.png", btnPreviousCenter);
         loadMirroredUiIcon("webui/img/widget/music_btn_prev.png", btnNextCenter);
         if (musicPlayerManager != null) {
             musicPlayerManager.updatePlayPauseButton(false);
         }
 
-        // 初始封面：圆形显示（参考叁迪UI唱片封面）
+        // Начальная обложка: круглая маска
         try {
             InputStream is = getAssets().open("webui/img/widget/music_cover.jpg");
             Bitmap bitmap = BitmapFactory.decodeStream(is);
@@ -1578,7 +1578,7 @@ public class MainActivity extends AppCompatActivity {
             e.printStackTrace();
         }
 
-        // 唱片旋转动画：10s 一圈，线性循环（对应叁迪UI disc 动画）
+        // Анимация вращения пластинки: 10 сек/оборот, линейный цикл
         if (imgAlbumCoverCenter != null) {
             discRotateAnimator = ObjectAnimator.ofFloat(imgAlbumCoverCenter, "rotation", 0f, 360f);
             discRotateAnimator.setDuration(10000);
@@ -1625,11 +1625,11 @@ public class MainActivity extends AppCompatActivity {
     }
     
     private void updateMusicPlayerUI(String title, String artist, boolean isPlaying) {
-        // 不再替换歌词显示
+        // Не заменяем отображение текста песни
     }
 
     /**
-     * 将封面设置为圆形（黑胶唱片中心封面，参考叁迪UI）
+     * Задаёт круглую форму обложки в центре виниловой пластинки
      */
     private void setCircularCover(ImageView imageView, Bitmap bitmap) {
         if (imageView == null || bitmap == null) {
@@ -1641,8 +1641,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 播放状态驱动唱片旋转与唱针摆动（参考叁迪UI disc / pointer 动画）
-     * 播放：封面 10s/圈线性旋转，唱针落到 0°；暂停：旋转暂停，唱针抬起 -15°
+     * Управляет вращением пластинки и положением тонарма по состоянию воспроизведения:
+     * воспроизведение — 10 с/оборот, тонарм на 0°; пауза — остановка, тонарм поднят на -15°.
      */
     private void updateDiscAnimation(boolean isPlaying) {
         if (discRotateAnimator != null) {
@@ -1790,7 +1790,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 检查并请求必要的权限
+     * Проверка и запрос необходимых разрешений
      */
     private void checkAndRequestPermissions() {
         if (!hasUsageStatsPermission()) {
@@ -1805,7 +1805,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 检查使用统计权限
+     * Проверка разрешения статистики использования
      */
     private boolean hasUsageStatsPermission() {
         try {
@@ -1829,7 +1829,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 请求使用统计权限
+     * Запрос разрешения статистики использования
      */
     private void requestUsageStatsPermission() {
         Toast.makeText(this, "Предоставьте доступ к статистике использования", Toast.LENGTH_LONG).show();
@@ -1885,7 +1885,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 初始化导航监测
+     * Инициализация мониторинга навигации
      */
     private void initNavigationMonitor() {
         registerAccessibilityListener();
@@ -1904,7 +1904,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 注册无障碍服务监听器
+     * Регистрация слушателя службы Accessibility
      */
     private void registerAccessibilityListener() {
         if (YouthAccessibilityService.isServiceEnabled()) {
@@ -1934,7 +1934,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 启动导航监测
+     * Запуск мониторинга навигации
      */
     private void startNavMonitor() {
         if (handler != null && navMonitorRunnable != null) {
@@ -1943,7 +1943,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 停止导航监测
+     * Остановка мониторинга навигации
      */
     private void stopNavMonitor() {
         if (handler != null && navMonitorRunnable != null) {
@@ -1952,7 +1952,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 检测高德地图是否以悬浮窗模式运行
+     * Проверяет, работает ли навигатор в плавающем режиме
      */
     private void checkAutoNaviFloating() {
         String topPackage = getTopPackageName();
@@ -1964,17 +1964,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 获取用户配置的悬浮地图包名（系统设置-地图设置中选择）
+     * Возвращает имя пакета плавающей карты из настроек
      */
     private String getMapPackage() {
         return cn.youth996.ui.core.FloatingWindowManager.getMapPackage(this);
     }
 
     /**
-     * 获取前台应用的包名
+     * Возвращает имя пакета активного приложения на переднем плане
      */
     private String getTopPackageName() {
-        // 直接检查配置的地图包名是否在运行
+        // Прямая проверка, запущен ли настроенный пакет карты
         String mapPackage = getMapPackage();
         if (isPackageRunning(mapPackage)) {
             Log.d(TAG, "Приложение навигации запущено: " + mapPackage);
@@ -1986,12 +1986,12 @@ public class MainActivity extends AppCompatActivity {
             return AMAP_STANDALONE_PACKAGE;
         }
         
-        // 如果高德地图不在运行，返回null
+        // Если навигатор не запущен — возвращаем null
         return null;
     }
     
     /**
-     * 检查指定包名的应用是否正在运行
+     * Проверяет, запущено ли приложение с указанным пакетом
      */
     private boolean isPackageRunning(String packageName) {
         try {
@@ -2003,7 +2003,7 @@ public class MainActivity extends AppCompatActivity {
                 return false;
             }
             
-            // 方法1: 获取所有运行中的进程
+            // Способ 1: список запущенных процессов
             List<ActivityManager.RunningAppProcessInfo> runningProcesses = 
                 activityManager.getRunningAppProcesses();
             
@@ -2017,7 +2017,7 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
             
-            // 方法2: 获取运行中的任务（前台任务）
+            // Способ 2: список активных задач на переднем плане
             try {
                 List<ActivityManager.RunningTaskInfo> runningTasks = 
                     activityManager.getRunningTasks(100);
@@ -2043,7 +2043,7 @@ public class MainActivity extends AppCompatActivity {
                 Log.w(TAG, "Не удалось получить список задач: " + e.getMessage());
             }
             
-            // 方法3: 使用PackageManager检查应用是否已安装（不能检测运行状态，但可以确认应用存在）
+            // Способ 3: проверка установки через PackageManager
             try {
                 PackageManager pm = getPackageManager();
                 pm.getPackageInfo(packageName, 0);
@@ -2066,10 +2066,10 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 初始化壁纸
+     * Инициализация обоев рабочего стола
      */
     private void initWallpaper() {
-        // 创建壁纸 ImageView
+        // Создание ImageView обоев
         wallpaperImageView = new ImageView(this);
         wallpaperImageView.setLayoutParams(new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -2077,10 +2077,10 @@ public class MainActivity extends AppCompatActivity {
         ));
         wallpaperImageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         
-        // 将壁纸添加到容器底部
+        // Добавление ImageView на нижний слой контейнера
         desktopContainer.addView(wallpaperImageView, 0);
 
-        // 动态壁纸 GIF 图层（静态壁纸之上、遮罩之下）
+        // Слой GIF-обоев (поверх статических обоев, под затемнением)
         wallpaperGifView = new ImageView(this);
         wallpaperGifView.setLayoutParams(new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -2090,24 +2090,24 @@ public class MainActivity extends AppCompatActivity {
         wallpaperGifView.setVisibility(View.GONE);
         desktopContainer.addView(wallpaperGifView, 1);
 
-        // 动态壁纸视频图层
+        // Слой видео-обоев
         wallpaperVideoView = new VideoView(this);
         wallpaperVideoView.setLayoutParams(new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.MATCH_PARENT
         ));
         wallpaperVideoView.setVisibility(View.GONE);
-        // VideoView 默认以 AUDIOFOCUS_GAIN 请求音频焦点，桌面离开再回来时
-        // Surface 重建会重新 openVideo() 抢焦点，导致正在播放的音乐被系统暂停。
-        // 壁纸本身是静音的，这里禁用焦点请求，避免影响其他音频应用。
+        // VideoView по умолчанию запрашивает AUDIOFOCUS_GAIN; при пересоздании Surface
+        // это перехватывало бы фокус и ставило музыку на паузу. Отключаем аудиофокус для беззвучных обоев.
+        // Полупрозрачная подложка поверх обоев для читаемости текста и иконок
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             wallpaperVideoView.setAudioFocusRequest(
                     android.media.AudioManager.AUDIOFOCUS_NONE);
         }
         desktopContainer.addView(wallpaperVideoView, 2);
 
-        // 在壁纸上加一层半透明遮罩，保证上方所有 UI 元素（导航、图标、文字）
-        // 在浅色 / 深色壁纸上都有足够对比度
+        // как на светлых, так и на тёмных обоях
+        // Загрузка и применение сохранённых обоев
         View scrim = new View(this);
         FrameLayout.LayoutParams scrimParams = new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -2117,21 +2117,21 @@ public class MainActivity extends AppCompatActivity {
         scrim.setBackgroundResource(R.drawable.wallpaper_scrim_layer);
         desktopContainer.addView(scrim, 3);
 
-        // 读取已保存的壁纸并应用
+        // Подписка на смену обоев из настроек
         if (themeManager == null) {
             themeManager = new ThemeManager(this);
         }
         applyWallpaper();
         
-        // 监听设置页的壁纸变更
+        // Настройка распознавателя жестов
         registerWallpaperReceiver();
         
-        // 设置手势监听
+        // Настройка прослушивания жестов
         setupWallpaperGestureListener();
     }
     
     /**
-     * 注册壁纸变更广播接收器
+     * Регистрация приёмника смены обоев
      */
     private void registerWallpaperReceiver() {
         if (wallpaperReceiver != null) {
@@ -2149,9 +2149,9 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 应用当前壁纸
+     * Применение текущих обоев
      *
-     * 优先使用从相册选择的自定义壁纸，否则使用已保存的内置壁纸
+     * Приоритет у пользовательских обоев из галереи, иначе — встроенные обои
      */
     private void applyWallpaper() {
         if (wallpaperImageView == null) {
@@ -2161,7 +2161,7 @@ public class MainActivity extends AppCompatActivity {
             themeManager = new ThemeManager(this);
         }
 
-        // 动态壁纸优先：视频循环播放，GIF 用 Glide 播放
+        // Приоритет живых обоев: зацикленное видео, GIF через Glide
         Uri dynamicUri = themeManager.getDynamicWallpaper();
         if (dynamicUri != null) {
             if (isGifWallpaper(dynamicUri)) {
@@ -2195,7 +2195,7 @@ public class MainActivity extends AppCompatActivity {
             .into(wallpaperImageView);
     }
 
-    /** 判断动态壁纸是否为 GIF */
+    /** Проверяет, является ли файл живых обоев GIF-анимацией */
     private boolean isGifWallpaper(Uri uri) {
         String type = null;
         try {
@@ -2209,7 +2209,7 @@ public class MainActivity extends AppCompatActivity {
         return path != null && path.toLowerCase(Locale.ROOT).endsWith(".gif");
     }
 
-    /** 播放视频壁纸：静音循环 */
+    /** Запуск видеообоев: беззвучный цикл */
     private void playVideoWallpaper(Uri uri) {
         if (wallpaperVideoView == null) {
             return;
@@ -2223,7 +2223,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    /** 暂停并隐藏视频壁纸 */
+    /** Пауза и скрытие видеообоев */
     private void stopVideoWallpaper() {
         if (wallpaperVideoView == null) {
             return;
@@ -2234,7 +2234,7 @@ public class MainActivity extends AppCompatActivity {
         wallpaperVideoView.setVisibility(View.GONE);
     }
 
-    /** 隐藏所有动态壁纸图层（切回静态壁纸时调用） */
+    /** Скрытие всех слоёв живых обоев при возврате к статическим */
     private void stopDynamicWallpaperLayers() {
         stopVideoWallpaper();
         if (wallpaperGifView != null) {
@@ -2244,7 +2244,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 设置内置壁纸并持久化
+     * Установка встроенных обоев с сохранением выбора
      */
     private void setWallpaper(int index) {
         if (index < 0 || index >= ThemeManager.BUILT_IN_WALLPAPERS.length) {
@@ -2254,7 +2254,7 @@ public class MainActivity extends AppCompatActivity {
         if (themeManager == null) {
             themeManager = new ThemeManager(this);
         }
-        // 手动切换内置壁纸时，取消之前从相册选择的自定义壁纸和动态壁纸
+        // При ручном переключении встроенных обоев сбрасываем пользовательские и живые обои
         themeManager.clearDynamicWallpaper();
         themeManager.clearWallpaperUri();
         themeManager.setWallpaperIndex(index);
@@ -2262,7 +2262,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 设置手势监听支持左右滑动切换壁纸
+     * Настройка свайпов влево/вправо для смены обоев
      */
     private void setupWallpaperGestureListener() {
         gestureDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
@@ -2275,13 +2275,13 @@ public class MainActivity extends AppCompatActivity {
                 float diffX = e2.getX() - e1.getX();
                 float diffY = e2.getY() - e1.getY();
                 
-                // 判断是否为水平滑动
+                // Проверка горизонтального свайпа
                 if (Math.abs(diffX) > Math.abs(diffY) && Math.abs(diffX) > 100) {
                     if (diffX > 0) {
-                        // 向右滑动 - 显示上一个壁纸
+                        // Свайп вправо — предыдущие обои
                         previousWallpaper();
                     } else {
-                        // 向左滑动 - 显示下一个壁纸
+                        // Свайп влево — следующие обои
                         nextWallpaper();
                     }
                     return true;
@@ -2296,7 +2296,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 切换到下一个壁纸
+     * Переключение на следующие обои
      */
     private void nextWallpaper() {
         int count = ThemeManager.BUILT_IN_WALLPAPERS.length;
@@ -2313,30 +2313,30 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 从 assets 目录加载图标图片并设置到对应的 ImageView
+     * Загрузка иконки из assets и установка в ImageView
      */
     /**
-     * 从 assets 目录加载状态栏图标
+     * Загрузка иконок строки состояния из assets
      */
     private void loadStatusBarIcons() {
-        // 加载语音助手图标（图标本身是彩色渐变，不能套单色染色）
+        // Иконка голосового ассистента цветная с градиентом — без монохромного окрашивания
         loadImageFromAssets("webui/img/statusbar/statusbar_intelligent_voice.png", imgVoiceAssistant);
         
-        // 加载 WiFi 图标
+        // Загрузка иконки Wi-Fi
         loadUiIcon("webui/img/statusbar/statusbar_wifi_4.png", imgWifi);
         
-        // 加载蓝牙图标
+        // Загрузка иконки Bluetooth
         updateBluetoothIcon();
         
-        // 加载 4G 信号图标
+        // Загрузка иконки 4G
         loadUiIcon("webui/img/statusbar/statusbar_data_signal_level_4.png", img4gSignal);
         
-        // 加载行车记录仪图标
+        // Загрузка иконки видеорегистратора (DVR)
         updateDrivingRecorderIcon();
     }
     
     /**
-     * 更新蓝牙图标状态
+     * Обновление иконки статуса Bluetooth
      */
     private void updateBluetoothIcon() {
         if (isBluetoothOn) {
@@ -2347,7 +2347,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 更新行车记录仪图标状态
+     * Обновление иконки статуса видеорегистратора (DVR)
      */
     private void updateDrivingRecorderIcon() {
         if (imgDrivingRecorder == null) {
@@ -2360,7 +2360,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 刷新 WiFi / 蓝牙 / 移动数据状态（直接读取系统状态，无需车机服务）
+     * Обновление статусов Wi-Fi / Bluetooth / 4G напрямую из системных служб
      */
     private void refreshSystemStatusIcons() {
         try {
@@ -2378,7 +2378,7 @@ public class MainActivity extends AppCompatActivity {
             BluetoothAdapter adapter = bluetoothManager != null ? bluetoothManager.getAdapter() : null;
             bluetoothOn = adapter != null && adapter.getState() == BluetoothAdapter.STATE_ON;
         } catch (Exception e) {
-            // Android 12+ 未授予 BLUETOOTH_CONNECT 时退回系统设置读取
+            // На Android 12+ без BLUETOOTH_CONNECT читаем состояние из Settings
             try {
                 bluetoothOn = Settings.Global.getInt(getContentResolver(), "bluetooth_on", 0) == 1;
             } catch (Exception ignored) {
@@ -2397,7 +2397,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 移动数据是否已连接：默认网络为蜂窝网络即视为开启
+     * Подключены ли мобильные данные: активная сотовая сеть по умолчанию считается подключённой
      */
     private boolean isMobileDataConnected() {
         try {
@@ -2425,7 +2425,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 更新档位显示，当前档位显示绿色，其他档位显示灰色
+     * Обновление индикатора передач (активная подсвечена зелёным, остальные серым)
      */
     private void updateGearDisplay() {
         boolean isNight = isNightMode();
@@ -2443,9 +2443,9 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 从 assets 目录加载图片并设置到 ImageView
-     * @param assetPath assets 目录下的图片路径
-     * @param imageView 要设置图片的 ImageView
+     * Загружает изображение из assets и устанавливает в ImageView
+     * @param assetPath путь внутри assets
+     * @param imageView целевой ImageView
      */
     private void loadImageFromAssets(String assetPath, ImageView imageView) {
         if (imageView == null) {
@@ -2456,7 +2456,7 @@ public class MainActivity extends AppCompatActivity {
             InputStream inputStream = getAssets().open(assetPath);
             Bitmap bitmap = BitmapFactory.decodeStream(inputStream);
             imageView.setImageBitmap(bitmap);
-            // 保证之前设置的 PorterDuff 过滤被清除（例如同一 ImageView 先用作 nav 图标后用作彩色 bitmap）
+            // Сбрасываем прежний цветовой фильтр PorterDuff при переиспользовании ImageView
             imageView.clearColorFilter();
             inputStream.close();
         } catch (IOException e) {
@@ -2465,10 +2465,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 加载 UI 图标（导航栏 / 状态栏 / 空调按钮等单色白色 PNG）并根据当前
-     * DayNight 模式自动染色：夜模式保持白色，日间染为深色以保证对比度。
+     * Загружает монохромную UI-иконку и окрашивает её под режим DayNight:
+     * ночью остаётся белой, днём окрашивается в тёмный цвет для контраста.
      *
-     * 这类图标原始设计都是白底透明（单通道白色），需要靠 PorterDuff 染色适配。
+     * Исходные иконки выполнены в белом цвете и требуют тонирования PorterDuff.
      */
     private void loadUiIcon(String assetPath, ImageView imageView) {
         loadImageFromAssets(assetPath, imageView);
@@ -2482,7 +2482,7 @@ public class MainActivity extends AppCompatActivity {
         imageView.setColorFilter(tint, PorterDuff.Mode.SRC_IN);
     }
 
-    /** 当前是否处于夜间（深色）模式 */
+    /** Включена ли сейчас ночная (тёмная) тема */
     private boolean isNightMode() {
         return (getResources().getConfiguration().uiMode
             & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
@@ -2588,7 +2588,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void launchApp(AppInfo appInfo) {
         if (appInfo.intent != null) {
-            // 音乐/地图画中画模式下，打开对应应用时直接在画中画窗口内显示，不再全屏打开
+            // В режиме PiP карты/музыки открываем приложение прямо в окне PiP, не разворачивая на весь экран
             if (openInCardPipIfNeeded(appInfo.packageName)) {
                 addToRecentApps(appInfo);
                 return;
@@ -2599,9 +2599,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 若目标应用是当前配置的音乐/地图画中画应用，则用画中画窗口打开
+     * Если целевое приложение настроено на режим PiP (музыка/карта), открывает его в окне PiP
      *
-     * @return true 表示已按画中画模式处理（调用方不再全屏启动应用）
+     * @return true если обработано через PiP (обычный полноэкранный запуск не требуется)
      */
     public boolean openInCardPipIfNeeded(String packageName) {
         if (packageName == null || packageName.isEmpty()) {
@@ -2636,7 +2636,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 以画中画小窗打开应用
+     * Открыть приложение в малом окне PiP
      */
     private void openInPip(String packageName) {
         if (openInCardPipIfNeeded(packageName)) {
@@ -2778,8 +2778,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 唤醒比亚迪语音助手（小迪）。
-     * 使用语音助手内置的第三方桌面唤醒广播；直接启动 MainActivity 只会打开设置页。
+     * Вызов штатного голосового ассистента BYD (XiaoDi)
+     * Используется встроенный broadcast вызова для стороннего лаунчера (прямой старт открывает настройки).
      */
     private void wakeVoiceAssistant() {
         Intent intent = new Intent("com.intent.action.StartVoice_From_Launcher");
@@ -2792,12 +2792,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupClickListeners() {
-        // 语音助手按钮
+        // Кнопка голосового ассистента
         if (imgVoiceAssistant != null) {
             imgVoiceAssistant.setOnClickListener(v -> wakeVoiceAssistant());
         }
         
-        // 档位显示区域 - 点击立即刷新一次车机状态
+        // Область передач — нажатие немедленно обновляет состояние автомобиля
         View gearDisplay = findViewById(R.id.gear_display);
         if (gearDisplay != null) {
             gearDisplay.setOnClickListener(v -> refreshVehicleState());
@@ -2818,9 +2818,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 切换音乐显示：
-     *   - 音乐卡片模式：显隐 music_player_card
-     *   - 音乐画中画模式：显隐音乐画中画窗口
+     * Переключение отображения музыки:
+     *   - Режим карточки: показать/скрыть music_player_card
+     *   - Режим PiP музыки: показать/скрыть окно PiP музыки
      */
     private void toggleMusicVisibility() {
         String musicPackage = DesktopCardSettings.getMusicPackage(this);
@@ -2853,9 +2853,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 切换投屏显示：
-     *   - 需处于三栏布局且第三栏内容为「手机投屏」，否则提示先完成设置
-     *   - 显示中 → 隐藏投屏卡片；已隐藏 → 重新显示
+     * Переключение отображения трансляции экрана:
+     *   - Доступно в 3-колонном макете при источнике «Трансляция экрана телефона», иначе выводится подсказка
+     *   - Показано -> скрыть карточку трансляции; скрыто -> показать снова
      */
     public void toggleCastVisibility() {
         boolean threeColumn = DesktopCardSettings.getLayoutMode(this)
@@ -2888,9 +2888,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 刷新投屏显隐按钮图标：
-     *   - 正在显示 → 投屏+斜杠（点击隐藏）
-     *   - 已隐藏   → 投屏（点击显示）
+     * Обновление иконки кнопки видимости трансляции:
+     *   - Отображается -> иконка с перечёркиванием (нажать для скрытия)
+     *   - Скрыто       -> обычная иконка (нажать для показа)
      */
     private void refreshCastButtonIcon() {
         if (taskbarController != null) {
@@ -2904,9 +2904,9 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    // ==================== 窗口自定义实时预览 ====================
+    // ==================== Живой предпросмотр настройки окна ====================
 
-    /** 窗口自定义实时预览：显示音乐卡片并按当前自定义参数应用位置/尺寸 */
+    /** Предпросмотр настройки окна: показать музыкальную карточку по текущим параметрам */
     public void applyMusicCardCustomizeLive() {
         View card = findViewById(R.id.music_player_card);
         if (card == null || DesktopCardSettings.isMusicPipMode(this)) return;
@@ -2916,7 +2916,7 @@ public class MainActivity extends AppCompatActivity {
         refreshMusicButtonIcon();
     }
 
-    /** 窗口自定义实时预览：按当前自定义参数重新显示悬浮地图 */
+    /** Предпросмотр настройки окна: переоткрыть плавающую карту по текущим параметрам */
     public void applyMapFloatCustomizeLive() {
         if (FloatingWindowManager.isAmapFloatShowing()) {
             FloatingWindowManager.hideAmapFloatMap(this);
@@ -2924,7 +2924,7 @@ public class MainActivity extends AppCompatActivity {
         FloatingWindowManager.showAmapFloatMap(this);
     }
 
-    /** 窗口自定义实时预览：按当前自定义参数刷新画中画窗口 */
+    /** Предпросмотр настройки окна: обновить окно PiP по текущим параметрам */
     public void applyPipCustomizeLive() {
         applyCardPipWindows();
     }
@@ -2972,7 +2972,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** 结束窗口自定义：恢复桌面卡片/画中画窗口的显隐状态 */
+    /** Завершение настройки окна: восстановить состояние видимости карточек/PiP */
     public void restoreDesktopWindowsAfterCustomize() {
         applyCardPipWindows();
         refreshMusicButtonIcon();
@@ -2986,10 +2986,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 切换地图画中画窗口（画中画模式下 taskbar 地图按钮的行为）
+     * Переключение окна PiP карты (действие кнопки карты на нижней панели в режиме PiP)
      *
-     * 使用 VirtualDisplay + TextureView 在桌面内渲染地图应用，
-     * 与其它应用的画中画窗口可同时存在。
+     * Рендерит навигатор в VirtualDisplay + TextureView внутри рабочего стола,
+     * может работать одновременно с окнами PiP других приложений.
      */
     private void toggleEmbeddedPipMap() {
         String mapPackage = getMapPackage();
@@ -3021,11 +3021,11 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 从车机读取空调状态并刷新界面（不可用时保持当前显示，不打扰用户）
+     * Чтение состояния климата с автомобиля и обновление интерфейса (при недоступности текущее состояние сохраняется)
      */
     private void refreshAcStateFromCar() {
         AcCoreBridge.get().requestState(this, (success, message, state) -> {
-            // 命令刚下发时回读可能还是旧值，直接丢弃，交给命令回调刷新
+            // Сразу после отправки команды чтение может вернуть старое значение — отбрасываем его
             if (System.currentTimeMillis() < acStateCooldownUntil) {
                 return;
             }
@@ -3036,7 +3036,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 启动档位 / 续航轮询
+     * Запуск опроса передач и запаса хода
      */
     private void startVehicleStatePolling() {
         if (handler == null || vehicleStatePolling) {
@@ -3051,8 +3051,8 @@ public class MainActivity extends AppCompatActivity {
                     }
                     refreshSystemStatusIcons();
                     refreshVehicleState();
-                    // 车门锁状态由 accore 接收车机推送事件后随 VEHICLE 一并返回
-                    // 空调状态同样每秒回读，外部按键/车机自动调整也能同步
+                    // Состояние замков дверей возвращается вместе с VEHICLE по событиям от accore
+                    // Состояние климата также опрашивается каждую секунду для синхронизации с кнопками салона
                     if (System.currentTimeMillis() >= acStateCooldownUntil) {
                         refreshAcStateFromCar();
                     }
@@ -3074,7 +3074,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 从车机读取档位 / 电量 / 续航（不可用时保持当前显示）
+     * Чтение передач / заряда / запаса хода автомобиля (при недоступности текущее состояние сохраняется)
      */
     private void refreshVehicleState() {
         AcCoreBridge.get().requestVehicleState(this, (success, state) -> {
@@ -3085,7 +3085,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 把车机返回的档位 / 续航同步到左上角状态栏
+     * Синхронизация передач и запаса хода в левой части строки состояния
      */
     private void applyVehicleState(AcCoreBridge.VehicleState state) {
         int displayGear = mapCarGearToDisplay(state.gear);
@@ -3094,7 +3094,7 @@ public class MainActivity extends AppCompatActivity {
             updateGearDisplay();
         }
         if (batteryView != null) {
-            // 纯电车用电池电量/续航；燃油车（或无电数据）退到油量/续航
+            // Для электромобиля используем заряд и запас хода батареи; для ДВС/при отсутствии данных — уровень и запас хода топлива
             if (state.elecPercent >= 0) {
                 batteryView.setBatteryLevel(state.elecPercent);
             } else if (state.fuelPercent >= 0) {
@@ -3106,8 +3106,8 @@ public class MainActivity extends AppCompatActivity {
                 batteryView.setRange(state.fuelRange);
             }
         }
-        // 行车记录仪状态：优先用车机每秒钟推送的 dvr；
-        // 只有拿不到推送值时直读一次 SDK（BYD SDK 每次查询都会打印日志，不能放在每秒轮询里）
+        // Статус DVR: приоритет — данные, ежесекундно приходящие от авто;
+        // только при их отсутствии однократно читаем SDK напрямую (во избежание спама в логах)
         int dvr = state.dvr;
         if (dvr < 0 && !dvrDirectReadTried) {
             dvrDirectReadTried = true;
@@ -3124,7 +3124,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
         if (cardManager != null) {
-            // 胎压：车机返回 kPa，卡片按 bar 显示
+            // Давление в шинах: автомобиль отдаёт кПа, карточка отображает в барах
             if (state.tpFl >= 0 || state.tpFr >= 0 || state.tpRl >= 0 || state.tpRr >= 0) {
                 cardManager.updateTirePressure(
                         state.tpFl >= 0 ? state.tpFl / 100f : -1f,
@@ -3139,7 +3139,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * BYD 档位值 -> 桌面档位下标（0=P, 1=R, 2=N, 3=D）
+     * Значение передачи BYD -> индекс на рабочем столе (0=P, 1=R, 2=N, 3=D)
      * BYD：1=P 2=R 3=N 4=D 5=M 6=S
      */
     private int mapCarGearToDisplay(int gear) {
@@ -3160,7 +3160,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 把车机返回的空调状态同步到本地字段与界面
+     * Синхронизация полученного состояния климата с локальными полями и интерфейсом
      */
     private void applyAcState(AcCoreBridge.AcState state) {
         QuickControlOverlayManager.get().syncAcStateFromHost(state);
@@ -3170,12 +3170,12 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * 下发空调命令到车机，成功后按回读状态刷新界面
+     * Отправка команды климата на автомобиль и обновление интерфейса по результату
      */
     private void sendAcCommand(String key, int value) {
-        // 命令期间暂停轮询回读，避免旧状态把刚切换的界面又刷回去
+        // На время команды приостанавливаем опрос, чтобы старое состояние не перетёрло новый UI
         acStateCooldownUntil = System.currentTimeMillis() + 2500L;
-        // 电源开关先本地反馈，车机回读有延迟时也不会出现"点了没反应"
+        // Кнопка питания даёт мгновенный локальный отклик при задержке ответа автомобиля
         if ("power".equals(key) && taskbarController != null) {
             AcCoreBridge.AcState opt = new AcCoreBridge.AcState();
             opt.power = value != 0 ? 1 : 0;
@@ -3205,7 +3205,7 @@ public class MainActivity extends AppCompatActivity {
         return Math.round(dp * density);
     }
 
-    // ==================== 壁纸自动轮播 ====================
+    // ==================== Автосмена обоев ====================
 
     private final android.os.Handler wallpaperRotateHandler =
             new android.os.Handler(android.os.Looper.getMainLooper());
@@ -3217,7 +3217,7 @@ public class MainActivity extends AppCompatActivity {
         }
     };
 
-    /** 按设置的时间间隔重新安排壁纸轮播（0 秒表示关闭） */
+    /** Перепланирует автосмену обоев по заданному интервалу (0 сек = выкл.) */
     public void scheduleWallpaperRotation() {
         wallpaperRotateHandler.removeCallbacks(wallpaperRotateTask);
         int seconds = new cn.youth996.ui.manager.ThemeManager(this).getWallpaperRotateSeconds();
@@ -3226,7 +3226,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    /** 切换到下一张壁纸（内置 + 本地壁纸循环） */
+    /** Переключает на следующие обои (по кругу: встроенные + локальные) */
     private void rotateWallpaper() {
         cn.youth996.ui.manager.ThemeManager themeManager =
                 new cn.youth996.ui.manager.ThemeManager(this);
@@ -3256,7 +3256,7 @@ public class MainActivity extends AppCompatActivity {
         cn.youth996.ui.manager.ThemeManager.notifyWallpaperChanged(this);
     }
 
-    /** 按显示设置里的开关显隐桌面状态栏与导航按钮 */
+    /** Показывает/скрывает строку состояния и навигацию стола согласно настройкам */
     private void applyBarVisibilitySettings() {
         android.content.SharedPreferences prefs =
                 getSharedPreferences("system_settings", Context.MODE_PRIVATE);
@@ -3294,17 +3294,17 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         launcherVisible = true;
-        // 显示设置里的「状态栏 / 导航栏」同时控制桌面内与全局悬浮栏
+        // Переключатели строки состояния и навигации управляют и столом, и глобальным оверлеем
         applyBarVisibilitySettings();
         applyStatusBarConfig();
-        // 回到桌面时同步基本设置里的组件显隐/位置
+        // При возврате на стол синхронизируем видимость и позицию виджетов из основных настроек
         applyDesktopWidgetSettings();
-        // 桌面前台时隐藏全局栏；同时确保开关已开启时服务在运行
+        // На рабочем столе скрываем глобальный оверлей; убеждаемся, что служба запущена, если включена
         cn.youth996.ui.service.GlobalBarService.setDesktopForeground(true);
         cn.youth996.ui.service.GlobalBarService.sync(this);
         hideSystemUI();
         updateTimeDisplay();
-        // 回到桌面时恢复动态壁纸播放
+        // При возврате на стол возобновляем живые обои
         if (wallpaperVideoView != null && wallpaperVideoView.getVisibility() == View.VISIBLE) {
             wallpaperVideoView.start();
         }
@@ -3320,9 +3320,9 @@ public class MainActivity extends AppCompatActivity {
             weatherManager.fetchIfStale(refreshInterval, this::applyWeatherInfo);
         }
         
-        // 回到桌面时，如果用户开启了悬浮地图，自动恢复显示
+        // При возврате на стол автоматически восстанавливаем плавающую карту, если она была включена
         cn.youth996.ui.core.FloatingWindowManager.resumeAmapFloatMap(this);
-        // 画中画地图/音乐：重新绑定画面，并把被系统挪回主屏的应用任务拉回虚拟屏
+        // PiP карты/музыки: переподключаем вывод и возвращаем задачи с главного экрана на виртуальный
         PipDisplayManager.get().resumeAll(this);
         cn.youth996.ui.adb.AdbAuthorizationKeeper.ensureAccessibilityOnResume(this);
 
@@ -3335,15 +3335,15 @@ public class MainActivity extends AppCompatActivity {
     protected void onPause() {
         launcherVisible = false;
         super.onPause();
-        // 离开桌面（切到其它应用）时显示全局状态栏/导航栏
+        // При уходе со стола (переход в другое приложение) показываем глобальную панель
         cn.youth996.ui.service.GlobalBarService.setDesktopForeground(false);
-        // 离开桌面时暂停动态视频壁纸，节省资源
+        // При уходе со стола ставим видеообои на паузу для экономии ресурсов
         if (wallpaperVideoView != null && wallpaperVideoView.isPlaying()) {
             wallpaperVideoView.pause();
         }
         wallpaperRotateHandler.removeCallbacks(wallpaperRotateTask);
         stopVehicleStatePolling();
-        // 切换到其他应用时，自动隐藏悬浮地图（保留用户开启状态，回桌面会自动恢复）
+        // При переключении в другое приложение скрываем плавающую карту (с сохранением флага активности)
         cn.youth996.ui.core.FloatingWindowManager.pauseAmapFloatMap(this);
         if (!cn.youth996.ui.adb.AdbAuthorizationKeeper.isScreenInteractive(this)) {
             cn.youth996.ui.adb.AdbAuthorizationKeeper.onScreenOff(this);
@@ -3353,8 +3353,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onStop() {
         super.onStop();
-        // 桌面完全不可见时才暂停画中画画面输出。
-        // 应用抽屉等透明 Activity 只触发 onPause，画中画仍需保持可见。
+        // Приостанавливаем вывод PiP только когда стол полностью не виден;
+        // прозрачные Activity вроде меню приложений вызывают лишь onPause — PiP должен оставаться видимым.
         PipDisplayManager.get().pauseAll(this);
         if (!cn.youth996.ui.adb.AdbAuthorizationKeeper.isScreenInteractive(this)) {
             cn.youth996.ui.adb.AdbAuthorizationKeeper.onScreenOff(this);
@@ -3362,8 +3362,8 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 在 onResume 时检查通知监听器权限
-     * 当从设置页面返回或 ADB 授权后自动重新监听
+     * Проверка разрешения слушателя уведомлений в onResume
+     * Автоматическое переподключение после возврата из настроек или выдачи прав ADB
      */
     private void checkNotificationPermissionOnResume() {
         if (musicPlayerManager != null) {
@@ -3387,7 +3387,7 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 获取 NotificationMonitor 实例
+     * Возвращает экземпляр NotificationMonitor
      */
     private NotificationMonitor getNotificationMonitor() {
         if (musicPlayerManager != null) {
@@ -3397,8 +3397,8 @@ public class MainActivity extends AppCompatActivity {
     }
     
     /**
-     * 重新启动音乐监听
-     * ADB 权限授予后由 SettingsSystemFragment 调用
+     * Перезапуск слушателя музыки
+     * Вызывается из SettingsSystemFragment после выдачи прав ADB
      */
     public void restartMusicMonitoring() {
         android.util.Log.i(TAG, "[Перезапуск музыки] Запуск перезапуска прослушивания музыки...");
@@ -3427,7 +3427,7 @@ public class MainActivity extends AppCompatActivity {
             packageChangeReceiver = null;
         }
         widgetHandler.removeCallbacks(timeWidgetAutoHideRunnable);
-        // 只有仍是当前宿主时才释放，避免旧实例销毁误杀新实例重建的画中画
+        // Освобождаем ресурсы только если текущий хост ещё актуален, чтобы старый экземпляр не убил новый PiP
         PipDisplayManager.get().detach(this);
         TechPanelWindowManager.get().detach(this);
         CastDisplayManager.get().hide();

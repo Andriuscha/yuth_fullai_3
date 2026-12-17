@@ -24,107 +24,107 @@ import android.widget.TextView;
 import cn.youth996.ui.R;
 
 /**
- * 悬浮地图服务
+ * Служба плавающей карты
  * 
- * 功能说明：
- * 1. 通过AccessibilityService实现悬浮窗功能
- * 2. 支持地图图片的实时显示和更新
- * 3. 提供悬浮窗的显示、隐藏、位置调整等功能
+ * Описание:
+ * 1. Плавающее окно через AccessibilityService
+ * 2. Обновление изображения карты в реальном времени
+ * 3. Управление показом, скрытием и позицией окна
  * 
- * 技术特点：
- * - 使用AccessibilityService实现（参考sandiUI实现方式）
- * - 支持多点触摸拖动
- * - 自动适配不同Android版本
- * - 低内存占用的位图缓存
+ * Особенности:
+ * - Реализация через AccessibilityService
+ * - Поддержка перетаскивания
+ * - Адаптация под версии Android
+ * - Экономичный кэш Bitmap
  * 
- * 使用方式：
- * 1. 在系统设置中开启无障碍服务和悬浮窗权限
- * 2. 发送Intent命令控制悬浮窗
+ * Использование:
+ * 1. Включите Accessibility и разрешение поверх других окон в системных настройках
+ * 2. Отправьте Intent-команду для управления окном
  * 
- * Intent命令格式：
- * - 启动悬浮窗：intent.putExtra("command", "show")
- * - 隐藏悬浮窗：intent.putExtra("command", "hide")
- * - 切换悬浮窗：intent.putExtra("command", "toggle")
- * - 更新地图：intent.putExtra("command", "update_map")
+ * Формат Intent:
+ * - Показать: intent.putExtra("command", "show")
+ * - Скрыть: intent.putExtra("command", "hide")
+ * - Переключить: intent.putExtra("command", "toggle")
+ * - Обновить: intent.putExtra("command", "update_map")
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class FloatingMapService extends AccessibilityService {
 
     private static final String TAG = "FloatingMapService";
     
-    /** 服务实例 */
+    /** Экземпляр службы */
     private static FloatingMapService instance;
     
-    /** 是否正在运行 */
+    /** Выполняется ли служба */
     private static boolean isRunning = false;
 
-    // ==================== 窗口管理 ====================
-    /** 窗口管理器 */
+    // ==================== Управление окном ====================
+    /** Оконный менеджер */
     private WindowManager windowManager;
     
-    /** 悬浮窗容器 */
+    /** Контейнер плавающего окна */
     private FrameLayout floatingContainer;
     
-    /** 地图显示视图 */
+    /** View отображения карты */
     private ImageView mapImageView;
     
-    /** 状态文本视图 */
+    /** Текстовое View статуса */
     private TextView statusTextView;
     
-    /** 悬浮窗布局参数 */
+    /** Параметры макета плавающего окна */
     private WindowManager.LayoutParams layoutParams;
     
-    /** 是否已添加悬浮窗 */
+    /** Добавлено ли плавающее окно */
     private boolean isFloatingWindowAdded = false;
 
-    // ==================== 状态管理 ====================
-    /** 主线程Handler */
+    // ==================== Управление состоянием ====================
+    /** Handler главного потока */
     private Handler mainHandler;
     
-    /** 悬浮窗宽度 */
+    /** Ширина плавающего окна */
     private int windowWidth = 800;
     
-    /** 悬浮窗高度 */
+    /** Высота плавающего окна */
     private int windowHeight = 600;
     
-    /** 悬浮窗X坐标 */
+    /** Координата X плавающего окна */
     private int windowX = 100;
     
-    /** 悬浮窗Y坐标 */
+    /** Координата Y плавающего окна */
     private int windowY = 100;
     
-    /** 触摸起始X坐标 */
+    /** Начальная координата X касания */
     private float touchStartX;
     
-    /** 触摸起始Y坐标 */
+    /** Начальная координата Y касания */
     private float touchStartY;
     
-    /** 触摸起始时悬浮窗X坐标 */
+    /** Начальная координата X окна при касании */
     private int windowStartX;
     
-    /** 触摸起始时悬浮窗Y坐标 */
+    /** Начальная координата Y окна при касании */
     private int windowStartY;
 
     /**
-     * 获取服务实例
+     * Возвращает экземпляр службы
      *
-     * @return FloatingMapService实例，如果服务未运行则返回null
+     * @return FloatingMapService или null, если служба не запущена
      */
     public static FloatingMapService getInstance() {
         return instance;
     }
 
     /**
-     * 检查服务是否正在运行
+     * Проверяет, запущена ли служба
      *
-     * @return true表示服务正在运行，false表示服务未运行
+     * @return true если служба работает, иначе false
      */
     public static boolean isServiceRunning() {
         return isRunning;
     }
 
-    // ==================== 服务生命周期 ====================
+    // ==================== Жизненный цикл службы ====================
 
     @Override
     public void onCreate() {
@@ -146,7 +146,7 @@ public class FloatingMapService extends AccessibilityService {
         if (mainHandler != null) {
             mainHandler.removeCallbacksAndMessages(null);
         }
-        // 移除悬浮窗
+        // Удаляем плавающее окно
         removeFloatingWindow();
         
         if (instance == this) {
@@ -217,7 +217,7 @@ public class FloatingMapService extends AccessibilityService {
         isRunning = true;
         Log.i(TAG, "[Плавающая карта] Служба подключена");
 
-        // 配置无障碍服务信息
+        // Настройка параметров AccessibilityService
         AccessibilityServiceInfo info = getServiceInfo();
         if (info != null) {
             info.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED |
@@ -239,7 +239,7 @@ public class FloatingMapService extends AccessibilityService {
         
         int eventType = event.getEventType();
         
-        // 监听窗口变化事件
+        // Прослушивание событий смены окна
         if (eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             String packageName = event.getPackageName() != null ?
                                 event.getPackageName().toString() : "null";
@@ -252,7 +252,7 @@ public class FloatingMapService extends AccessibilityService {
         Log.w(TAG, "[Плавающая карта] Служба прервана");
     }
 
-    // ==================== Intent命令处理 ====================
+    // ==================== Обработка Intent-команд ====================
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -285,32 +285,32 @@ public class FloatingMapService extends AccessibilityService {
         return super.onStartCommand(intent, flags, startId);
     }
 
-    // ==================== 悬浮窗核心功能 ====================
+    // ==================== Основные функции окна ====================
 
     /**
-     * 创建悬浮窗布局参数
+     * Создаёт LayoutParams плавающего окна
      *
-     * 根据Android版本选择合适的窗口类型
+     * Выбирает тип окна под версию Android:
      */
     private WindowManager.LayoutParams createLayoutParams() {
         layoutParams = new WindowManager.LayoutParams();
 
-        // 根据Android版本设置窗口类型
+        // Выбор типа окна по версии Android
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Android 8.0+ (API 26+)
             layoutParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         } else {
-            // Android 7.1及以下
+            // Android 7.1 и ниже
             layoutParams.type = WindowManager.LayoutParams.TYPE_PHONE;
         }
 
-        // 设置格式和标志
+        // Задание формата и флагов
         layoutParams.format = PixelFormat.TRANSLUCENT;
         layoutParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
                            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN;
 
-        // 设置位置和尺寸
+        // Задаём позицию и размеры
         layoutParams.gravity = Gravity.TOP | Gravity.START;
         layoutParams.x = windowX;
         layoutParams.y = windowY;
@@ -321,14 +321,14 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 创建悬浮窗视图
+     * Создаёт View плавающего окна
      */
     private void createFloatingWindowView() {
-        // 创建容器
+        // Создаём контейнер
         floatingContainer = new FrameLayout(this);
         floatingContainer.setBackgroundColor(Color.argb(200, 30, 30, 30));
         
-        // 创建地图显示视图
+        // Создаём View карты
         mapImageView = new ImageView(this);
         mapImageView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         mapImageView.setBackgroundColor(Color.rgb(40, 40, 40));
@@ -339,7 +339,7 @@ public class FloatingMapService extends AccessibilityService {
         );
         floatingContainer.addView(mapImageView, mapParams);
         
-        // 创建状态文本
+        // Создаём текст статуса
         statusTextView = new TextView(this);
         statusTextView.setText("Плавающая карта");
         statusTextView.setTextColor(Color.WHITE);
@@ -353,20 +353,20 @@ public class FloatingMapService extends AccessibilityService {
         textParams.gravity = Gravity.TOP | Gravity.START;
         floatingContainer.addView(statusTextView, textParams);
         
-        // 设置触摸监听器（支持拖动）
+        // Настраиваем перетаскивание
         setupTouchListener();
         
         Log.i(TAG, "[Плавающее окно] Представление создано");
     }
 
     /**
-     * 设置触摸监听器
+     * Настройка обработчика касаний для перетаскивания
      */
     private void setupTouchListener() {
         floatingContainer.setOnTouchListener((v, event) -> {
             switch (event.getAction()) {
                 case MotionEvent.ACTION_DOWN:
-                    // 记录触摸起始位置
+                    // Запоминаем начальные координаты касания
                     touchStartX = event.getRawX();
                     touchStartY = event.getRawY();
                     windowStartX = layoutParams.x;
@@ -375,7 +375,7 @@ public class FloatingMapService extends AccessibilityService {
                     return true;
                     
                 case MotionEvent.ACTION_MOVE:
-                    // 计算偏移量并更新位置
+                    // Вычисляем смещение и обновляем позицию
                     int newX = windowStartX + (int) (event.getRawX() - touchStartX);
                     int newY = windowStartY + (int) (event.getRawY() - touchStartY);
                     layoutParams.x = newX;
@@ -385,7 +385,7 @@ public class FloatingMapService extends AccessibilityService {
                     return true;
                     
                 case MotionEvent.ACTION_UP:
-                    // 记录最终位置
+                    // Сохраняем итоговую позицию
                     Log.d(TAG, "[Касание] Отпускание: позиция x=" + layoutParams.x + ", y=" + layoutParams.y);
                     return true;
             }
@@ -394,7 +394,7 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 添加悬浮窗到窗口
+     * Добавление плавающего окна в WindowManager
      */
     public void addFloatingWindow() {
         if (isFloatingWindowAdded) {
@@ -403,13 +403,13 @@ public class FloatingMapService extends AccessibilityService {
         }
         
         try {
-            // 创建视图
+            // Создаём View
             createFloatingWindowView();
             
-            // 创建布局参数
+            // Создаём параметры макета
             WindowManager.LayoutParams params = createLayoutParams();
             
-            // 添加到窗口
+            // Добавляем в окно
             windowManager.addView(floatingContainer, params);
             isFloatingWindowAdded = true;
             
@@ -423,7 +423,7 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 移除悬浮窗
+     * Удалить плавающее окно
      */
     public void removeFloatingWindow() {
         if (isFloatingWindowAdded && floatingContainer != null) {
@@ -442,7 +442,7 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 显示悬浮窗
+     * Показать плавающее окно
      */
     public void showFloatingWindow() {
         if (!isFloatingWindowAdded) {
@@ -453,14 +453,14 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 隐藏悬浮窗
+     * Скрыть плавающее окно
      */
     public void hideFloatingWindow() {
         removeFloatingWindow();
     }
 
     /**
-     * 切换悬浮窗显示状态
+     * Переключение видимости плавающего окна
      */
     public void toggleFloatingWindow() {
         if (isFloatingWindowAdded) {
@@ -471,18 +471,18 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 处理地图更新
+     * Обработка обновления карты
      */
     private void handleMapUpdate(Intent intent) {
-        // 从Intent获取地图数据
-        // 这里可以扩展为接收实际的地图数据
+        // Извлекаем данные карты из Intent
+        // Точка расширения для приёма актуальных данных карты
         Log.i(TAG, "[Обновление карты] Получен запрос");
     }
 
     /**
-     * 更新地图图片
+     * Обновление изображения карты
      *
-     * @param bitmap 地图位图
+     * @param bitmap Bitmap карты
      */
     public void updateMapImage(Bitmap bitmap) {
         mainHandler.post(() -> {
@@ -497,9 +497,9 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 设置状态文本
+     * Установка текста статуса
      *
-     * @param text 状态文本
+     * @param text текст статуса
      */
     public void setStatusText(String text) {
         mainHandler.post(() -> {
@@ -510,10 +510,10 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 更新悬浮窗位置
+     * Обновить позицию плавающего окна
      *
-     * @param x X坐标
-     * @param y Y坐标
+     * @param x координата X
+     * @param y координата Y
      */
     public void updatePosition(int x, int y) {
         windowX = x;
@@ -527,10 +527,10 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 更新悬浮窗尺寸
+     * Обновить размер плавающего окна
      *
-     * @param width 宽度
-     * @param height 高度
+     * @param width ширина
+     * @param height высота
      */
     public void updateSize(int width, int height) {
         windowWidth = width;
@@ -544,7 +544,7 @@ public class FloatingMapService extends AccessibilityService {
     }
 
     /**
-     * 检查悬浮窗是否正在显示
+     * Проверка, отображается ли плавающее окно
      */
     public boolean isShowing() {
         return isFloatingWindowAdded;

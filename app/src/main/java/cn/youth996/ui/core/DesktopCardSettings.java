@@ -3,22 +3,22 @@ package cn.youth996.ui.core;
 import android.content.Context;
 
 /**
- * 桌面卡片画中画设置
+ * Настройки карточек рабочего стола и режима PiP
  *
- * 音乐卡片支持选择默认音乐应用，并切换为画中画窗口替代显示。
- * 地图卡片的默认应用与画中画开关沿用 {@link FloatingWindowManager}。
- * 桌面布局支持二栏（地图 + 音乐）与三栏（地图缩窄 + 第三栏应用 + 音乐）两种模式。
+ * Музыкальная карточка поддерживает выбор плеера и замену на окно PiP.
+ * Для навигатора настройки и переключатель PiP берутся из {@link FloatingWindowManager}.
+ * Поддерживаются 2-колоночный (карта + музыка) и 3-колоночный (карта + 3-я колонка + музыка) макеты.
  */
 public final class DesktopCardSettings {
 
-    /** 二栏布局：左侧地图，右侧音乐 */
+    /** 2 колонки: слева карта, справа музыка */
     public static final int LAYOUT_TWO_COLUMN = 0;
-    /** 三栏布局：地图缩窄到左栏，中间栏显示第三栏应用 */
+    /** 3 колонки: карта слева, в центре 3-е окно/карточка, справа музыка */
     public static final int LAYOUT_THREE_COLUMN = 1;
 
-    /** 第三栏内容：应用画中画 */
+    /** Источник 3-й колонки: PiP-приложение */
     public static final int THIRD_SOURCE_APP = 0;
-    /** 第三栏内容：手机投屏 */
+    /** Источник 3-й колонки: трансляция экрана телефона */
     public static final int THIRD_SOURCE_CAST = 1;
     /** Содержимое 3-й колонки: Техпанель BYD */
     public static final int THIRD_SOURCE_TECH = 2;
@@ -40,7 +40,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 获取默认音乐应用包名，未设置时返回空字符串
+     * Возвращает имя пакета музыкального плеера по умолчанию (или пустую строку)
      */
     public static String getMusicPackage(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -48,7 +48,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存默认音乐应用包名
+     * Сохраняет имя пакета музыкального плеера по умолчанию
      */
     public static void setMusicPackage(Context context, String packageName) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -58,7 +58,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 音乐卡片是否以画中画模式显示
+     * Включён ли режим PiP для музыкальной карточки
      */
     public static boolean isMusicPipMode(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -66,7 +66,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 音乐卡片画中画模式开关
+     * Переключает режим PiP для музыкальной карточки
      */
     public static void setMusicPipMode(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -76,7 +76,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 播放器不带歌词时是否允许联网匹配歌词（默认开启）
+     * Разрешён ли онлайн-поиск текстов песен, если плеер не отдаёт их сам (по умолчанию вкл.)
      */
     public static boolean isOnlineLyricsEnabled(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -84,7 +84,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存联网歌词开关
+     * Сохраняет настройку онлайн-поиска текстов
      */
     public static void setOnlineLyricsEnabled(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -94,7 +94,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 获取桌面布局模式：{@link #LAYOUT_TWO_COLUMN} 或 {@link #LAYOUT_THREE_COLUMN}
+     * Возвращает режим макета: {@link #LAYOUT_TWO_COLUMN} или {@link #LAYOUT_THREE_COLUMN}
      */
     public static int getLayoutMode(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -102,7 +102,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存桌面布局模式
+     * Сохраняет режим макета рабочего стола
      */
     public static void setLayoutMode(Context context, int mode) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -112,7 +112,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 第三栏应用包名，未选择时返回空字符串
+     * Имя пакета приложения для 3-й колонки (или пустая строка)
      */
     public static String getThirdPipPackage(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -120,7 +120,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存第三栏应用包名
+     * Сохраняет имя пакета для 3-й колонки
      */
     public static void setThirdPipPackage(Context context, String packageName) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -130,7 +130,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 第三栏画中画开关（仅三栏布局生效）
+     * Включён ли PiP для 3-й колонки (актуально в 3-колонном режиме)
      */
     public static boolean isThirdPipMode(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -138,7 +138,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存第三栏画中画开关
+     * Сохраняет переключатель PiP для 3-й колонки
      */
     public static void setThirdPipMode(Context context, boolean enabled) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -148,7 +148,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 第三栏内容来源：{@link #THIRD_SOURCE_APP} 或 {@link #THIRD_SOURCE_CAST}
+     * Источник 3-й колонки: {@link #THIRD_SOURCE_APP} или {@link #THIRD_SOURCE_CAST}
      */
     public static int getThirdColumnSource(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -156,7 +156,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存第三栏内容来源
+     * Сохраняет источник 3-й колонки
      */
     public static void setThirdColumnSource(Context context, int source) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -166,7 +166,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 三栏布局下第三栏是否为手机投屏
+     * Используется ли в 3-й колонке трансляция экрана телефона
      */
     public static boolean isThirdCastMode(Context context) {
         return getLayoutMode(context) == LAYOUT_THREE_COLUMN
@@ -174,7 +174,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 投屏卡片用户自定义宽度（像素），0 表示未自定义
+     * Пользовательская ширина карточки трансляции (px), 0 = по умолчанию
      */
     public static int getCastCardWidth(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -182,7 +182,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 投屏卡片用户自定义高度（像素），0 表示未自定义
+     * Пользовательская высота карточки трансляции (px), 0 = по умолчанию
      */
     public static int getCastCardHeight(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -190,7 +190,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存用户拖动调整后的投屏卡片尺寸
+     * Сохраняет размер карточки трансляции после изменения перетаскиванием
      */
     public static void setCastCardSize(Context context, int width, int height) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -201,7 +201,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 投屏卡片用户自定义 left 位置（像素），-1 表示未自定义
+     * Пользовательская позиция left карточки трансляции (px), -1 = по умолчанию
      */
     public static int getCastCardX(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -209,7 +209,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 投屏卡片用户自定义 top 位置（像素），-1 表示未自定义
+     * Пользовательская позиция top карточки трансляции (px), -1 = по умолчанию
      */
     public static int getCastCardY(Context context) {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -217,7 +217,7 @@ public final class DesktopCardSettings {
     }
 
     /**
-     * 保存用户拖动调整后的投屏卡片位置
+     * Сохраняет позицию карточки трансляции после перетаскивания
      */
     public static void setCastCardPosition(Context context, int x, int y) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

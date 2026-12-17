@@ -13,7 +13,7 @@
         android:background="@color/pip_window_bg_night"
         android:contentDescription="Окно навигации" />
 
-    <!-- 提示文字 -->
+    <!-- Текст подсказки -->
     <TextView
         android:id="@+id/text_pip_hint"
         android:layout_width="wrap_content"

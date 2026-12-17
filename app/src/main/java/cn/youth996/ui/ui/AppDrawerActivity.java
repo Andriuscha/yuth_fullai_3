@@ -24,113 +24,113 @@ import cn.youth996.ui.core.AppCache;
 import cn.youth996.ui.core.AppInfo;
 
 /**
- * 应用抽屉Activity - 显示所有已安装应用的界面
+ * Activity меню всех приложений (App Drawer)
  *
- * 功能说明：
- * 1. 以全屏形式展示系统中所有可启动的应用
- * 2. 提供搜索功能,支持按应用名称过滤
- * 3. 使用RecyclerView网格布局显示应用列表
- * 4. 提供平滑的滑入/滑出动画效果
- * 5. 支持点击应用图标启动应用
- * 6. 支持长按查看应用详情
+ * Описание:
+ * 1. Отображает все запускаемые приложения системы
+ * 2. Поддерживает поиск и фильтрацию по названию
+ * 3. Сетка из 5 колонок на базе RecyclerView
+ * 4. Плавная анимация появления и закрытия
+ * 5. Запуск приложения по нажатию на иконку
+ * 6. Просмотр информации по долгому нажатию
  *
- * 界面布局：
- * - 顶部：搜索栏和操作按钮（返回、关闭）
- * - 主体：应用列表（5列网格布局）
+ * Компоновка:
+ * - Сверху: строка поиска и кнопки (Назад, Закрыть)
+ * - Основная часть: сетка приложений (5 колонок)
  *
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class AppDrawerActivity extends AppCompatActivity {
 
-    // ==================== 视图组件声明 ====================
-    /** 抽屉容器 - 整个应用抽屉的根布局 */
+    // ==================== Поля и компоненты интерфейса ====================
+    /** Контейнер меню приложений */
     private LinearLayout drawerContainer;
 
-    /** 应用列表视图 - 使用RecyclerView显示应用网格 */
+    /** RecyclerView списка приложений */
     private RecyclerView appsRecyclerView;
 
-    /** 搜索框 - 用于输入关键词搜索应用 */
+    /** Поле поиска */
     private EditText searchBox;
 
-    /** 关闭按钮 - 点击关闭应用抽屉 */
+    /** Кнопка «Закрыть» */
     private ImageButton closeButton;
 
-    /** 主页按钮 - 点击返回系统桌面 */
+    /** Кнопка «Домой» */
     private ImageButton homeButton;
 
-    // ==================== 数据管理 ====================
-    /** 所有应用列表 - 包含系统中所有可启动的应用 */
+    // ==================== Управление данными ====================
+    /** Полный список установленных приложений */
     private List<AppInfo> allApps = new ArrayList<>();
 
-    /** 筛选后的应用列表 - 根据搜索条件过滤后的应用 */
+    /** Отфильтрованный список приложений */
     private List<AppInfo> filteredApps = new ArrayList<>();
 
-    /** 应用列表适配器 - 用于RecyclerView的数据绑定 */
+    /** Адаптер списка приложений */
     private AppDrawerAdapter adapter;
 
     /**
-     * Activity创建时的初始化方法
+     * Инициализация Activity при создании
      *
-     * 执行流程：
-     * 1. 设置窗口标志位,允许触摸事件穿透
-     * 2. 调用父类onCreate方法
-     * 3. 设置内容布局为activity_app_drawer
-     * 4. 初始化视图组件
-     * 5. 加载所有应用
-     * 6. 设置RecyclerView
-     * 7. 设置点击事件
-     * 8. 播放滑入动画
+     * Инициализация Activity при создании:
+     * 1. Настройка флагов окна
+     * 2. Вызов super.onCreate
+     * 3. Установка разметки activity_app_drawer
+     * 4. Поиск View-компонентов
+     * 5. Загрузка списка приложений
+     * 6. Настройка RecyclerView
+     * 7. Назначение обработчиков нажатий
+     * 8. Запуск анимации появления
      *
-     * @param savedInstanceState 包含Activity之前保存状态的Bundle对象
+     * @param savedInstanceState сохранённое состояние Activity
      */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // 设置内容布局（窗口为全屏透明，根布局提供半透明遮罩，弹窗主体居中）
+        // Разметка (окно полноэкранное прозрачное с затемнением, окно по центру)
         setContentView(R.layout.activity_app_drawer);
 
-        // 初始化视图组件
+        // Инициализация View
         initViews();
-        // 设置RecyclerView（先绑定适配器，再由缓存/后台异步填充）
+        // Настройка RecyclerView (сначала адаптер, затем асинхронное заполнение из кэша/фона)
         setupRecyclerView();
-        // 加载所有应用
+        // Загрузка всех приложений
         loadApps();
-        // 设置点击事件
+        // Назначение обработчиков
         setupClickListeners();
-        // 播放滑入动画
+        // Анимация появления
         animateIn();
     }
 
     /**
-     * 初始化视图组件
+     * Инициализация View-элементов из разметки:
      *
-     * 从布局文件中获取所有需要操作的视图组件,
-     * 包括抽屉容器、应用列表、搜索框和按钮等
+     * контейнер, список, поиск и кнопки
+     * (поиск по ID)
      */
     private void initViews() {
-        // 获取抽屉容器
+        // Контейнер
         drawerContainer = findViewById(R.id.drawer_container);
-        // 获取应用列表RecyclerView
+        // RecyclerView списка приложений
         appsRecyclerView = findViewById(R.id.apps_recycler_view);
-        // 获取搜索框
+        // Поле поиска
         searchBox = findViewById(R.id.search_box);
-        // 获取关闭按钮
+        // Кнопка закрытия
         closeButton = findViewById(R.id.close_button);
-        // 获取主页按钮
+        // Кнопка «Домой»
         homeButton = findViewById(R.id.home_button);
     }
 
     /**
-     * 加载所有已安装的应用
+     * (LAUNCHER Activity), сортирует по названию
      *
-     * 查询系统中所有LAUNCHER类型的Activity,
-     * 创建AppInfo对象保存应用信息,
-     * 并按应用名称排序
+     * и формирует список AppInfo:
+     * - исключает само приложение лаунчера
+     * - оставляет только приложения с иконкой запуска
      *
-     * 过滤规则：
-     * - 排除当前应用自身（桌面应用）
-     * - 只保留有启动图标的应用
+     * Правила фильтрации:
+     * - исключаем сам лаунчер
+     * - только приложения с иконкой
      */
     private void loadApps() {
         AppCache.loadAsync(this, false, apps -> {
@@ -145,55 +145,55 @@ public class AppDrawerActivity extends AppCompatActivity {
     }
 
     /**
-     * 设置RecyclerView
+     * Настраивает RecyclerView:
      *
-     * 创建适配器并设置到RecyclerView,
-     * 配置LayoutManager为5列网格布局,
-     * 实现应用列表的网格显示
+     * создаёт адаптер и сетку из 5 колонок
+     * (GridLayoutManager)
+     * для отображения приложений
      */
     private void setupRecyclerView() {
-        // 创建适配器
+        // Создаём адаптер
         adapter = new AppDrawerAdapter(filteredApps, this);
-        // 设置网格布局管理器（5列）
+        // Настраиваем GridLayoutManager (5 колонок)
         appsRecyclerView.setLayoutManager(new GridLayoutManager(this, 5));
-        // 设置适配器
+        // Назначаем адаптер
         appsRecyclerView.setAdapter(adapter);
     }
 
     /**
-     * 设置点击事件监听器
+     * Назначает обработчики нажатий
      *
-     * 为关闭按钮、主页按钮和搜索框设置点击事件,
-     * 实现关闭抽屉、返回主页和搜索应用的功能
+     * для кнопок закрытия, «Домой» и поля поиска
+     * (управление меню)
      */
     private void setupClickListeners() {
-        // 点击弹窗外的遮罩区域关闭弹窗
+        // Закрытие при нажатии на затемнённую область вне окна
         View drawerRoot = findViewById(R.id.drawer_root);
         if (drawerRoot != null) {
             drawerRoot.setOnClickListener(v -> animateOut());
         }
 
-        // 设置关闭按钮点击事件 - 关闭抽屉
+        // Кнопка «Закрыть»
         closeButton.setOnClickListener(v -> animateOut());
 
-        // 设置主页按钮点击事件 - 返回主页
+        // Кнопка «Домой» — возврат на главный экран
         homeButton.setOnClickListener(v -> {
-            // 播放退出动画
+            // Анимация закрытия
             animateOut();
-            // 延迟300ms后返回主页
+            // Задержка 300 мс перед возвратом на главный экран
             new android.os.Handler().postDelayed(() -> {
-                // 创建返回主屏幕的Intent
+                // Создаём Intent рабочего стола
                 Intent intent = new Intent(Intent.ACTION_MAIN);
                 intent.addCategory(Intent.CATEGORY_HOME);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                // 启动主屏幕Activity
+                // Запускаем рабочий стол
                 startActivity(intent);
             }, 300);
         });
 
-        // 设置搜索框焦点变化监听
+        // Обработка потери фокуса полем поиска
         searchBox.setOnFocusChangeListener((v, hasFocus) -> {
-            // 当失去焦点时,如果搜索框为空则显示所有应用
+            // Если при потере фокуса строка пуста — показываем все приложения
             if (!hasFocus) {
                 String query = searchBox.getText().toString();
                 filterApps(query);
@@ -202,132 +202,132 @@ public class AppDrawerActivity extends AppCompatActivity {
     }
 
     /**
-     * 根据搜索关键词过滤应用列表
+     * Фильтрует список приложений по поисковому запросу
      *
-     * 清空筛选列表,
-     * 根据关键词匹配应用名称,
-     * 支持大小写不敏感的模糊搜索,
-     * 刷新适配器更新显示
+     * без учёта регистра
+     * и обновляет адаптер
+     * (поиск в реальном времени)
+     * (обновление отображения)
      *
-     * @param query 搜索关键词
+     * @param query поисковый запрос
      */
     private void filterApps(String query) {
-        // 清空筛选列表
+        // Очищаем отфильтрованный список
         filteredApps.clear();
 
-        // 如果关键词为空或null,显示所有应用
+        // Если запрос пуст — показываем все приложения
         if (query == null || query.isEmpty()) {
             filteredApps.addAll(allApps);
         } else {
-            // 遍历所有应用,查找名称包含关键词的应用
+            // Перебираем все приложения и ищем совпадения
             for (AppInfo app : allApps) {
-                // 转换为小写进行不区分大小写的匹配
+                // Приводим к нижнему регистру для поиска без учёта регистра
                 if (app.label.toLowerCase().contains(query.toLowerCase())) {
                     filteredApps.add(app);
                 }
             }
         }
 
-        // 通知适配器数据已改变,刷新列表
+        // Уведомляем адаптер об изменении данных
         adapter.notifyDataSetChanged();
     }
 
     /**
-     * 播放滑入动画
+     * Воспроизводит анимацию появления:
      *
-     * 应用抽屉从屏幕底部滑入,
-     * 同时透明度从0渐变到1,
-     * 使用300毫秒的减速插值器实现平滑效果
+     * плавное увеличение и проявление
+     * за 300 мс с DecelerateInterpolator
+     * (гладкое открытие)
      *
-     * 动画效果：
-     * - Alpha动画：0.0 → 1.0（淡入）
-     * - Y轴位移：高度 → 0（滑入）
+     * Параметры анимации:
+     * - Alpha: 0.0 -> 1.0
+     * - Масштаб / смещение
      */
     private void animateIn() {
-        // 初始状态设置：居中缩放 + 淡入（弹窗居中显示，不再从底部滑入）
+        // Начальное состояние: масштабирование по центру и проявление
         drawerContainer.setAlpha(0f);
         drawerContainer.setScaleX(0.92f);
         drawerContainer.setScaleY(0.92f);
 
-        // 创建动画集合
+        // Создаём AnimatorSet
         AnimatorSet animatorSet = new AnimatorSet();
-        // 创建透明度动画（淡入）
+        // Анимация прозрачности (появление)
         ObjectAnimator alphaAnim = ObjectAnimator.ofFloat(drawerContainer, "alpha", 0f, 1f);
-        // 创建缩放动画
+        // Анимация масштаба
         ObjectAnimator scaleXAnim = ObjectAnimator.ofFloat(drawerContainer, "scaleX", 0.92f, 1f);
         ObjectAnimator scaleYAnim = ObjectAnimator.ofFloat(drawerContainer, "scaleY", 0.92f, 1f);
 
-        // 同时播放动画
+        // Запускаем анимации одновременно
         animatorSet.playTogether(alphaAnim, scaleXAnim, scaleYAnim);
-        // 设置动画时长为300毫秒
+        // Длительность 300 мс
         animatorSet.setDuration(300);
-        // 设置减速插值器,开始快结束慢
+        // Плавное замедление к концу
         animatorSet.setInterpolator(new android.view.animation.DecelerateInterpolator());
-        // 开始播放动画
+        // Старт анимации
         animatorSet.start();
     }
 
     /**
-     * 播放滑出动画
+     * Воспроизводит анимацию закрытия:
      *
-     * 应用抽屉向屏幕底部滑出,
-     * 同时透明度从1渐变到0,
-     * 使用300毫秒的加速插值器,
-     * 动画结束后关闭Activity
+     * уменьшение и затухание за 300 мс
+     * с AccelerateInterpolator,
+     * после чего закрывает Activity
+     * (плавное скрытие)
      *
-     * 动画效果：
-     * - Alpha动画：1.0 → 0.0（淡出）
-     * - Y轴位移：0 → 高度（滑出）
+     * Параметры анимации:
+     * - Alpha: 1.0 -> 0.0
+     * - Масштаб / смещение
      */
     private void animateOut() {
-        // 创建动画集合
+        // Создаём AnimatorSet
         AnimatorSet animatorSet = new AnimatorSet();
-        // 创建透明度动画（淡出）
+        // Анимация прозрачности (исчезновение)
         ObjectAnimator alphaAnim = ObjectAnimator.ofFloat(drawerContainer, "alpha", 1f, 0f);
-        // 创建缩放动画（缩小）
+        // Анимация масштаба (уменьшение)
         ObjectAnimator scaleXAnim = ObjectAnimator.ofFloat(drawerContainer, "scaleX", 1f, 0.92f);
         ObjectAnimator scaleYAnim = ObjectAnimator.ofFloat(drawerContainer, "scaleY", 1f, 0.92f);
 
-        // 同时播放动画
+        // Запускаем анимации одновременно
         animatorSet.playTogether(alphaAnim, scaleXAnim, scaleYAnim);
-        // 设置动画时长为300毫秒
+        // Длительность 300 мс
         animatorSet.setDuration(300);
-        // 设置加速插值器,开始慢结束快
+        // Ускорение к концу
         animatorSet.setInterpolator(new android.view.animation.AccelerateInterpolator());
 
-        // 设置动画监听器
+        // Слушатель окончания анимации
         animatorSet.addListener(new AnimatorListenerAdapter() {
             /**
-             * 动画结束时调用
+             * Вызывается по завершении анимации:
              *
-             * 关闭Activity并取消切换动画,
-             * 实现流畅的抽屉关闭效果
+             * закрывает Activity и отменяет системный переход
+             * (плавное закрытие)
              *
-             * @param animation 结束的动画对象
+             * @param animation завершённая анимация
              */
             @Override
             public void onAnimationEnd(Animator animation) {
-                // 关闭Activity
+                // Закрываем Activity
                 finish();
-                // 取消Activity切换动画
+                // Отключаем стандартный переход Activity
                 overridePendingTransition(0, 0);
             }
         });
 
-        // 开始播放动画
+        // Старт анимации
         animatorSet.start();
     }
 
     /**
-     * 处理返回键事件
+     * Обработка кнопки «Назад»:
      *
-     * 按下返回键时,
-     * 播放退出动画而非直接关闭,
-     * 实现平滑的关闭效果
+     * запускает анимацию закрытия
+     * вместо мгновенного закрытия
+     * (плавный выход)
      */
     @Override
     public void onBackPressed() {
-        // 播放退出动画
+        // Анимация закрытия
         animateOut();
     }
 }

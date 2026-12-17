@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 8.0 以下使用的传统图标 -->
+<!-- Классическая иконка для Android ниже 8.0 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@drawable/ic_launcher_background" />
     <item android:drawable="@drawable/ic_launcher_foreground" />

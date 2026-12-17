@@ -38,39 +38,39 @@ import cn.youth996.ui.R;
 import cn.youth996.ui.adb.AdbEnhancedClient;
 
 /**
- * 多画中画窗口管理器（与迪粉桌面同款实现）
+ * Менеджер множественных окон PiP (реализация через приватный VirtualDisplay)
  *
- * 实现思路：
- *   1. 每个画中画应用创建独立的 VirtualDisplay（PRESENTATION 私有屏，无需录屏授权）
- *   2. 用 TextureView 作为虚拟屏输出，画面零拷贝实时显示在桌面内的小窗卡片上
- *   3. 通过本机 ADB shell 执行 {@code am start --display <id>} 把目标应用拉到虚拟屏
- *   4. 触摸事件经 shell 侧 TouchServer 按 displayId 定向注入
+ * Принцип работы:
+ *   1. Для каждого окна PiP создаётся отдельный VirtualDisplay (PRESENTATION-экран без запроса записи экрана)
+ *   2. TextureView выводит картинку виртуального экрана на карточку рабочего стола с нулевым копированием
+ *   3. Локальный ADB shell запускает целевое приложение на виртуальном экране через {@code am start --display <id>}
+ *   4. Касания передаются по displayId через TouchServer на стороне shell
  *
- * 相比旧 MediaProjection 方案：
- *   - 不需要系统录屏授权弹窗
- *   - 不受 Android 14 "一个 MediaProjection 只能创建一个虚拟屏" 限制，
- *     可同时存在多个画中画窗口
- *   - 画面直通 TextureView，无逐帧 Bitmap 拷贝
+ * Преимущества перед старым подходом MediaProjection:
+ *   - Не требует системного диалога подтверждения записи экрана
+ *   - Не упирается в ограничение Android 14 (один MediaProjection = один экран),
+ *     позволяет держать несколько окон PiP одновременно
+ *   - Прямой вывод в TextureView без покадрового копирования Bitmap
  *
- * 约束：需要 Android 13+（DisplayManager#createVirtualDisplay 公开 API），
- * 且设备需开启 ADB 本机 5555 端口用于启动应用到虚拟屏。
+ * Требования: Android 13+ (публичный API DisplayManager#createVirtualDisplay)
+ * и включённый локальный ADB на порту 5555 для запуска приложений на виртуальном экране.
  */
 public final class PipDisplayManager {
 
     private static final String TAG = "PipDisplayManager";
 
-    /** 外部通过 Intent 请求打开画中画时携带的包名 */
+    /** Имя пакета, переданное через Intent для открытия в PiP */
     public static final String EXTRA_PIP_PACKAGE = "extra_pip_package";
 
-    /** 画中画窗口拖动/缩放结束回调，用于把当前大小与位置记录为默认值 */
+    /** Колбэк окончания перетаскивания/масштабирования окна PiP для сохранения параметров по умолчанию */
     public interface BoundsChangeListener {
         void onBoundsChanged(String packageName, int x, int y, int width, int height);
     }
 
-    /** 虚拟屏标志：注册为 presentation 屏即可承载应用窗口 */
+    /** Флаг виртуального экрана: PRESENTATION-экран может размещать окна приложений */
     private static final int VIRTUAL_DISPLAY_FLAGS = DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION;
 
-    /** 窗口可缩放到的最小尺寸（dp） */
+    /** Минимальный размер окна при масштабировании (dp) */
     private static final int MIN_WIDTH_DP = 240;
     private static final int MIN_HEIGHT_DP = 160;
 
@@ -83,7 +83,7 @@ public final class PipDisplayManager {
     private static final String TOUCH_JAR_ASSET = "pip_touch_server.jar";
     private static final String TOUCH_JAR_REMOTE = "/data/local/tmp/pip_touch_server.jar";
     private static final String TOUCH_LOG_REMOTE = "/data/local/tmp/pip_touch.log";
-    /** 排除 shell 自身（命令行含 TouchServer 字样时 pkill -f 会误杀） */
+    /** Исключаем сам shell-процесс (чтобы pkill -f не убил текущую команду с TouchServer) */
     private static final String KILL_TOUCH_SERVER_CMD =
             "for p in $(pgrep -f 'cn.youth996.pip.TouchServe[r]'); do [ $p -ne $$ ] && kill $p 2>/dev/null; done";
 
@@ -111,7 +111,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 绑定宿主桌面 Activity 与浮层容器
+     * Привязка к главной Activity рабочего стола и контейнеру оверлея
      */
     public void attach(Activity activity, FrameLayout overlay) {
         if (activity == null) {
@@ -121,8 +121,8 @@ public final class PipDisplayManager {
             return;
         }
         if (host != null && host != activity) {
-            // 桌面 Activity 重建时不能直接释放虚拟屏：一旦释放，屏内应用任务会被系统
-            // 挪回主屏并全屏盖住桌面。这里保留虚拟屏与应用任务，只把卡片迁移到新窗口。
+            // При пересоздании Activity нельзя сразу освобождать VirtualDisplay: иначе задачи внутри
+            // улетят на главный экран и перекроют лаунчер. Сохраняем экраны и переносим карточки.
             rebindToHost(activity, overlay);
             return;
         }
@@ -133,7 +133,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 桌面 Activity 重建：保留虚拟屏与屏内应用任务，仅重建画中画卡片
+     * Пересоздание Activity рабочего стола: сохраняем виртуальные экраны и задачи, пересоздаём только карточки
      */
     private void rebindToHost(Activity activity, FrameLayout overlay) {
         Log.i(TAG, "Пересоздание рабочего стола, перенос окон PiP");
@@ -159,15 +159,15 @@ public final class PipDisplayManager {
         for (Session session : visibleSessions) {
             if (session.display != null) {
                 createCard(session);
-                // 新窗口建立后同步一次虚拟屏尺寸，保证画面与卡片一致
+                // После создания нового окна синхронизируем размер виртуального экрана под карточку
                 resizeDisplay(session);
             }
         }
     }
 
     /**
-     * 桌面 Activity 销毁：只有当前宿主仍是它时才释放资源，
-     * 避免旧实例销毁时误杀新实例刚重建的画中画窗口
+     * Уничтожение Activity рабочего стола: освобождаем ресурсы только если текущий хост актуален,
+     * чтобы старый экземпляр не закрыл новые окна PiP
      */
     public void detach(Activity activity) {
         if (host == activity) {
@@ -176,8 +176,8 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 桌面回到前台：重新绑定画面，并把可能被系统挪回主屏的应用任务拉回虚拟屏
-     * （对应悬浮地图 resumeAmapFloatMap 的恢复逻辑）
+     * Возврат на рабочий стол: переподключаем вывод и возвращаем задачи приложений на виртуальный экран
+     * (аналогично логике resumeAmapFloatMap для плавающей карты)
      */
     public void resumeAll(Activity activity) {
         if (activity == null || host != activity) {
@@ -188,16 +188,16 @@ public final class PipDisplayManager {
                 continue;
             }
             attachSurface(session);
-            // 回桌面时强制把虚拟屏与画面缓冲同步到卡片当前尺寸，
-            // 防止系统在后台重置虚拟屏后画面尺寸与卡片不一致
+            // При возврате на стол принудительно синхронизируем размер виртуального экрана и буфера с карточкой,
+            // чтобы система в фоне не исказила пропорции
             resizeDisplay(session);
             ensureOnDisplay(session);
         }
     }
 
     /**
-     * 桌面退到后台：暂停画面输出（对应悬浮地图 pauseAmapFloatMap 的隐藏逻辑），
-     * 虚拟屏与应用任务保持存活，回到桌面可立即恢复
+     * Уход рабочего стола в фон: приостанавливаем вывод (аналогично pauseAmapFloatMap),
+     * виртуальные экраны и задачи сохраняются для мгновенного восстановления
      */
     public void pauseAll(Activity activity) {
         if (activity == null || host != activity) {
@@ -211,7 +211,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 是否已有某个应用的画中画窗口在显示
+     * Проверяет, открыто ли сейчас окно PiP указанного приложения
      */
     public boolean isShowing(String packageName) {
         Session session = sessions.get(packageName);
@@ -219,7 +219,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 设置窗口拖动/缩放结束回调
+     * Устанавливает колбэк окончания перетаскивания/масштабирования
      */
     public void setBoundsChangeListener(BoundsChangeListener listener) {
         this.boundsChangeListener = listener;
@@ -234,20 +234,20 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 打开指定应用的画中画窗口（支持同时打开多个不同应用）
+     * Открывает окно PiP для указанного приложения (поддерживается несколько окон одновременно)
      *
-     * @return true 表示窗口已创建
+     * @return true если окно создано
      */
     public boolean show(Activity activity, String packageName) {
         return showInternal(activity, packageName, -1, -1, -1, -1);
     }
 
     /**
-     * 在指定位置与尺寸打开画中画窗口（用于替代桌面卡片）
+     * Открывает окно PiP в заданной позиции и размере (для замены карточек рабочего стола)
      *
-     * 若窗口已存在，则只更新位置与尺寸，不会重复拉起应用。
+     * Если окно уже существует — обновляет только позицию и размер без перезапуска приложения.
      *
-     * @return true 表示窗口已创建 / 已更新
+     * @return true если окно создано или обновлено
      */
     public boolean show(Activity activity, String packageName,
                         int x, int y, int width, int height) {
@@ -272,7 +272,7 @@ public final class PipDisplayManager {
                 applyExplicitBounds(existing, x, y, width, height);
             }
             layer.bringChildToFront(existing.card);
-            // 任务可能被系统挪回主屏（例如桌面重建后），重新绑定画面并拉回虚拟屏
+            // Задача могла вернуться на главный экран (например, после пересоздания стола) — переподключаем и возвращаем
             attachSurface(existing);
             ensureOnDisplay(existing);
             return true;
@@ -308,7 +308,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 使用调用方给定的矩形作为窗口与虚拟屏尺寸
+     * Использует переданный прямоугольник как размер окна и виртуального экрана
      */
     private void applyExplicitBounds(Session session, int x, int y, int width, int height) {
         DisplayMetrics metrics = host.getResources().getDisplayMetrics();
@@ -335,10 +335,10 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 关闭画中画窗口
+     * Закрывает окно PiP
      *
-     * 与迪粉桌面一致：仅解绑画面并移除窗口，虚拟屏与应用任务保留，
-     * 再次打开可立即恢复（应用在虚拟屏中继续运行，不占用主屏）。
+     * Отключает только вывод и убирает карточку, сохраняя виртуальный экран и задачу приложения
+     * для мгновенного повторного открытия без потери состояния.
      */
     public void hide(String packageName) {
         Session session = sessions.get(packageName);
@@ -351,7 +351,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 释放全部画中画资源（桌面销毁时调用）
+     * Освобождает все ресурсы PiP (при уничтожении рабочего стола)
      */
     public void releaseAll() {
         releaseAllInternal(true);
@@ -378,7 +378,7 @@ public final class PipDisplayManager {
         host = null;
     }
 
-    // ==================== 视图与虚拟屏 ====================
+    // ==================== View и виртуальный экран ====================
 
     private void ensureAttached(Activity activity) {
         if (host == activity && layer != null) {
@@ -434,7 +434,7 @@ public final class PipDisplayManager {
                     + " видео=" + width + "x" + height);
             return true;
         } catch (Throwable e) {
-            // Android 13 以下该方法为隐藏 API，可能被系统拦截（NoSuchMethodError / SecurityException）
+            // До Android 13 метод является скрытым API и может блокироваться (NoSuchMethodError / SecurityException)
             Log.e(TAG, "Исключение создания виртуального экрана: " + e, e);
             toast("Ошибка PiP: виртуальный экран не поддерживается системой");
             return false;
@@ -617,7 +617,7 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 右下角手柄拖拽缩放窗口，松手时同步调整虚拟屏分辨率
+     * Масштабирование окна за правый нижний маркер; при отпускании обновляется разрешение виртуального экрана
      */
     private void setupResize(Session session, View handle) {
         handle.setOnTouchListener(new View.OnTouchListener() {
@@ -644,7 +644,7 @@ public final class PipDisplayManager {
                         }
                         return true;
                     case MotionEvent.ACTION_MOVE: {
-                        // 缩放上限为浮层剩余空间，保证窗口始终完整可见
+                        // Ограничение сверху по доступному пространству оверлея, чтобы окно всегда помещалось целиком
                         int maxWidth = Math.max(dp(MIN_WIDTH_DP),
                                 layer.getWidth() - params.leftMargin);
                         int maxHeight = Math.max(dp(MIN_HEIGHT_DP),
@@ -673,17 +673,17 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 虚拟屏内容区高度 = 卡片高度 - 标题栏高度
+     * Высота области содержимого виртуального экрана = высота карточки - высота заголовка.
      *
-     * TextureView 在卡片标题栏下方，其高度就是内容区高度；虚拟屏必须按这个
-     * 高度创建/还原，否则画面比可视区域高一个标题栏，底部（含右下角控件）会被裁切。
+     * TextureView находится под шапкой карточки; виртуальный экран должен иметь именно эту
+     * высоту, иначе низ изображения (включая нижние элементы управления) будет обрезан.
      */
     private int contentHeight(Session session) {
         return Math.max(1, session.height - dp(PIP_HEADER_DP));
     }
 
     /**
-     * 窗口尺寸变化后同步虚拟屏分辨率与画面缓冲尺寸
+     * Синхронизирует разрешение виртуального экрана и размер буфера после изменения размера окна
      */
     private void resizeDisplay(Session session) {
         int width = Math.max(1, session.width);
@@ -724,7 +724,7 @@ public final class PipDisplayManager {
         PipTouchClient.get().send(session.displayId, action, x, y);
     }
 
-    // ==================== 启动应用到虚拟屏 ====================
+    // ==================== Запуск приложения на виртуальный экран ====================
 
     private ComponentName resolveLaunchComponent(String packageName) {
         try {
@@ -749,19 +749,19 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 确保应用任务位于对应虚拟屏
+     * Проверяет, что задача приложения находится на нужном виртуальном экране.
      *
-     * 应用被系统挪回主屏（桌面重建、从主屏启动等）时：
-     *   - 任务已存在：用 am display move-stack 拉回虚拟屏，不重建任务；
-     *   - 任务不存在（被杀）：用 am start --display 在虚拟屏重新启动。
+     * Если система перенесла задачу на главный экран:
+     *   - Задача есть: перемещаем через am display move-stack без перезапуска;
+     *   - Задача отсутствует (убита): запускаем заново через am start --display.
      */
     private void ensureOnDisplay(Session session) {
         if (session.displayId < 0 || session.component == null) {
             return;
         }
         final int displayId = session.displayId;
-        // 已有任务时用 move-stack 拉回虚拟屏（不重建任务、保留应用内状态），
-        // 任务不存在时才在主屏启动到虚拟屏；move-stack 失败再兜底 am start。
+        // Существующую задачу перемещаем move-stack (сохраняя состояние),
+        // новую запускаем через am start; при неудаче move-stack делаем fallback на am start.
         final String command = "LINE=$(am stack list | grep -B2 '" + session.packageName + "/'"
                 + " | grep -E 'Stack id=|RootTask id=' | head -1)"
                 + "; SID=$(echo \"$LINE\" | cut -d= -f2 | cut -d' ' -f1)"
@@ -782,10 +782,10 @@ public final class PipDisplayManager {
     }
 
     /**
-     * 轮询看守任务：应用内部跳转可能把任务带回主屏，持续拉回虚拟屏
+     * Периодический сторож задачи: внутренние переходы в приложении могут вернуть его на главный экран
      *
-     * 注意：Android 10 的 am stack list 输出为「Stack id=N」，不能沿用旧代码里的
-     * 「RootTask id=N」匹配，否则看守任务永远解析不到栈 id，应用跑到主屏后拉不回来。
+     * Важно: на Android 10 am stack list выводит «Stack id=N», поэтому шаблон «RootTask id=N»
+     * не срабатывает и сторож не найдёт id стека — приложение нельзя будет вернуть обратно.
      */
     private static String buildWatchdogCommand(String packageName, int displayId) {
         return "for i in 1 2 3 4 5 6 7 8 9 10 11 12; do sleep 1"
@@ -798,10 +798,10 @@ public final class PipDisplayManager {
                 + "; done; echo PIP_WATCH_DONE";
     }
 
-    // ==================== shell 触摸服务 ====================
+    // ==================== Служба касаний shell ====================
 
     /**
-     * 确保 shell 侧触摸服务已运行（一个进程服务所有虚拟屏）
+     * Проверяет, что служба касаний shell запущена (один процесс обслуживает все виртуальные экраны)
      */
     private void ensureTouchServer() {
         io.execute(() -> {
@@ -838,11 +838,11 @@ public final class PipDisplayManager {
                     Log.i(TAG, "JAR службы касаний не изменился, отправка пропущена");
                 }
 
-                // 注意：kill 与 start 必须分两条命令执行，
-                // 否则 pgrep -f 会匹配到同一条命令里的启动参数而误杀当前 shell
+                // Важно: kill и start должны выполняться разными командами,
+                // иначе pgrep -f совпадёт с аргументами запуска в той же строке и убьёт текущий shell
                 runShellSync(KILL_TOUCH_SERVER_CMD + "; echo PIP_TOUCH_KILLED");
-                // setsid 让服务脱离 adb shell 会话，避免连接关闭时被系统连带杀掉；
-                // sleep 给 app_process 留出初始化时间，避免 shell 立即退出导致进程被回收
+                // setsid отвязывает службу от сессии adb shell, чтобы её не убило при закрытии соединения;
+                // sleep даёт app_process время на инициализацию до выхода shell
                 runShellSync("CLASSPATH=" + TOUCH_JAR_REMOTE
                         + " setsid app_process /system/bin cn.youth996.pip.TouchServer"
                         + " > " + TOUCH_LOG_REMOTE + " 2>&1 < /dev/null & sleep 1; echo PIP_TOUCH_STARTED");
@@ -950,7 +950,7 @@ public final class PipDisplayManager {
         }
     }
 
-    // ==================== 工具 ====================
+    // ==================== Утилиты ====================
 
     private int dp(int value) {
         return (int) (value * host.getResources().getDisplayMetrics().density + 0.5f);

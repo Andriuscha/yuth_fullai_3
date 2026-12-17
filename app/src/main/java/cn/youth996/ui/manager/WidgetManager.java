@@ -12,216 +12,216 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 小部件管理器
+ * Менеджер виджетов рабочего стола
  *
- * 功能说明：
- * 1. 统一管理桌面小部件
- * 2. 提供时钟小部件（实时时间显示）
- * 3. 提供电池状态小部件（电量监控）
- * 4. 提供天气信息小部件（预留）
- * 5. 提供快捷设置小部件（WiFi、蓝牙等）
+ * Описание:
+ * 1. Централизованное управление виджетами
+ * 2. Виджет часов (текущее время)
+ * 3. Виджет батареи (уровень заряда)
+ * 4. Виджет погоды (заготовка)
+ * 5. Виджет быстрых настроек (Wi-Fi, Bluetooth и др.)
  *
- * 技术实现：
- * - 使用HashMap存储小部件实例
- * - 抽象基类定义统一接口
- * - 每个小部件独立更新逻辑
- * - 支持批量更新所有小部件
+ * Реализация:
+ * - Хранение экземпляров в HashMap
+ * - Единый абстрактный базовый класс
+ * - Независимое обновление каждого виджета
+ * - Пакетное обновление всех виджетов
  *
- * 小部件列表：
- * - clock: 时钟小部件
- * - battery: 电池状态小部件
- * - weather: 天气信息小部件
- * - quick_settings: 快捷设置面板
+ * Список виджетов:
+ * - clock: часы
+ * - battery: батарея
+ * - weather: погода
+ * - quick_settings: быстрые настройки
  *
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class WidgetManager {
 
-    // ==================== 成员变量 ====================
-    /** 上下文对象 - 用于获取资源和创建视图 */
+    // ==================== Поля класса ====================
+    /** Контекст приложения для доступа к ресурсам и создания View */
     private Context context;
 
-    /** 小部件映射表 - 小部件ID到实例的映射 */
+    /** Таблица виджетов (ID -> экземпляр) */
     private Map<String, Widget> widgets;
 
     /**
-     * 构造函数
+     * Конструктор:
      *
-     * 初始化小部件管理器,
-     * 创建小部件映射表,
-     * 初始化所有内置小部件
+     * Инициализирует менеджер виджетов,
+     * создаёт таблицу соответствий
+     * и регистрирует встроенные виджеты
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public WidgetManager(Context context) {
         this.context = context;
-        // 创建小部件映射表
+        // Создаём HashMap виджетов
         this.widgets = new HashMap<>();
-        // 初始化所有小部件
+        // Инициализируем все виджеты
         initializeWidgets();
     }
 
     /**
-     * 初始化所有小部件
+     * Создаёт и регистрирует все встроенные виджеты:
      *
-     * 创建并注册所有内置小部件实例,
-     * 包括时钟、电池、天气和快捷设置
+     * часы, батарея, погода и быстрые настройки
+     * (единая точка регистрации)
      */
     private void initializeWidgets() {
-        // 注册时钟小部件
+        // Регистрируем виджет часов
         widgets.put("clock", new ClockWidget(context));
-        // 注册电池状态小部件
+        // Регистрируем виджет батареи
         widgets.put("battery", new BatteryWidget(context));
-        // 注册天气信息小部件
+        // Регистрируем виджет погоды
         widgets.put("weather", new WeatherWidget(context));
-        // 注册快捷设置小部件
+        // Регистрируем виджет быстрых настроек
         widgets.put("quick_settings", new QuickSettingsWidget(context));
     }
 
     /**
-     * 获取小部件视图
+     * Возвращает View виджета по его ID
      *
-     * 根据小部件ID获取对应的小部件视图,
-     * 如果小部件不存在则返回null
+     * (или null, если виджет не найден)
+     * (безопасная проверка)
      *
-     * @param widgetId 小部件ID
-     * @return 小部件视图,如果不存在返回null
+     * @param widgetId идентификатор виджета
+     * @return View виджета или null
      */
     public View getWidgetView(String widgetId) {
-        // 从映射表获取小部件
+        // Получаем виджет из HashMap
         Widget widget = widgets.get(widgetId);
-        // 返回小部件视图
+        // Возвращаем View виджета
         return widget != null ? widget.getView() : null;
     }
 
     /**
-     * 更新指定小部件
+     * Обновляет указанный виджет
      *
-     * 调用指定小部件的update方法,
-     * 刷新小部件的数据和显示
+     * Вызывает метод update() виджета
+     * для актуализации отображаемых данных
      *
-     * @param widgetId 小部件ID
+     * @param widgetId идентификатор виджета
      */
     public void updateWidget(String widgetId) {
-        // 获取小部件
+        // Получаем виджет
         Widget widget = widgets.get(widgetId);
-        // 如果存在则更新
+        // Если существует — обновляем
         if (widget != null) {
             widget.update();
         }
     }
 
     /**
-     * 更新所有小部件
+     * Обновляет все зарегистрированные виджеты
      *
-     * 遍历所有已注册的小部件,
-     * 依次调用它们的update方法,
-     * 实现全局刷新
+     * Перебирает все виджеты и вызывает update()
+     * для общего обновления данных
+     * (пакетное обновление)
      */
     public void updateAllWidgets() {
-        // 遍历所有小部件
+        // Перебираем все виджеты
         for (Widget widget : widgets.values()) {
-            // 更新每个小部件
+            // Обновляем каждый виджет
             widget.update();
         }
     }
 
     /**
-     * 小部件抽象基类
+     * Абстрактный базовый класс виджета
      *
-     * 定义小部件的通用接口,
-     * 所有具体小部件都继承此类,
-     * 实现getView和update方法
+     * Задаёт единый интерфейс getView() и update()
+     * для всех конкретных виджетов
+     * (общее наследование)
      */
     private static abstract class Widget {
-        /** 上下文对象 */
+        /** Контекст приложения */
         protected Context context;
 
-        /** 小部件视图 */
+        /** Корневой View виджета */
         protected View view;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * 初始化小部件
+         * Инициализирует виджет
          *
-         * @param context 上下文对象
+         * @param context контекст
          */
         public Widget(Context context) {
             this.context = context;
         }
 
         /**
-         * 获取小部件视图
+         * Возвращает View виджета по его ID
          *
-         * @return 小部件的根视图
+         * @return корневой View виджета
          */
         public abstract View getView();
 
         /**
-         * 更新小部件
+         * Обновляет виджет
          *
-         * 刷新小部件的数据和显示内容
+         * Актуализирует данные и отображение
          */
         public abstract void update();
     }
 
     /**
-     * 时钟小部件
+     * Виджет часов
      *
-     * 显示当前时间和日期,
-     * 支持24小时制时间显示,
-     * 中文日期格式
+     * Отображает текущие время и дату
+     * в 24-часовом формате
+     * с локализованной датой
      */
     private static class ClockWidget extends Widget {
-        /** 时间显示文本 */
+        /** Текст времени */
         private TextView timeView;
 
-        /** 日期显示文本 */
+        /** Текст даты */
         private TextView dateView;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * @param context 上下文对象
+         * @param context контекст
          */
         public ClockWidget(Context context) {
             super(context);
         }
 
         /**
-         * 获取时钟小部件视图
+         * Возвращает View виджета часов:
          *
-         * 创建垂直布局,
-         * 包含时间文本(48sp)和日期文本(16sp)
+         * вертикальный контейнер с временем (48sp) и датой (16sp)
+         * (ленивое создание)
          *
-         * @return 时钟小部件视图
+         * @return View виджета часов
          */
         @Override
         public View getView() {
-            // 延迟创建视图
+            // Ленивое создание View
             if (view == null) {
-                // 创建垂直布局容器
+                // Вертикальный контейнер
                 view = new LinearLayout(context);
                 ((LinearLayout) view).setOrientation(LinearLayout.VERTICAL);
-                // 设置内边距
+                // Внутренние отступы
                 view.setPadding(32, 32, 32, 32);
 
-                // 创建时间文本
+                // Текст времени
                 timeView = new TextView(context);
-                // 设置时间文字大小为48sp
+                // Размер шрифта времени 48sp
                 timeView.setTextSize(48);
-                // 设置时间文字颜色为深灰色
+                // Тёмно-серый цвет текста
                 timeView.setTextColor(0xFF212121);
 
-                // 创建日期文本
+                // Текст даты
                 dateView = new TextView(context);
-                // 设置日期文字大小为16sp
+                // Размер шрифта даты 16sp
                 dateView.setTextSize(16);
-                // 设置日期文字颜色为中灰色
+                // Серый цвет текста даты
                 dateView.setTextColor(0xFF757575);
 
-                // 添加到布局
+                // Добавляем в контейнер
                 ((LinearLayout) view).addView(timeView);
                 ((LinearLayout) view).addView(dateView);
             }
@@ -229,14 +229,14 @@ public class WidgetManager {
         }
 
         /**
-         * 更新时间显示
+         * Обновляет время и дату:
          *
-         * 获取当前时间并格式化,
-         * 更新文本视图
+         * форматирует текущее время
+         * и обновляет текстовые поля
          */
         @Override
         public void update() {
-            // 获取日历实例
+            // Получаем текущий Calendar
             Calendar calendar = Calendar.getInstance();
 
             java.text.SimpleDateFormat timeFormat =
@@ -251,63 +251,63 @@ public class WidgetManager {
     }
 
     /**
-     * 电池状态小部件
+     * Виджет батареи
      *
-     * 显示当前电池电量和充电状态,
-     * 支持多种状态显示：
-     * - 充电中（蓝色）
-     * - 已充满（绿色）
-     * - 未充电（根据电量显示颜色）
+     * Отображает текущий уровень и статус заряда:
+     * Поддерживает отображение нескольких состояний:
+     * - заряжается (синий)
+     * - заряжен (зелёный)
+     * - от батареи (цвет по уровню)
      */
     private static class BatteryWidget extends Widget {
-        /** 电池电量文本 */
+        /** Текст уровня заряда */
         private TextView batteryLevel;
 
-        /** 电池状态文本 */
+        /** Текст статуса заряда */
         private TextView batteryStatus;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * @param context 上下文对象
+         * @param context контекст
          */
         public BatteryWidget(Context context) {
             super(context);
         }
 
         /**
-         * 获取电池小部件视图
+         * Возвращает View виджета батареи:
          *
-         * 创建垂直布局,
-         * 包含电量文本(32sp)和状态文本(14sp)
+         * вертикальный контейнер с временем (48sp) и датой (16sp)
+         * (ленивое создание)
          *
-         * @return 电池小部件视图
+         * @return View виджета батареи
          */
         @Override
         public View getView() {
-            // 延迟创建视图
+            // Ленивое создание View
             if (view == null) {
-                // 创建垂直布局容器
+                // Вертикальный контейнер
                 view = new LinearLayout(context);
                 ((LinearLayout) view).setOrientation(LinearLayout.VERTICAL);
-                // 设置内边距
+                // Внутренние отступы
                 view.setPadding(32, 32, 32, 32);
 
-                // 创建电量文本
+                // Текст уровня заряда
                 batteryLevel = new TextView(context);
-                // 设置电量文字大小为32sp
+                // Размер шрифта 32sp
                 batteryLevel.setTextSize(32);
-                // 初始颜色为绿色
+                // Начальный цвет зелёный
                 batteryLevel.setTextColor(0xFF4CAF50);
 
-                // 创建状态文本
+                // Создаём текст статуса
                 batteryStatus = new TextView(context);
-                // 设置状态文字大小为14sp
+                // Размер шрифта статуса 14sp
                 batteryStatus.setTextSize(14);
-                // 设置状态文字颜色为中灰色
+                // Серый цвет текста статуса
                 batteryStatus.setTextColor(0xFF757575);
 
-                // 添加到布局
+                // Добавляем в контейнер
                 ((LinearLayout) view).addView(batteryLevel);
                 ((LinearLayout) view).addView(batteryStatus);
             }
@@ -315,34 +315,34 @@ public class WidgetManager {
         }
 
         /**
-         * 更新电池状态
+         * Обновляет состояние батареи
          *
-         * 注册电池广播接收器,
-         * 获取电池信息和充电状态,
-         * 根据状态更新显示
+         * через системный broadcast ACTION_BATTERY_CHANGED
+         * и обновляет отображение
+         * (уровень и статус)
          */
         @Override
         public void update() {
-            // 创建电池变化Intent过滤器
+            // Фильтр Intent батареи
             IntentFilter intentFilter = new IntentFilter(Intent.ACTION_BATTERY_CHANGED);
-            // 注册广播接收器获取电池状态
+            // Получаем текущее состояние батареи
             Intent batteryStatus = context.registerReceiver(null, intentFilter);
 
-            // 检查Intent是否有效
+            // Проверяем валидность Intent
             if (batteryStatus != null) {
-                // 获取电池电量等级
+                // Уровень заряда
                 int level = batteryStatus.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                // 获取电池电量刻度
+                // Шкала заряда
                 int scale = batteryStatus.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
-                // 获取电池状态
+                // Статус заряда
                 int status = batteryStatus.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
 
-                // 计算电池百分比
+                // Вычисляем процент заряда
                 float batteryPct = level / (float) scale * 100;
-                // 更新电量文本
+                // Обновляем текст заряда
                 batteryLevel.setText((int) batteryPct + "%");
 
-                // 根据状态设置文本和颜色
+                // Устанавливаем текст и цвет по статусу
                 String statusText;
                 if (status == BatteryManager.BATTERY_STATUS_CHARGING) {
                     statusText = "Зарядка";
@@ -352,7 +352,7 @@ public class WidgetManager {
                     batteryLevel.setTextColor(0xFF4CAF50);
                 } else {
                     statusText = "Не заряжается";
-                    // 电量低于20%显示红色,否则绿色
+                    // Ниже 20% — красный, иначе зелёный
                     if (batteryPct < 20) {
                         batteryLevel.setTextColor(0xFFF44336);
                     } else {
@@ -360,68 +360,68 @@ public class WidgetManager {
                     }
                 }
 
-                // 更新状态文本
+                // Обновляем текст статуса
                 this.batteryStatus.setText(statusText);
             }
         }
     }
 
     /**
-     * 天气信息小部件
+     * Виджет погоды
      *
-     * 显示当前天气信息,
-     * 预留接口用于集成真实天气数据,
-     * 当前显示为不可用状态
+     * Заготовка для вывода актуальной погоды
+     * (в текущей базовой реализации отображает заглушку)
+     * (недоступно)
      */
     private static class WeatherWidget extends Widget {
-        /** 温度显示文本 */
+        /** Текст температуры */
         private TextView temperature;
 
-        /** 天气信息文本 */
+        /** Текст описания погоды */
         private TextView weatherInfo;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * @param context 上下文对象
+         * @param context контекст
          */
         public WeatherWidget(Context context) {
             super(context);
         }
 
         /**
-         * 获取天气小部件视图
+         * Возвращает View виджета погоды:
          *
-         * 创建垂直布局,
-         * 包含温度文本(32sp)和天气信息文本(14sp)
+         * вертикальный контейнер с временем (48sp) и датой (16sp)
+         * температура (32sp) и описание (14sp)
          *
-         * @return 天气小部件视图
+         * @return View виджета погоды
          */
         @Override
         public View getView() {
-            // 延迟创建视图
+            // Ленивое создание View
             if (view == null) {
-                // 创建垂直布局容器
+                // Вертикальный контейнер
                 view = new LinearLayout(context);
                 ((LinearLayout) view).setOrientation(LinearLayout.VERTICAL);
-                // 设置内边距
+                // Внутренние отступы
                 view.setPadding(32, 32, 32, 32);
 
-                // 创建温度文本
+                // Текст температуры
                 temperature = new TextView(context);
-                // 设置温度文字大小为32sp
+                // Размер шрифта температуры 32sp
                 temperature.setTextSize(32);
-                // 设置温度文字颜色为深灰色
+                // Тёмно-серый цвет текста температуры
                 temperature.setTextColor(0xFF212121);
 
-                // 创建天气信息文本
+                // Текст описания погоды
                 weatherInfo = new TextView(context);
-                // 设置天气信息文字大小为14sp
+                // Размер шрифта описания 14sp
                 weatherInfo.setTextSize(14);
-                // 设置天气信息文字颜色为中灰色
+                // Серый цвет текста описания
                 weatherInfo.setTextColor(0xFF757575);
 
-                // 添加到布局
+                // Добавляем в контейнер
                 ((LinearLayout) view).addView(temperature);
                 ((LinearLayout) view).addView(weatherInfo);
             }
@@ -429,11 +429,11 @@ public class WidgetManager {
         }
 
         /**
-         * 更新天气信息
+         * Обновление информации о погоде
          *
-         * 预留方法,
-         * 当前显示为不可用状态,
-         * 可扩展为真实天气数据接口
+         * (зарезервировано под подключение реального источника данных,
+         * (зарезервировано под подключение реального источника данных)
+         * (недоступно)
          */
         @Override
         public void update() {
@@ -443,41 +443,41 @@ public class WidgetManager {
     }
 
     /**
-     * 快捷设置小部件
+     * (точка расширения)
      *
-     * 提供常用设置的快速入口,
-     * 包括WiFi、蓝牙、GPS等开关,
-     * 以水平布局显示快捷按钮
+     * Виджет быстрых настроек:
+     * быстрый доступ к переключателям Wi-Fi, Bluetooth, GPS
+     * в горизонтальном макете
      */
     private static class QuickSettingsWidget extends Widget {
-        /** 按钮容器 */
+        /** Контейнер кнопок */
         private LinearLayout buttonsContainer;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * @param context 上下文对象
+         * @param context контекст
          */
         public QuickSettingsWidget(Context context) {
             super(context);
         }
 
         /**
-         * 获取快捷设置小部件视图
+         * Возвращает View быстрых настроек:
          *
-         * 创建水平布局,
-         * 包含WiFi、蓝牙、GPS三个快捷按钮
+         * горизонтальный контейнер с тремя кнопками (Wi-Fi, Bluetooth, GPS)
+         * (быстрый доступ)
          *
-         * @return 快捷设置小部件视图
+         * @return View виджета быстрых настроек
          */
         @Override
         public View getView() {
-            // 延迟创建视图
+            // Ленивое создание View
             if (view == null) {
-                // 创建水平布局容器
+                // Горизонтальный контейнер
                 view = new LinearLayout(context);
                 ((LinearLayout) view).setOrientation(LinearLayout.HORIZONTAL);
-                // 设置内边距
+                // Внутренние отступы
                 view.setPadding(32, 32, 32, 32);
 
                 addQuickButton("Wi-Fi", android.R.drawable.ic_menu_share);
@@ -488,51 +488,51 @@ public class WidgetManager {
         }
 
         /**
-         * 添加快捷按钮
+         * Добавляет кнопку быстрого действия
          *
-         * 创建一个包含图标和标签的按钮,
-         * 添加到按钮容器中
+         * с иконкой и подписью
+         * в общий контейнер
          *
-         * @param label 按钮标签
-         * @param iconRes 图标资源ID
+         * @param label   подпись кнопки
+         * @param iconRes ресурс иконки
          */
         private void addQuickButton(String label, int iconRes) {
-            // 创建图片按钮
+            // ImageButton
             android.widget.ImageButton button = new android.widget.ImageButton(context);
-            // 设置按钮图标
+            // Иконка кнопки
             button.setImageResource(iconRes);
-            // 设置按钮尺寸
+            // Размер кнопки
             button.setLayoutParams(new LinearLayout.LayoutParams(96, 96));
 
-            // 创建标签文本
+            // Подпись кнопки
             android.widget.TextView labelView = new TextView(context);
-            // 设置标签文本
+            // Текст подписи
             labelView.setText(label);
-            // 设置文本居中对齐
+            // Выравнивание по центру
             labelView.setGravity(android.view.Gravity.CENTER);
 
-            // 创建按钮容器
+            // Контейнер элемента
             LinearLayout itemContainer = new LinearLayout(context);
-            // 设置为垂直布局
+            // Вертикальная ориентация
             itemContainer.setOrientation(LinearLayout.VERTICAL);
-            // 添加按钮
+            // Добавляем кнопку
             itemContainer.addView(button);
-            // 添加标签
+            // Добавляем подпись
             itemContainer.addView(labelView);
 
-            // 添加到主容器
+            // Добавляем в общий контейнер
             ((LinearLayout) view).addView(itemContainer);
         }
 
         /**
-         * 更新快捷设置
+         * Обновляет состояние быстрых настроек
          *
-         * 预留方法,
-         * 可扩展为检查各开关状态
+         * (зарезервировано под подключение реального источника данных,
+         * (зарезервировано для опроса реальных переключателей)
          */
         @Override
         public void update() {
-            // 当前为空实现
+            // Зарезервировано
         }
     }
 }

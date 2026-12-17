@@ -81,7 +81,7 @@ public class SettingsSystemFragment extends Fragment {
     private TextView textHomeStatus;
     private LinearLayout layoutNotificationPermission;
     private TextView textNotificationStatus;
-    /** 程序刷新开关状态时，跳过监听回调，避免与真实状态互相覆盖 */
+    /** При программном обновлении переключателей пропускаем колбэк слушателя во избежание циклов */
     private boolean bindingPermissionSwitches;
     private boolean steeringAutoRestoreRequested;
     private LinearLayout layoutFloatMapApp;
@@ -330,8 +330,8 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 画中画模式与普通窗口形态的自定义入口二选一显示：
-     * 开启画中画时只显示画中画自定义，关闭时只显示悬浮地图/音乐卡片自定义。
+     * Взаимоисключающий показ кнопок настройки: обычного окна или режима PiP.
+     * При включённом PiP показываем настройку PiP, иначе — настройку плавающей карты/карточки музыки.
      */
     private void updatePipCustomizeVisibility() {
         boolean mapPip = switchMapPipMode != null && switchMapPipMode.isChecked();
@@ -351,7 +351,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 根据布局模式显示/隐藏三栏布局专属项
+     * Показ/скрытие опций, относящихся только к 3-колонному макету
      */
     private void updateLayoutModeUi(int layoutMode) {
         if (groupThirdPip != null) {
@@ -361,7 +361,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 第三栏内容切换：选「手机投屏」时隐藏应用选择与画中画开关，并显示投屏地址提示
+     * Переключение 3-й колонки: при выборе «Трансляция экрана» скрываем выбор приложения и PiP, показываем подсказку IP
      */
     private void updateThirdSourceUi(int source) {
         boolean isApp = source == DesktopCardSettings.THIRD_SOURCE_APP;
@@ -379,7 +379,7 @@ public class SettingsSystemFragment extends Fragment {
                 textThirdCastHint.setText("Подключите телефон и головное устройство к одной точке доступа, затем запустите трансляцию с телефона на "
                         + cn.youth996.ui.core.CastReceiverManager.getLocalIp() + ":"
                         + cn.youth996.ui.core.CastReceiverManager.PORT
-                        + " (через приложение Youth Cast)");
+                        + " (через приложение OceanCast)");
             } else if (tech) {
                 textThirdCastHint.setText("В 3-й колонке отображается окно техпанели BYD. Выбрать выводимые параметры и настроить размер можно в разделе «Окно техпанели BYD» ниже или кнопкой «Поля» в самом окне.");
             }
@@ -389,7 +389,7 @@ public class SettingsSystemFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // 首次展示以及从系统设置页返回后，刷新两个权限开关的真实状态
+        // При первом показе и после возврата из системных настроек обновляем реальное состояние разрешений
         refreshPermissionSwitches();
         refreshSteeringWheelSection();
         refreshStatusbarCustomStatus();
@@ -405,14 +405,14 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 同步 ADB 授权 / 默认桌面开关的真实状态
+     * Синхронизация реального статуса переключателей ADB-авторизации и лаунчера по умолчанию
      */
     private void refreshPermissionSwitches() {
         if (getContext() == null) return;
 
         boolean adbAuthorized = isAdbAuthorized();
         if (adbAuthorized) {
-            // 只要检测到授权完整生效，就记住状态，供重启后自动恢复
+            // Как только подтверждено полное действие прав — запоминаем состояние для восстановления после перезагрузки
             cn.youth996.ui.adb.AdbAuthorizationKeeper.setEnabled(requireContext(), true);
         }
         bindingPermissionSwitches = true;
@@ -435,8 +435,8 @@ public class SettingsSystemFragment extends Fragment {
                     : "Не установлен — включите переключатель и выберите OceanLauncher");
         }
 
-        // 通知监听权限：模拟器/普通环境可在系统设置里手动开启；
-        // 真机通常由 ADB 授权一并开启，这里仅展示状态并提供入口
+        // Доступ к уведомлениям: в эмуляторе/обычном Android можно включить вручную в системных настройках;
+        // на ГУ обычно включается через ADB — здесь показываем статус и кнопку открытия настроек
         boolean notificationEnabled = isNotificationListenerEnabled();
         if (textNotificationStatus != null) {
             textNotificationStatus.setText(notificationEnabled
@@ -446,7 +446,7 @@ public class SettingsSystemFragment extends Fragment {
         bindingPermissionSwitches = false;
     }
 
-    /** 检查通知监听器是否已启用 */
+    /** Проверяет, включён ли слушатель уведомлений */
     private boolean isNotificationListenerEnabled() {
         if (getContext() == null) {
             return false;
@@ -461,7 +461,7 @@ public class SettingsSystemFragment extends Fragment {
         }
     }
 
-    /** 打开系统通知监听权限设置页 */
+    /** Открывает системный экран настройки доступа к уведомлениям */
     private void openNotificationListenerSettings() {
         if (getContext() == null) {
             return;
@@ -477,7 +477,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * ADB 授权是否完整生效（写设置、悬浮窗、用量统计、通知监听、无障碍）
+     * Действуют ли все необходимые права ADB (запись настроек, оверлей, статистика, уведомления, Accessibility)
      */
     private boolean isAdbAuthorized() {
         if (getContext() == null) return false;
@@ -522,10 +522,10 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 当前是否为默认桌面（HOME）。
+     * Является ли приложение лаунчером по умолчанию (HOME).
      *
-     * Android 10+ 默认桌面由 RoleManager 管理，优先查询角色归属；
-     * 仅当角色机制不可用时才回退到解析 HOME Intent。
+     * На Android 10+ это управляется RoleManager — сначала проверяем роль;
+     * только при недоступности переходим к разбору HOME Intent.
      */
     private boolean isDefaultLauncher() {
         if (getContext() == null) return false;
@@ -569,7 +569,7 @@ public class SettingsSystemFragment extends Fragment {
 
     private void revokeAdbAuthorized() {
         if (getContext() == null) return;
-        // 先清除授权标记，避免撤销过程中“设置变化监听”又把权限重新写回
+        // Сначала очищаем флаг авторизации, чтобы наблюдатель настроек не вернул права обратно
         cn.youth996.ui.adb.AdbAuthorizationKeeper.setEnabled(requireContext(), false);
         String packageName = requireContext().getPackageName();
         new AdbProtocolClient(requireContext(), "127.0.0.1", 5555)
@@ -625,11 +625,11 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 打开车机 ADB 开关页。
+     * Открытие страницы переключателя ADB на ГУ BYD.
      * <p>
-     * 车机的 ADB 开关页不对外导出，且进入时会校验 shared_prefs 里的 IS_VERIFY 标记，
-     * 未校验会立即退出。流程：写入 IS_VERIFY=1 → 结束开发工具旧进程 → 打开开发工具 →
-     * 无障碍点开「LOG控制/测试工具」页，后续开关由用户自行操作。
+     * Эта системная страница не экспортирована и при открытии проверяет IS_VERIFY в shared_prefs.
+     * Последовательность: запись IS_VERIFY=1 -> завершение процесса dev-инструментов -> запуск ->
+     * клик через Accessibility по пункту «LOG控制/测试工具», далее пользователь включает переключатель сам.
      */
     private void wakeAdbPage() {
         if (getContext() == null) return;
@@ -650,7 +650,7 @@ public class SettingsSystemFragment extends Fragment {
         }).start();
     }
 
-    /** 向 BYD 账号服务写入开发工具校验标记，跳过扫码校验，否则 LOG 页会立即退出 */
+    /** Запись флага проверки в сервис аккаунта BYD для пропуска сканирования QR-кода */
     private void writeDevToolsVerifyFlag(Context context) {
         try {
             Intent save = new Intent("byd.intent.action.SAVE_FILE");
@@ -664,7 +664,7 @@ public class SettingsSystemFragment extends Fragment {
         }
     }
 
-    /** 本机 ADB 可用时结束开发工具旧进程，否则它缓存了旧的 SharedPreferences，页面会被判定为未校验 */
+    /** При доступном локальном ADB убивает старый процесс dev-инструментов, чтобы он не читал кэш SharedPreferences */
     private void killDevToolsProcessIfAdbReady(Context context) {
         boolean reachable = false;
         try (java.net.Socket probe = new java.net.Socket()) {
@@ -716,7 +716,7 @@ public class SettingsSystemFragment extends Fragment {
         autoNavigateToAdbSwitch();
     }
 
-    /** 用无障碍打开开发工具里的「LOG控制/测试工具」页；页面内的开关由用户自行操作 */
+    /** Открытие страницы «LOG控制/测试工具» через Accessibility; дальнейшие переключатели нажимает пользователь */
     private void autoNavigateToAdbSwitch() {
         final YouthAccessibilityService service = YouthAccessibilityService.getInstance();
         if (service == null) {
@@ -775,8 +775,8 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 状态栏 / 导航栏开关同时控制桌面内与其它应用上方的全局悬浮栏：
-     * 保存开关状态并同步悬浮窗服务。
+     * Переключатели строки состояния и нижней панели управляют и столом, и глобальным оверлеем:
+     * сохраняем состояние и синхронизируем службу GlobalBarService.
      */
     private void applyBarSwitch(boolean isChecked, String key) {
         if (prefs == null || getContext() == null) {
@@ -881,7 +881,7 @@ public class SettingsSystemFragment extends Fragment {
                 if (bindingPermissionSwitches || getContext() == null) return;
                 if (isChecked) {
                     if (isAdbAuthorized()) return;
-                    // 静默授权：直接连接并授予权限，过程与错误只写日志
+                    // Тихая авторизация: подключаемся и выдаём права, всё пишем только в лог
                     executeAdbGrant();
                 } else {
                     confirmRevokeAdbAuthorized();
@@ -930,7 +930,7 @@ public class SettingsSystemFragment extends Fragment {
                 if (getContext() == null) return;
                 DesktopCardSettings.setOnlineLyricsEnabled(requireContext(), isChecked);
                 if (isChecked) {
-                    // 开启后立即为当前歌曲重新匹配歌词
+                    // После включения сразу запрашиваем текст для текущего трека
                     MediaNotificationListenerService service =
                             MediaNotificationListenerService.getInstance();
                     if (service != null) {
@@ -945,7 +945,7 @@ public class SettingsSystemFragment extends Fragment {
                 if (getContext() == null) return;
                 FloatingWindowManager.setMapPipMode(requireContext(), isChecked);
                 updatePipCustomizeVisibility();
-                // 切换模式时先关闭悬浮窗形态，再按卡片画中画模式重新应用
+                // При смене режима сначала закрываем плавающее окно, затем применяем режим PiP
                 if (FloatingWindowManager.isAmapFloatShowing()) {
                     FloatingWindowManager.hideAmapFloatMap(requireContext());
                 }
@@ -1137,7 +1137,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 通知桌面按最新设置重新应用音乐/地图卡片画中画
+     * Уведомляем рабочий стол о применении новых настроек PiP для музыки и карты
      */
     private void applyCardPipSettings() {
         if (getActivity() instanceof cn.youth996.ui.core.MainActivity) {
@@ -1146,7 +1146,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 回显当前选择的悬浮地图应用（图标 + 包名）
+     * Отображает выбранное приложение плавающей карты (иконка + пакет)
      */
     private void refreshFloatMapApp() {
         if (getContext() == null || textFloatMapPackage == null) return;
@@ -1165,7 +1165,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 回显当前选择的默认音乐应用（图标 + 包名）
+     * Отображает выбранный музыкальный плеер по умолчанию (иконка + пакет)
      */
     private void refreshMusicApp() {
         if (getContext() == null || textMusicPackage == null) return;
@@ -1192,7 +1192,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 弹出已安装应用列表，选择作为悬浮地图的应用
+     * Диалог выбора установленного приложения для навигации / плавающей карты
      */
     private void showMapAppPickerDialog() {
         showAppPickerDialog("Выберите карту по умолчанию",
@@ -1200,7 +1200,7 @@ public class SettingsSystemFragment extends Fragment {
                 packageName -> {
                     FloatingWindowManager.setMapPackage(requireContext(), packageName);
                     refreshFloatMapApp();
-                    // 地图画中画开启时立即切换到新应用
+                    // При включённом PiP карты сразу переключаемся на новое приложение
                     applyCardPipSettings();
                     Toast.makeText(requireContext(), "Карта по умолчанию: " + packageName,
                             Toast.LENGTH_SHORT).show();
@@ -1208,7 +1208,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 弹出已安装应用列表，选择作为默认音乐的应用
+     * Диалог выбора установленного приложения музыкального плеера
      */
     private void showMusicAppPickerDialog() {
         showAppPickerDialog("Выберите музыку по умолчанию",
@@ -1216,7 +1216,7 @@ public class SettingsSystemFragment extends Fragment {
                 packageName -> {
                     DesktopCardSettings.setMusicPackage(requireContext(), packageName);
                     refreshMusicApp();
-                    // 音乐画中画开启时立即切换到新应用
+                    // При включённом PiP музыки сразу переключаемся на новое приложение
                     applyCardPipSettings();
                     Toast.makeText(requireContext(), "Музыка по умолчанию: " + packageName,
                             Toast.LENGTH_SHORT).show();
@@ -1224,7 +1224,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 弹出已安装应用列表，选择三栏布局中间栏的画中画应用
+     * Диалог выбора приложения для 3-й колонки (центрального окна PiP)
      */
     private void showThirdPipAppPickerDialog() {
         showAppPickerDialog("Выберите приложение для средней панели (PiP)",
@@ -1241,7 +1241,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 回显第三栏画中画应用（图标 + 应用名）
+     * Отображает выбранное приложение 3-й колонки (иконка + название)
      */
     private void refreshThirdPipApp() {
         if (getContext() == null || textThirdPipPackage == null) return;
@@ -1270,7 +1270,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 通用应用选择弹窗
+     * Универсальный диалог выбора приложения
      */
     private void showAppPickerDialog(String title, String currentPackage,
                                      OnAppSelectedListener listener) {
@@ -1283,7 +1283,7 @@ public class SettingsSystemFragment extends Fragment {
 
         java.util.List<android.content.pm.ResolveInfo> apps = new java.util.ArrayList<>();
         for (android.content.pm.ResolveInfo info : resolveInfos) {
-            // 排除自身
+            // Исключаем сами себя
             if (!info.activityInfo.packageName.equals(requireContext().getPackageName())) {
                 apps.add(info);
             }
@@ -1329,8 +1329,8 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 静默授权：直接连接本机 ADB 并授予权限，不弹窗、不提示；
-     * 连接失败或授权异常只记录日志，并把开关恢复为真实状态。
+     * Тихая авторизация: подключение к локальному ADB и выдача прав без всплывающих окон;
+     * ошибки только пишутся в лог, а переключатель возвращается к реальному состоянию.
      */
     private void executeAdbGrant() {
         if (getContext() == null) return;
@@ -1386,7 +1386,7 @@ public class SettingsSystemFragment extends Fragment {
                 Log.i("SettingsSystemFragment", "Авторизация ADB завершена");
                 if (getActivity() == null) return;
                 requireActivity().runOnUiThread(() -> {
-                    // 保存ADB授权标记，用于重启后自动恢复 ADB / 通知监听 / 无障碍
+                    // Сохраняем флаг ADB для автовосстановления прав и служб после перезагрузки
                     saveAdbNotificationAuthorized(requireContext(), true);
                     saveAdbAccessibilityAuthorized(requireContext(), true);
                     cn.youth996.ui.adb.AdbAuthorizationKeeper
@@ -1403,9 +1403,9 @@ public class SettingsSystemFragment extends Fragment {
         });
     }
 
-    // ==================== 悬浮地图窗口自定义 ====================
+    // ==================== Настройка окна плавающей карты ====================
 
-    /** 回显"悬浮地图窗口自定义"行的副标题（当前值 or "未启用，使用默认位置"） */
+    /** Подпись строки «Настройка окна плавающей карты» (значения или «По умолчанию») */
     private void refreshMapFloatCustomizeStatus() {
         if (getContext() == null || textMapFloatCustomStatus == null) return;
         if (cn.youth996.ui.core.FloatingWindowManager.isMapCustomizeEnabled(requireContext())) {
@@ -1418,9 +1418,9 @@ public class SettingsSystemFragment extends Fragment {
         }
     }
 
-    // ==================== 音乐卡片窗口自定义 ====================
+    // ==================== Настройка окна музыкальной карточки ====================
 
-    /** 回显"音乐卡片窗口自定义"行的副标题 */
+    /** Подпись строки «Настройка окна музыкальной карточки» */
     private void refreshMusicCardCustomizeStatus() {
         if (getContext() == null || textMusicCardCustomStatus == null) return;
         if (cn.youth996.ui.core.FloatingWindowManager.isMusicCustomizeEnabled(requireContext())) {
@@ -1434,8 +1434,8 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 弹出"音乐卡片窗口自定义"对话框。
-     * 复用地图自定义对话框的布局与逻辑，仅数据来源和默认值不同。
+     * Диалог настройки окна музыкальной карточки.
+     * Использует общую разметку и логику диалога настройки карты с другими источниками и значениями по умолчанию.
      */
     private void showMusicCardCustomizeDialog() {
         if (getContext() == null) return;
@@ -1446,7 +1446,7 @@ public class SettingsSystemFragment extends Fragment {
 
         final boolean wasEnabled = FloatingWindowManager.isMusicCustomizeEnabled(ctx);
         final FloatingWindowManager.MapCustomize oldValue = FloatingWindowManager.getMusicCustomize(ctx);
-        // 设置弹窗期间悬浮地图被暂停，关闭设置时又跳过了自动恢复，这里记录用于结束后恢复
+        // Во время настроек плавающая карта была приостановлена — запоминаем состояние для восстановления после
         final boolean restoreFloatMap = floatMapWasShowingBeforeSettings();
         final boolean[] confirmed = {false};
 
@@ -1460,7 +1460,7 @@ public class SettingsSystemFragment extends Fragment {
         int screenWDp = Math.round(screenW / density);
         int screenHDp = Math.round(screenH / density);
 
-        // left 上限允许到"屏宽 - 最小宽度(150dp) - 8dp 安全边距"，让用户能把卡片贴到右边缘
+        // Верхний предел left: «ширина экрана - мин. ширина (150dp) - 8dp» для возможности прижатия к правому краю
         int maxLeftForMusic = Math.max(200, screenWDp - 150 - 8);
         int maxTopForMusic = Math.max(200, screenHDp - 80 - 8);
 
@@ -1483,8 +1483,8 @@ public class SettingsSystemFragment extends Fragment {
         final View musicCard = activity != null
                 ? activity.findViewById(R.id.music_player_card) : null;
 
-        // 音乐卡片坐标是相对桌面容器（Activity 内容区）的，而边框对话框用的是屏幕坐标；
-        // 记录父容器在屏幕上的位置/尺寸，用于平移 + 裁剪边框，保证与真实卡片完全重合。
+        // Координаты карточки музыки заданы относительно контейнера стола, а рамка использует экранные координаты;
+        // сохраняем смещение и размеры контейнера для точного совпадения рамки с реальной карточкой.
         final int[] parentBox = new int[4];
         parentBox[2] = ctx.getResources().getDisplayMetrics().widthPixels;
         parentBox[3] = ctx.getResources().getDisplayMetrics().heightPixels;
@@ -1498,8 +1498,8 @@ public class SettingsSystemFragment extends Fragment {
             parentBox[3] = parent.getHeight();
         }
 
-        // 以真实卡片当前的屏幕位置/尺寸为锚点，校准"计算矩形 → 实际渲染"的偏移。
-        // 这样打开面板时边框与卡片完全重合，之后随数值变化同步平移/缩放。
+        // Калибруем смещение по реальным экранным координатам карточки как якорю,
+        // чтобы при открытии панели рамка точно совпадала с карточкой и далее двигалась синхронно.
         final int[] baseValues = values.clone();
         final int[] baseFormula = FloatingWindowManager.getMusicCardRect(ctx, toCustomize(baseValues));
         baseFormula[0] += parentBox[0];
@@ -1515,29 +1515,29 @@ public class SettingsSystemFragment extends Fragment {
         }
         final int offsetX = dx, offsetY = dy, offsetW = dw, offsetH = dh;
 
-        // 音乐卡背景是全透明的，真正可见的是被 16dp padding 内缩后的模糊背景，
-        // 所以边框要按卡片内边距再内缩，才能和用户看到的“卡片”完全重合。
+        // Фон карточки прозрачный, видимая область втянута внутрь на 16dp padding,
+        // поэтому сжимаем рамку на отступы для точного совпадения с видимым прямоугольником.
         final int padLeft = musicCard != null ? musicCard.getPaddingLeft() : 0;
         final int padTop = musicCard != null ? musicCard.getPaddingTop() : 0;
         final int padRight = musicCard != null ? musicCard.getPaddingRight() : 0;
         final int padBottom = musicCard != null ? musicCard.getPaddingBottom() : 0;
 
-        // 边框即真实卡片：调整过程中只更新边框位置/大小，不动桌面上的真实卡片
+        // Рамка заменяет реальную карточку: при настройке двигаем только рамку
         final BorderOverlay overlay = createBorderOverlayDialog(dialogView, "Настройка окна музыкальной карточки");
         final float densityForBorder = ctx.getResources().getDisplayMetrics().density;
         Runnable applyLive = () -> {
             int[] rect = FloatingWindowManager.getMusicCardRect(ctx, toCustomize(values));
-            // 平移到屏幕坐标，并叠加与真实卡片的校准偏移
+            // Переводим в экранные координаты с калибровочным смещением
             rect[0] += parentBox[0] + offsetX;
             rect[1] += parentBox[1] + offsetY;
             rect[2] = Math.max(1, rect[2] + offsetW);
             rect[3] = Math.max(1, rect[3] + offsetH);
-            // 内缩到卡片真实可见区域（去掉 padding）
+            // Сжимаем до реально видимой области карточки (без padding)
             rect[0] += padLeft;
             rect[1] += padTop;
             rect[2] = Math.max(1, rect[2] - padLeft - padRight);
             rect[3] = Math.max(1, rect[3] - padTop - padBottom);
-            // 与父容器可见区域求交集（真实卡片超出桌面容器时会被裁剪）
+            // Пересечение с видимой областью родительского контейнера (карточка обрезается границами стола)
             if (parentBox[2] > 0 && parentBox[3] > 0) {
                 int left = Math.max(rect[0], parentBox[0]);
                 int top = Math.max(rect[1], parentBox[1]);
@@ -1556,7 +1556,7 @@ public class SettingsSystemFragment extends Fragment {
             bindStepperEditText(stepper, values, i, step[i], min[i], max[i], applyLive);
         }
 
-        // 调整期间隐藏真实音乐卡片，只保留与卡片等大等位的边框
+        // На время настройки скрываем реальную карточку, оставляя только рамку
         final int previousVisibility = musicCard != null
                 ? musicCard.getVisibility() : View.VISIBLE;
         if (musicCard != null) {
@@ -1568,7 +1568,7 @@ public class SettingsSystemFragment extends Fragment {
 
         overlay.dialog.setOnDismissListener(d -> {
             if (!confirmed[0]) {
-                // 取消：恢复原有配置并还原桌面上的音乐卡片
+                // Отмена: возвращаем прежнюю конфигурацию и восстанавливаем карточку на столе
                 FloatingWindowManager.setMusicCustomize(ctx,
                         new FloatingWindowManager.MapCustomize(wasEnabled,
                                 oldValue.topDp, oldValue.leftDp, oldValue.widthDp,
@@ -1597,7 +1597,7 @@ public class SettingsSystemFragment extends Fragment {
             values[2] = clamp(def.widthDp, 150, 2000);
             values[3] = clamp(def.heightDp, 80, 2000);
             values[4] = clamp(def.cornerDp, 0, 60);
-            // 同步所有步进器的 EditText 显示（setText 会触发 TextWatcher，幂等安全）
+            // Синхронизируем отображение всех степперов (setText вызывает TextWatcher, это идемпотентно)
             for (int i = 0; i < ids.length; i++) {
                 LinearLayout stepper = dialogView.findViewById(ids[i]);
                 EditText edit = stepper.findViewById(R.id.text_value);
@@ -1611,10 +1611,10 @@ public class SettingsSystemFragment extends Fragment {
             FloatingWindowManager.setMusicCustomize(ctx, toCustomize(values));
             if (activity != null) {
                 if (previousVisibility == View.VISIBLE) {
-                    // 调整前显示中：按新参数重新打开
+                    // Если до настройки отображалась — открываем заново с новыми параметрами
                     activity.applyMusicCardCustomizeLive();
                 } else if (musicCard != null) {
-                    // 调整前就是隐藏状态：保持隐藏，不主动打开
+                    // Если до настройки была скрыта — оставляем скрытой
                     musicCard.setVisibility(previousVisibility);
                 }
             }
@@ -1768,9 +1768,9 @@ public class SettingsSystemFragment extends Fragment {
         });
     }
 
-    // ==================== 画中画窗口自定义（地图/音乐） ====================
+    // ==================== Настройка окон PiP (карта / музыка) ====================
 
-    /** 回显"地图画中画窗口自定义"行的副标题 */
+    /** Подпись строки «Настройка окна PiP карты» */
     private void refreshMapPipCustomizeStatus() {
         if (getContext() == null || textMapPipCustomStatus == null) return;
         if (cn.youth996.ui.core.FloatingWindowManager.isMapPipCustomizeEnabled(requireContext())) {
@@ -1783,7 +1783,7 @@ public class SettingsSystemFragment extends Fragment {
         }
     }
 
-    /** 回显"音乐画中画窗口自定义"行的副标题 */
+    /** Подпись строки «Настройка окна PiP музыки» */
     private void refreshMusicPipCustomizeStatus() {
         if (getContext() == null || textMusicPipCustomStatus == null) return;
         if (cn.youth996.ui.core.FloatingWindowManager.isMusicPipCustomizeEnabled(requireContext())) {
@@ -1797,9 +1797,9 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 弹出画中画窗口自定义对话框（地图/音乐共用）。
-     * 调整期间隐藏真实画中画窗口，只显示与其等大等位的边框；
-     * 确定/取消后按对应配置重新打开（原本没打开则不主动拉起）。
+     * Диалог настройки окна PiP (общий для карты и музыки).
+     * Во время настройки реальное окно PiP скрывается и заменяется контурной рамкой;
+     * после ОК/Отмены окно открывается с актуальными параметрами (если было открыто ранее).
      */
     private void showPipCustomizeDialog(boolean map) {
         if (getContext() == null) return;
@@ -1825,7 +1825,7 @@ public class SettingsSystemFragment extends Fragment {
         final FloatingWindowManager.MapCustomize oldValue = map
                 ? FloatingWindowManager.getMapPipCustomize(ctx)
                 : FloatingWindowManager.getMusicPipCustomize(ctx);
-        // 设置弹窗期间悬浮地图被暂停，关闭设置时又跳过了自动恢复，这里记录用于结束后恢复
+        // Во время настроек плавающая карта была приостановлена — запоминаем состояние для восстановления после
         final boolean restoreFloatMap = floatMapWasShowingBeforeSettings();
         final boolean[] confirmed = {false};
 
@@ -1864,7 +1864,7 @@ public class SettingsSystemFragment extends Fragment {
                 R.id.stepper_top, R.id.stepper_left, R.id.stepper_width, R.id.stepper_height
         };
 
-        // 画中画卡片是挂在 Activity 内容区里的，取内容区原点/尺寸用于平移与裁剪
+        // Карточка PiP вложена в контент Activity — берём его начало координат и размеры для обрезки
         final int[] contentBox = new int[] {
                 0, 0,
                 ctx.getResources().getDisplayMetrics().widthPixels,
@@ -1886,7 +1886,7 @@ public class SettingsSystemFragment extends Fragment {
                 map ? "Настройка окна карты (PiP)" : "Настройка окна музыки (PiP)");
         final float densityForBorder = density;
 
-        // 边框即真实画中画窗口：只更新边框，不再实时改动真实窗口
+        // Рамка заменяет реальное окно PiP: обновляем только рамку
         Runnable applyLive = () -> {
             int[] rect = FloatingWindowManager.getPipRect(ctx, toCustomize(values));
             rect[0] += contentBox[0];
@@ -1909,7 +1909,7 @@ public class SettingsSystemFragment extends Fragment {
             bindStepperEditText(stepper, values, i, step[i], min[i], max[i], applyLive);
         }
 
-        // 调整期间隐藏真实画中画窗口
+        // На время настройки скрываем реальное окно PiP
         if (wasShowing) {
             cn.youth996.ui.core.PipDisplayManager.get().hide(pipPackage);
         }
@@ -1919,7 +1919,7 @@ public class SettingsSystemFragment extends Fragment {
 
         overlay.dialog.setOnDismissListener(d -> {
             if (!confirmed[0]) {
-                // 取消：恢复原有配置
+                // Отмена: восстанавливаем прежнюю конфигурацию
                 FloatingWindowManager.MapCustomize restore =
                         new FloatingWindowManager.MapCustomize(wasEnabled,
                                 oldValue.topDp, oldValue.leftDp, oldValue.widthDp,
@@ -1971,7 +1971,7 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 调整结束后按最新配置重新打开画中画窗口（原本未打开则不主动拉起）。
+     * После завершения настройки переоткрывает окно PiP по новым параметрам (если оно было открыто).
      */
     private void reopenPipWindow(MainActivity activity, Context ctx, boolean map,
                                  boolean wasShowing, String pipPackage) {
@@ -1988,9 +1988,9 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 弹出"悬浮地图窗口自定义"对话框。
-     * 调整期间隐藏真实悬浮地图，只显示与地图窗口等大等位的边框，
-     * 调参按钮放在边框内部，避免输入框被悬浮地图遮挡。
+     * Диалог настройки окна плавающей карты.
+     * Скрывает реальную плавающую карту на время настройки и показывает точную рамку;
+     * элементы управления размещены внутри рамки, чтобы не перекрывались картой.
      */
     private void showMapFloatCustomizeDialog() {
         if (getContext() == null) return;
@@ -2000,19 +2000,19 @@ public class SettingsSystemFragment extends Fragment {
         View dialogView = inflater.inflate(R.layout.dialog_map_pip_customize, null);
 
         final boolean wasEnabled = FloatingWindowManager.isMapCustomizeEnabled(ctx);
-        // 设置弹窗打开时会暂停悬浮地图，这里要连"打开设置前是否在显示"一起算，
-        // 否则调整结束不会重新打开地图。
+        // При открытии настроек плавающая карта ставится на паузу; учитываем исходную видимость,
+        // Учитываем состояние карты до открытия настроек, чтобы не забыть вернуть её после окончания
         final boolean wasShowing = floatMapWasShowingBeforeSettings()
                 || FloatingWindowManager.isAmapFloatShowing();
         final FloatingWindowManager.MapCustomize oldValue = FloatingWindowManager.getMapCustomize(ctx);
         final boolean[] confirmed = {false};
 
-        // --- 当前编辑的值（dp） ---
+        // --- Текущие редактируемые значения (dp) ---
         FloatingWindowManager.MapCustomize current = wasEnabled
                 ? oldValue
                 : FloatingWindowManager.getDefaultCustomize(ctx);
 
-        // left/top 上限按设备屏宽动态计算（悬浮地图大面板最小宽 200dp，最小高 150dp）
+        // Максимумы left/top считаются от ширины экрана (для большой панели мин. 200x150dp)
         int screenWMap = ctx.getResources().getDisplayMetrics().widthPixels;
         int screenHMap = ctx.getResources().getDisplayMetrics().heightPixels;
         int densityMap = (int) ctx.getResources().getDisplayMetrics().density;
@@ -2027,7 +2027,7 @@ public class SettingsSystemFragment extends Fragment {
                 clamp(current.cornerDp, 0, 60)
         };
 
-        // --- 绑定 5 个步进器（支持 +/- 和直接输入数字） ---
+        // --- Привязка 5 степперов (+/- и прямой ввод цифр) ---
         int[] step = new int[] { 2, 2, 2, 2, 2 };
         int[] min = new int[] { 8, 8, 200, 150, 0 };
         int[] max = new int[] { maxTopForMap, maxLeftForMap, 2000, 1200, 60 };
@@ -2036,7 +2036,7 @@ public class SettingsSystemFragment extends Fragment {
                 R.id.stepper_height, R.id.stepper_corner
         };
 
-        // 边框即真实地图窗口：调整过程中只更新边框位置/大小，不显示悬浮地图
+        // Рамка заменяет реальную карту: при изменении двигаем только рамку
         final BorderOverlay overlay = createBorderOverlayDialog(dialogView, "Настройка плавающего окна карты");
         final float densityForBorder = ctx.getResources().getDisplayMetrics().density;
         Runnable applyLive = () -> overlay.updateBorder(
@@ -2048,7 +2048,7 @@ public class SettingsSystemFragment extends Fragment {
             bindStepperEditText(stepper, values, i, step[i], min[i], max[i], applyLive);
         }
 
-        // 调整期间隐藏真实的悬浮地图，只显示与地图窗口等大等位的边框
+        // На время настройки скрываем плавающую карту, оставляя контурную рамку
         if (FloatingWindowManager.isAmapFloatShowing()) {
             FloatingWindowManager.hideAmapFloatMap(ctx);
         }
@@ -2058,7 +2058,7 @@ public class SettingsSystemFragment extends Fragment {
 
         overlay.dialog.setOnDismissListener(d -> {
             if (!confirmed[0]) {
-                // 取消：恢复原有配置；之前显示过悬浮地图则按原参数恢复
+                // Отмена: восстанавливаем прежнюю конфигурацию и открываем карту, если она была видна
                 FloatingWindowManager.setMapCustomize(ctx,
                         new FloatingWindowManager.MapCustomize(wasEnabled,
                                 oldValue.topDp, oldValue.leftDp, oldValue.widthDp,
@@ -2072,7 +2072,7 @@ public class SettingsSystemFragment extends Fragment {
 
         dialogView.findViewById(R.id.btn_cancel).setOnClickListener(v -> overlay.dialog.dismiss());
 
-        // --- 底部按钮 ---
+        // --- Нижние кнопки ---
         dialogView.findViewById(R.id.btn_reset).setOnClickListener(v -> {
             FloatingWindowManager.MapCustomize def =
                     FloatingWindowManager.getDefaultCustomize(ctx);
@@ -2081,7 +2081,7 @@ public class SettingsSystemFragment extends Fragment {
             values[2] = clamp(def.widthDp, 200, 2000);
             values[3] = clamp(def.heightDp, 150, 1200);
             values[4] = clamp(def.cornerDp, 0, 60);
-            // 同步所有步进器的 EditText 显示
+            // Синхронизируем отображение всех степперов
             for (int i = 0; i < ids.length; i++) {
                 LinearLayout stepper = dialogView.findViewById(ids[i]);
                 EditText edit = stepper.findViewById(R.id.text_value);
@@ -2094,7 +2094,7 @@ public class SettingsSystemFragment extends Fragment {
             confirmed[0] = true;
             FloatingWindowManager.setMapCustomize(ctx, toCustomize(values));
             refreshMapFloatCustomizeStatus();
-            // 调整前显示中才重新打开；原本未显示则不主动拉起
+            // Переоткрываем только если отображалась до настройки
             if (activity != null && wasShowing) {
                 activity.applyMapFloatCustomizeLive();
             }
@@ -2103,17 +2103,17 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 边框式自定义面板：
-     * 用一个铺满全屏的透明对话框承载"与真实地图/音乐卡片等大等位"的边框，
-     * 调参控件直接放在边框内部，避免被悬浮地图或桌面卡片遮挡。
-     * 输入框获得焦点时由系统输入法覆盖在对话框之上（键盘始终显示在边框上层）。
+     * Рамочная панель настройки:
+     * полноэкранный прозрачный диалог с рамкой в точном месте и размере карты/карточки музыки,
+     * элементы управления находятся внутри рамки и не перекрываются другими окнами.
+     * При фокусе поля ввода системная клавиатура открывается поверх диалога.
      */
     private static final class BorderOverlay {
         android.app.Dialog dialog;
         FrameLayout borderFrame;
         View panel;
 
-        /** 按像素矩形与圆角更新边框（矩形来自真实窗口的同一套裁剪逻辑） */
+        /** Обновляет рамку по пиксельному прямоугольнику и скруглению */
         void updateBorder(int[] rect, int cornerDp, float density) {
             ViewGroup.LayoutParams raw = borderFrame.getLayoutParams();
             if (raw instanceof FrameLayout.LayoutParams) {
@@ -2124,7 +2124,7 @@ public class SettingsSystemFragment extends Fragment {
                 lp.topMargin = rect[1];
                 borderFrame.setLayoutParams(lp);
             }
-            // 面板限制在边框内且不超过舒适宽度，避免在超宽地图边框里被拉得过长
+            // Ограничиваем ширину панели внутри рамки для удобства в сверхшироких окнах
             if (panel != null) {
                 int innerAvailable = rect[2] - Math.round(24 * density);
                 int panelWidth = Math.max(1,
@@ -2145,8 +2145,8 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 创建边框式自定义对话框：全屏透明窗口 + 边框容器 + 内嵌调参面板。
-     * 边框宽高/位置初始为 1px，由调用方随后 {@link BorderOverlay#updateBorder} 刷新。
+     * Создаёт рамочный диалог настройки: полноэкранное прозрачное окно + рамка + встроенная панель.
+     * Начальные размер/позиция 1px, затем обновляются вызовом {@link BorderOverlay#updateBorder}.
      */
     private BorderOverlay createBorderOverlayDialog(View panel, String title) {
         final Context ctx = requireContext();
@@ -2165,7 +2165,7 @@ public class SettingsSystemFragment extends Fragment {
         overlay.borderFrame = borderFrame;
         root.addView(borderFrame, new FrameLayout.LayoutParams(1, 1));
 
-        // 面板放在边框内部，超出边框时可滚动
+        // Панель размещается внутри рамки со скроллом при переполнении
         ScrollView scroll = new ScrollView(ctx);
         scroll.setFillViewport(false);
         int innerPad = Math.round(12 * density);
@@ -2176,7 +2176,7 @@ public class SettingsSystemFragment extends Fragment {
 
         TextView titleView = panel.findViewById(R.id.text_customize_title);
         if (titleView != null) titleView.setText(title);
-        // 边框已代表真实窗口，不再需要模拟预览区
+        // Сама рамка заменяет реальное окно, макет-превью больше не нужен
         View preview = panel.findViewById(R.id.preview_container);
         if (preview != null) preview.setVisibility(View.GONE);
         scroll.addView(panel, new ScrollView.LayoutParams(
@@ -2190,11 +2190,11 @@ public class SettingsSystemFragment extends Fragment {
         if (window != null) {
             window.setBackgroundDrawable(
                     new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
-            // 全屏铺满 + 允许绘制到状态栏下方，保证边框坐标与真实窗口完全一致
+            // Полноэкранный режим с отрисовкой под строкой состояния для точного совпадения координат
             window.addFlags(android.view.WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                     | android.view.WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
             window.getDecorView().setPadding(0, 0, 0, 0);
-            // 键盘弹出时整体上移，避免输入框被输入法遮挡
+            // При появлении клавиатуры сдвигаем содержимое вверх, чтобы не перекрывать поля ввода
             window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
                     | android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED);
 
@@ -2211,14 +2211,14 @@ public class SettingsSystemFragment extends Fragment {
         return overlay;
     }
 
-    /** 关闭此前的设置弹窗，让桌面上的真实窗口露出来；不自动恢复悬浮地图 */
+    /** Закрытие текущего диалога настроек для доступа к реальным окнам на столе без автовосстановления карты */
     private void dismissSettingsDialog() {
         if (getParentFragment() instanceof SettingsDialogFragment) {
             ((SettingsDialogFragment) getParentFragment()).dismissForCustomize();
         }
     }
 
-    /** 打开设置前悬浮地图是否在显示（自定义结束时用于恢复） */
+    /** Была ли видна плавающая карта до открытия настроек */
     private boolean floatMapWasShowingBeforeSettings() {
         return getParentFragment() instanceof SettingsDialogFragment
                 && ((SettingsDialogFragment) getParentFragment())
@@ -2241,19 +2241,19 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 绑定一个步进器（layout_map_custom_stepper.xml）。
-     * EditText 直接输入和 +/- 按钮双向联动：
-     *   - 输入 → 同步到 values[index] + 实时调用 onChanged（刷新预览）
-     *   - 按钮 → 修改 values[index] → setText 更新 EditText（内部会忽略我们自己 set 的文字事件）
-     *   - 失焦 → clamp 范围
+     * Привязка степпера (layout_map_custom_stepper.xml).
+     * Двусторонняя связь EditText и кнопок +/-:
+     *   - Ввод -> обновление values[index] и вызов onChanged
+     *   - Кнопки -> изменение values[index] -> обновление EditText (с защитой от цикла)
+     *   - Потеря фокуса -> ограничение в [min, max]
      *
-     * @param stepper  inflate 出来的步进器 LinearLayout（含 id=btn_minus/text_value/btn_plus）
-     * @param values   外部维护的值数组（会被就地修改）
-     * @param index    当前步进器对应的数组下标
-     * @param step     +/- 的步长
-     * @param min      最小允许值
-     * @param max      最大允许值
-     * @param onChanged 值变化时的回调（用来刷新预览/底部按钮状态）
+     * @param stepper   разметка степпера (btn_minus / text_value / btn_plus)
+     * @param values    массив значений (изменяется на месте)
+     * @param index     индекс в массиве для этого степпера
+     * @param step      шаг кнопок +/-
+     * @param min       минимально допустимое значение
+     * @param max       максимально допустимое значение
+     * @param onChanged колбэк при изменении значения
      */
     private static void bindStepperEditText(LinearLayout stepper,
                                             final int[] values, final int index,
@@ -2263,10 +2263,10 @@ public class SettingsSystemFragment extends Fragment {
         ImageView btnMinus = stepper.findViewById(R.id.btn_minus);
         ImageView btnPlus = stepper.findViewById(R.id.btn_plus);
 
-        // 标记：防止我们自己 setText 时触发 TextWatcher
+        // Флаг защиты от срабатывания TextWatcher при программной установке текста
         final boolean[] editingFromCode = new boolean[]{false};
 
-        // 初始显示
+        // Начальное значение
         edit.setText(String.valueOf(values[index]));
 
         btnMinus.setOnClickListener(v -> {
@@ -2291,11 +2291,11 @@ public class SettingsSystemFragment extends Fragment {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
                 if (editingFromCode[0]) return;
-                if (s.length() == 0) return; // 允许暂时为空，失焦再补
+                if (s.length() == 0) return; // Разрешаем временно пустое поле (дополнится при потере фокуса)
                 try {
                     int parsed = Integer.parseInt(s.toString());
-                    // 输入过程中不回流改写文本，否则中间值（如 7、71）被 clamp 成最小值后
-                    // 会让后续输入继续拼接，永远输不进 200~2000 之间的目标值。
+                    // Во время ввода не перезаписываем текст, чтобы промежуточные цифры (7, 71)
+                    // не обрезались минимумом и не мешали набору 200..2000.
                     values[index] = clamp(parsed, min, max);
                     onChanged.run();
                 } catch (NumberFormatException ignored) {
@@ -2305,7 +2305,7 @@ public class SettingsSystemFragment extends Fragment {
 
         edit.setOnFocusChangeListener((v, hasFocus) -> {
             if (!hasFocus) {
-                // 失焦时 clamp + 清理空值
+                // При потере фокуса ограничиваем диапазоном и заполняем пустое значение
                 try {
                     int parsed = Integer.parseInt(edit.getText().toString());
                     values[index] = clamp(parsed, min, max);
@@ -2320,8 +2320,8 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 重新启动音乐监听
-     * ADB 权限授予后调用
+     * Перезапуск слушателя музыки
+     * Вызывается после выдачи прав ADB
      */
     private void restartMusicListening() {
         try {
@@ -2353,21 +2353,21 @@ public class SettingsSystemFragment extends Fragment {
     }
 
     /**
-     * 设置默认桌面：优先通过本机 ADB 设置，失败时回退到系统默认应用设置页
+     * Назначение лаунчером по умолчанию: сначала через локальный ADB, иначе открываем системные настройки
      */
     private void setAsHomeLauncher() {
         if (getContext() == null) return;
-        // 桌面入口别名默认为 disabled（规避系统安装器对桌面类应用的安装拦截），
-        // 设置默认桌面前先确保别名已启用，否则 HOME 角色/组件解析找不到入口。
+        // Псевдоним рабочего стола по умолчанию disabled (для обхода блокировки установщика BYD),
+        // поэтому перед назначением включаем alias, иначе RoleManager/Intent его не найдёт.
         cn.youth996.ui.YouthApp.ensureHomeAliasEnabled(requireContext());
         String packageName = requireContext().getPackageName();
         String component = packageName + "/" + cn.youth996.ui.YouthApp.HOME_ALIAS;
 
         new AdbProtocolClient(requireContext(), "127.0.0.1", 5555)
                 .executeShellCommands(new String[]{
-                                // Android 10+ 默认桌面由 HOME 角色管理，优先申请角色
+                                // На Android 10+ лаунчер по умолчанию управляется ролью HOME
                                 "cmd role add-role-holder --user 0 android.app.role.HOME " + packageName,
-                                // 兼容旧机制：设置默认 HOME Activity
+                                // Старый способ для совместимости: установка HOME Activity по умолчанию
                                 "cmd package set-home-activity --user 0 " + component
                         },
                         new AdbProtocolClient.AdbCallback() {
@@ -2406,8 +2406,8 @@ public class SettingsSystemFragment extends Fragment {
     }
     
     /**
-     * 保存ADB通知监听器授权标记
-     * 用于应用重启后恢复通知监听器权限
+     * Сохраняет флаг авторизации слушателя уведомлений через ADB
+     * Используется для восстановления доступа к уведомлениям после перезагрузки
      */
     private void saveAdbNotificationAuthorized(Context context, boolean authorized) {
         if (context == null) return;
@@ -2421,8 +2421,8 @@ public class SettingsSystemFragment extends Fragment {
     }
     
     /**
-     * 保存ADB无障碍服务授权标记
-     * 用于应用重启后恢复无障碍服务权限
+     * Сохраняет флаг авторизации службы Accessibility через ADB
+     * Используется для восстановления службы Accessibility после перезагрузки
      */
     private void saveAdbAccessibilityAuthorized(Context context, boolean authorized) {
         if (context == null) return;

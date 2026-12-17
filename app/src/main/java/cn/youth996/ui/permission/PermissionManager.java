@@ -156,8 +156,8 @@ public class PermissionManager {
     }
 
     /**
-     * 检查悬浮窗权限并请求（参考BYD Launcher启动流程）
-     * 在启动时调用此方法检查权限
+     * Проверка и запрос разрешения на показ поверх других окон
+     * Вызывается при старте приложения
      */
     public void checkOverlayPermissionAtStartup(Activity activity, int requestCode) {
         Log.d(TAG, "[Проверка при запуске] Проверка разрешения наложения окон...");
@@ -180,7 +180,7 @@ public class PermissionManager {
     }
 
     /**
-     * 悬浮窗权限授予后的回调处理
+     * Обработка результата выдачи разрешения на наложение
      */
     public void onOverlayPermissionResult(int resultCode, int successCode) {
         if (resultCode == successCode) {
@@ -193,8 +193,8 @@ public class PermissionManager {
 
     private void onOverlayPermissionGranted() {
         Log.i(TAG, "[Разрешение наложения] Выдача разрешения завершена");
-        // 权限授予后的处理逻辑
-        // 可以启动其他初始化流程
+        // Логика после выдачи разрешения
+        // Можно продолжить инициализацию
     }
 
     public void requestAllPermissions(PermissionCallback callback) {
@@ -202,7 +202,7 @@ public class PermissionManager {
             try {
                 Log.d(TAG, "Запрос разрешений, требующих ручного подтверждения...");
 
-                // 只请求需要用户手动授权的权限：显示在其他应用的上层
+                // Запрашиваем только разрешение, требующее ручного подтверждения: поверх других окон
                 checkAndRequestOverlayPermission(callback);
 
             } catch (Exception e) {

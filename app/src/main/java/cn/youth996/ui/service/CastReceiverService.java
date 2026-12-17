@@ -17,11 +17,11 @@ import cn.youth996.ui.R;
 import cn.youth996.ui.core.CastReceiverManager;
 
 /**
- * 手机投屏前台服务
+ * Foreground-служба приёма трансляции экрана
  *
- * 仅用于在投屏期间保活进程；实际的 TCP 收发与解码由
- * {@link CastReceiverManager} 单例完成（与桌面同进程，可直接持有 TextureView 的 Surface）。
- * 生命周期跟随桌面：打开投屏卡片时启动，关闭卡片 / 桌面销毁时停止。
+ * Служит для удержания процесса активным во время трансляции; TCP-приём и декодирование
+ * выполняет синглтон {@link CastReceiverManager} (в том же процессе для прямого вывода на Surface).
+ * Жизненный цикл связан со столом: запускается при открытии карточки, останавливается при закрытии/разрушении.
  */
 public class CastReceiverService extends Service {
 

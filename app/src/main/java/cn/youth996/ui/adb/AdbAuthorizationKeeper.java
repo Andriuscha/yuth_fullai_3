@@ -26,18 +26,18 @@ import cn.youth996.ui.service.MediaNotificationListenerService;
 import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 
 /**
- * ADB 授权持久化与重启恢复。
+ * Сохранение и автовосстановление ADB-прав после перезагрузки.
  *
- * 用户通过“ADB 授权”开关授权成功后，会写入 {@link #KEY_ADB_AUTHORIZED} 标记；
- * 之后每次开机 / 进程启动时，如果标记为真，就在这里尝试恢复：
- * 1. 重新开启 ADB 调试（adb_enabled=1）；
- * 2. 通过本机 ADB 重新执行通知监听、无障碍的授权与强制重新绑定；
- * 3. ADB 不可用时，退化为直接写回 Settings.Secure（追加，不清除其它服务）。
+ * После успешного включения «ADB-авторизации» записывается флаг {@link #KEY_ADB_AUTHORIZED};
+ * при каждом запуске ГУ/процесса, если флаг установлен, выполняется восстановление:
+ * 1. Повторное включение отладки ADB (adb_enabled=1);
+ * 2. Перевыдача прав уведомлений и Accessibility через локальный ADB с принудительным биндингом;
+ * 3. При недоступности ADB — дозапись в Settings.Secure без удаления чужих служб.
  *
- * 另外注册 Settings.Secure 变化监听：系统在开机后把通知监听/无障碍清掉时，
- * 会立刻收到通知并再次恢复。
+ * Дополнительно слушает изменения Settings.Secure для мгновенного восстановления при сбросе системой.
+ * мгновенно получает уведомление и снова восстанавливает их.
  *
- * 全流程只写日志，不弹窗、不打断用户。
+ * Работает полностью в фоне, без диалогов и прерывания пользователя.
  */
 public final class AdbAuthorizationKeeper {
 
@@ -46,7 +46,7 @@ public final class AdbAuthorizationKeeper {
     public static final String KEY_ADB_AUTHORIZED = "adb_authorized";
     private static final String KEY_NOTIFICATION_AUTHORIZED = "adb_notification_authorized";
     private static final String KEY_ACCESSIBILITY_AUTHORIZED = "adb_accessibility_authorized";
-    /** 用户主动关闭过授权，禁止自动补写标记与自动恢复 */
+    /** Пользователь вручную отозвал авторизацию — автовосстановление отключено */
     private static final String KEY_USER_DISABLED = "adb_authorization_user_disabled";
 
     private static final String KEY_NOTIFICATION_LISTENERS = "enabled_notification_listeners";
@@ -64,7 +64,7 @@ public final class AdbAuthorizationKeeper {
     private static final int MAX_ROUNDS = 12;
     private static final long ROUND_INTERVAL_MS = 10000L;
     private static final long FIRST_DELAY_MS = 12000L;
-    /** 权限集合版本：新增权限时 +1，升级后自动补授权一次 */
+    /** Версия набора прав: при добавлении новых прав +1 для однократной довыдачи */
     private static final int PERMISSION_SET_VERSION = 2;
     private static final String KEY_PERMISSION_VERSION = "adb_permission_version";
     private static final String KEY_RECOVERY_PENDING_PID = "acc_recovery_pending_pid";
@@ -119,7 +119,7 @@ public final class AdbAuthorizationKeeper {
         return prefs(context).getBoolean(KEY_USER_DISABLED, false);
     }
 
-    /** 是否记住过 ADB 授权（兼容旧版本，并在特殊权限仍有效时自动补写标记） */
+    /** Была ли сохранена ADB-авторизация (с автопометкой при наличии спецправ) */
     public static boolean isEnabled(Context context) {
         SharedPreferences p = prefs(context);
         if (p.getBoolean(KEY_USER_DISABLED, false)) {
@@ -130,7 +130,7 @@ public final class AdbAuthorizationKeeper {
                 || p.getBoolean(KEY_ACCESSIBILITY_AUTHORIZED, false)) {
             return true;
         }
-        // 兼容旧版本：授权成功但没写标记时，只要特殊权限仍在（或已有 WRITE_SECURE_SETTINGS），就自动记住
+        // Совместимость со старыми версиями: если спецправа или WRITE_SECURE_SETTINGS уже есть, помечаем авторизованным
         if (hasSecurePermissions(context) || hasWriteSecureSettings(context)) {
             Log.i(TAG, "Обнаружены действующие спецразрешения, автоматически сохраняем флаг ADB");
             setEnabled(context, true);
@@ -139,7 +139,7 @@ public final class AdbAuthorizationKeeper {
         return false;
     }
 
-    /** 保存 / 清除 ADB 授权标记 */
+    /** Сохраняет / очищает флаг ADB-авторизации */
     public static void setEnabled(Context context, boolean enabled) {
         prefs(context).edit()
                 .putBoolean(KEY_ADB_AUTHORIZED, enabled)
@@ -149,7 +149,7 @@ public final class AdbAuthorizationKeeper {
                 .apply();
     }
 
-    /** ADB 授予的特殊权限是否仍然有效（写设置 / 写安全设置 / 悬浮窗 / 用量统计） */
+    /** Активны ли спецправа от ADB (WRITE_SETTINGS / WRITE_SECURE_SETTINGS / OVERLAY / USAGE_STATS) */
     public static boolean hasSecurePermissions(Context context) {
         try {
             if (!Settings.System.canWrite(context)) {
@@ -192,7 +192,7 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 通知监听是否已在系统设置中启用 */
+    /** Включён ли слушатель уведомлений в системных настройках */
     public static boolean isNotificationListenerEnabled(Context context) {
         try {
             String listeners = Settings.Secure.getString(context.getContentResolver(),
@@ -254,7 +254,7 @@ public final class AdbAuthorizationKeeper {
         return context != null && (!isScreenInteractive(context) || isSleepSuspended(context));
     }
 
-    /** 无障碍服务是否已在系统设置中启用 */
+    /** Включена ли служба Accessibility в системных настройках */
     public static boolean isAccessibilityEnabled(Context context) {
         try {
             String services = Settings.Secure.getString(context.getContentResolver(),
@@ -293,7 +293,7 @@ public final class AdbAuthorizationKeeper {
         return false;
     }
 
-    /** 无障碍总开关是否打开 */
+    /** Включён ли главный переключатель Accessibility */
     private static boolean isAccessibilityFlagOn(Context context) {
         try {
             return Settings.Secure.getInt(context.getContentResolver(),
@@ -303,17 +303,17 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 通知监听服务进程内实例是否已运行 */
+    /** Работает ли экземпляр слушателя уведомлений в процессе */
     public static boolean isNotificationServiceRunning() {
         return MediaNotificationListenerService.getInstance() != null;
     }
 
-    /** 无障碍服务进程内实例是否已运行 */
+    /** Работает ли экземпляр службы Accessibility в процессе */
     public static boolean isAccessibilityServiceRunning() {
         return YouthAccessibilityService.getInstance() != null;
     }
 
-    /** 权限、设置项与两个服务实例是否全部就绪 */
+    /** Готовы ли все права, настройки и оба живых экземпляра служб */
     public static boolean isFullyRestored(Context context) {
         return hasSecurePermissions(context)
                 && isNotificationListenerEnabled(context)
@@ -335,13 +335,13 @@ public final class AdbAuthorizationKeeper {
         return sb.length() == 0 ? "none" : sb.toString().trim();
     }
 
-    /** 追加通知监听（保留列表中已有条目） */
+    /** Дописывает слушатель уведомлений в список (сохраняя существующие записи) */
     public static void ensureNotificationListener(Context context) {
         String component = context.getPackageName() + "/" + NOTIFICATION_LISTENER_CLASS;
         appendSecureList(context, KEY_NOTIFICATION_LISTENERS, component);
     }
 
-    /** 追加无障碍服务并启用无障碍功能（保留列表中已有条目） */
+    /** Дописывает службу Accessibility и включает её (сохраняя существующие записи) */
     public static void ensureAccessibility(Context context) {
         String pkg = context.getPackageName();
         String component = pkg + "/" + ACCESSIBILITY_SERVICE_CLASS;
@@ -503,7 +503,7 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 追加写入 Settings.Secure 的冒号分隔列表 */
+    /** Дописывает компонент в список с разделителем «:» в Settings.Secure */
     private static void appendSecureList(Context context, String key, String component) {
         try {
             String current = Settings.Secure.getString(context.getContentResolver(), key);
@@ -523,7 +523,7 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 尝试重新开启 ADB 调试开关（需要写安全设置权限） */
+    /** Пытается заново включить переключатель ADB (требуется WRITE_SECURE_SETTINGS) */
     private static void ensureAdbEnabled(Context context) {
         try {
             Settings.Global.putInt(context.getContentResolver(), "adb_enabled", 1);
@@ -799,8 +799,8 @@ public final class AdbAuthorizationKeeper {
     }
 
     /**
-     * 开机 / 进程启动后调用：若记住过授权，则在后台多轮尝试恢复。
-     * 已有恢复流程在执行时直接返回，避免重复。
+     * Вызывается после загрузки/старта: запускает многораундную фоновую проверку и восстановление прав.
+     * При уже идущем процессе восстановления сразу возвращается.
      */
     public static void restoreAfterBoot(Context context) {
         if (context == null) {
@@ -1257,7 +1257,7 @@ public final class AdbAuthorizationKeeper {
         return isAccessibilityServiceRunning();
     }
 
-    /** 启动恢复线程，firstDelayMs 后开始第一轮检查 */
+    /** Запускает поток восстановления с первой проверкой через firstDelayMs */
     private static void startRestore(Context context, long firstDelayMs) {
         if (context == null || !isEnabled(context) || isSleepBlocked(context)) {
             return;
@@ -1277,7 +1277,7 @@ public final class AdbAuthorizationKeeper {
                 if (isSleepBlocked(appContext)) {
                     return;
                 }
-                // 新增了 BYD 权限时，先完整授权一次，确保新权限被授予
+                // При появлении новых прав BYD выполняем полную авторизацию один раз
                 if (prefs(appContext).getInt(KEY_PERMISSION_VERSION, 0) < PERMISSION_SET_VERSION) {
                     Log.i(TAG, "Обнаружено обновление набора разрешений, выполняется полная выдача");
                     if (grantViaAdb(appContext)) {
@@ -1339,11 +1339,11 @@ public final class AdbAuthorizationKeeper {
     }
 
     /**
-     * 执行一轮修复。
+     * Выполняет раунд восстановления.
      *
-     * 注意：即使设置项还在、权限也在，只要通知监听或无障碍服务实例没运行，
-     * 也必须通过 ADB 重新执行 allow_listener / 切换 accessibility_enabled，
-     * 否则系统不会重新绑定服务（这正是“授权在但服务没了”的原因）。
+     * Важно: даже если настройка и права на месте, но экземпляр службы не запущен,
+     * необходимо переподключить службу через allow_listener / перепривязку Accessibility,
+     * иначе система не перепривяжет сервис.
      */
     private static void repair(Context context) {
         // Сначала моментально восстанавливаем через WRITE_SECURE_SETTINGS (работает и без открытого ADB 5555)
@@ -1376,7 +1376,7 @@ public final class AdbAuthorizationKeeper {
             ensureNotificationListener(context);
             ensureAccessibility(context);
 
-            // 设置项已在但服务未运行 → 先移除再写回，触发系统重新绑定
+            // Запись в настройках есть, но служба не запущена -> удаляем и возвращаем для перепривязки
             if (isAccessibilityEnabled(context) && !isAccessibilityServiceRunning()) {
                 forceToggleAccessibility(context);
             }
@@ -1419,7 +1419,7 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 通知监听设置项在但服务未运行：移除后重新追加，触发系统重新绑定 */
+    /** Слушатель уведомлений прописан, но не запущен: переподключение для ребинда */
     private static void forceToggleNotificationListener(Context context) {
         try {
             Log.i(TAG, "Служба уведомлений не запущена, перезапись списка слушателей");
@@ -1447,8 +1447,8 @@ public final class AdbAuthorizationKeeper {
     }
 
     /**
-     * 注册 Settings.Secure 变化监听：系统清掉通知监听/无障碍时立即恢复。
-     * 每个进程只注册一次；即使当前未授权也可先注册，后续授权后自动生效。
+     * Регистрирует наблюдатель Settings.Secure для немедленного восстановления при сбросе служб системой.
+     * Регистрируется один раз на процесс; после выдачи прав срабатывает автоматически.
      */
     public static void startWatch(Context context) {
         if (context == null) {
@@ -1474,7 +1474,7 @@ public final class AdbAuthorizationKeeper {
                         || isSleepBlocked(appContext)) {
                     return;
                 }
-                // 只有设置项被真正清掉时才触发，避免我们自己写回后无限自触发
+                // Реагируем только если запись действительно удалена, избегая самосрабатывания после нашей записи
                 if (isNotificationListenerEnabled(appContext)
                         && isAccessibilityEnabled(appContext)
                         && isAccessibilityFlagOn(appContext)) {
@@ -1506,7 +1506,7 @@ public final class AdbAuthorizationKeeper {
         }
     }
 
-    /** 通过本机 ADB（127.0.0.1:5555）重新授予权限并重新绑定服务，阻塞等待结果 */
+    /** Повторная выдача прав и перепривязка служб через локальный ADB (127.0.0.1:5555), синхронно */
     private static boolean grantViaAdb(Context context) {
         return grantViaAdb(context, false);
     }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-设置页左侧 Tab 导航选中/按下态。
-顺序：state_checked（必须最前，RadioButton 默认就是 checked=true 触发）> state_pressed > 默认。
-夜间选中块用深色 accent 半透明，日间选中块用深色边框+高亮填充，保证和 sidebar 底色有足够区分。
+Состояния выбранного/нажатого пункта бокового меню вкладок настроек.
+Порядок: state_checked (обязательно первым, так как RadioButton по умолчанию срабатывает по checked=true) > state_pressed > default.
+В ночной теме выбранный пункт использует полупрозрачный тёмный акцент, в дневной — тёмную рамку и светлую подсветку для контраста с фоном сайдбара.
 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_checked="true">

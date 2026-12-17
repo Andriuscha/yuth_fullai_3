@@ -24,16 +24,16 @@ import java.util.Collections;
 import java.util.Enumeration;
 
 /**
- * 手机投屏接收端（一期：自研协议）
+ * Приёмник трансляции экрана смартфона
  *
- * 协议：TCP，默认端口 9010。每个数据包结构为
- * [4 字节长度 大端][1 字节类型][payload]
- *   type 1 = 编码参数（AnnexB 的 SPS/PPS）
- *   type 2 = 视频帧（AnnexB，通常为一帧 H.264）
- *   type 3 = 控制指令（JSON：{"width":1280,"height":720,"rotation":0}）
+ * Протокол: TCP, порт 9010. Формат пакета:
+ * [4 байта длина big-endian][1 байт тип][payload]
+ *   type 1 = параметры кодирования (SPS/PPS в AnnexB)
+ *   type 2 = видеокадр (AnnexB, обычно один кадр H.264)
+ *   type 3 = управляющая команда (JSON: {"width":1280,"height":720,"rotation":0})
  *
- * 接收端使用 MediaCodec 解码 H.264 并直接输出到投屏卡片的 TextureView Surface。
- * 同时通过 NsdManager 注册 _youthcast._tcp 服务，供手机端自动发现车机。
+ * Декодирует H.264 через MediaCodec и выводит прямо на TextureView Surface карточки.
+ * Также регистрирует _youthcast._tcp через NsdManager для автопоиска ГУ телефоном.
  */
 public final class CastReceiverManager {
 
@@ -42,20 +42,20 @@ public final class CastReceiverManager {
     public static final int PORT = 9010;
     public static final String NSD_SERVICE_TYPE = "_youthcast._tcp";
 
-    /** 状态回调 */
+    /** Обратный вызов статуса */
     public interface Listener {
         /**
-         * @param state 0=空闲 1=监听中 2=已连接 3=投屏中 4=错误
-         * @param info  附加信息（地址 / 分辨率 / 错误原因）
+         * @param state 0=ожидание 1=прослушивание 2=подключён 3=трансляция 4=ошибка
+         * @param info  дополнительная информация (IP / разрешение / причина ошибки)
          */
         void onCastStateChanged(int state, String info);
     }
 
-    /** 画面显示配置回调（手机端调整比例/填充方式时触发） */
+    /** Обратный вызов параметров отображения (при изменении настроек на телефоне) */
     public interface DisplayConfigListener {
         /**
-         * @param aspectRatio 目标宽高比，0 表示跟随手机原始比例
-         * @param fillMode    0=完整显示 1=铺满裁切 2=拉伸铺满
+         * @param aspectRatio целевое соотношение сторон, 0 = исходное
+         * @param fillMode    0=поместиться целиком, 1=заполнить с обрезкой, 2=растянуть
          */
         void onDisplayConfigChanged(float aspectRatio, int fillMode);
     }
@@ -67,7 +67,7 @@ public final class CastReceiverManager {
     public static final int STATE_ERROR = 4;
 
     private static final String MIME_TYPE = "video/avc";
-    /** 单个包最大长度，防止非法长度导致内存暴涨 */
+    /** Максимальный размер одного пакета во избежание переполнения памяти */
     private static final int MAX_PACKET_SIZE = 8 * 1024 * 1024;
 
     private static CastReceiverManager sInstance;
@@ -102,12 +102,12 @@ public final class CastReceiverManager {
     private byte[] pps;
     private int videoWidth = 1280;
     private int videoHeight = 720;
-    /** 车机端显示比例（宽/高），0 表示跟随视频原始比例 */
+    /** Целевое соотношение сторон (ширина/высота), 0 = исходное видео */
     private float displayAspect;
-    /** 0=完整显示 1=铺满裁切 2=拉伸铺满 */
+    /** 0=поместиться целиком, 1=заполнить с обрезкой, 2=растянуть */
     private int fillMode;
     private boolean keyframeRequested;
-    /** 是否已经收到过视频帧（用于旋转后只刷新画面尺寸，不回到“已连接”状态） */
+    /** Был ли уже получен хотя бы один видеокадр (при повороте обновляет размер без сброса статуса) */
     private boolean streaming;
 
     private CastReceiverManager() {
@@ -130,7 +130,7 @@ public final class CastReceiverManager {
     }
 
     /**
-     * 启动监听服务（幂等）
+     * Запуск прослушивания (идемпотентно)
      */
     public void start(Context context) {
         if (context == null) {
@@ -149,7 +149,7 @@ public final class CastReceiverManager {
     }
 
     /**
-     * 停止监听并释放解码器（幂等）
+     * Остановка прослушивания и освобождение декодера (идемпотентно)
      */
     public void stop() {
         synchronized (lock) {
@@ -179,7 +179,7 @@ public final class CastReceiverManager {
     }
 
     /**
-     * 设置解码输出画面；Surface 为空时仅保留连接
+     * Назначение Surface вывода; при null соединение сохраняется без отрисовки
      */
     public void setSurface(Surface target) {
         synchronized (lock) {
@@ -195,7 +195,7 @@ public final class CastReceiverManager {
     }
 
     /**
-     * 画面被销毁（TextureView 销毁）时调用
+     * Вызывается при уничтожении Surface (TextureView)
      */
     public void clearSurface() {
         synchronized (lock) {
@@ -206,7 +206,7 @@ public final class CastReceiverManager {
     }
 
     /**
-     * 请求手机端立刻发送关键帧（解码器刚就绪时调用）
+     * Запрос ключевого кадра у телефона (сразу после готовности декодера)
      */
     public void requestKeyframe() {
         synchronized (lock) {
@@ -217,7 +217,7 @@ public final class CastReceiverManager {
         }
     }
 
-    // ==================== 网络接收 ====================
+    // ==================== Сетевой приём ====================
 
     private void acceptLoop() {
         try {
@@ -311,7 +311,7 @@ public final class CastReceiverManager {
         int offset = 0;
         int size = payload.length;
         while (offset + 4 <= size) {
-            // 查找 AnnexB 起始码 00 00 00 01 / 00 00 01
+            // Поиск стартового кода AnnexB: 00 00 00 01 / 00 00 01
             int start = offset;
             if (payload[offset] == 0 && payload[offset + 1] == 0
                     && payload[offset + 2] == 1) {
@@ -427,7 +427,7 @@ public final class CastReceiverManager {
                 displayAspect = aspect;
                 fillMode = mode;
                 if (resolutionChanged) {
-                    // 旋转投屏时保持“投屏中”状态，只刷新画面尺寸，避免状态回退到“已连接”
+                    // При повороте экрана сохраняем статус «трансляция», обновляя лишь размеры
                     if (streaming) {
                         notifyState(STATE_STREAMING, videoWidth + "x" + videoHeight);
                     } else {
@@ -462,7 +462,7 @@ public final class CastReceiverManager {
         }
     }
 
-    // ==================== 解码器 ====================
+    // ==================== Декодер ====================
 
     private void tryCreateDecoderLocked() {
         if (decoder != null || !surfaceReady || surface == null || sps == null) {
@@ -527,7 +527,7 @@ public final class CastReceiverManager {
         }
     }
 
-    // ==================== 资源释放 ====================
+    // ==================== Освобождение ресурсов ====================
 
     private void closeClientLocked() {
         if (clientSocket != null) {
@@ -559,7 +559,7 @@ public final class CastReceiverManager {
         }
     }
 
-    // ==================== 服务发现 ====================
+    // ==================== Обнаружение сервиса ====================
 
     private void registerNsd() {
         try {
@@ -568,7 +568,7 @@ public final class CastReceiverManager {
                 return;
             }
             NsdServiceInfo info = new NsdServiceInfo();
-            info.setServiceName("YouthCast-" + Build.MODEL);
+            info.setServiceName("OceanCast-" + Build.MODEL);
             info.setServiceType(NSD_SERVICE_TYPE);
             info.setPort(PORT);
             registrationListener = new NsdManager.RegistrationListener() {
@@ -608,7 +608,7 @@ public final class CastReceiverManager {
         nsdManager = null;
     }
 
-    // ==================== 状态 / 工具 ====================
+    // ==================== Состояние / Утилиты ====================
 
     private void notifyState(int state, String info) {
         Listener target = listener;
@@ -637,7 +637,7 @@ public final class CastReceiverManager {
     }
 
     /**
-     * 获取本机当前局域网 IPv4 地址
+     * Возвращает локальный IPv4-адрес устройства в сети
      */
     public static String getLocalIp() {
         try {

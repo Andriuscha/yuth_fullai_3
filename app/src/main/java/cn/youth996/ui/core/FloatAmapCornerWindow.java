@@ -8,19 +8,19 @@ import android.view.WindowManager;
 import cn.youth996.ui.widget.FloatAmapCorner;
 
 /**
- * 高德地图悬浮窗窗口管理器
+ * Менеджер углового плавающего окна карты
  * 
- * 负责创建和管理悬浮窗的 WindowManager 和 LayoutParams
+ * Отвечает за создание и управление WindowManager и LayoutParams плавающего окна
  * 
- * 参考布丁UI的 FloatAmapCornerWindow 实现
+ * Реализация углового окна FloatAmapCornerWindow
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class FloatAmapCornerWindow {
 
     private static final String TAG = "FloatAmapCornerWindow";
 
-    /** 单例实例 */
+    /** Экземпляр синглтона */
     private static FloatAmapCornerWindow instance;
 
     /** WindowManager */
@@ -29,28 +29,28 @@ public class FloatAmapCornerWindow {
     /** LayoutParams */
     private WindowManager.LayoutParams layoutParams;
 
-    /** 悬浮窗视图 */
+    /** View плавающего окна */
     private FloatAmapCorner floatAmapCorner;
 
-    /** 是否已添加视图 */
+    /** Добавлена ли View в окно */
     private boolean isViewAdded = false;
 
     /**
-     * 私有构造函数（单例模式）
+     * Приватный конструктор (синглтон)
      */
     private FloatAmapCornerWindow(Context context) {
-        // 获取 WindowManager
+        // Получаем WindowManager
         windowManager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         
-        // 创建 LayoutParams
+        // Создаём LayoutParams
         layoutParams = new WindowManager.LayoutParams();
         
-        // 配置 LayoutParams
+        // Настраиваем LayoutParams
         configLayoutParams();
     }
 
     /**
-     * 获取单例实例
+     * Возвращает экземпляр синглтона
      */
     public static synchronized FloatAmapCornerWindow getInstance(Context context) {
         if (instance == null) {
@@ -60,10 +60,10 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 配置 LayoutParams
+     * Настройка LayoutParams
      */
     private void configLayoutParams() {
-        // 设置窗口类型
+        // Задаём тип окна
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             layoutParams.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
             Log.i(TAG, "Используется TYPE_APPLICATION_OVERLAY (2038)");
@@ -72,19 +72,19 @@ public class FloatAmapCornerWindow {
             Log.i(TAG, "Используется TYPE_PHONE");
         }
 
-        // 设置格式
+        // Задаём формат пикселей
         layoutParams.format = android.graphics.PixelFormat.TRANSLUCENT;
 
-        // 设置标志位
+        // Задаём флаги окна
         // 264 = FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL | FLAG_WATCH_OUTSIDE_TOUCH
         layoutParams.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE |
                            WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL |
                            WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
 
-        // 设置对齐方式 - 居中
+        // Выравнивание по центру
         layoutParams.gravity = android.view.Gravity.CENTER;
 
-        // 设置尺寸
+        // Задаём размеры
         layoutParams.width = WindowManager.LayoutParams.WRAP_CONTENT;
         layoutParams.height = WindowManager.LayoutParams.WRAP_CONTENT;
 
@@ -94,36 +94,36 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 显示悬浮窗
+     * Показать плавающее окно
      *
-     * @param context 上下文
-     * @param x      X坐标
-     * @param y      Y坐标
-     * @param width  宽度
-     * @param height 高度
+     * @param context контекст
+     * @param x      координата X
+     * @param y      координата Y
+     * @param width  ширина
+     * @param height высота
      */
     public void show(Context context, int x, int y, int width, int height) {
         Log.i(TAG, "Показ плавающего окна: x=" + x + ", y=" + y + 
               ", width=" + width + ", height=" + height);
 
         try {
-            // 设置位置和尺寸
+            // Задаём позицию и размеры
             layoutParams.x = x;
             layoutParams.y = y;
             layoutParams.width = width;
             layoutParams.height = height;
 
             if (!isViewAdded) {
-                // 创建悬浮窗视图
+                // Создаём View плавающего окна
                 floatAmapCorner = new FloatAmapCorner(context);
                 
-                // 添加视图
+                // Добавляем View
                 windowManager.addView(floatAmapCorner, layoutParams);
                 isViewAdded = true;
                 
                 Log.i(TAG, "Представление плавающего окна добавлено");
             } else {
-                // 更新视图
+                // Обновляем View
                 windowManager.updateViewLayout(floatAmapCorner, layoutParams);
                 Log.i(TAG, "Представление плавающего окна обновлено");
             }
@@ -134,26 +134,26 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 显示悬浮窗（使用默认位置）
+     * Показать плавающее окно в позиции по умолчанию
      *
-     * @param context 上下文
+     * @param context контекст
      */
     public void show(Context context) {
-        // 获取屏幕尺寸
+        // Получение размеров экрана
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
         
-        // 默认显示在右上角
-        int x = (int) (screenWidth * 0.5);  // 居中偏右
-        int y = (int) (screenHeight * 0.1); // 10% 高度
-        int width = (int) (screenWidth * 0.45); // 45% 宽度
-        int height = (int) (screenHeight * 0.35); // 35% 高度
+        // По умолчанию в правом верхнем углу
+        int x = (int) (screenWidth * 0.5);  // Смещено вправо от центра
+        int y = (int) (screenHeight * 0.1); // Отступ 10% высоты
+        int width = (int) (screenWidth * 0.45); // Ширина 45%
+        int height = (int) (screenHeight * 0.35); // Высота 35%
         
         show(context, x, y, width, height);
     }
 
     /**
-     * 隐藏悬浮窗
+     * Скрыть плавающее окно
      */
     public void hide() {
         Log.i(TAG, "Скрытие плавающего окна");
@@ -172,10 +172,10 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 更新悬浮窗位置
+     * Обновить позицию плавающего окна
      *
-     * @param x X坐标
-     * @param y Y坐标
+     * @param x координата X
+     * @param y координата Y
      */
     public void updatePosition(int x, int y) {
         Log.i(TAG, "Обновление позиции: x=" + x + ", y=" + y);
@@ -194,10 +194,10 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 更新悬浮窗尺寸
+     * Обновить размер плавающего окна
      *
-     * @param width  宽度
-     * @param height 高度
+     * @param width  ширина
+     * @param height высота
      */
     public void updateSize(int width, int height) {
         Log.i(TAG, "Обновление размера: width=" + width + ", height=" + height);
@@ -216,21 +216,21 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 获取悬浮窗视图
+     * Получить View плавающего окна
      */
     public FloatAmapCorner getFloatAmapCorner() {
         return floatAmapCorner;
     }
 
     /**
-     * 是否正在显示
+     * Отображается ли сейчас
      */
     public boolean isShowing() {
         return isViewAdded;
     }
 
     /**
-     * 显示控制点
+     * Показать маркеры настройки
      */
     public void showControlPoints() {
         if (floatAmapCorner != null) {
@@ -239,7 +239,7 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 隐藏控制点
+     * Скрыть маркеры настройки
      */
     public void hideControlPoints() {
         if (floatAmapCorner != null) {
@@ -248,21 +248,21 @@ public class FloatAmapCornerWindow {
     }
 
     /**
-     * 获取 WindowManager
+     * Получить WindowManager
      */
     public WindowManager getWindowManager() {
         return windowManager;
     }
 
     /**
-     * 获取 LayoutParams
+     * Получить LayoutParams
      */
     public WindowManager.LayoutParams getLayoutParams() {
         return layoutParams;
     }
 
     /**
-     * 销毁实例
+     * Уничтожить экземпляр
      */
     public static void destroy() {
         if (instance != null && instance.isViewAdded) {

@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  底部导航卡片（第三轮优化 - 解决"挤成小方块"问题）
+  Нижняя карточка навигации:
 
-  - 容器固定一个合理宽度，保证横向可读、不会与其他卡片一起被压缩；
-  - 三块区域按 weight 等宽分布，左侧主图标略大；
-  - 无分隔线。
+  - Фиксированная ширина контейнера, чтобы не сжималась рядом с другими карточками;
+  - Три зоны распределены равномерно по weight, левая основная иконка крупнее;
+  - Без разделительных линий.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="220dp"
@@ -16,7 +16,7 @@
     android:elevation="4dp"
     android:gravity="center_vertical">
 
-    <!-- 左侧主图标（导航 logo，明显更大） -->
+    <!-- Левая основная иконка (крупный логотип навигации) -->
     <LinearLayout
         android:id="@+id/btn_nav_icon"
         android:layout_width="0dp"
@@ -33,7 +33,7 @@
             android:scaleType="fitCenter" />
     </LinearLayout>
 
-    <!-- 回家图标 -->
+    <!-- Иконка «Домой» -->
     <LinearLayout
         android:id="@+id/btn_nav_home"
         android:layout_width="0dp"
@@ -50,7 +50,7 @@
             android:scaleType="fitCenter" />
     </LinearLayout>
 
-    <!-- 去公司图标 -->
+    <!-- Иконка «На работу» -->
     <LinearLayout
         android:id="@+id/btn_nav_company"
         android:layout_width="0dp"

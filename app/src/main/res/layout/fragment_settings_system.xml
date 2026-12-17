@@ -22,7 +22,7 @@
             android:paddingStart="28dp"
             android:paddingEnd="28dp">
 
-            <!-- ==================== 初始化设置 ==================== -->
+            <!-- ==================== Начальная настройка ==================== -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -79,7 +79,7 @@
                 android:layout_height="1dp"
                 android:background="@color/settings_divider" />
 
-            <!-- ADB授权 -->
+            <!-- Авторизация ADB -->
             <LinearLayout
                 android:id="@+id/layout_adb_permission"
                 android:layout_width="match_parent"
@@ -125,7 +125,7 @@
                 android:layout_height="1dp"
                 android:background="@color/settings_divider" />
 
-            <!-- 注册为桌面应用 -->
+            <!-- Назначение лаунчером по умолчанию -->
             <LinearLayout
                 android:id="@+id/layout_set_home"
                 android:layout_width="match_parent"
@@ -171,7 +171,7 @@
                 android:layout_height="1dp"
                 android:background="@color/settings_divider" />
 
-            <!-- 通知权限 -->
+            <!-- Доступ к уведомлениям -->
             <LinearLayout
                 android:id="@+id/layout_notification_permission"
                 android:layout_width="match_parent"
@@ -220,7 +220,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- ==================== 地图设置 ==================== -->
+            <!-- ==================== Настройки карты ==================== -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -284,7 +284,7 @@
                 android:layout_height="1dp"
                 android:background="@color/settings_divider" />
 
-            <!-- 地图画中画模式 -->
+            <!-- Режим PiP для карты -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -424,7 +424,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- ==================== 音乐设置 ==================== -->
+            <!-- ==================== Настройки музыки ==================== -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -672,7 +672,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- ==================== 显示设置 ==================== -->
+            <!-- ==================== Настройки отображения ==================== -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -955,7 +955,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginVertical="16dp" />
 
-            <!-- ==================== 布局设置 ==================== -->
+            <!-- ==================== Настройки макета ==================== -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -1023,7 +1023,7 @@
                 android:background="@color/settings_divider"
                 android:layout_marginTop="12dp" />
 
-            <!-- 三栏布局专属：第三栏画中画 / 手机投屏 -->
+            <!-- Для 3-колонного режима: 3-я колонка (PiP-приложение / трансляция экрана) -->
             <LinearLayout
                 android:id="@+id/group_third_pip"
                 android:layout_width="match_parent"

@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:background="@color/app_drawer_dim_night">
 
-    <!-- 弹窗主体：与设置弹窗一致的深色圆角面板 -->
+    <!-- Тело диалога: тёмная скруглённая панель в стиле окна настроек -->
     <LinearLayout
         android:id="@+id/drawer_container"
         android:layout_width="960dp"
@@ -17,7 +17,7 @@
         android:clickable="true"
         android:focusable="true">
 
-        <!-- 标题栏 -->
+        <!-- Заголовок -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="56dp"

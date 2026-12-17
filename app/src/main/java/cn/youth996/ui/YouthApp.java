@@ -24,19 +24,19 @@ import cn.youth996.ui.core.MainActivity;
 import cn.youth996.ui.manager.ThemeManager;
 
 /**
- * 应用级初始化。
+ * Инициализация уровня приложения.
  *
- * 在此尽早应用用户保存的昼夜模式，确保任何 Activity 加载资源时
- * values / values-night 选择已经确定。
+ * Применяет сохранённый пользователем дневной/ночной режим как можно раньше,
+ * чтобы ресурсы values / values-night были выбраны до загрузки любой Activity.
  *
- * 同时监听 Activity 生命周期：任何非 MainActivity 进入前台时
- * 自动隐藏悬浮地图（避免被遮挡），回到 MainActivity 时自动恢复。
+ * Также отслеживает жизненный цикл Activity: при выходе любой сторонней Activity на передний план
+ * плавающая карта скрывается, а при возврате в MainActivity — восстанавливается.
  */
 public class YouthApp extends Application {
 
     private static final String TAG = "YouthApp";
 
-    /** 桌面（HOME）入口别名，清单中默认 enabled=false，运行时可动态启用。 */
+    /** Псевдоним точки входа рабочего стола (HOME): в манифесте enabled=false, включается в рантайме. */
     public static final String HOME_ALIAS = "cn.youth996.ui.core.HomeAlias";
 
     private boolean lastDisplayOn = true;
@@ -90,11 +90,11 @@ public class YouthApp extends Application {
     };
 
     /**
-     * 启用桌面入口别名。
+     * Включает activity-alias точки входа рабочего стола.
      *
-     * 比亚迪系统安装器会拦截清单中 enabled 且带 CATEGORY_HOME 的组件，
-     * 因此该别名在清单里必须是 disabled 状态；安装完成后在运行时启用，
-     * 以便 Home 键、默认桌面角色和系统“默认应用”列表能正常识别。
+     * Установщик BYD блокирует пакеты с enabled-компонентом CATEGORY_HOME в манифесте,
+     * поэтому alias по умолчанию отключён и включается после установки,
+     * чтобы кнопка Home и системный список «Лаунчер по умолчанию» видели приложение.
      */
     public static void ensureHomeAliasEnabled(Context context) {
         if (context == null) return;
@@ -113,12 +113,12 @@ public class YouthApp extends Application {
     }
 
     /**
-     * 全局 Activity 生命周期监听：
-     * - 非 MainActivity → 暂停悬浮地图（被遮挡就隐藏）
-     * - 回到 MainActivity → 恢复悬浮地图
+     * Глобальный наблюдатель жизненного цикла Activity:
+     * - Другая Activity → поставить плавающую карту на паузу (скрыть, чтобы не перекрывала)
+     * - Возврат в MainActivity → возобновить плавающую карту
      *
-     * 注意：SettingsDialogFragment 是 DialogFragment（不是 Activity），
-     * 它有自己独立的 onStart/onDismiss 处理，不在这里覆盖。
+     * Примечание: SettingsDialogFragment — это DialogFragment (не Activity),
+     * у него своя логика onStart/onDismiss, здесь не перекрывается.
      */
     private final ActivityLifecycleCallbacks lifecycleCallbacks = new ActivityLifecycleCallbacks() {
         @Override public void onActivityCreated(@NonNull Activity a, Bundle b) {}
@@ -151,9 +151,9 @@ public class YouthApp extends Application {
         registerActivityLifecycleCallbacks(lifecycleCallbacks);
         registerScreenStateReceiver();
         registerDisplayListener();
-        // 注册授权设置变化监听（系统清掉通知监听/无障碍时自动恢复）
+        // Регистрация слушателя изменений системных настроек (автовосстановление доступа к уведомлениям/Accessibility)
         AdbAuthorizationKeeper.startWatch(this);
-        // 进程启动时若记住过 ADB 授权，在后台检查并恢复（不阻塞启动）
+        // Если при старте процесса сохранена ADB-авторизация, проверяем и восстанавливаем права в фоне
         AdbAuthorizationKeeper.restoreAfterBoot(this);
     }
 

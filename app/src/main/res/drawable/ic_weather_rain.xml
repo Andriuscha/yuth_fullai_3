@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 雨天图标（云 + 雨滴，整体在可视区域内居中） -->
+<!-- Иконка дождя (облако + капли по центру видимой области) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="72dp"
     android:height="72dp"

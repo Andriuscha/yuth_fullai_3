@@ -398,10 +398,10 @@ public class AdbEnhancedClient {
     }
 
     /**
-     * 轻量执行单条 shell 命令（连接 → 执行 → 断开），不走权限授予流程
+     * Лёгкое выполнение одной shell-команды (подключение -> команда -> отключение) без процедуры авторизации
      *
-     * 适用于画中画等只需要 shell 身份执行单条命令的场景（如 am start --display）。
-     * 需要设备已开启 ADB TCP 端口（5555）。
+     * Для задач вроде PiP (например, am start --display).
+     * Требует открытого TCP-порта ADB (5555).
      */
     public void runShellCommand(String command, AdbEnhancedCallback callback) {
         executor.execute(() -> {

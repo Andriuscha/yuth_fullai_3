@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- ============================================
-         默认 values/colors.xml = 日间（notnight）明亮基线
-         所有资源引用 @color/dark_tech_xxx 在白天取本文件值，
-         夜晚（values-night）自动被夜模式覆盖。
+         Базовый values/colors.xml = светлая дневная палитра (notnight).
+         Все ссылки на @color/dark_tech_xxx днём берут значения из этого файла,
+         а ночью (values-night) автоматически переопределяются ночной палитрой.
          ============================================ -->
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
@@ -27,32 +27,32 @@
     <color name="text_secondary">#757575</color>
     <color name="text_hint">#9E9E9E</color>
 
-    <!-- 日间：科技风浅色调 -->
+    <!-- День: светлая технологичная палитра -->
     <color name="dark_tech_bg">#E6F0F5</color>
     <color name="dark_tech_bg_light">#F2F7FA</color>
     <color name="dark_tech_accent">#00A0C4</color>
     <color name="dark_tech_text">#1A1A1A</color>
     <color name="dark_tech_text_secondary">#555555</color>
 
-    <!-- 设置面板（日间） -->
+    <!-- Панель настроек (день) -->
     <color name="settings_bg">#FFFFFFFF</color>
     <color name="settings_bg_sidebar">#FFF0F4F8</color>
     <color name="settings_field_bg">#FFE4EAF0</color>
     <color name="settings_field_stroke">#331A1A1A</color>
-    <!-- 注意：settings_tab_text 是 ColorStateList 资源，在 color/settings_tab_text.xml，
-         不要在 colors.xml 里塞同名硬编码 color，否则 duplicate resource。 -->
+    <!-- Важно: settings_tab_text — это ColorStateList в color/settings_tab_text.xml,
+         не дублируйте одноимённый <color> в colors.xml во избежание конфликта ресурсов. -->
     <color name="settings_tab_text_checked">#0076B5</color>
-    <!-- 主题模式选中项的文字色：与强调色底形成对比，避免同色看不见 -->
+    <!-- Цвет текста выбранного режима темы: контрастирует с акцентным фоном -->
     <color name="theme_mode_text_checked">#0A1220</color>
     <color name="settings_divider">#1A1A1A1A</color>
-    <!-- 设置页右侧"进入"小箭头（caret）：日间深色、夜间白色 -->
+    <!-- Стрелка «Далее» справа в настройках: днём тёмная, ночью белая -->
     <color name="settings_caret_color">#556272</color>
     <color name="settings_switch_track_off">#59000000</color>
     <color name="settings_switch_thumb_on">#FFFFFFFF</color>
     <color name="settings_switch_thumb_off">#FFB0B8C4</color>
 
     <color name="taskbar_background">#E3F2FD</color>
-    <!-- 全局悬浮任务栏底色：比桌面内更实，保证覆盖其他应用时清晰可辨 -->
+    <!-- Фон глобальной плавающей панели: плотнее, чем на рабочем столе, чтобы чётко читаться поверх других приложений -->
     <color name="taskbar_overlay_night">#F01A1A2E</color>
     <color name="taskbar_overlay_light">#F2E8F2F7</color>
     <color name="taskbar_icon_tint">#1976D2</color>
@@ -70,7 +70,7 @@
 
     <color name="desktop_wallpaper_default">#FF070B14</color>
 
-    <!-- 壁纸上的半透明遮罩，保证所有覆盖元素有足够对比度 -->
+    <!-- Полупрозрачная подложка поверх обоев для читаемости всех элементов интерфейса -->
     <color name="wallpaper_scrim_light">#4D000000</color>
     <color name="wallpaper_scrim_dark">#1A000000</color>
     <color name="icon_tint_light">#FF1A1A1A</color>
@@ -80,7 +80,7 @@
     <color name="gear_dim_light">#661A1A1A</color>
     <color name="gear_dim_dark">#B0FFFFFF</color>
 
-    <!-- 卡片（日间） -->
+    <!-- Карточки (день) -->
     <color name="card_background">#CCFFFFFF</color>
     <color name="card_background_light">#E6F2F7FA</color>
     <color name="card_button_normal">#1A00A0C4</color>
@@ -88,22 +88,22 @@
     <color name="card_button_selected">#4400A0C4</color>
     <color name="card_text_primary">#1A1A1A</color>
     <color name="card_text_secondary">#555555</color>
-    <!-- 卡片强调色（日间）：胎压数字等，需在浅色卡片上保持足够对比度 -->
+    <!-- Акцентный цвет карточек (день): цифры давления в шинах и др. с достаточным контрастом -->
     <color name="card_accent">#007A99</color>
-    <!-- 胎压异常色（日间）：同样加深，保证浅色卡片上的数字可读 -->
+    <!-- Цвет предупреждения TPMS (день): затемнён для читаемости на светлых карточках -->
     <color name="card_warning">#C2410C</color>
     <color name="card_error">#D32F2F</color>
 
-    <!-- 小卡片边框：日间模式下需要细边框避免卡融于壁纸背景 -->
+    <!-- Тонкая рамка малых карточек в дневной теме, чтобы не сливались с обоями -->
     <color name="card_frame_stroke">#26000000</color>
-    <!-- 小卡片控件图标色（播放/暂停/上一首/下一首等） -->
+    <!-- Цвет иконок управления на малых карточках (плей/пауза/переключение треков) -->
     <color name="card_control_icon">#FF1A1A1A</color>
 
     <color name="dialog_background">#F5F5F5</color>
     <color name="divider">#E0E0E0</color>
     <color name="ripple_color">#18000000</color>
 
-    <!-- 强调色选项 -->
+    <!-- Варианты акцентного цвета -->
     <color name="accent_blue">#2196F3</color>
     <color name="accent_green">#4CAF50</color>
     <color name="accent_red">#F44336</color>
@@ -111,7 +111,7 @@
     <color name="accent_orange">#FF9800</color>
     <color name="accent_cyan">#00BCD4</color>
 
-    <!-- 状态栏/任务栏/卡片 渐变起止色（日间） -->
+    <!-- Границы градиента панели статуса, нижней панели и карточек (день) -->
     <color name="statusbar_gradient_start_night">#DDEBF2</color>
     <color name="statusbar_gradient_center_night">#F4F8FA</color>
     <color name="statusbar_gradient_end_night">#DDEBF2</color>
@@ -125,13 +125,13 @@
     <color name="music_blur_center_night">#59E4EAF0</color>
     <color name="music_blur_end_night">#00F2F7FA</color>
 
-    <!-- 画中画（日间） -->
+    <!-- Картинка в картинке / PiP (день) -->
     <color name="pip_card_bg_night">#E6FFFFFF</color>
     <color name="pip_card_stroke_night">#3300A0C4</color>
     <color name="pip_resize_grip_night">#B01A1A1A</color>
 
     <color name="tab_item_pressed_night">#33000000</color>
-    <!-- Tab 选中态背景+边框（日间） -->
+    <!-- Фон и рамка выбранной вкладки (день) -->
     <color name="tab_item_checked_bg">#D6E8F3</color>
     <color name="tab_item_checked_stroke">#0076B5</color>
     <color name="icon_ripple_night">#10000000</color>

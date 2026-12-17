@@ -12,37 +12,37 @@ import android.os.Build;
 import cn.youth996.ui.service.FloatingMapService;
 
 /**
- * 悬浮窗控制管理器
+ * Менеджер управления плавающими окнами
  * 
- * 功能说明：
- * 1. 提供悬浮窗服务的启动、停止和控制接口
- * 2. 处理悬浮窗权限检查和请求
- * 3. 封装Intent命令发送逻辑
- * 4. 支持通过广播命令控制高德地图悬浮窗
+ * Описание:
+ * 1. Запуск, остановка и управление службой плавающего окна
+ * 2. Проверка и запрос разрешения на показ поверх других окон
+ * 3. Логика отправки Intent-команд
+ * 4. Управление плавающим окном AutoNavi (Amap) через broadcast
  * 
- * 使用方式：
+ * Использование:
  * 
- * 【方式一：使用高德地图悬浮窗（推荐）】
- * 1. 检查高德地图是否安装：FloatingWindowManager.isAmapInstalled(context)
- * 2. 显示悬浮窗：FloatingWindowManager.showAmapFloatMap(context, x, y, width, height)
- * 3. 关闭悬浮窗：FloatingWindowManager.hideAmapFloatMap(context)
+ * [Способ 1: плавающее окно AutoNavi (рекомендуется)]
+ * 1. Проверка установки: FloatingWindowManager.isAmapInstalled(context)
+ * 2. Показ: FloatingWindowManager.showAmapFloatMap(context, x, y, width, height)
+ * 3. Скрытие: FloatingWindowManager.hideAmapFloatMap(context)
  * 
- * 【方式二：使用自定义悬浮窗】
- * 1. 首先检查权限：FloatingWindowManager.hasOverlayPermission(context)
- * 2. 如无权限则请求：FloatingWindowManager.requestOverlayPermission(activity)
- * 3. 启动服务：FloatingWindowManager.startService(context)
- * 4. 控制悬浮窗：FloatingWindowManager.show(context) / hide(context) / toggle(context)
+ * [Способ 2: собственное плавающее окно]
+ * 1. Проверка разрешения: FloatingWindowManager.hasOverlayPermission(context)
+ * 2. Запрос разрешения: FloatingWindowManager.requestOverlayPermission(activity)
+ * 3. Запуск службы: FloatingWindowManager.startService(context)
+ * 4. Управление: FloatingWindowManager.show(context) / hide(context) / toggle(context)
  * 
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class FloatingWindowManager {
 
     private static final String TAG = "FloatingWindowManager";
     
-    /** 服务包名 */
+    /** Пакет службы */
     private static final String SERVICE_PACKAGE = "cn.youth996.ui";
     
-    /** 服务类名 */
+    /** Класс службы */
     private static final String SERVICE_CLASS = "cn.youth996.ui.service.FloatingMapService";
 
     /** Пакет навигатора по умолчанию (Яндекс Навигатор) */
@@ -122,10 +122,10 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 保存悬浮地图包名
+     * Сохраняет имя пакета плавающей карты
      *
-     * @param context     上下文对象
-     * @param packageName 悬浮地图应用包名
+     * @param context     контекст
+     * @param packageName имя пакета навигатора
      */
     public static void setMapPackage(Context context, String packageName) {
         context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
@@ -135,10 +135,10 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 查询是否为画中画地图模式
+     * Проверяет, включён ли режим PiP для карты
      *
-     * @param context 上下文对象
-     * @return true=画中画小窗模式，false=悬浮大面板模式（默认）
+     * @param context контекст
+     * @return true = малое окно PiP, false = большая плавающая панель (по умолчанию)
      */
     public static boolean isMapPipMode(Context context) {
         return context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
@@ -146,10 +146,10 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 保存画中画地图模式开关
+     * Сохраняет настройку режима PiP для карты
      *
-     * @param context    上下文对象
-     * @param isPipMode  true=画中画小窗模式，false=悬浮大面板模式
+     * @param context   контекст
+     * @param isPipMode true = окно PiP, false = плавающая панель
      */
     public static void setMapPipMode(Context context, boolean isPipMode) {
         context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
@@ -158,9 +158,9 @@ public class FloatingWindowManager {
                 .apply();
     }
 
-    // ==================== 悬浮地图窗口自定义 ====================
+    // ==================== Настройка окна плавающей карты ====================
 
-    /** 悬浮地图窗口自定义值快照 */
+    /** Снимок пользовательских параметров плавающего окна */
     public static final class MapCustomize {
         public boolean enabled;
         public int topDp;
@@ -181,8 +181,8 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 计算默认值（不读 prefs，按当前屏幕尺寸 + 原有 showAmapFloatMap 默认逻辑），
-     * 用于设置页"重置"和预览初始值。
+     * Вычисляет параметры по умолчанию (по размерам экрана и базовой логике showAmapFloatMap)
+     * для сброса и начального значения предпросмотра.
      */
     public static MapCustomize getDefaultCustomize(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
@@ -208,7 +208,7 @@ public class FloatingWindowManager {
         );
     }
 
-    /** 读取悬浮地图窗口自定义值（未启用时返回默认值快照但 enabled=false） */
+    /** Читает пользовательские параметры окна карты (при выкл. возвращает значения по умолчанию с enabled=false) */
     public static MapCustomize getMapCustomize(Context context) {
         android.content.SharedPreferences prefs =
                 context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE);
@@ -227,7 +227,7 @@ public class FloatingWindowManager {
         );
     }
 
-    /** 保存悬浮地图窗口自定义值并启用 */
+    /** Сохраняет пользовательские параметры окна карты и включает режим */
     public static void setMapCustomize(Context context, MapCustomize value) {
         context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
@@ -240,22 +240,22 @@ public class FloatingWindowManager {
                 .apply();
     }
 
-    /** 是否启用了悬浮地图窗口自定义（有任何一个值与默认不同也算） */
+    /** Включена ли настройка окна карты (или есть отличия от значений по умолчанию) */
     public static boolean isMapCustomizeEnabled(Context context) {
         return context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY_MAP_CUSTOM_ENABLED, false);
     }
 
-    // ==================== 音乐卡片（原生 View）窗口自定义 ====================
+    // ==================== Настройка музыкальной карточки (нативная View) ====================
 
     /**
-     * 音乐卡片默认位置/尺寸（dp）。
+     * Позиция и размеры музыкальной карточки по умолчанию (dp).
      *
-     * 原生 activity_main.xml 里 music_player_card 是：
+     * В activity_main.xml у music_player_card:
      *   - width = 300dp (@dimen/music_card_width)
-     *   - height = match_parent（与屏幕等高）
-     *   - gravity = end|center_vertical，marginEnd = 16dp → left = 屏宽 - 16dp - 300dp
-     *   - 没有 marginTop，top = 0
+     *   - height = match_parent (на всю высоту экрана)
+     *   - gravity = end|center_vertical, marginEnd = 16dp -> left = экран - 16dp - 300dp
+     *   - без marginTop, top = 0
      */
     public static MapCustomize getDefaultMusicCustomize(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
@@ -266,7 +266,7 @@ public class FloatingWindowManager {
         int rightPaddingPx = (int) (16 * density);
         int leftPx = screenWidth - rightPaddingPx - musicCardWidthPx;
 
-        // 原生卡片 height=match_parent、无 marginTop，直接贴满整个屏幕高度
+        // Нативная карточка с height=match_parent и без marginTop занимает всю высоту экрана
         int heightPx = screenHeight;
         int topPx = 0;
 
@@ -276,11 +276,11 @@ public class FloatingWindowManager {
                 Math.round(leftPx / density),
                 Math.round(musicCardWidthPx / density),
                 Math.round(heightPx / density),
-                16   // 原生 card_background_transparent_rounded 默认圆角 16dp
+                16   // Стандартное скругление card_background_transparent_rounded — 16dp
         );
     }
 
-    /** 读取音乐卡片自定义值（未启用时返回默认值快照，enabled=false） */
+    /** Читает пользовательские параметры музыкальной карточки */
     public static MapCustomize getMusicCustomize(Context context) {
         android.content.SharedPreferences prefs =
                 context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE);
@@ -299,7 +299,7 @@ public class FloatingWindowManager {
         );
     }
 
-    /** 保存音乐卡片自定义值并启用 */
+    /** Сохраняет пользовательские параметры музыкальной карточки и включает режим */
     public static void setMusicCustomize(Context context, MapCustomize value) {
         context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
                 .edit()
@@ -312,16 +312,16 @@ public class FloatingWindowManager {
                 .apply();
     }
 
-    /** 是否启用了音乐卡片自定义 */
+    /** Включена ли настройка музыкальной карточки */
     public static boolean isMusicCustomizeEnabled(Context context) {
         return context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY_MUSIC_CUSTOM_ENABLED, false);
     }
 
     /**
-     * 按自定义值计算悬浮地图真实窗口的像素矩形（x,y,w,h）。
-     * 裁剪规则与 {@link #showAmapFloatMap(Context)} 完全一致，
-     * 供设置页在调整参数时绘制"与真实窗口等大等位"的边框。
+     * Вычисляет реальный прямоугольник плавающей карты в пикселях (x, y, w, h).
+     * Правила обрезки совпадают с {@link #showAmapFloatMap(Context)},
+     * чтобы рамка предпросмотра точно совпадала с реальным окном.
      */
     public static int[] getMapFloatRect(Context context, MapCustomize c) {
         android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
@@ -341,8 +341,8 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 按自定义值计算音乐卡片真实位置的像素矩形（x,y,w,h）。
-     * 与 MainActivity#applyMusicCardCustomize 的定位/裁剪规则保持一致。
+     * Вычисляет реальный прямоугольник музыкальной карточки в пикселях (x, y, w, h).
+     * Совпадает с правилами позиционирования в MainActivity#applyMusicCardCustomize.
      */
     public static int[] getMusicCardRect(Context context, MapCustomize c) {
         android.util.DisplayMetrics dm = context.getResources().getDisplayMetrics();
@@ -350,8 +350,8 @@ public class FloatingWindowManager {
         int screenW = dm.widthPixels;
         int screenH = dm.heightPixels;
 
-        // 允许贴边：原生默认卡片就是 top=0、height=屏高，
-        // 这里不能再额外加 8dp 边距，否则边框会和真实卡片错位。
+        // Допускаем прижатие к краю: стандартная карточка начинается с top=0 и высотой экрана,
+        // дополнительный отступ 8dp здесь сломал бы совпадение рамки с карточкой.
         int widthPx = Math.max((int) (100 * density),
                 Math.min(screenW, (int) (c.widthDp * density)));
         int heightPx = Math.max((int) (80 * density),
@@ -364,9 +364,9 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 按自定义值计算画中画窗口的像素矩形（x,y,w,h），限制在屏幕内。
-     * 与 MainActivity#customizeToPipRect 的换算规则一致，
-     * 供设置页绘制"与画中画窗口等大等位"的边框。
+     * Вычисляет прямоугольник окна PiP в пикселях (x, y, w, h) в пределах экрана.
+     * Совпадает с MainActivity#customizeToPipRect,
+     * чтобы рамка предпросмотра точно совпадала с окном PiP.
      */
     public static int[] getPipRect(Context context, MapCustomize c) {
         android.util.DisplayMetrics metrics = context.getResources().getDisplayMetrics();
@@ -380,9 +380,9 @@ public class FloatingWindowManager {
         return new int[]{x, y, width, height};
     }
 
-    // ==================== 画中画窗口自定义（地图/音乐） ====================
-    // 画中画模式下的窗口由 PipDisplayManager 以像素矩形显示，
-    // 这里以 dp 保存用户自定义的位置/尺寸，换算后覆盖默认比例矩形。
+    // ==================== Настройка окон PiP (карта / музыка) ====================
+    // Окна PiP в PipDisplayManager отображаются в пиксельных координатах;
+    // настройки хранятся в dp и пересчитываются с перекрытием пропорций по умолчанию.
 
     private static final String KEY_MAP_PIP_CUSTOM_ENABLED = "map_pip_custom_enabled";
     private static final String KEY_MAP_PIP_CUSTOM_TOP = "map_pip_custom_top";
@@ -397,7 +397,7 @@ public class FloatingWindowManager {
     private static final String KEY_MUSIC_PIP_CUSTOM_HEIGHT = "music_pip_custom_height";
 
     /**
-     * 默认地图画中画窗口（dp），与 MainActivity 的 MAP_PIP_RECT 比例一致：
+     * Окно PiP карты по умолчанию (dp), соответствует пропорциям MAP_PIP_RECT в MainActivity:
      * x=30/2560, y=75/1440, w=1723/2560, h=999/1440
      */
     public static MapCustomize getDefaultMapPipCustomize(Context context) {
@@ -405,7 +405,7 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 默认音乐画中画窗口（dp），与 MainActivity 的 MUSIC_PIP_RECT 比例一致：
+     * Окно PiP музыки по умолчанию (dp), соответствует пропорциям MUSIC_PIP_RECT в MainActivity:
      * x=1812/2560, y=74/1440, w=716/2560, h=996/1440
      */
     public static MapCustomize getDefaultMusicPipCustomize(Context context) {
@@ -427,39 +427,39 @@ public class FloatingWindowManager {
         );
     }
 
-    /** 读取地图画中画自定义值（未启用时返回默认值快照） */
+    /** Читает пользовательские параметры PiP карты */
     public static MapCustomize getMapPipCustomize(Context context) {
         return getPipCustomize(context, getDefaultMapPipCustomize(context),
                 KEY_MAP_PIP_CUSTOM_ENABLED, KEY_MAP_PIP_CUSTOM_TOP, KEY_MAP_PIP_CUSTOM_LEFT,
                 KEY_MAP_PIP_CUSTOM_WIDTH, KEY_MAP_PIP_CUSTOM_HEIGHT);
     }
 
-    /** 保存地图画中画自定义值并启用 */
+    /** Сохраняет пользовательские параметры PiP карты и включает режим */
     public static void setMapPipCustomize(Context context, MapCustomize value) {
         setPipCustomize(context, value, KEY_MAP_PIP_CUSTOM_ENABLED, KEY_MAP_PIP_CUSTOM_TOP,
                 KEY_MAP_PIP_CUSTOM_LEFT, KEY_MAP_PIP_CUSTOM_WIDTH, KEY_MAP_PIP_CUSTOM_HEIGHT);
     }
 
-    /** 是否启用了地图画中画窗口自定义 */
+    /** Включена ли настройка PiP карты */
     public static boolean isMapPipCustomizeEnabled(Context context) {
         return context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY_MAP_PIP_CUSTOM_ENABLED, false);
     }
 
-    /** 读取音乐画中画自定义值（未启用时返回默认值快照） */
+    /** Читает пользовательские параметры PiP музыки */
     public static MapCustomize getMusicPipCustomize(Context context) {
         return getPipCustomize(context, getDefaultMusicPipCustomize(context),
                 KEY_MUSIC_PIP_CUSTOM_ENABLED, KEY_MUSIC_PIP_CUSTOM_TOP, KEY_MUSIC_PIP_CUSTOM_LEFT,
                 KEY_MUSIC_PIP_CUSTOM_WIDTH, KEY_MUSIC_PIP_CUSTOM_HEIGHT);
     }
 
-    /** 保存音乐画中画自定义值并启用 */
+    /** Сохраняет пользовательские параметры PiP музыки и включает режим */
     public static void setMusicPipCustomize(Context context, MapCustomize value) {
         setPipCustomize(context, value, KEY_MUSIC_PIP_CUSTOM_ENABLED, KEY_MUSIC_PIP_CUSTOM_TOP,
                 KEY_MUSIC_PIP_CUSTOM_LEFT, KEY_MUSIC_PIP_CUSTOM_WIDTH, KEY_MUSIC_PIP_CUSTOM_HEIGHT);
     }
 
-    /** 是否启用了音乐画中画窗口自定义 */
+    /** Включена ли настройка PiP музыки */
     public static boolean isMusicPipCustomizeEnabled(Context context) {
         return context.getSharedPreferences(MAP_PREFS_NAME, Context.MODE_PRIVATE)
                 .getBoolean(KEY_MUSIC_PIP_CUSTOM_ENABLED, false);
@@ -496,19 +496,19 @@ public class FloatingWindowManager {
                 .apply();
     }
 
-    /** 高德悬浮窗当前是否正在显示（由本应用控制） */
+    /** Отображается ли сейчас плавающее окно навигатора (под управлением лаунчера) */
     private static boolean isAmapFloatShowing = false;
 
-    /** 用户是否开启了悬浮地图功能（用于前后台切换时自动恢复显示） */
+    /** Включил ли пользователь плавающую карту (для автовосстановления при возврате на стол) */
     private static boolean isAmapFloatEnabled = false;
 
     /**
-     * 检查是否有悬浮窗权限
+     * Проверка разрешения на показ поверх других приложений
      *
-     * Android 6.0及以上需要用户授权
+     * На Android 6.0+ требуется ручное подтверждение пользователя
      *
-     * @param context 上下文对象
-     * @return true表示有权限，false表示无权限
+     * @param context контекст
+     * @return true при наличии разрешения, иначе false
      */
     public static boolean hasOverlayPermission(Context context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -565,13 +565,13 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 显示高德地图悬浮窗（使用默认位置）
+     * Показать плавающее окно навигатора в позиции по умолчанию
      *
-     * 根据设置中的模式决定显示形态：
-     *   - 悬浮地图模式：屏幕左侧大面板，便于查看
-     *   - 画中画模式：屏幕右上角小窗（类视频画中画样式）
+     * Выбор режима отображения по настройкам:
+     *   - Плавающая карта: крупная панель в левой части экрана
+     *   - Режим PiP: компактное окно в правом верхнем углу
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public static void showAmapFloatMap(Context context) {
         if (isMapPipMode(context)) {
@@ -581,10 +581,10 @@ public class FloatingWindowManager {
 
         float density = context.getResources().getDisplayMetrics().density;
 
-        // 悬浮大面板模式：优先使用用户自定义窗口参数（若已启用）
+        // Режим большой плавающей панели: при включении приоритет у пользовательских параметров
         if (isMapCustomizeEnabled(context)) {
             MapCustomize c = getMapCustomize(context);
-            // 最小安全限制：宽度不能小于 200dp、高度不能小于 150dp、不能超出屏幕
+            // Безопасные минимумы: ширина >= 200dp, высота >= 150dp, в пределах экрана
             int[] rect = getMapFloatRect(context, c);
 
             Log.i(TAG, "[Плавающее окно] Используются пользовательские параметры: top=" + c.topDp + "dp, left=" + c.leftDp
@@ -593,36 +593,36 @@ public class FloatingWindowManager {
             return;
         }
 
-        // 默认（未自定义）：按原有逻辑计算位置
+        // По умолчанию: расчёт стандартной позиции
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
 
-        // 顶部留出真实 statusBar 高度（系统可能切了刘海/挖孔，固定 32dp 不准）
+        // Отступ сверху = реальная высота statusBar (системная шторка может иметь нестандартную высоту)
         int systemStatusBarPx = getSystemStatusBarHeightPx(context);
 
-        // 尺寸与删除前的「左侧导航卡片」完全对齐：
-        //   - 顶部 = statusBar(真实高度) + centerArea_marginTop(8dp)
-        //   - 高度 = 屏幕 70%（比 80% 更小，避开下方 taskbar 安全区）
-        //   - 左边 = centerArea_padding_h(16dp)
-        //   - 右边与音乐卡(300dp)对齐：宽度 = 屏宽 - 左边 - 音乐卡(300dp) - 间隙(8dp) - 右边距(16dp)
+        // Размеры выровнены под область навигационной карточки:
+        //   - Сверху = statusBar + centerArea_marginTop (8dp)
+        //   - Высота = 70% экрана (не заходит на нижнюю панель)
+        //   - Слева = centerArea_padding_h (16dp)
+        //   - Справа выровнено до музыкальной карточки (300dp): ширина = экран - левый отступ - 300dp - зазор 8dp - правый отступ 16dp
         int topMarginPx = systemStatusBarPx + (int) (16 * density);
         int y = topMarginPx;
-        int x = (int) (20 * density);                              // 16dp 左边距
-        int musicCardWidthPx = (int) (300 * density);              // 音乐卡片宽度 300dp
-        int gapPx = (int) (8 * density);                           // 中间间隙 8dp
-        int rightPaddingPx = (int) (16 * density);                 // 右边距 16dp
+        int x = (int) (20 * density);                              // Левый отступ 16dp
+        int musicCardWidthPx = (int) (300 * density);              // Ширина музыкальной карточки 300dp
+        int gapPx = (int) (8 * density);                           // Зазор между карточками 8dp
+        int rightPaddingPx = (int) (16 * density);                 // Правый отступ 16dp
         int width = screenWidth - x - musicCardWidthPx - gapPx - rightPaddingPx;
-        int height = (int) (screenHeight * 0.68f);                 // 70% 屏幕高度（与原导航卡大致一致且更紧凑）
+        int height = (int) (screenHeight * 0.68f);                 // 70% высоты экрана (компактный размер)
 
         showAmapFloatMap(context, x, y, width, height);
     }
 
     /**
-     * 显示高德地图画中画小窗
+     * Показать малое окно PiP навигатора AutoNavi
      *
-     * 类视频画中画样式：宽度约为屏宽 40%，16:9 比例，停靠在屏幕右上角
+     * Формат 16:9 шириной ~40% экрана в правом верхнем углу
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public static void showAmapPipMap(Context context) {
         float density = context.getResources().getDisplayMetrics().density;
@@ -634,13 +634,13 @@ public class FloatingWindowManager {
         int x = screenWidth - width - marginPx;
         int y = getSystemStatusBarHeightPx(context) + marginPx;
 
-        // 宽高由 showAmapFloatMap 内部统一换算成高德需要的右/下边缘坐标
+        // Ширина и высота пересчитываются в координаты правого/нижнего края для AutoNavi
         showAmapFloatMap(context, x, y, width, height);
     }
 
     /**
-     * 获取系统 statusBar 高度（像素）。优先用 system 资源的 status_bar_height，
-     * 失败时 fallback 到 24dp。
+     * Возвращает высоту системного statusBar (в пикселях). Использует системный ресурс
+     * status_bar_height, при ошибке — запасные 24dp.
      */
     private static int getSystemStatusBarHeightPx(Context context) {
         try {
@@ -655,17 +655,17 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 显示高德地图悬浮窗（使用屏幕百分比）
+     * Показать плавающее окно навигатора в процентах от экрана
      *
-     * @param context        上下文对象
-     * @param xPercent      X坐标百分比 (0-100)
-     * @param yPercent      Y坐标百分比 (0-100)
-     * @param widthPercent  宽度百分比 (0-100)
-     * @param heightPercent 高度百分比 (0-100)
+     * @param context контекст
+     * @param xPercent      координата X в % (0-100)
+     * @param yPercent      координата Y в % (0-100)
+     * @param widthPercent  ширина в % (0-100)
+     * @param heightPercent высота в % (0-100)
      */
     public static void showAmapFloatMapPercent(Context context, int xPercent, int yPercent, 
                                             int widthPercent, int heightPercent) {
-        // 获取屏幕尺寸
+        // Получение размеров экрана
         int screenWidth = context.getResources().getDisplayMetrics().widthPixels;
         int screenHeight = context.getResources().getDisplayMetrics().heightPixels;
         
@@ -678,12 +678,12 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 关闭高德地图悬浮窗（用户主动关闭）
+     * Скрыть плавающее окно навигатора (по действию пользователя)
      *
-     * 发送广播命令给高德地图，让它关闭悬浮窗，
-     * 同时标记用户已关闭悬浮地图功能，回到桌面时不会自动恢复。
+     * Отправляет broadcast закрытия окна и сбрасывает флаг активности,
+     * чтобы окно не открывалось само при возврате на рабочий стол.
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public static void hideAmapFloatMap(Context context) {
         String mapPkg = getMapPackage(context);
@@ -740,19 +740,19 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 查询用户是否开启了悬浮地图功能
+     * Включена ли у пользователя функция плавающей карты
      *
-     * @return true 表示用户已开启悬浮地图
+     * @return true если включена пользователем
      */
     public static boolean isAmapFloatEnabled() {
         return isAmapFloatEnabled;
     }
 
     /**
-     * 切换高德地图悬浮窗显示状态
+     * Переключить видимость плавающего окна навигатора
      *
-     * @param context          上下文对象
-     * @param currentlyShowing 当前是否正在显示
+     * @param context контекст
+     * @param currentlyShowing отображается ли окно сейчас
      */
     public static void toggleAmapFloatMap(Context context, boolean currentlyShowing) {
         if (currentlyShowing) {
@@ -763,31 +763,31 @@ public class FloatingWindowManager {
     }
 
     /**
-     * 切换高德地图悬浮窗显示状态（使用内部记录的状态）
+     * Переключить видимость плавающего окна навигатора по внутреннему состоянию
      *
-     * @param context 上下文对象
+     * @param context контекст
      */
     public static void toggleAmapFloatMap(Context context) {
         toggleAmapFloatMap(context, isAmapFloatShowing);
     }
 
     /**
-     * 查询高德地图悬浮窗当前是否正在显示
+     * Проверка, отображается ли сейчас плавающее окно навигатора
      *
-     * 注意：此处仅记录本应用通过 showAmapFloatMap / hideAmapFloatMap
-     * 触发的状态，不代表高德地图自身悬浮窗的实时状态。
+     * Примечание: отражает состояние, управляемое через showAmapFloatMap / hideAmapFloatMap,
+     * а не внутреннее состояние самого приложения навигатора.
      *
-     * @return true 表示正在显示
+     * @return true если отображается
      */
     public static boolean isAmapFloatShowing() {
         return isAmapFloatShowing;
     }
 
     /**
-     * 检查高德地图是否已安装
+     * Проверить, установлен ли AutoNavi (Amap)
      *
-     * @param context 上下文对象
-     * @return true表示已安装，false表示未安装
+     * @param context контекст
+     * @return true если установлен, иначе false
      */
     public static boolean isAmapInstalled(Context context) {
         String mapPackage = getMapPackage(context);
@@ -801,20 +801,20 @@ public class FloatingWindowManager {
         }
     }
 
-    // ==================== 自定义悬浮窗服务控制 ====================
+    // ==================== Управление службой собственного плавающего окна ====================
 
-    // ==================== 使用 FloatAmapCornerWindow 的悬浮窗控制 ====================
+    // ==================== Управление плавающим окном через FloatAmapCornerWindow ====================
 
     /**
-     * 显示自定义悬浮窗（使用布丁UI架构）
+     * Показать собственное угловое плавающее окно
      *
-     * 使用 FloatAmapCornerWindow 实现悬浮窗
+     * Реализация плавающего окна через FloatAmapCornerWindow
      *
-     * @param context 上下文对象
-     * @param x      X坐标
-     * @param y      Y坐标
-     * @param width  宽度
-     * @param height 高度
+     * @param context контекст
+     * @param x      координата X
+     * @param y      координата Y
+     * @param width  ширина
+     * @param height высота
      */
     public static void showCustomFloatWindow(Context context, int x, int y, int width, int height) {
         Log.i(TAG, "[Плавающее окно] Показ: x=" + x + ", y=" + y

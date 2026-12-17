@@ -12,7 +12,7 @@ import androidx.annotation.Nullable;
 import cn.youth996.ui.R;
 
 /**
- * 风量档位显示：一条由 7 段短线组成的虚线，已开启的段用前景色，未开启的段半透明。
+ * Индикатор скорости вентилятора: 7 штрихов — активные яркие, неактивные полупрозрачные.
  */
 public class WindLevelView extends View {
 
@@ -37,13 +37,13 @@ public class WindLevelView extends View {
     public WindLevelView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         density = getResources().getDisplayMetrics().density;
-        // 与任务栏其他图标保持一致：日间深色、夜间白色
+        // Согласован с остальными иконками панели: днём тёмный, ночью белый
         activeColor = context.getResources().getColor(R.color.icon_tint_light, context.getTheme());
         inactiveColor = (activeColor & 0x00FFFFFF) | (0x3C << 24);
         paint.setStyle(Paint.Style.FILL);
     }
 
-    /** 设置风量档位（0-7） */
+    /** Задаёт уровень вентилятора (0–7) */
     public void setLevel(int level) {
         this.level = Math.max(0, Math.min(SEGMENTS, level));
         invalidate();

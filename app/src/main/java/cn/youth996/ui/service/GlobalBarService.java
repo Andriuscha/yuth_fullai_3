@@ -62,14 +62,14 @@ import cn.youth996.ui.ui.AppDrawerActivity;
 import cn.youth996.ui.view.BatteryView;
 
 /**
- * 全局状态栏 / 任务栏悬浮窗服务。
+ * Служба глобальных верхней строки состояния и нижней панели (поверх всех приложений).
  *
- * 通过 TYPE_APPLICATION_OVERLAY 在其它应用之上绘制：
- * - 全局状态栏：复用桌面 view_status_bar.xml
- * - 全局任务栏：复用桌面 view_taskbar.xml（导航三键 + 空调控制 + 地图/音乐/设置/应用）
+ * Рисуется через TYPE_APPLICATION_OVERLAY поверх других приложений:
+ * - Глобальная строка состояния: переиспользует view_status_bar.xml
+ * - Глобальная нижняя панель: переиспользует view_taskbar.xml
  *
- * 开关与设置页「状态栏」「导航栏」共用：show_statusbar / show_navbar。
- * 在桌面自身前台时自动隐藏，避免和桌面自带的栏重复。
+ * Управляется общими с настройками флагами show_statusbar / show_navbar.
+ * Автоматически скрывается, когда сам лаунчер находится на переднем плане.
  */
 public class GlobalBarService extends Service {
 
@@ -82,17 +82,17 @@ public class GlobalBarService extends Service {
     private static final int NOTIFICATION_ID = 1001;
     private static final String CHANNEL_ID = "global_bar";
 
-    /** 时间 / 系统状态刷新间隔 */
+    /** Интервал обновления времени и системного статуса */
     private static final long STATUS_REFRESH_INTERVAL = 15000L;
-    /** 车机状态（档位 / 续航 / 行车记录仪）刷新间隔 */
+    /** Интервал обновления данных автомобиля (передача / запас хода / DVR) */
     private static final long VEHICLE_REFRESH_INTERVAL = 5000L;
-    /** 空调状态刷新间隔 */
+    /** Интервал обновления состояния климата */
     private static final long AC_REFRESH_INTERVAL = 2000L;
 
     private static final int MIN_TEMP = 17;
     private static final int MAX_TEMP = 33;
 
-    /** 全局沉浸策略：隐藏原车系统状态栏/导航栏 */
+    /** Глобальная политика иммерсивности: скрытие штатных системных баров авто */
     private static final String SETTING_POLICY_CONTROL = "policy_control";
     private static final String POLICY_IMMERSIVE_FULL = "immersive.full=*";
     private static final String POLICY_RESET = "null*";
@@ -107,7 +107,7 @@ public class GlobalBarService extends Service {
     private boolean statusBarAdded;
     private boolean navBarAdded;
 
-    // ==================== 状态栏控件 ====================
+    // ==================== Элементы строки состояния ====================
     private ImageView imgWifi;
     private ImageView imgBluetooth;
     private ImageView img4gSignal;
@@ -167,7 +167,7 @@ public class GlobalBarService extends Service {
     private boolean isBluetoothOn;
     private boolean isDrivingRecorderOn;
     private boolean isDrivingRecorderKnown;
-    /** 是否已尝试过直读 SDK（避免轮询里反复调用 SDK 刷日志） */
+    /** Было ли выполнено прямое чтение SDK (во избежание спама в логах при опросе) */
     private boolean dvrDirectReadTried;
     private int currentGear = -1;
 
@@ -214,7 +214,7 @@ public class GlobalBarService extends Service {
         }
     };
 
-    /** 根据开关状态启动 / 停止服务 */
+    /** Запуск / остановка службы согласно состоянию переключателей */
     public static void sync(Context context) {
         SharedPreferences prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         boolean showStatus = prefs.getBoolean(KEY_SHOW_STATUSBAR, true);
@@ -248,7 +248,7 @@ public class GlobalBarService extends Service {
         }
     }
 
-    /** 桌面 Activity 前台状态，用于在桌面时隐藏全局栏 */
+    /** Находится ли лаунчер на переднем плане (скрывает глобальные бары на рабочем столе) */
     public static void setDesktopForeground(boolean foreground) {
         desktopForeground = foreground;
         GlobalBarService service = instance;
@@ -333,7 +333,7 @@ public class GlobalBarService extends Service {
         if (!BydTelemetryManager.get().hasListeners()) {
             BydTelemetryManager.get().stop();
         }
-        // 两个开关都关闭时，恢复原车系统栏
+        // Когда оба переключателя выключены — восстанавливаем штатные системные бары
         if (!isAnyBarEnabled()) {
             applySystemBarsHidden(false);
             QuickControlOverlayManager.get().hideAll();
@@ -349,10 +349,10 @@ public class GlobalBarService extends Service {
                 || prefs.getBoolean(KEY_SHOW_NAVBAR, true);
     }
 
-    /** 通过 policy_control 隐藏 / 恢复原车系统状态栏和导航栏 */
+    /** Скрытие / восстановление штатных системных баров через policy_control */
     private void applySystemBarsHidden(boolean hidden) {
         try {
-            // 没有悬浮窗权限时不隐藏原车系统栏，否则用户会彻底看不到状态栏
+            // Без разрешения SYSTEM_ALERT_WINDOW не скрываем штатную строку, иначе пользователь останется без баров
             boolean shouldHide = hidden && Settings.canDrawOverlays(this);
             String desired = shouldHide ? POLICY_IMMERSIVE_FULL : POLICY_RESET;
             String current = Settings.Global.getString(
@@ -362,7 +362,7 @@ public class GlobalBarService extends Service {
                 Log.i(TAG, "Политика системных панелей: " + current + " -> " + desired);
             }
             if (shouldHide) {
-                // 避免进入沉浸模式时弹“滑动退出全屏”的确认提示
+                // Отключаем всплывающее подтверждение «Проведите для выхода из полноэкранного режима»
                 Settings.Secure.putString(getContentResolver(),
                         "immersive_mode_confirmations", "confirmed");
             }
@@ -428,7 +428,7 @@ public class GlobalBarService extends Service {
         }
     }
 
-    // ==================== 全局状态栏 ====================
+    // ==================== Глобальная строка состояния ====================
 
     private void addStatusBar() {
         if (statusBarAdded) {
@@ -503,7 +503,7 @@ public class GlobalBarService extends Service {
         textIslandLyric = null;
     }
 
-    /** 绑定与桌面共用的状态栏控件 */
+    /** Привязка общих элементов строки состояния */
     private void bindStatusBarViews(View root) {
         textTime = root.findViewById(R.id.text_time_only);
         imgWifi = root.findViewById(R.id.img_wifi);
@@ -521,7 +521,7 @@ public class GlobalBarService extends Service {
         }
         loadOverlayWaveFrames();
 
-        // 语音助手图标本身是彩色渐变，不能套单色染色，否则会变成纯色
+        // Иконка голосового ассистента цветная с градиентом — без монохромного окрашивания
         ImageView voiceIcon = root.findViewById(R.id.img_voice_assistant);
         if (voiceIcon != null) {
             Bitmap voiceBitmap = loadAsset("webui/img/statusbar/statusbar_intelligent_voice.png");
@@ -640,7 +640,7 @@ public class GlobalBarService extends Service {
         }
     }
 
-    // ==================== 全局任务栏 ====================
+    // ==================== Глобальная нижняя панель ====================
 
     private void addNavBar() {
         if (navBarAdded) {
@@ -695,7 +695,7 @@ public class GlobalBarService extends Service {
         navBarAdded = false;
     }
 
-    /** 绑定与桌面共用的任务栏控件与交互 */
+    /** Привязка общих элементов и действий нижней панели */
     private void bindTaskbar(View root) {
         taskbarController = new TaskbarController(this, root, new TaskbarController.Host() {
             @Override
@@ -918,8 +918,8 @@ public class GlobalBarService extends Service {
     }
 
     /**
-     * 投屏卡片显示在桌面容器内：优先切换桌面实例中的投屏卡片，
-     * 桌面尚未创建时直接打开桌面（桌面会按设置自动显示投屏）。
+     * Карточка трансляции живёт в контейнере рабочего стола: сначала пытаемся переключить её в текущей Activity,
+     * иначе запускаем рабочий стол.
      */
     private void toggleCast() {
         MainActivity activity = MainActivity.getInstance();
@@ -949,7 +949,7 @@ public class GlobalBarService extends Service {
         openDesktop();
     }
 
-    /** 读取空调状态（轮询） */
+    /** Опрос состояния климата */
     private void refreshAcState() {
         AcCoreBridge.get().requestState(this, (success, message, state) -> {
             if (!success || state == null) {
@@ -966,7 +966,7 @@ public class GlobalBarService extends Service {
         });
     }
 
-    /** 下发空调命令到车机，成功后按回读状态刷新界面 */
+    /** Отправка команды климата и обновление по ответу */
     private void sendAcCommand(String key, int value) {
         acCooldownUntil = System.currentTimeMillis() + 2500L;
         if ("power".equals(key) && taskbarController != null) {
@@ -992,7 +992,7 @@ public class GlobalBarService extends Service {
         });
     }
 
-    /** 把车机返回的空调状态同步到全局任务栏 */
+    /** Синхронизация состояния климата на глобальной нижней панели */
     private void applyAcState(AcCoreBridge.AcState state) {
         if (state != null) {
             QuickControlOverlayManager.get().syncAcStateFromHost(state);
@@ -1037,7 +1037,7 @@ public class GlobalBarService extends Service {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
     }
 
-    // ==================== 状态栏数据刷新 ====================
+    // ==================== Обновление данных строки состояния ====================
 
     private void updateTimeText() {
         if (textTime == null) {
@@ -1047,7 +1047,7 @@ public class GlobalBarService extends Service {
                 .format(new Date()));
     }
 
-    /** 刷新 WiFi / 蓝牙 / 移动数据图标（与桌面状态栏逻辑一致） */
+    /** Обновление иконок Wi-Fi / Bluetooth / 4G (аналогично строке состояния стола) */
     private void refreshSystemIcons() {
         boolean wifiOn = false;
         try {
@@ -1089,7 +1089,7 @@ public class GlobalBarService extends Service {
         }
     }
 
-    /** 移动数据是否已连接：默认网络为蜂窝网络即视为开启 */
+    /** Подключены ли мобильные данные: сотовая сеть по умолчанию считается активной */
     private boolean isMobileDataConnected() {
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -1110,7 +1110,7 @@ public class GlobalBarService extends Service {
         }
     }
 
-    /** 读取档位 / 电量续航 / 行车记录仪状态 */
+    /** Чтение передачи / запаса хода / статуса DVR */
     private void refreshVehicleState() {
         AcCoreBridge.get().requestVehicleState(this, (success, state) -> {
             if (!success || state == null) {
@@ -1144,7 +1144,7 @@ public class GlobalBarService extends Service {
             }
         }
 
-        // 优先用车机推送值；拿不到时只直读一次 SDK，避免频繁调用刷日志
+        // Приоритет — push-значения авто; иначе однократно читаем SDK без спама в логах
         int dvr = state.dvr;
         if (dvr < 0 && !dvrDirectReadTried) {
             dvrDirectReadTried = true;
@@ -1174,7 +1174,7 @@ public class GlobalBarService extends Service {
         imgDrivingRecorder.setAlpha(isDrivingRecorderKnown ? 1f : 0.25f);
     }
 
-    /** BYD 档位值 -> 桌面档位下标（0=P, 1=R, 2=N, 3=D） */
+    /** Значение передачи BYD -> индекс на нижней панели (0=P, 1=R, 2=N, 3=D) */
     private int mapCarGearToDisplay(int gear) {
         switch (gear) {
             case 1:
@@ -1192,7 +1192,7 @@ public class GlobalBarService extends Service {
         }
     }
 
-    /** 当前档位绿色高亮，其余灰色（与桌面一致） */
+    /** Активная передача подсвечена зелёным, остальные серым (как на рабочем столе) */
     private void updateGearDisplay() {
         if (statusBarView == null) {
             return;
@@ -1213,14 +1213,14 @@ public class GlobalBarService extends Service {
         if (gearD != null) gearD.setTextColor(currentGear == 3 ? activeColor : dimmed);
     }
 
-    // ==================== 通用工具 ====================
+    // ==================== Общие утилиты ====================
 
     private int iconTint() {
         return getResources().getColor(isNightMode()
                 ? R.color.icon_tint_dark : R.color.icon_tint_light, getTheme());
     }
 
-    /** 加载 assets 图标并按日夜模式染色 */
+    /** Загрузка иконки из assets и тонирование под режим DayNight */
     private void setTintedIcon(ImageView view, String assetPath) {
         if (view == null) {
             return;
@@ -1233,7 +1233,7 @@ public class GlobalBarService extends Service {
         view.setColorFilter(iconTint(), PorterDuff.Mode.SRC_IN);
     }
 
-    /** 唤醒比亚迪语音助手（小迪） */
+    /** Вызов штатного голосового ассистента BYD (XiaoDi) */
     private void wakeVoiceAssistant() {
         Intent intent = new Intent("com.intent.action.StartVoice_From_Launcher");
         intent.setPackage("com.byd.autovoice");

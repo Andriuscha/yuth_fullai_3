@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 分段控件单项背景：选中为强调色胶囊，未选中透明 -->
+<!-- Фон элемента сегментного переключателя: активный — акцентная капсула, неактивный — прозрачный -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <shape android:shape="rectangle">

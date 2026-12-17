@@ -53,7 +53,7 @@ public class BootReceiver extends BroadcastReceiver {
 
         setupStatusBar(context);
         launchMainActivity(context);
-        // 恢复全局状态栏/导航栏开关
+        // Восстанавливаем переключатели глобальных строки состояния и нижней панели
         GlobalBarService.sync(context);
 
         // Единая точка восстановления ADB / уведомлений / спецвозможностей и отложенного ребинда после холодного старта
@@ -139,7 +139,7 @@ public class BootReceiver extends BroadcastReceiver {
         }
     }
 
-    /** 在现有通知监听列表中追加本服务，避免覆盖其它监听器 */
+    /** Добавляет службу в текущий список слушателей уведомлений без перезаписи других */
     private String buildNotificationListenerList(Context context, String listenerService) {
         try {
             String current = android.provider.Settings.Secure.getString(
@@ -205,10 +205,10 @@ public class BootReceiver extends BroadcastReceiver {
                                     Intent intent = new Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
                                     intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                                     context.startActivity(intent);
-                                    Log.i(TAG, "[Слушатель уведомлений] ✓ Включите \"Youth Desktop\" в списке");
+                                    Log.i(TAG, "[Слушатель уведомлений] ✓ Включите \"OceanLauncher\" в списке");
                                 } catch (Exception e) {
                                     Log.e(TAG, "[Слушатель уведомлений] Не удалось открыть настройки: " + e.getMessage());
-                                    Log.e(TAG, "[Слушатель уведомлений] Откройте вручную: Настройки > Приложения > Youth Desktop > Доступ к уведомлениям");
+                                    Log.e(TAG, "[Слушатель уведомлений] Откройте вручную: Настройки > Приложения > OceanLauncher > Доступ к уведомлениям");
                                 }
                             }, 2000);
                         }
@@ -285,7 +285,7 @@ public class BootReceiver extends BroadcastReceiver {
         try {
             Log.d(TAG, "[Слушатель-Раунд 1] cmd notification allow_listener + settings");
             
-            // 方法1：使用 cmd notification allow_listener（比亚迪车机关键命令）
+            // Способ 1: команда cmd notification allow_listener (ключевая для ГУ BYD)
             try {
                 Process process = Runtime.getRuntime().exec("cmd notification allow_listener " + listenerService);
                 process.waitFor();
@@ -294,7 +294,7 @@ public class BootReceiver extends BroadcastReceiver {
                 Log.w(TAG, "[Слушатель-Раунд 1] Ошибка cmd notification: " + e.getMessage());
             }
             
-            // 方法2：设置 enabled_notification_listeners
+            // Способ 2: запись в enabled_notification_listeners
             String currentListeners = android.provider.Settings.Secure.getString(
                 context.getContentResolver(), 
                 "enabled_notification_listeners"

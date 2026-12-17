@@ -23,42 +23,42 @@ import cn.youth996.ui.core.MainActivity;
 import cn.youth996.ui.core.PipDisplayManager;
 
 /**
- * 应用抽屉列表适配器
+ * Адаптер списка приложений в меню всех приложений
  *
- * 功能说明：
- * 1. 为RecyclerView提供数据绑定和视图回收机制
- * 2. 管理应用列表项的显示和数据更新
- * 3. 处理应用项的点击和长按事件
- * 4. 支持高效滚动的视图复用
+ * Описание:
+ * 1. Привязка данных и переиспользование View в RecyclerView
+ * 2. Отображение и обновление элементов списка
+ * 3. Обработка коротких и длинных нажатий
+ * 4. Плавная прокрутка с переиспользованием элементов
  *
- * RecyclerView适配器工作原理：
- * - onCreateViewHolder: 创建新的视图持有者
- * - onBindViewHolder: 绑定数据到视图
- * - getItemCount: 返回数据项数量
- * - 视图回收: 滚出屏幕的视图会被重新利用
+ * Методы RecyclerView.Adapter:
+ * - onCreateViewHolder: создание нового ViewHolder
+ * - onBindViewHolder: привязка данных к View
+ * - getItemCount: число элементов
+ * - переиспользование скрывшихся View
  *
- * @author Youth Desktop Team
+ * @author Andriuscha & AI
  */
 public class AppDrawerAdapter extends RecyclerView.Adapter<AppDrawerAdapter.AppViewHolder> {
 
-    // ==================== 成员变量 ====================
-    /** 应用数据列表 - 包含要显示的应用信息 */
+    // ==================== Поля класса ====================
+    /** Список приложений */
     private List<AppInfo> apps;
 
-    /** 上下文对象 - 用于启动Activity和获取资源 */
+    /** Контекст приложения */
     private Context context;
 
-    /** 布局填充器 - 用于将XML布局转换为View对象 */
+    /** LayoutInflater для раздувания XML-разметки */
     private LayoutInflater inflater;
 
     /**
-     * 构造函数
+     * Конструктор:
      *
-     * 初始化适配器,设置应用列表和上下文,
-     * 并创建布局填充器用于视图创建
+     * Конструктор адаптера: сохраняет список приложений, контекст
+     * и инициализирует LayoutInflater
      *
-     * @param apps 应用信息列表
-     * @param context 上下文对象
+     * @param apps список приложений
+     * @param context контекст
      */
     public AppDrawerAdapter(List<AppInfo> apps, Context context) {
         this.apps = apps;
@@ -67,50 +67,50 @@ public class AppDrawerAdapter extends RecyclerView.Adapter<AppDrawerAdapter.AppV
     }
 
     /**
-     * 创建视图持有者
+     * Создаёт ViewHolder:
      *
-     * 当RecyclerView需要显示新项时调用,
-     * 加载item_app_drawer布局文件,
-     * 创建AppViewHolder实例包装视图
+     * загружает разметку item_app_drawer
+     * и оборачивает в AppViewHolder
+     * (вызывается RecyclerView)
      *
-     * @param parent 父视图组
-     * @param viewType 视图类型标识
-     * @return 创建的视图持有者
+     * @param parent   родительская группа View
+     * @param viewType тип элемента
+     * @return созданный ViewHolder
      */
     @NonNull
     @Override
     public AppViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        // 使用布局填充器加载列表项布局
+        // Раздуваем разметку элемента списка
         View view = inflater.inflate(R.layout.item_app_drawer, parent, false);
-        // 创建并返回视图持有者
+        // Создаём и возвращаем ViewHolder
         return new AppViewHolder(view);
     }
 
     /**
-     * 绑定数据到视图
+     * Привязывает данные к ViewHolder
      *
-     * 当RecyclerView需要显示某项数据时调用,
-     * 根据位置获取对应的AppInfo,
-     * 调用ViewHolder的bind方法绑定数据
+     * по указанной позиции
+     * через ViewHolder.bind
+     * (вызывается RecyclerView)
      *
-     * @param holder 视图持有者
-     * @param position 数据项位置
+     * @param holder   ViewHolder элемента
+     * @param position позиция в списке
      */
     @Override
     public void onBindViewHolder(@NonNull AppViewHolder holder, int position) {
-        // 根据位置获取应用信息
+        // Получаем данные приложения по позиции
         AppInfo appInfo = apps.get(position);
-        // 绑定数据到视图
+        // Привязываем данные к View
         holder.bind(appInfo);
     }
 
     /**
-     * 获取数据项数量
+     * Возвращает общее число элементов в списке
      *
-     * 返回列表中应用项的总数,
-     * 用于RecyclerView确定滚动范围
+     * для расчёта прокрутки RecyclerView
+     * (количество приложений)
      *
-     * @return 应用项数量
+     * @return число элементов
      */
     @Override
     public int getItemCount() {
@@ -118,79 +118,79 @@ public class AppDrawerAdapter extends RecyclerView.Adapter<AppDrawerAdapter.AppV
     }
 
     /**
-     * 应用视图持有者内部类
+     * ViewHolder элемента списка приложений:
      *
-     * 负责管理单个应用列表项的视图,
-     * 包括图标、标签和事件处理
+     * управляет иконкой, названием
+     * и обработчиками нажатий
      */
     class AppViewHolder extends RecyclerView.ViewHolder {
 
-        // ==================== 视图组件 ====================
-        /** 应用项容器 - 包含图标和标签的根布局 */
+        // ==================== Компоненты View ====================
+        /** Контейнер элемента списка */
         private LinearLayout container;
 
-        /** 应用图标 - ImageView显示应用图标 */
+        /** Иконка приложения */
         private ImageView iconView;
 
-        /** 应用标签 - TextView显示应用名称 */
+        /** Название приложения */
         private TextView labelView;
 
         /**
-         * 构造函数
+         * Конструктор:
          *
-         * 从视图层级中查找子视图,
-         * 初始化图标、标签等组件引用
+         * Находит дочерние View в иерархии элемента списка
+         * 4. Плавная анимация появления и закрытия
          *
-         * @param itemView 列表项的根视图
+         * @param itemView корневой View элемента
          */
         public AppViewHolder(@NonNull View itemView) {
             super(itemView);
-            // 查找应用项容器
+            // Контейнер элемента
             container = itemView.findViewById(R.id.app_item_container);
-            // 查找应用图标
+            // Иконка приложения
             iconView = itemView.findViewById(R.id.app_icon);
-            // 查找应用标签
+            // Подпись приложения
             labelView = itemView.findViewById(R.id.app_label);
         }
 
         /**
-         * 绑定应用数据
+         * Привязывает данные приложения к элементу:
          *
-         * 设置应用图标和名称,
-         * 为容器设置点击和长按事件监听
+         * задаёт иконку, название и слушатели нажатий
+         * (клик и долгое нажатие)
          *
-         * @param appInfo 要绑定的应用信息
+         * @param appInfo модель приложения
          */
         public void bind(final AppInfo appInfo) {
-            // 设置应用图标
+            // Устанавливаем иконку
             iconView.setImageDrawable(appInfo.icon);
-            // 设置应用名称
+            // Устанавливаем название
             labelView.setText(appInfo.label);
 
-            // 设置点击事件 - 启动应用
+            // Клик — запуск приложения
             container.setOnClickListener(v -> {
-                // 检查Intent是否有效
+                // Проверяем валидность Intent
                 if (appInfo.intent != null) {
-                    // 音乐/地图画中画模式下，打开对应应用时回到桌面用画中画窗口显示
+                    // В режиме PiP карты/музыки возвращаемся на стол и открываем в окне PiP
                     if (isDesktopPipPackage(appInfo.packageName)) {
                         openOnDesktopPip(appInfo.packageName);
                         return;
                     }
-                    // 使用上下文启动Activity
+                    // Запуск Activity через контекст
                     context.startActivity(appInfo.intent);
                 }
             });
 
-            // 设置长按事件 - 显示应用信息
+            // Долгое нажатие — диалог с информацией о приложении
             container.setOnLongClickListener(v -> {
-                // 显示应用信息对话框
+                // Показываем диалог информации о приложении
                 showAppInfo(appInfo);
                 return true;
             });
         }
 
         /**
-         * 是否为当前开启的音乐/地图画中画应用
+         * Проверяет, включён ли режим PiP для данного приложения (карта/музыка)
          */
         private boolean isDesktopPipPackage(String packageName) {
             boolean musicPip = DesktopCardSettings.isMusicPipMode(context)
@@ -200,7 +200,7 @@ public class AppDrawerAdapter extends RecyclerView.Adapter<AppDrawerAdapter.AppV
             return musicPip || mapPip;
         }
 
-        /** 回到桌面并用画中画窗口打开该应用 */
+        /** Возвращается на рабочий стол и открывает приложение в окне PiP */
         private void openOnDesktopPip(String packageName) {
             Intent intent = new Intent(context, MainActivity.class);
             intent.putExtra(PipDisplayManager.EXTRA_PIP_PACKAGE, packageName);
@@ -212,19 +212,19 @@ public class AppDrawerAdapter extends RecyclerView.Adapter<AppDrawerAdapter.AppV
         }
 
         /**
-         * 显示应用信息对话框
+         * Показывает диалог с информацией о приложении
          *
-         * 当用户长按应用图标时显示,
-         * 包含应用名称、包名和操作选项
+         * при долгом нажатии на иконку:
+         * название, пакет и действия
          *
-         * @param appInfo 要显示信息的应用
+         * @param appInfo модель приложения
          */
         private void showAppInfo(AppInfo appInfo) {
-            // 创建AlertDialog构建器
+            // Создаём AlertDialog.Builder
             android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(context);
-            // 设置对话框标题为应用名称
+            // Заголовок диалога — название приложения
             builder.setTitle(appInfo.label);
-            // 设置对话框内容为应用包名
+            // Содержимое — имя пакета
             builder.setMessage("Пакет: " + appInfo.packageName);
             builder.setPositiveButton("Открыть", (dialog, which) -> {
                 if (appInfo.intent != null) {

@@ -35,7 +35,7 @@
     <uses-permission android:name="android.permission.AUDIO_FOCUS"/>
     <uses-permission android:name="android.permission.READ_LOGS"/>
     <uses-permission android:name="com.icoolme.android.weather.bydauto.READ_CONTENTPROVIDER"/>
-    <!-- 比亚迪语音助手：允许第三方桌面唤醒小迪 -->
+    <!-- Голосовой ассистент BYD: разрешает стороннему лаунчеру вызывать XiaoDi -->
     <uses-permission android:name="com.android.permission.StartVoice_From_Launcher"/>
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES"/>
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES"/>
@@ -73,11 +73,11 @@
         </activity>
 
         <!--
-            桌面（HOME）入口必须放在 activity-alias 上，且清单中保持 enabled=false。
-            比亚迪系统安装器 PackageInstallerActivity.processPackageUri() 会扫描清单里
-            同时满足 enabled && exported 且带 android.intent.category.HOME 的组件，
-            命中即拦截安装并提示“不支持安装桌面类应用”。
-            安装完成后由 YouthApp 在运行时通过 setComponentEnabledSetting 启用该别名。
+            Точка входа рабочего стола (HOME) должна быть на activity-alias с enabled=false в манифесте.
+            Системный установщик BYD PackageInstallerActivity.processPackageUri() сканирует манифест на
+            компоненты, у которых одновременно enabled && exported и есть android.intent.category.HOME;
+            при совпадении установка блокируется ошибкой «Не поддерживается установка приложений рабочего стола».
+            После установки YouthApp программно включает этот alias через setComponentEnabledSetting.
         -->
         <activity-alias
             android:name=".core.HomeAlias"
@@ -89,12 +89,12 @@
             android:theme="@style/Theme.YouthUI">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-                <!-- BYD 车机 Home 键专用 action，参考第三方桌面注册方式 -->
+                <!-- Специальный action клавиши Home на ГУ BYD для стороннего лаунчера -->
                 <action android:name="shinco.intent.action.LAUNCHER" />
                 <action android:name="com.hk.LAUNCHER" />
                 <category android:name="android.intent.category.HOME" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <!-- 车机识别“第三方桌面”的标记类别 -->
+                <!-- Категория-маркер для распознавания стороннего лаунчера системой ГУ -->
                 <category android:name="android.intent.category.HOME_ONLY" />
             </intent-filter>
         </activity-alias>
@@ -128,7 +128,7 @@
             </intent-filter>
         </service>
 
-        <!-- 悬浮地图服务 -->
+        <!-- Служба плавающей карты -->
         <service
             android:name="cn.youth996.ui.service.FloatingMapService"
             android:exported="false"
@@ -143,19 +143,19 @@
                 android:resource="@xml/floating_service_config" />
         </service>
 
-        <!-- 高德地图悬浮窗角落服务 -->
+        <!-- Служба углового плавающего окна Яндекс/Amap -->
         <service
             android:name="cn.youth996.ui.service.FloatAmapCornerService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
-        <!-- 手机投屏接收服务 -->
+        <!-- Служба приёма трансляции экрана смартфона -->
         <service
             android:name="cn.youth996.ui.service.CastReceiverService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- 全局状态栏 / 全局导航栏（悬浮于其它应用之上） -->
+        <!-- Глобальные верхняя строка состояния и нижняя панель (поверх всех приложений) -->
         <service
             android:name="cn.youth996.ui.service.GlobalBarService"
             android:exported="false"

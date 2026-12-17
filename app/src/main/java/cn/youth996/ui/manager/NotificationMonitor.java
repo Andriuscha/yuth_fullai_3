@@ -65,9 +65,9 @@ public class NotificationMonitor {
     }
     
     /**
-     * 检查NotificationListenerService权限是否已授权
-     * 由于比亚迪系统限制，我们通过服务实例来判断权限是否已授予
-     * @return true如果已授权，false如果未授权
+     * Проверяет, выдано ли разрешение NotificationListenerService
+     * Из-за особенностей системы BYD наличие права определяется по живому экземпляру службы
+     * @return true если доступ есть, иначе false
      */
     public boolean checkNotificationListenerPermission() {
         try {
@@ -84,7 +84,7 @@ public class NotificationMonitor {
             }
             
             android.util.Log.w(TAG, "[Проверка уведомлений] ✗ MediaNotificationListenerService не запущен");
-            android.util.Log.w(TAG, "[Проверка уведомлений] Подсказка: включите доступ к уведомлениям для Youth Desktop в настройках");
+            android.util.Log.w(TAG, "[Проверка уведомлений] Подсказка: включите доступ к уведомлениям для OceanLauncher в настройках");
             android.util.Log.i(TAG, "═══════════════════════════════════════════════════════════");
             return false;
             
@@ -96,8 +96,8 @@ public class NotificationMonitor {
 
     
     /**
-     * 检查并请求NotificationListenerService权限
-     * @return true如果已有权限，false如果需要请求权限
+     * Проверяет и запрашивает разрешение NotificationListenerService
+     * @return true если право уже выдано, иначе false
      */
     public boolean checkAndRequestNotificationPermission() {
         boolean hasPermission = checkNotificationListenerPermission();

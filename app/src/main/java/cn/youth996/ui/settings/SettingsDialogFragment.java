@@ -34,10 +34,10 @@ public class SettingsDialogFragment extends DialogFragment {
 
     private Fragment currentFragment;
 
-    /** 打开设置前悬浮地图是否在显示（用于关闭设置后自动恢复） */
+    /** Отображалась ли плавающая карта до открытия настроек (для восстановления после закрытия) */
     private boolean floatMapWasShowing = false;
 
-    /** 转去窗口自定义时，关闭设置弹窗不要自动恢复悬浮地图（由自定义面板接管） */
+    /** При переходе к настройке окна не восстанавливать плавающую карту автоматически (её заменит рамка) */
     private boolean suppressFloatMapResume = false;
 
     @Override
@@ -49,23 +49,23 @@ public class SettingsDialogFragment extends DialogFragment {
     @Override
     public void onDismiss(@NonNull android.content.DialogInterface dialog) {
         super.onDismiss(dialog);
-        // 弹窗关闭 → 恢复悬浮地图（如果打开前在显示）
-        // 若正在进入窗口自定义，则跳过，避免悬浮地图盖住自定义边框/输入框
+        // Диалог закрыт -> восстанавливаем плавающую карту (если была открыта ранее)
+        // При переходе в настройку окна пропускаем, чтобы карта не перекрывала рамку и поля ввода
         if (!suppressFloatMapResume && getContext() != null && floatMapWasShowing) {
             FloatingWindowManager.resumeAmapFloatMap(getContext());
         }
     }
 
     /**
-     * 打开窗口自定义时关闭设置弹窗，但不自动恢复悬浮地图。
-     * 自定义面板会先隐藏悬浮窗，并在调整结束后按需要重新打开。
+     * Закрытие диалога настроек при переходе в настройку окна без автовосстановления карты.
+     * Панель настройки сама скроет окно и восстановит его после завершения.
      */
     public void dismissForCustomize() {
         suppressFloatMapResume = true;
         dismissAllowingStateLoss();
     }
 
-    /** 打开设置前悬浮地图是否在显示（供自定义面板判断调整后是否需要重新打开） */
+    /** Была ли открыта плавающая карта до открытия настроек (для решения о переоткрытии) */
     public boolean wasFloatMapShowingBeforeSettings() {
         return floatMapWasShowing;
     }
@@ -108,7 +108,7 @@ public class SettingsDialogFragment extends DialogFragment {
                 dpToPx(460)
             );
         }
-        // 弹窗显示 → 暂停悬浮地图（避免被遮挡）
+        // Диалог показан -> ставим плавающую карту на паузу во избежание перекрытия
         if (getContext() != null) {
             floatMapWasShowing = FloatingWindowManager.isAmapFloatShowing();
             if (floatMapWasShowing) {
@@ -147,11 +147,11 @@ public class SettingsDialogFragment extends DialogFragment {
     }
 
     /**
-     * 左侧 Tab 选中/未选中文字颜色联动。
+     * Синхронизация цвета текста выбранной/невыбранной вкладки слева.
      *
-     * RadioButton 的 android:textColor 无法随 state_checked 切换，
-     * 这里在 checked 变更时手动把选中项染成 @color/settings_tab_text_checked（昼夜模式不同），
-     * 其他项恢复普通色，保证选中高亮完整。
+     * android:textColor у RadioButton не меняется сам по state_checked,
+     * поэтому при смене checked красим выбранный пункт в @color/settings_tab_text_checked,
+     * а остальные возвращаем к обычному цвету.
      */
     private void updateTabTextColors() {
         if (getContext() == null || radioGroupTabs == null) return;

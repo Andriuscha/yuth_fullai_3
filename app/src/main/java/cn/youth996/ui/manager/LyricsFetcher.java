@@ -76,10 +76,10 @@ public class LyricsFetcher {
     }
 
     /**
-     * 查询歌词。返回 LRC 文本；无匹配返回 null。结果会缓存到本地。
+     * Поиск текста песни. Возвращает текст LRC или null, с кэшированием на диске.
      *
-     * @param pkg      当前播放器包名
-     * @param mediaId  MediaSession 的 MEDIA_ID（汽水音乐用作 track_id）
+     * @param pkg     пакет плеера
+     * @param mediaId MEDIA_ID из MediaSession (track_id в Qishui Music)
      */
     public String fetch(String pkg, String mediaId, String title,
                         String artist, long durationMs) {
@@ -155,7 +155,7 @@ public class LyricsFetcher {
         return lrc;
     }
 
-    // ==================== 汽水音乐 ====================
+    // ==================== Qishui Music ====================
 
     private String fetchFromQishui(String trackId) {
         try {
@@ -202,8 +202,8 @@ public class LyricsFetcher {
     }
 
     /**
-     * 从分享页 HTML 中提取 _ROUTER_DATA = {...} 的完整 JSON。
-     * 按花括号配对并跳过字符串内容，避免被歌词里的括号截断。
+     * Извлекает полный JSON _ROUTER_DATA = {...} из HTML страницы шаринга,
+     * учитывая баланс скобок и строковые литералы.
      */
     private String extractBalancedJson(String html, String marker) {
         if (html == null) {
@@ -251,7 +251,7 @@ public class LyricsFetcher {
         return String.format(Locale.ROOT, "%02d:%02d.%03d", minutes, seconds, millis);
     }
 
-    // ==================== QQ 音乐 ====================
+    // ==================== QQ Music ====================
 
     private String fetchFromQQ(String title, String artist, long durationMs) {
         try {
@@ -275,7 +275,7 @@ public class LyricsFetcher {
             if (isLrc(lyric)) {
                 return lyric;
             }
-            // 个别接口会忽略 nobase64 参数，返回 Base64 文本
+            // Отдельные методы игнорируют nobase64 и возвращают Base64-строку
             if (lyric != null && !lyric.isEmpty()) {
                 try {
                     String decoded = new String(
@@ -360,7 +360,7 @@ public class LyricsFetcher {
     // ==================== LRCLIB ====================
 
     private String fetchFromLrclib(String title, String artist, long durationMs) {
-        // LRCLIB 在部分网络下较慢，限制总耗时，超时后直接放弃，避免卡片长时间无歌词
+        // LRCLIB в некоторых сетях бывает медленным — ограничиваем таймаут во избежание долгого ожидания
         long deadline = System.currentTimeMillis() + 6000;
         try {
             StringBuilder url = new StringBuilder(LRCLIB_BASE)
@@ -454,7 +454,7 @@ public class LyricsFetcher {
         return bestScore > 0 ? best : null;
     }
 
-    // ==================== 网易云 ====================
+    // ==================== NetEase Cloud Music ====================
 
     private String fetchFromNetEase(String title, String artist, long durationMs) {
         try {
@@ -516,7 +516,7 @@ public class LyricsFetcher {
                     score += 1;
                 }
             }
-            // 搜索词已包含歌手，第一首通常就是目标
+            // Поисковый запрос уже содержит исполнителя — первый результат обычно точный
             if (i == 0) {
                 score += 1;
             }
@@ -692,7 +692,7 @@ public class LyricsFetcher {
         return artist.trim();
     }
 
-    // ==================== 本地缓存 ====================
+    // ==================== Локальный кэш ====================
 
     private String readCache(String key) {
         File file = cacheFile(key);

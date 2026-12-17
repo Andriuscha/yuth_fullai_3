@@ -57,17 +57,17 @@ public class YouthAccessibilityService extends AccessibilityService {
                 && (SystemClock.uptimeMillis() - lastConsumedUptimeMs) < 300L;
     }
     
-    // 高德地图常量
+    // Константы навигатора AutoNavi
     private static final String AMAP_PACKAGE = "com.autonavi.amapauto.chenmo";
     private static final String AMAP_STANDALONE_PACKAGE = "com.autonavi.map";
     
-    // 应用切换监听器
+    // Слушатель переключения приложений
     public interface OnAppChangeListener {
         void onAppChanged(String packageName, String className);
     }
     private OnAppChangeListener appChangeListener;
     
-    // 高德地图画中画监听器
+    // Слушатель режима PiP навигатора
     public interface OnAmapPipListener {
         void onAmapEnterPip();
         void onAmapExitPip();
@@ -76,7 +76,7 @@ public class YouthAccessibilityService extends AccessibilityService {
     }
     private static OnAmapPipListener amapPipListener;
     
-    // 状态标记
+    // Флаги состояния
     private boolean isAmapInPipMode = false;
     private boolean isAmapFullscreen = false;
     
@@ -85,15 +85,15 @@ public class YouthAccessibilityService extends AccessibilityService {
     }
 
     /**
-     * 打开系统最近任务（RecentsActivity 未导出，普通 startActivity 会被拒绝，
-     * 只能通过无障碍的全局动作触发）
+     * Открывает системный экран недавних приложений (RecentsActivity не экспортируется;
+     * прямой вызов startActivity блокируется, срабатывает только глобальное действие Accessibility)
      */
     public static boolean openRecents() {
         YouthAccessibilityService service = instance;
         return service != null && service.performGlobalAction(GLOBAL_ACTION_RECENTS);
     }
 
-    /** 全局返回（供全局导航栏使用） */
+    /** Глобальное действие «Назад» (для глобальной панели навигации) */
     public static boolean performBack() {
         YouthAccessibilityService service = instance;
         return service != null && service.performGlobalAction(GLOBAL_ACTION_BACK);
@@ -361,19 +361,19 @@ public class YouthAccessibilityService extends AccessibilityService {
     }
     
     /**
-     * 检测高德地图画中画模式
+     * Определение режима PiP в навигаторе AutoNavi
      */
     private void detectAmapPipMode(String packageName, String className) {
-        // 检测是否是高德地图
+        // Проверяем, является ли активным приложением AutoNavi
         boolean isAmap = packageName.equals(AMAP_PACKAGE) || 
                        packageName.equals(AMAP_STANDALONE_PACKAGE);
         
-        // 检测是否是画中画模式
+        // Проверяем режим PiP
         boolean isPipMode = className.contains("MainMapActivity") ;
         
         if (isAmap) {
             if (isPipMode) {
-                // 高德地图进入画中画模式
+                // AutoNavi вошёл в режим PiP
                 if (!isAmapInPipMode) {
                     isAmapInPipMode = true;
                     isAmapFullscreen = false;
@@ -384,7 +384,7 @@ public class YouthAccessibilityService extends AccessibilityService {
                     }
                 }
             } else {
-                // 高德地图全屏模式
+                // AutoNavi в полноэкранном режиме
                 if (isAmapInPipMode) {
                     isAmapInPipMode = false;
                     Log.d(TAG, "[Карта] Переключение из PiP в полный экран");
@@ -403,7 +403,7 @@ public class YouthAccessibilityService extends AccessibilityService {
                 }
             }
         } else {
-            // 非高德应用
+            // Стороннее приложение
             if (isAmapInPipMode) {
                 isAmapInPipMode = false;
                 Log.d(TAG, "[Карта] Выход из PiP");
@@ -430,8 +430,8 @@ public class YouthAccessibilityService extends AccessibilityService {
     }
 
     public static boolean isServiceEnabled() {
-        // 检查实例是否存在即可
-        // 如果实例存在，说明服务正在运行
+        // Достаточно проверить существование экземпляра
+        // Если экземпляр существует — служба работает
         boolean enabled = instance != null;
         Log.d(TAG, "[Спец. возможности] Проверка статуса службы: " + (enabled ? "активна" : "не запущена"));
         return enabled;
