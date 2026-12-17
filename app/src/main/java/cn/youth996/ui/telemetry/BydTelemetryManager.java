@@ -444,6 +444,7 @@ public final class BydTelemetryManager {
         }
 
         if (updatedCopy != null) {
+            dispatchTrackerDirect(updatedCopy);
             notifyListeners(updatedCopy, firstChangedField);
         }
     }
@@ -581,11 +582,12 @@ public final class BydTelemetryManager {
         boolean anyApplied = false;
         BydVehicleSnapshot updatedCopy;
 
-        // Check hvCurrent float sentinel, windowRR DiLink 3.0 fallback, insulationAlt, occupancyFRAlt
+        // Check hvCurrent float sentinel, windowRR DiLink 3.0 fallback, insulationAlt, occupancyFRAlt, seatbeltFL candidateDevs
         int hvIdx = -1;
         int windowRrIdx = -1;
         int insulationIdx = -1;
         int occupancyFrIdx = -1;
+        int seatbeltFlIdx = -1;
         for (int i = 0; i < list.size(); i++) {
             String f = list.get(i).spec.field;
             if ("hvCurrent".equals(f)) {
@@ -596,11 +598,14 @@ public final class BydTelemetryManager {
                 insulationIdx = i;
             } else if ("occupancyFR".equals(f)) {
                 occupancyFrIdx = i;
+            } else if ("seatbeltFL".equals(f)) {
+                seatbeltFlIdx = i;
             }
         }
 
         boolean insulationApplied = false;
         boolean occupancyFrApplied = false;
+        boolean seatbeltFlApplied = false;
 
         synchronized (snapshotLock) {
             for (int i = 0; i < list.size(); i++) {
@@ -626,6 +631,8 @@ public final class BydTelemetryManager {
                         insulationApplied = true;
                     } else if (i == occupancyFrIdx) {
                         occupancyFrApplied = true;
+                    } else if (i == seatbeltFlIdx) {
+                        seatbeltFlApplied = true;
                     }
                 }
             }
@@ -713,8 +720,44 @@ public final class BydTelemetryManager {
             }
         }
 
+        // Fallback across candidate devices (e.g. 1007 -> 1042) for seatbeltFL
+        if (seatbeltFlIdx >= 0 && !seatbeltFlApplied) {
+            BydFidSpec.Resolved sb = list.get(seatbeltFlIdx);
+            for (int dev : sb.candidateDevicesForPush()) {
+                if (dev == sb.device) continue;
+                Integer val = queryFallbackInt(ctx, new BydFidSpec.Resolved(
+                        sb.spec, dev, sb.fid, sb.effectiveScale, sb.movedByCatalog));
+                if (val != null) {
+                    synchronized (snapshotLock) {
+                        if (snapshot.applyInt("seatbeltFL", val, nowMs)) {
+                            updatedCopy = snapshot.copy();
+                            anyApplied = true;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
         if (anyApplied && updatedCopy != null) {
+            dispatchTrackerDirect(updatedCopy);
             notifyListeners(updatedCopy, tagReason);
+        }
+    }
+
+    /**
+     * Обновляет TripEnergyTracker напрямую из CAN/Batch потоков без UI-троттлинга 300 мс,
+     * чтобы интегрирование скорости и мощности U*I имело максимальную точность.
+     */
+    private void dispatchTrackerDirect(BydVehicleSnapshot copy) {
+        Context ctx = appContext;
+        if (ctx == null || copy == null) {
+            return;
+        }
+        try {
+            TripEnergyTracker.get().onTelemetry(ctx, copy);
+        } catch (Throwable t) {
+            Log.w(TAG, "Ошибка обновления TripEnergyTracker: " + t.getMessage());
         }
     }
 
@@ -778,7 +821,7 @@ public final class BydTelemetryManager {
     }
 
     private void notifyListeners(BydVehicleSnapshot copy, String changedField) {
-        if (listeners.isEmpty() && appContext == null) {
+        if (listeners.isEmpty()) {
             return;
         }
         long delayMs;
@@ -816,14 +859,6 @@ public final class BydTelemetryManager {
                 return;
             }
             lastUiDispatchMs = SystemClock.uptimeMillis();
-        }
-        Context ctx = appContext;
-        if (ctx != null) {
-            try {
-                TripEnergyTracker.get().onTelemetry(ctx, copy);
-            } catch (Throwable t) {
-                Log.w(TAG, "Ошибка обновления TripEnergyTracker: " + t.getMessage());
-            }
         }
         for (TelemetryListener l : listeners) {
             try {

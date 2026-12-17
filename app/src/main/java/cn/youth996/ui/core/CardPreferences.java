@@ -60,6 +60,10 @@ public final class CardPreferences {
     public static final int MIN_WIDTH_SCALE = 75;
     public static final int MAX_WIDTH_SCALE = 150;
 
+    public static final int DEFAULT_FONT_SCALE_PCT = 120;
+    public static final int MIN_FONT_SCALE_PCT = 80;
+    public static final int MAX_FONT_SCALE_PCT = 160;
+
     public static final List<String> DEFAULT_TECH_CARD_METRICS = Collections.unmodifiableList(Arrays.asList(
             "soc_remain_kwh",
             "battery_power_kw",
@@ -90,7 +94,7 @@ public final class CardPreferences {
         if (CARD_VEHICLE.equals(cardId)) return 380;
         if (CARD_TIRE.equals(cardId)) return 248;
         if (CARD_TECH.equals(cardId)) return 260;
-        if (CARD_APPS.equals(cardId)) return 320;
+        if (CARD_APPS.equals(cardId)) return 272;
         return 240;
     }
 
@@ -191,6 +195,22 @@ public final class CardPreferences {
         }
         int base = getDefaultCardWidthDp(cardId);
         return Math.round(base * (getCardWidthScalePct(ctx) / 100f));
+    }
+
+    public static boolean supportsFontScale(String cardId) {
+        return CARD_VEHICLE.equals(cardId) || CARD_TECH.equals(cardId);
+    }
+
+    public static int getCardFontScalePct(Context ctx, String cardId) {
+        if (ctx == null || cardId == null) return DEFAULT_FONT_SCALE_PCT;
+        return clamp(prefs(ctx).getInt("font_scale_pct_" + cardId, DEFAULT_FONT_SCALE_PCT),
+                MIN_FONT_SCALE_PCT, MAX_FONT_SCALE_PCT);
+    }
+
+    public static void setCardFontScalePct(Context ctx, String cardId, int scalePct) {
+        if (ctx == null || cardId == null) return;
+        prefs(ctx).edit().putInt("font_scale_pct_" + cardId,
+                clamp(scalePct, MIN_FONT_SCALE_PCT, MAX_FONT_SCALE_PCT)).apply();
     }
 
     // ---- Настройки контента карточек ----

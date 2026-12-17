@@ -146,6 +146,79 @@ public final class CardConfigDialogs {
             if (onChanged != null) onChanged.run();
         });
 
+        // 2б. Размер шрифта (для карточек телеметрии)
+        if (CardPreferences.supportsFontScale(cardId)) {
+            LinearLayout fontHeader = new LinearLayout(ctx);
+            fontHeader.setOrientation(LinearLayout.HORIZONTAL);
+            fontHeader.setGravity(Gravity.CENTER_VERTICAL);
+            fontHeader.setPadding(0, Math.round(12 * d), 0, Math.round(4 * d));
+
+            TextView fontTitle = new TextView(ctx);
+            fontTitle.setText("Размер шрифта");
+            fontTitle.setTextColor(textPrimary);
+            fontTitle.setTextSize(15f);
+            fontTitle.setLayoutParams(new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            fontHeader.addView(fontTitle);
+
+            TextView fontValueView = new TextView(ctx);
+            fontValueView.setTextColor(accent);
+            fontValueView.setTextSize(14f);
+            fontHeader.addView(fontValueView);
+
+            Button btnAutoFont = new Button(ctx);
+            btnAutoFont.setText("Авто");
+            btnAutoFont.setTextSize(12f);
+            LinearLayout.LayoutParams fontAutoLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Math.round(34 * d));
+            fontAutoLp.setMarginStart(Math.round(8 * d));
+            btnAutoFont.setLayoutParams(fontAutoLp);
+            fontHeader.addView(btnAutoFont);
+
+            root.addView(fontHeader);
+
+            final int minF = CardPreferences.MIN_FONT_SCALE_PCT;
+            final int maxF = CardPreferences.MAX_FONT_SCALE_PCT;
+            final int defF = CardPreferences.DEFAULT_FONT_SCALE_PCT;
+            SeekBar seekFont = new SeekBar(ctx);
+            seekFont.setMax(maxF - minF);
+            int curFont = CardPreferences.getCardFontScalePct(ctx, cardId);
+            seekFont.setProgress(Math.max(0, Math.min(maxF - minF, curFont - minF)));
+            fontValueView.setText(curFont == defF ? (curFont + "% (Авто)") : (curFont + "%"));
+            root.addView(seekFont);
+
+            seekFont.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                @Override
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    int pct = minF + progress;
+                    fontValueView.setText(pct == defF ? (pct + "% (Авто)") : (pct + "%"));
+                    if (fromUser) {
+                        CardPreferences.setCardFontScalePct(ctx, cardId, pct);
+                        notifyCardsAndWidgetsChanged(ctx);
+                    }
+                }
+
+                @Override public void onStartTrackingTouch(SeekBar seekBar) {}
+
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {
+                    int pct = minF + seekBar.getProgress();
+                    CardPreferences.setCardFontScalePct(ctx, cardId, pct);
+                    fontValueView.setText(pct == defF ? (pct + "% (Авто)") : (pct + "%"));
+                    notifyCardsAndWidgetsChanged(ctx);
+                    if (onChanged != null) onChanged.run();
+                }
+            });
+
+            btnAutoFont.setOnClickListener(v -> {
+                CardPreferences.setCardFontScalePct(ctx, cardId, defF);
+                seekFont.setProgress(defF - minF);
+                fontValueView.setText(defF + "% (Авто)");
+                notifyCardsAndWidgetsChanged(ctx);
+                if (onChanged != null) onChanged.run();
+            });
+        }
+
         // 3. Содержимое в зависимости от типа карточки
         TextView contentSection = new TextView(ctx);
         contentSection.setText("Выводимая информация");

@@ -1,6 +1,7 @@
 package cn.youth996.ui.scenarios;
 
 import android.app.AlertDialog;
+import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -37,6 +38,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 import cn.youth996.ui.R;
+import cn.youth996.ui.scenarios.ScenarioModels.ActionCategory;
 import cn.youth996.ui.scenarios.ScenarioModels.ActionType;
 import cn.youth996.ui.scenarios.ScenarioModels.CombineMode;
 import cn.youth996.ui.scenarios.ScenarioModels.ConditionType;
@@ -464,7 +466,7 @@ public final class ScenarioDialogs {
                     final ScenarioCondition cond = draft.conditions.get(i);
                     View row = buildEditableItemRow(ctx, cond.describe(), textPrimary, errorColor,
                             fieldBg, fieldStroke, d,
-                            () -> showConditionValuePicker(ctx, cond.type, cond.intValue, updated -> {
+                            () -> showConditionValuePicker(ctx, cond.type, cond.intValue, cond.endIntValue, updated -> {
                                 draft.conditions.set(idx, updated);
                                 refreshLists[0].run();
                             }),
@@ -561,15 +563,19 @@ public final class ScenarioDialogs {
                 .setTitle("Выберите условие")
                 .setItems(labels, (d, which) -> {
                     ConditionType chosen = types[which];
-                    showConditionValuePicker(ctx, chosen, chosen.defaultValue, cb);
+                    int defEnd = chosen == ConditionType.TIME_RANGE ? 1200 : -1;
+                    showConditionValuePicker(ctx, chosen, chosen.defaultValue, defEnd, cb);
                 })
                 .setNegativeButton("Отмена", null)
                 .show();
     }
 
     private static void showConditionValuePicker(Context ctx, ConditionType type, int currentVal,
-                                                 ConditionCallback cb) {
-        if (type.inputKind == ValueInputKind.OPTIONS && type.optionLabels != null) {
+                                                 int currentEndVal, ConditionCallback cb) {
+        if (type.inputKind == ValueInputKind.TIME_RANGE) {
+            showTimeRangePickerDialog(ctx, type.title, currentVal, currentEndVal,
+                    (startMin, endMin) -> cb.onPicked(new ScenarioCondition(type, startMin, endMin)));
+        } else if (type.inputKind == ValueInputKind.OPTIONS && type.optionLabels != null) {
             int checked = 0;
             for (int i = 0; i < type.optionValues.length; i++) {
                 if (type.optionValues[i] == currentVal) {
@@ -593,24 +599,48 @@ public final class ScenarioDialogs {
     }
 
     private static void showActionTypePicker(Context ctx, ActionCallback cb) {
-        ActionType[] types = ActionType.values();
-        String[] labels = new String[types.length];
-        for (int i = 0; i < types.length; i++) {
-            labels[i] = types[i].title;
+        ActionCategory[] cats = ActionCategory.values();
+        String[] catLabels = new String[cats.length];
+        for (int i = 0; i < cats.length; i++) {
+            int count = 0;
+            for (ActionType t : ActionType.values()) {
+                if (t.category == cats[i]) count++;
+            }
+            catLabels[i] = cats[i].title + " (" + count + ")";
         }
         new AlertDialog.Builder(ctx)
-                .setTitle("Выберите действие")
+                .setTitle("Категория действия")
+                .setItems(catLabels, (d, which) -> showActionsInCategoryPicker(ctx, cats[which], cb))
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private static void showActionsInCategoryPicker(Context ctx, ActionCategory category, ActionCallback cb) {
+        List<ActionType> filtered = new ArrayList<>();
+        for (ActionType t : ActionType.values()) {
+            if (t.category == category) {
+                filtered.add(t);
+            }
+        }
+        String[] labels = new String[filtered.size()];
+        for (int i = 0; i < filtered.size(); i++) {
+            labels[i] = filtered.get(i).title;
+        }
+        new AlertDialog.Builder(ctx)
+                .setTitle(category.title)
                 .setItems(labels, (d, which) -> {
-                    ActionType chosen = types[which];
+                    ActionType chosen = filtered.get(which);
                     showActionValuePicker(ctx, chosen, chosen.defaultValue, "", cb);
                 })
-                .setNegativeButton("Отмена", null)
+                .setNegativeButton("Назад", (d, w) -> showActionTypePicker(ctx, cb))
                 .show();
     }
 
     private static void showActionValuePicker(Context ctx, ActionType type, int currentVal,
                                               String currentStr, ActionCallback cb) {
-        if (type.inputKind == ValueInputKind.OPTIONS && type.optionLabels != null) {
+        if (type.inputKind == ValueInputKind.TIME_OF_DAY) {
+            showAcAppointmentDialog(ctx, currentVal, val -> cb.onPicked(new ScenarioAction(type, val)));
+        } else if (type.inputKind == ValueInputKind.OPTIONS && type.optionLabels != null) {
             int checked = 0;
             for (int i = 0; i < type.optionValues.length; i++) {
                 if (type.optionValues[i] == currentVal) {
@@ -637,6 +667,139 @@ public final class ScenarioDialogs {
             showTextInputDialog(ctx, type.title, currentStr, text ->
                     cb.onPicked(new ScenarioAction(type, 0, text, "")));
         }
+    }
+
+    private interface TimeRangeCallback {
+        void onRange(int startMin, int endMin);
+    }
+
+    private static void showTimeRangePickerDialog(Context ctx, String title, int initialStart,
+                                                  int initialEnd, TimeRangeCallback cb) {
+        float d = ctx.getResources().getDisplayMetrics().density;
+        int pad = Math.round(16 * d);
+        int textPrimary = ContextCompat.getColor(ctx, R.color.dark_tech_text);
+        int textSecondary = ContextCompat.getColor(ctx, R.color.dark_tech_text_secondary);
+        int accent = ContextCompat.getColor(ctx, R.color.dark_tech_accent);
+        int fieldBg = ContextCompat.getColor(ctx, R.color.settings_field_bg);
+        int fieldStroke = ContextCompat.getColor(ctx, R.color.settings_field_stroke);
+
+        final int[] startMin = {clamp(initialStart >= 0 ? initialStart : 480, 0, 1439)};
+        final int[] endMin = {clamp(initialEnd >= 0 ? initialEnd : 1200, 0, 1439)};
+
+        LinearLayout box = new LinearLayout(ctx);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, Math.round(10 * d), pad, Math.round(8 * d));
+
+        TextView preview = new TextView(ctx);
+        preview.setTextColor(accent);
+        preview.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        preview.setTypeface(Typeface.DEFAULT_BOLD);
+        preview.setGravity(Gravity.CENTER);
+        preview.setPadding(0, 0, 0, Math.round(6 * d));
+        box.addView(preview);
+
+        TextView hint = new TextView(ctx);
+        hint.setText("Если окончание меньше начала (например 22:00 – 07:30), интервал действует через полночь.");
+        hint.setTextColor(textSecondary);
+        hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        hint.setPadding(0, 0, 0, Math.round(12 * d));
+        box.addView(hint);
+
+        LinearLayout btnRow = new LinearLayout(ctx);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        Button btnStart = makeActionButton(ctx, "", textPrimary, fieldBg, fieldStroke, d);
+        LinearLayout.LayoutParams lpS = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        lpS.setMarginEnd(Math.round(8 * d));
+        btnStart.setLayoutParams(lpS);
+        Button btnEnd = makeActionButton(ctx, "", textPrimary, fieldBg, fieldStroke, d);
+        btnEnd.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        btnRow.addView(btnStart);
+        btnRow.addView(btnEnd);
+        box.addView(btnRow);
+
+        Runnable syncLabels = () -> {
+            String sStr = ScenarioModels.formatMinutes(startMin[0]);
+            String eStr = ScenarioModels.formatMinutes(endMin[0]);
+            boolean overnight = endMin[0] < startMin[0];
+            preview.setText(sStr + " – " + eStr + (overnight ? "  (ночной переход)" : ""));
+            btnStart.setText("Начало: " + sStr);
+            btnEnd.setText("Конец: " + eStr);
+        };
+        syncLabels.run();
+
+        btnStart.setOnClickListener(v -> new TimePickerDialog(ctx, (tp, h, m) -> {
+            startMin[0] = h * 60 + m;
+            syncLabels.run();
+        }, startMin[0] / 60, startMin[0] % 60, true).show());
+
+        btnEnd.setOnClickListener(v -> new TimePickerDialog(ctx, (tp, h, m) -> {
+            endMin[0] = h * 60 + m;
+            syncLabels.run();
+        }, endMin[0] / 60, endMin[0] % 60, true).show());
+
+        LinearLayout quickRow = new LinearLayout(ctx);
+        quickRow.setOrientation(LinearLayout.HORIZONTAL);
+        quickRow.setPadding(0, Math.round(10 * d), 0, 0);
+        String[] qNames = {"Утро 07–10", "День 10–18", "Ночь 22–07"};
+        int[] qStarts = {420, 600, 1320};
+        int[] qEnds = {600, 1080, 420};
+        for (int i = 0; i < qNames.length; i++) {
+            final int qs = qStarts[i];
+            final int qe = qEnds[i];
+            Button qBtn = makeActionButton(ctx, qNames[i], textSecondary, fieldBg, fieldStroke, d);
+            qBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            LinearLayout.LayoutParams qlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            if (i < qNames.length - 1) qlp.setMarginEnd(Math.round(6 * d));
+            qBtn.setLayoutParams(qlp);
+            qBtn.setOnClickListener(v -> {
+                startMin[0] = qs;
+                endMin[0] = qe;
+                syncLabels.run();
+            });
+            quickRow.addView(qBtn);
+        }
+        box.addView(quickRow);
+
+        new AlertDialog.Builder(ctx)
+                .setTitle(title)
+                .setView(box)
+                .setPositiveButton("Применить", (dlg, w) -> cb.onRange(startMin[0], endMin[0]))
+                .setNegativeButton("Отмена", null)
+                .show();
+    }
+
+    private static void showAcAppointmentDialog(Context ctx, int currentVal, IntCallback cb) {
+        final String[] options = {
+                "Точное время выезда (ЧЧ:ММ)...",
+                "Отложенный старт через 30 минут",
+                "Отложенный старт через 1 час",
+                "Отложенный старт через 2 часа",
+                "Отложенный старт через 4 часа",
+                "Отложенный старт через 8 часов",
+                "Отключить расписание MCU"
+        };
+        final int[] values = {0, 2030, 2060, 2120, 2240, 2480, -1};
+        int checked = 0;
+        for (int i = 1; i < values.length; i++) {
+            if (values[i] == currentVal) {
+                checked = i;
+                break;
+            }
+        }
+        new AlertDialog.Builder(ctx)
+                .setTitle("Отложенный климат MCU (при выкл. ГУ)")
+                .setSingleChoiceItems(options, checked, (dlg, which) -> {
+                    dlg.dismiss();
+                    if (which == 0) {
+                        int baseMin = (currentVal >= 0 && currentVal < 1440) ? currentVal : 465;
+                        new TimePickerDialog(ctx, (tp, h, m) -> cb.onValue(h * 60 + m),
+                                baseMin / 60, baseMin % 60, true).show();
+                    } else {
+                        cb.onValue(values[which]);
+                    }
+                })
+                .setNegativeButton("Отмена", null)
+                .show();
     }
 
     private interface IntCallback {

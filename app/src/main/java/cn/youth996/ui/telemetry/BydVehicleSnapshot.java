@@ -71,6 +71,14 @@ public final class BydVehicleSnapshot {
     public Integer chargerConnectState;
     public Integer chargeConnectIndicator;
     public Integer chargingStatus;        // производный статус: 1=идёт зарядка, 0=нет
+    public Integer batteryHeatState;      // CHARGING_ONE_KEY_HEAT_STATE
+    public Integer batteryHeatResult;     // CHARGING_ONE_KEY_HEAT_STATR_RESULT
+    public Integer batteryNeedHeat;       // CHARGING_POWER_BATTERY_NEED_HEAT_FLAG
+    public Integer chargeTempCtlState;    // CHARGING_CHARGE_TEMPERATURE_CTL_STATE
+    public Integer acAppointmentFailReason;// CHARGING_CAR_APPOINTMENT_AC_STATR_FAIL_REASON
+    public Integer wirelessChargerState;  // CHARGING_CHARGE_WIRELESS_CHARGING_SWITCH
+    public Integer regenLevel;            // SET_DR_ENERGY_FB
+    public Integer mirrorsFolded;         // SET_CAR_EX_MIRROW_FOLD
 
     // Климат и температуры салона/улицы
     public Integer insideTemp;            // °C в салоне
@@ -223,6 +231,14 @@ public final class BydVehicleSnapshot {
         this.chargerConnectState = other.chargerConnectState;
         this.chargeConnectIndicator = other.chargeConnectIndicator;
         this.chargingStatus = other.chargingStatus;
+        this.batteryHeatState = other.batteryHeatState;
+        this.batteryHeatResult = other.batteryHeatResult;
+        this.batteryNeedHeat = other.batteryNeedHeat;
+        this.chargeTempCtlState = other.chargeTempCtlState;
+        this.acAppointmentFailReason = other.acAppointmentFailReason;
+        this.wirelessChargerState = other.wirelessChargerState;
+        this.regenLevel = other.regenLevel;
+        this.mirrorsFolded = other.mirrorsFolded;
         this.insideTemp = other.insideTemp;
         this.exteriorTemp = other.exteriorTemp;
         this.acStatus = other.acStatus;
@@ -400,6 +416,14 @@ public final class BydVehicleSnapshot {
             case "chargeRestMin": chargeRestMin = value; return true;
             case "chargerConnectState": chargerConnectState = value; return true;
             case "chargeConnectIndicator": chargeConnectIndicator = value; return true;
+            case "batteryHeatState": batteryHeatState = value; return true;
+            case "batteryHeatResult": batteryHeatResult = value; return true;
+            case "batteryNeedHeat": batteryNeedHeat = value; return true;
+            case "chargeTempCtlState": chargeTempCtlState = value; return true;
+            case "acAppointmentFailReason": acAppointmentFailReason = value; return true;
+            case "wirelessChargerState": wirelessChargerState = value; return true;
+            case "regenLevel": regenLevel = value; return true;
+            case "mirrorsFolded": mirrorsFolded = value; return true;
             case "insideTemp": insideTemp = value; return true;
             case "exteriorTemp": exteriorTemp = value; return true;
             case "acStatus": acStatus = value; return true;

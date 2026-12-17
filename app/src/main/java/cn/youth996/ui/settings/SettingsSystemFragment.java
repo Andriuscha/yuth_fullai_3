@@ -432,7 +432,7 @@ public class SettingsSystemFragment extends Fragment {
         if (textHomeStatus != null) {
             textHomeStatus.setText(defaultLauncher
                     ? "Установлен как рабочий стол по умолчанию"
-                    : "Не установлен — включите переключатель и выберите Youth Desktop");
+                    : "Не установлен — включите переключатель и выберите OceanLauncher");
         }
 
         // 通知监听权限：模拟器/普通环境可在系统设置里手动开启；

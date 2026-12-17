@@ -69,6 +69,7 @@ public final class TaskbarPreferences {
     public static final String ITEM_SUNROOF = "sunroof_toggle";
     public static final String ITEM_SUNSHADE = "sunshade_toggle";
     public static final String ITEM_INSIDE_LIGHT = "inside_light";
+    public static final String ITEM_BATTERY_HEAT = "battery_heat";
 
     public static final String ITEM_FLOATING_MAP = "floating_map";
     public static final String ITEM_CAST = "cast";
@@ -171,6 +172,7 @@ public final class TaskbarPreferences {
         reg(ITEM_SUNROOF, "Люк крыши", "Открытие/закрытие панорамного люка", GROUP_VEHICLE, false, false);
         reg(ITEM_SUNSHADE, "Шторка крыши", "Открытие/закрытие солнцезащитной шторки", GROUP_VEHICLE, false, false);
         reg(ITEM_INSIDE_LIGHT, "Свет в салоне", "Включение/выключение салонного освещения", GROUP_VEHICLE, false, false);
+        reg(ITEM_BATTERY_HEAT, "Обогрев батареи (ВВБ)", "Ручной подогрев ВВБ (если разрешено BMS)", GROUP_VEHICLE, false, false);
 
         reg(ITEM_FLOATING_MAP, "Навигатор", "Плавающее / встроенное окно карты", GROUP_APPS, true, false);
         reg(ITEM_CAST, "Трансляция", "Окно трансляции экрана телефона", GROUP_APPS, true, false);

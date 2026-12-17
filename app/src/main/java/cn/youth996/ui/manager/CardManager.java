@@ -40,6 +40,7 @@ import cn.youth996.ui.core.CardConfigDialogs;
 import cn.youth996.ui.core.CardPreferences;
 import cn.youth996.ui.core.FloatingWindowManager;
 import cn.youth996.ui.core.MainActivity;
+import cn.youth996.ui.core.TripHistoryDialog;
 import cn.youth996.ui.telemetry.BydMetricRegistry;
 import cn.youth996.ui.telemetry.BydTelemetryManager;
 import cn.youth996.ui.telemetry.BydVehicleSnapshot;
@@ -92,7 +93,21 @@ public class CardManager {
 
     private static final String PREFS_NAME = "frequent_apps_prefs";
     private static final String KEY_FREQUENT_APPS = "frequent_apps";
-    private static final int MAX_FREQUENT_APPS = 3;
+    private static final String KEY_FREQUENT_APPS_ORDER = "frequent_apps_order";
+    private static final int MAX_FREQUENT_APPS = 8;
+
+    private static final int[] FREQUENT_BTN_IDS = {
+            R.id.btn_app_1, R.id.btn_app_2, R.id.btn_app_3, R.id.btn_app_4,
+            R.id.btn_app_5, R.id.btn_app_6, R.id.btn_app_7, R.id.btn_app_8
+    };
+    private static final int[] FREQUENT_IMG_IDS = {
+            R.id.img_app_1, R.id.img_app_2, R.id.img_app_3, R.id.img_app_4,
+            R.id.img_app_5, R.id.img_app_6, R.id.img_app_7, R.id.img_app_8
+    };
+    private static final int[] FREQUENT_TEXT_IDS = {
+            R.id.text_app_1, R.id.text_app_2, R.id.text_app_3, R.id.text_app_4,
+            R.id.text_app_5, R.id.text_app_6, R.id.text_app_7, R.id.text_app_8
+    };
 
     public CardManager(Activity activity, LinearLayout cardContainer, HorizontalScrollView cardScrollView) {
         this.activity = activity;
@@ -386,9 +401,10 @@ public class CardManager {
         };
 
         float compactFactor = heightDp < 78 ? 0.90f : 1.0f;
-        float lblSp = Math.max(7.2f, 8.2f * textScale * compactFactor);
-        float valSp = Math.max(9.2f, 11.5f * textScale * compactFactor);
-        float parkDayValSp = Math.max(8.6f, 10.2f * textScale * compactFactor);
+        float fontScale = CardPreferences.getCardFontScalePct(activity, CardPreferences.CARD_VEHICLE) / 100f;
+        float lblSp = Math.max(7.2f, 8.4f * textScale * compactFactor * fontScale);
+        float valSp = Math.max(9.5f, 11.8f * textScale * compactFactor * fontScale);
+        float compactValSp = Math.max(8.6f, 10.3f * textScale * compactFactor * fontScale);
 
         for (int i = 0; i < 8; i++) {
             vcLabels[i] = vehicleControlCard.findViewById(lblIds[i]);
@@ -399,7 +415,7 @@ public class CardManager {
                 vcLabels[i].setTextSize(lblSp);
             }
             if (vcValues[i] != null) {
-                vcValues[i].setTextSize(i == 7 ? parkDayValSp : valSp);
+                vcValues[i].setTextSize((i == 0 || i == 3 || i == 7) ? compactValSp : valSp);
             }
         }
     }
@@ -509,10 +525,12 @@ public class CardManager {
             }
         }
 
-        float labelSp = Math.max(8.5f, 9.5f * textScale);
-        float valSp = Math.max(11f, (metrics.size() > 4 ? 12f : 13.5f) * textScale);
+        float fontScale = CardPreferences.getCardFontScalePct(activity, CardPreferences.CARD_TECH) / 100f;
+        float labelSp = Math.max(8.5f, 10.0f * textScale * fontScale);
+        float valSp = Math.max(11.5f, (metrics.size() > 4 ? 12.8f : 14.2f) * textScale * fontScale);
         if (heightDp < 78) {
-            valSp = Math.max(10.5f, valSp - 1.5f);
+            labelSp = Math.max(8.0f, labelSp * 0.92f);
+            valSp = Math.max(10.5f, valSp * 0.92f);
         }
         for (int i = 0; i < techCardLabelViews.size(); i++) {
             techCardLabelViews.get(i).setTextSize(labelSp);
@@ -523,31 +541,47 @@ public class CardManager {
     private void applyFrequentAppsConfig(int heightDp, int iconSizePx, float textScale, float density) {
         if (frequentAppsCard == null) return;
         boolean showLabels = CardPreferences.isAppsShowLabels(activity);
-        int slotH = Math.max(40, Math.round((heightDp - 16) * density));
-        int slotW = Math.max(48, Math.round(64 * textScale * density));
-        int appIconPx = Math.max(24, Math.min(iconSizePx, Math.round(38 * textScale * density)));
+        int innerH = Math.max(Math.round(36 * density), cardHeightPx - cardPaddingPx * 2);
+        int rowGapPx = Math.round(2 * density);
+        int rowH = Math.max(Math.round(18 * density), (innerH - rowGapPx) / 2);
+        int colGapPx = Math.round(4 * density);
 
-        int[] btnIds = {R.id.btn_app_1, R.id.btn_app_2, R.id.btn_app_3, R.id.btn_manage_apps};
-        int[] imgIds = {R.id.img_app_1, R.id.img_app_2, R.id.img_app_3, R.id.img_manage_apps};
-        int[] textIds = {R.id.text_app_1, R.id.text_app_2, R.id.text_app_3};
+        int customW = CardPreferences.getCustomCardWidthDp(activity, CardPreferences.CARD_APPS);
+        int widthScale = CardPreferences.getCardWidthScalePct(activity);
+        int slotW;
+        if (customW > 0 || widthScale != CardPreferences.DEFAULT_WIDTH_SCALE) {
+            int effW = Math.round(CardPreferences.getEffectiveCardWidthDp(activity, CardPreferences.CARD_APPS) * density);
+            int innerW = Math.max(Math.round(140 * density), effW - cardPaddingPx * 2 - colGapPx * 3);
+            slotW = Math.max(Math.round(32 * density), innerW / 4);
+        } else {
+            slotW = Math.max(Math.round(46 * density), Math.round(58 * textScale * density));
+        }
 
-        for (int id : btnIds) {
-            View b = frequentAppsCard.findViewById(id);
+        int labelReservePx = showLabels ? Math.round(17 * textScale * density) : Math.round(6 * density);
+        int maxIconByRow = Math.max(Math.round(16 * density), rowH - labelReservePx);
+        int maxIconBySlot = Math.max(Math.round(16 * density), slotW - Math.round(10 * density));
+        int appIconPx = Math.min(Math.min(maxIconByRow, maxIconBySlot),
+                Math.min(iconSizePx, Math.round(28 * textScale * density)));
+        appIconPx = Math.max(Math.round(16 * density), appIconPx);
+
+        float labelSp = Math.max(7.5f, Math.min(10.5f, 8.8f * textScale));
+        if (heightDp < 78) {
+            labelSp = Math.max(7.2f, labelSp - 0.8f);
+        }
+
+        for (int i = 0; i < MAX_FREQUENT_APPS; i++) {
+            View b = frequentAppsCard.findViewById(FREQUENT_BTN_IDS[i]);
             if (b != null) {
                 ViewGroup.LayoutParams lp = b.getLayoutParams();
                 lp.width = slotW;
-                lp.height = slotH;
+                lp.height = rowH;
                 b.setLayoutParams(lp);
             }
-        }
-        for (int id : imgIds) {
-            setImageSize(frequentAppsCard.findViewById(id), appIconPx);
-        }
-        for (int id : textIds) {
-            TextView tv = frequentAppsCard.findViewById(id);
+            setImageSize(frequentAppsCard.findViewById(FREQUENT_IMG_IDS[i]), appIconPx);
+            TextView tv = frequentAppsCard.findViewById(FREQUENT_TEXT_IDS[i]);
             if (tv != null) {
                 tv.setVisibility(showLabels ? View.VISIBLE : View.GONE);
-                tv.setTextSize(10.5f * textScale);
+                tv.setTextSize(labelSp);
             }
         }
     }
@@ -605,10 +639,19 @@ public class CardManager {
         int textSecondary = ContextCompat.getColor(activity, R.color.dark_tech_text_secondary);
         int accent = ThemeManager.getEffectiveCardAccentColor(activity);
 
-        String v0 = st.tripKwhSpent != null ? String.format(Locale.US, "%.2f", st.tripKwhSpent) : "--";
+        String v0;
+        if (st.tripKwhSpent == null) {
+            v0 = "--";
+        } else if (st.tripRegenKwh >= 0.05) {
+            v0 = String.format(Locale.US, "%.2f ♻%.1f", st.tripKwhSpent, st.tripRegenKwh);
+        } else {
+            v0 = String.format(Locale.US, "%.2f", st.tripKwhSpent);
+        }
         String v1 = st.consFromStartPer100 != null ? String.format(Locale.US, "%.1f", st.consFromStartPer100) : "--";
         String v2 = st.drivingConsPer100 != null ? String.format(Locale.US, "%.1f", st.drivingConsPer100) : "--";
-        String v3 = String.format(Locale.US, "%.2f", st.tripStationaryKwh);
+        String v3 = st.tripClimateKwh >= 0.02
+                ? String.format(Locale.US, "%.2f (кл %.2f)", st.tripStationaryKwh, st.tripClimateKwh)
+                : String.format(Locale.US, "%.2f", st.tripStationaryKwh);
         String v4 = String.format(Locale.US, "%.1f", st.dailyDistanceKm);
         String v5 = String.format(Locale.US, "%.2f", st.dailyTotalKwh);
         String v6 = st.dailyAvgPer100 != null ? String.format(Locale.US, "%.1f", st.dailyAvgPer100) : "--";
@@ -817,7 +860,8 @@ public class CardManager {
             }
         };
         if (btnCar != null) {
-            btnCar.setOnClickListener(openTech);
+            btnCar.setOnClickListener(v -> TripHistoryDialog.show(activity));
+            btnCar.setOnLongClickListener(v -> vehicleControlCard.performLongClick());
         }
         vehicleControlCard.setOnClickListener(openTech);
     }
@@ -852,91 +896,105 @@ public class CardManager {
     }
 
     private void setupFrequentAppsCard() {
-        LinearLayout btnApp1 = frequentAppsCard.findViewById(R.id.btn_app_1);
-        LinearLayout btnApp2 = frequentAppsCard.findViewById(R.id.btn_app_2);
-        LinearLayout btnApp3 = frequentAppsCard.findViewById(R.id.btn_app_3);
-        LinearLayout btnManageApps = frequentAppsCard.findViewById(R.id.btn_manage_apps);
-
-        btnApp1.setOnClickListener(v -> {
-            if (!frequentApps.isEmpty()) launchApp(frequentApps.get(0));
-        });
-        btnApp2.setOnClickListener(v -> {
-            if (frequentApps.size() > 1) launchApp(frequentApps.get(1));
-        });
-        btnApp3.setOnClickListener(v -> {
-            if (frequentApps.size() > 2) launchApp(frequentApps.get(2));
-        });
-
-        btnApp1.setOnLongClickListener(v -> {
-            if (!frequentApps.isEmpty()) removeFrequentApp(0);
-            return true;
-        });
-        btnApp2.setOnLongClickListener(v -> {
-            if (frequentApps.size() > 1) removeFrequentApp(1);
-            return true;
-        });
-        btnApp3.setOnLongClickListener(v -> {
-            if (frequentApps.size() > 2) removeFrequentApp(2);
-            return true;
-        });
-
-        btnManageApps.setOnClickListener(v -> showAppSelectionDialog());
+        for (int i = 0; i < MAX_FREQUENT_APPS; i++) {
+            final int index = i;
+            View btn = frequentAppsCard.findViewById(FREQUENT_BTN_IDS[i]);
+            if (btn == null) continue;
+            btn.setOnClickListener(v -> {
+                if (index < frequentApps.size()) {
+                    launchApp(frequentApps.get(index));
+                } else {
+                    showAppSelectionDialog();
+                }
+            });
+            btn.setOnLongClickListener(v -> {
+                if (index < frequentApps.size()) {
+                    removeFrequentApp(index);
+                    return true;
+                }
+                return frequentAppsCard.performLongClick();
+            });
+        }
     }
 
     private void loadFrequentApps() {
         frequentApps.clear();
+        String ordered = prefs.getString(KEY_FREQUENT_APPS_ORDER, "");
+        if (!ordered.isEmpty()) {
+            String[] pkgs = ordered.split(",");
+            for (String pkg : pkgs) {
+                String trimmed = pkg.trim();
+                if (trimmed.isEmpty()) continue;
+                for (AppInfo app : installedApps) {
+                    if (app.packageName.equals(trimmed) && !frequentApps.contains(app)) {
+                        frequentApps.add(app);
+                        break;
+                    }
+                }
+                if (frequentApps.size() >= MAX_FREQUENT_APPS) break;
+            }
+            return;
+        }
         Set<String> savedPackages = prefs.getStringSet(KEY_FREQUENT_APPS, new HashSet<>());
         for (String packageName : savedPackages) {
             for (AppInfo app : installedApps) {
-                if (app.packageName.equals(packageName)) {
+                if (app.packageName.equals(packageName) && !frequentApps.contains(app)) {
                     frequentApps.add(app);
                     break;
                 }
             }
+            if (frequentApps.size() >= MAX_FREQUENT_APPS) break;
         }
     }
 
     private void saveFrequentApps() {
         Set<String> packageNames = new HashSet<>();
+        StringBuilder order = new StringBuilder();
         for (AppInfo app : frequentApps) {
             packageNames.add(app.packageName);
+            if (order.length() > 0) order.append(',');
+            order.append(app.packageName);
         }
-        prefs.edit().putStringSet(KEY_FREQUENT_APPS, packageNames).apply();
+        prefs.edit()
+                .putStringSet(KEY_FREQUENT_APPS, packageNames)
+                .putString(KEY_FREQUENT_APPS_ORDER, order.toString())
+                .apply();
     }
 
     private void updateFrequentAppsDisplay() {
-        ImageView imgApp1 = frequentAppsCard.findViewById(R.id.img_app_1);
-        ImageView imgApp2 = frequentAppsCard.findViewById(R.id.img_app_2);
-        ImageView imgApp3 = frequentAppsCard.findViewById(R.id.img_app_3);
-        TextView textApp1 = frequentAppsCard.findViewById(R.id.text_app_1);
-        TextView textApp2 = frequentAppsCard.findViewById(R.id.text_app_2);
-        TextView textApp3 = frequentAppsCard.findViewById(R.id.text_app_3);
-
-        if (frequentApps.size() > 0) {
-            AppInfo app1 = frequentApps.get(0);
-            imgApp1.setImageDrawable(app1.icon);
-            textApp1.setText(app1.label);
-        } else {
-            imgApp1.setImageResource(android.R.drawable.ic_menu_help);
-            textApp1.setText("");
-        }
-
-        if (frequentApps.size() > 1) {
-            AppInfo app2 = frequentApps.get(1);
-            imgApp2.setImageDrawable(app2.icon);
-            textApp2.setText(app2.label);
-        } else {
-            imgApp2.setImageResource(android.R.drawable.ic_menu_help);
-            textApp2.setText("");
-        }
-
-        if (frequentApps.size() > 2) {
-            AppInfo app3 = frequentApps.get(2);
-            imgApp3.setImageDrawable(app3.icon);
-            textApp3.setText(app3.label);
-        } else {
-            imgApp3.setImageResource(android.R.drawable.ic_menu_help);
-            textApp3.setText("");
+        if (frequentAppsCard == null) return;
+        for (int i = 0; i < MAX_FREQUENT_APPS; i++) {
+            ImageView img = frequentAppsCard.findViewById(FREQUENT_IMG_IDS[i]);
+            TextView tv = frequentAppsCard.findViewById(FREQUENT_TEXT_IDS[i]);
+            if (i < frequentApps.size()) {
+                AppInfo app = frequentApps.get(i);
+                if (img != null) {
+                    img.setImageDrawable(app.icon);
+                    img.setAlpha(1.0f);
+                }
+                if (tv != null) {
+                    tv.setText(app.label);
+                    tv.setAlpha(1.0f);
+                }
+            } else if (i == frequentApps.size()) {
+                if (img != null) {
+                    img.setImageResource(R.drawable.ic_plus);
+                    img.setAlpha(0.8f);
+                }
+                if (tv != null) {
+                    tv.setText("Добавить");
+                    tv.setAlpha(0.75f);
+                }
+            } else {
+                if (img != null) {
+                    img.setImageResource(R.drawable.ic_plus);
+                    img.setAlpha(0.25f);
+                }
+                if (tv != null) {
+                    tv.setText("");
+                    tv.setAlpha(0.25f);
+                }
+            }
         }
     }
 

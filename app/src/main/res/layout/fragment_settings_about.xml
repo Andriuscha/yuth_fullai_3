@@ -22,24 +22,24 @@
             android:paddingEnd="28dp"
             android:gravity="center_horizontal">
 
-            <!-- 应用图标 -->
+            <!-- Иконка приложения -->
             <ImageView
                 android:id="@+id/img_app_icon"
                 android:layout_width="64dp"
                 android:layout_height="64dp"
                 android:src="@drawable/ic_launcher"
-                android:layout_marginBottom="16dp" />
+                android:layout_marginBottom="14dp" />
 
-            <!-- 应用名称 -->
+            <!-- Название проекта -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Youth Desktop"
+                android:text="OceanLauncher"
                 android:textSize="24sp"
                 android:textColor="@color/dark_tech_text"
                 android:textStyle="bold"
                 android:gravity="center"
-                android:paddingBottom="8dp" />
+                android:paddingBottom="6dp" />
 
             <!-- Версия -->
             <TextView
@@ -50,40 +50,40 @@
                 android:textSize="15sp"
                 android:textColor="@color/dark_tech_text_secondary"
                 android:gravity="center"
-                android:paddingBottom="24dp" />
+                android:paddingBottom="22dp" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/settings_divider"
-                android:layout_marginBottom="24dp" />
+                android:layout_marginBottom="22dp" />
 
             <!-- О приложении -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="О приложении"
+                android:text="О программе"
                 android:textSize="16sp"
                 android:textColor="@color/dark_tech_accent"
                 android:textStyle="bold"
-                android:paddingBottom="12dp" />
+                android:paddingBottom="10dp" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Youth Desktop — современный автомобильный лаунчер на Android с плавающей навигацией, музыкой, управлением климатом и виджетами."
+                android:text="OceanLauncher — автомобильный лаунчер для Android и головных устройств BYD DiLink с телеметрией в реальном времени, учётом расхода и историей поездок, автоматическими сценариями, управлением климатом, плавающей навигацией и PiP-окнами."
                 android:textSize="15sp"
                 android:textColor="@color/dark_tech_text_secondary"
                 android:lineSpacingExtra="4dp"
-                android:paddingBottom="24dp" />
+                android:paddingBottom="22dp" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/settings_divider"
-                android:layout_marginBottom="24dp" />
+                android:layout_marginBottom="22dp" />
 
-            <!-- 功能特点 -->
+            <!-- Ключевые возможности -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -110,7 +110,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Сетка и карточки рабочего стола"
+                    android:text="Телеметрия BYD, энергобаланс и база поездок по дням"
                     android:textSize="15sp"
                     android:textColor="@color/dark_tech_text" />
             </LinearLayout>
@@ -132,7 +132,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Быстрый доступ ко всем приложениям"
+                    android:text="Сценарии автоматизации «Если → То» по событиям и времени"
                     android:textSize="15sp"
                     android:textColor="@color/dark_tech_text" />
             </LinearLayout>
@@ -154,7 +154,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Смена тем и настройка обоев"
+                    android:text="Управление климатом, сиденьями, батареей и функциями кузова"
                     android:textSize="15sp"
                     android:textColor="@color/dark_tech_text" />
             </LinearLayout>
@@ -176,7 +176,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Панель управления климатом"
+                    android:text="Настраиваемые карточки, ярлыки приложений и музыка"
                     android:textSize="15sp"
                     android:textColor="@color/dark_tech_text" />
             </LinearLayout>
@@ -198,7 +198,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Интерфейс для автомобильного экрана"
+                    android:text="Плавающая навигация, PiP-режим, темы и видеообои"
                     android:textSize="15sp"
                     android:textColor="@color/dark_tech_text" />
             </LinearLayout>
@@ -207,58 +207,38 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/settings_divider"
-                android:layout_marginVertical="24dp" />
+                android:layout_marginVertical="22dp" />
 
-            <!-- 联系与支持 -->
+            <!-- Разработчики -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Поддержка"
+                android:text="Разработчики"
                 android:textSize="16sp"
                 android:textColor="@color/dark_tech_accent"
                 android:textStyle="bold"
-                android:paddingBottom="12dp" />
+                android:paddingBottom="10dp" />
 
-            <Button
-                android:id="@+id/btn_feedback"
+            <TextView
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:text="Обратная связь"
+                android:layout_height="wrap_content"
+                android:text="Проект: OceanLauncher\nАвторы: Andriuscha &amp; AI-ассистент\nГод выпуска: 2027"
                 android:textSize="15sp"
                 android:textColor="@color/dark_tech_text"
-                android:background="@drawable/button_background_dark"
-                android:layout_marginBottom="10dp" />
-
-            <Button
-                android:id="@+id/btn_rate"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:text="Оценить приложение"
-                android:textSize="15sp"
-                android:textColor="@color/dark_tech_text"
-                android:background="@drawable/button_background_dark"
-                android:layout_marginBottom="10dp" />
-
-            <Button
-                android:id="@+id/btn_privacy"
-                android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:text="Политика конфиденциальности"
-                android:textSize="15sp"
-                android:textColor="@color/dark_tech_text"
-                android:background="@drawable/button_background_dark" />
+                android:lineSpacingExtra="6dp"
+                android:paddingBottom="22dp" />
 
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:background="@color/settings_divider"
-                android:layout_marginVertical="24dp" />
+                android:layout_marginBottom="20dp" />
 
-            <!-- 版权信息 -->
+            <!-- Копирайт -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="© 2024 Youth Desktop Team"
+                android:text="© 2027 OceanLauncher · Andriuscha &amp; AI"
                 android:textSize="13sp"
                 android:textColor="@color/dark_tech_text_secondary"
                 android:gravity="center" />

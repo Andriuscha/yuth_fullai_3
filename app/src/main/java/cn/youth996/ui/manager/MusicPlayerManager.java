@@ -734,69 +734,16 @@ public class MusicPlayerManager {
     }
     
     public void playPause() {
-        MediaController controller = notificationMonitor != null ? notificationMonitor.getMediaController() : null;
-        if (controller != null) {
-            try {
-                android.media.session.PlaybackState st = controller.getPlaybackState();
-                long actions = st != null ? st.getActions() : 0L;
-                long needed = android.media.session.PlaybackState.ACTION_PLAY
-                        | android.media.session.PlaybackState.ACTION_PAUSE
-                        | android.media.session.PlaybackState.ACTION_PLAY_PAUSE;
-                if (actions == 0L || (actions & needed) != 0L) {
-                    boolean playingNow = st != null
-                            ? (st.getState() == android.media.session.PlaybackState.STATE_PLAYING)
-                            : isPlaying;
-                    if (playingNow) {
-                        controller.getTransportControls().pause();
-                    } else {
-                        controller.getTransportControls().play();
-                    }
-                    return;
-                }
-            } catch (Exception e) {
-                Log.e(TAG, "Error controlling playback: " + e.getMessage());
-            }
-        }
         cn.youth996.ui.core.SteeringWheelActionExecutor.dispatchMediaAction(
                 activity, android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
     }
 
     public void nextTrack() {
-        MediaController controller = notificationMonitor != null ? notificationMonitor.getMediaController() : null;
-        if (controller != null) {
-            try {
-                android.media.session.PlaybackState st = controller.getPlaybackState();
-                long actions = st != null ? st.getActions() : 0L;
-                if (actions == 0L || (actions & android.media.session.PlaybackState.ACTION_SKIP_TO_NEXT) != 0L) {
-                    controller.getTransportControls().skipToNext();
-                    return;
-                }
-                Log.w(TAG, "Контроллер " + controller.getPackageName()
-                        + " не поддерживает ACTION_SKIP_TO_NEXT, переход к резервной отправке");
-            } catch (Exception e) {
-                Log.e(TAG, "Ошибка переключения на следующий трек: " + e.getMessage());
-            }
-        }
         cn.youth996.ui.core.SteeringWheelActionExecutor.dispatchMediaAction(
                 activity, android.view.KeyEvent.KEYCODE_MEDIA_NEXT);
     }
 
     public void previousTrack() {
-        MediaController controller = notificationMonitor != null ? notificationMonitor.getMediaController() : null;
-        if (controller != null) {
-            try {
-                android.media.session.PlaybackState st = controller.getPlaybackState();
-                long actions = st != null ? st.getActions() : 0L;
-                if (actions == 0L || (actions & android.media.session.PlaybackState.ACTION_SKIP_TO_PREVIOUS) != 0L) {
-                    controller.getTransportControls().skipToPrevious();
-                    return;
-                }
-                Log.w(TAG, "Контроллер " + controller.getPackageName()
-                        + " не поддерживает ACTION_SKIP_TO_PREVIOUS, переход к резервной отправке");
-            } catch (Exception e) {
-                Log.e(TAG, "Ошибка переключения на предыдущий трек: " + e.getMessage());
-            }
-        }
         cn.youth996.ui.core.SteeringWheelActionExecutor.dispatchMediaAction(
                 activity, android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS);
     }

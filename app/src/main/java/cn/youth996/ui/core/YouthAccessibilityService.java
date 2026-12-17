@@ -294,6 +294,13 @@ public class YouthAccessibilityService extends AccessibilityService {
 
         SteeringWheelKeyPreferences.Binding binding =
                 SteeringWheelKeyPreferences.getBinding(this, keyCode);
+        if (binding != null && isIdentityMediaBinding(keyCode, binding)) {
+            markConsumed(keyCode);
+            if (action == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                Log.i(TAG, "[Кнопка руля] Пропуск штатной медиа-клавиши keyCode=" + keyCode + " -> system");
+            }
+            return false;
+        }
         if (action == KeyEvent.ACTION_DOWN) {
             if (binding == null) {
                 return false;
@@ -317,6 +324,16 @@ public class YouthAccessibilityService extends AccessibilityService {
         } else {
             return consumedDownKeys.contains(keyCode) || binding != null;
         }
+    }
+
+    private static boolean isIdentityMediaBinding(int keyCode, SteeringWheelKeyPreferences.Binding binding) {
+        if (binding == null) return false;
+        return (keyCode == KeyEvent.KEYCODE_MEDIA_NEXT
+                && SteeringWheelKeyPreferences.ACTION_MEDIA_NEXT.equals(binding.action))
+                || (keyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                && SteeringWheelKeyPreferences.ACTION_MEDIA_PREV.equals(binding.action))
+                || (keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+                && SteeringWheelKeyPreferences.ACTION_MEDIA_PLAY_PAUSE.equals(binding.action));
     }
 
     private static void markConsumed(int keyCode) {

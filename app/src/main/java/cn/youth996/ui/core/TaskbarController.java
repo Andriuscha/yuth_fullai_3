@@ -129,6 +129,8 @@ public final class TaskbarController {
     private long sunroofCooldownUntil;
     private boolean sunshadeOpen;
     private boolean insideLightOn;
+    private boolean batteryHeatOn;
+    private long batteryHeatCooldownUntil;
 
     private boolean builtNightMode;
 
@@ -344,6 +346,10 @@ public final class TaskbarController {
         }
         if (now >= sunroofCooldownUntil && s.sunroof != null) {
             sunroofOpen = s.sunroof > 0;
+        }
+        if (now >= batteryHeatCooldownUntil && (s.batteryHeatState != null || s.chargeTempCtlState != null)) {
+            batteryHeatOn = (s.batteryHeatState != null && s.batteryHeatState > 0)
+                    || (s.chargeTempCtlState != null && s.chargeTempCtlState > 0);
         }
         refreshAllStates();
     }
@@ -711,6 +717,9 @@ public final class TaskbarController {
             case TaskbarPreferences.ITEM_INSIDE_LIGHT:
                 btn.setOnClickListener(v -> toggleInsideLight());
                 break;
+            case TaskbarPreferences.ITEM_BATTERY_HEAT:
+                btn.setOnClickListener(v -> toggleBatteryHeat());
+                break;
             case TaskbarPreferences.ITEM_FLOATING_MAP:
                 btn.setOnClickListener(v -> host.onToggleFloatingMap());
                 break;
@@ -888,6 +897,39 @@ public final class TaskbarController {
                 });
     }
 
+    private void toggleBatteryHeat() {
+        boolean nextOn = !batteryHeatOn;
+        batteryHeatOn = nextOn;
+        batteryHeatCooldownUntil = System.currentTimeMillis() + OPTIMISTIC_COOLDOWN_MS;
+        refreshVehicleViews();
+        int val = nextOn ? 1 : 0;
+        BydTelemetryManager.get().writeCommand(context,
+                BydFidCatalog.WriteKey.BATTERY_ONE_KEY_HEAT, val,
+                (success, status, ret, message) -> {
+                    if (success) {
+                        BydTelemetryManager.get().writeCommand(context,
+                                BydFidCatalog.WriteKey.BATTERY_HEAT_SWITCH, val, null);
+                        toast(nextOn
+                                ? "Команда обогрева батареи отправлена (зависит от условий BMS)"
+                                : "Обогрев батареи выключен");
+                    } else {
+                        BydTelemetryManager.get().writeCommand(context,
+                                BydFidCatalog.WriteKey.BATTERY_HEAT_SWITCH, val,
+                                (ok2, st2, r2, msg2) -> {
+                                    if (ok2) {
+                                        toast(nextOn
+                                                ? "Обогрев батареи запрошен (если разрешено BMS)"
+                                                : "Обогрев батареи выключен");
+                                    } else {
+                                        batteryHeatOn = !nextOn;
+                                        mainHandler.post(this::refreshVehicleViews);
+                                        toast("Обогрев батареи отклонен BMS или не поддерживается");
+                                    }
+                                });
+                    }
+                });
+    }
+
     // ==================== Обновление иконок ====================
 
     private void refreshAcViews() {
@@ -1005,6 +1047,10 @@ public final class TaskbarController {
 
         setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_INSIDE_LIGHT),
                 R.drawable.ic_taskbar_inside_light, insideLightOn ? accentTint() : neutralTint());
+
+        setVectorIcon(iconViews.get(TaskbarPreferences.ITEM_BATTERY_HEAT),
+                R.drawable.ic_taskbar_battery_heat,
+                batteryHeatOn ? warmStageColor(2) : neutralTint());
     }
 
     private void refreshAppViews() {

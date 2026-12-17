@@ -242,14 +242,14 @@ public final class ScenarioPreferences {
         summerCool.actions.add(new ScenarioAction(ActionType.SEAT_VENT_DRIVER, 1));
         presets.add(summerCool);
 
-        // 6. Темно или вечер -> Ночная тема лаунчера
+        // 6. Темно или интервал 21:00–06:30 -> Ночная тема лаунчера
         ScenarioRule nightTheme = new ScenarioRule();
         nightTheme.id = "preset_night_theme_" + UUID.randomUUID().toString().substring(0, 6);
-        nightTheme.name = "Ночная тема при включении фар";
+        nightTheme.name = "Ночная тема по фарам или с 21:00 до 06:30";
         nightTheme.combineMode = CombineMode.ANY;
         nightTheme.cooldownSec = 60;
         nightTheme.conditions.add(new ScenarioCondition(ConditionType.LOW_LIGHT, 1));
-        nightTheme.conditions.add(new ScenarioCondition(ConditionType.TIME_PERIOD, 0)); // Ночь
+        nightTheme.conditions.add(new ScenarioCondition(ConditionType.TIME_RANGE, 21 * 60, 6 * 60 + 30));
         nightTheme.actions.add(new ScenarioAction(ActionType.THEME_MODE, 1)); // Ночная
         presets.add(nightTheme);
 
@@ -273,6 +273,33 @@ public final class ScenarioPreferences {
         lowSoc.actions.add(new ScenarioAction(ActionType.SHOW_TOAST, 0,
                 "Низкий заряд батареи (≤ 20%), запланируйте зарядку", ""));
         presets.add(lowSoc);
+
+        // 9. Утренний выезд (07:30–08:30 и прохладно) -> прогрев сидений, руля и салона
+        ScenarioRule morningWarm = new ScenarioRule();
+        morningWarm.id = "preset_morning_warm_" + UUID.randomUUID().toString().substring(0, 6);
+        morningWarm.name = "Утренний выезд (07:30–08:30) → тёплый старт";
+        morningWarm.combineMode = CombineMode.ALL;
+        morningWarm.cooldownSec = 1800;
+        morningWarm.conditions.add(new ScenarioCondition(ConditionType.IGNITION_ON, 1));
+        morningWarm.conditions.add(new ScenarioCondition(ConditionType.TIME_RANGE, 7 * 60 + 30, 8 * 60 + 30));
+        morningWarm.conditions.add(new ScenarioCondition(ConditionType.EXT_TEMP_BELOW, 10));
+        morningWarm.actions.add(new ScenarioAction(ActionType.SEAT_HEAT_DRIVER, 2));
+        morningWarm.actions.add(new ScenarioAction(ActionType.STEERING_HEAT, 1));
+        morningWarm.actions.add(new ScenarioAction(ActionType.AC_POWER, 1));
+        morningWarm.actions.add(new ScenarioAction(ActionType.AC_TEMP, 23));
+        presets.add(morningWarm);
+
+        // 10. Мороз и высокий заряд -> подогрев высоковольтной батареи в движении
+        ScenarioRule winterBattery = new ScenarioRule();
+        winterBattery.id = "preset_battery_heat_" + UUID.randomUUID().toString().substring(0, 6);
+        winterBattery.name = "Мороз (≤ -5°C) и SOC ≥ 30% → подогрев ВВБ";
+        winterBattery.combineMode = CombineMode.ALL;
+        winterBattery.cooldownSec = 900;
+        winterBattery.conditions.add(new ScenarioCondition(ConditionType.GEAR_IS, 4));
+        winterBattery.conditions.add(new ScenarioCondition(ConditionType.EXT_TEMP_BELOW, -5));
+        winterBattery.conditions.add(new ScenarioCondition(ConditionType.SOC_ABOVE, 30));
+        winterBattery.actions.add(new ScenarioAction(ActionType.BATTERY_HEAT, 1));
+        presets.add(winterBattery);
 
         return presets;
     }

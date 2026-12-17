@@ -13,6 +13,7 @@ import java.util.Calendar;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -39,7 +40,7 @@ import cn.youth996.ui.telemetry.BydVehicleSnapshot;
 public final class ScenarioEngine implements BydTelemetryManager.TelemetryListener {
 
     private static final String TAG = "ScenarioEngine";
-    private static final long TIME_CHECK_INTERVAL_MS = 60_000L;
+    private static final long TIME_CHECK_INTERVAL_MS = 15_000L;
     private static final long ACTION_STEP_DELAY_MS = 160L;
 
     private static final class RuleRuntimeState {
@@ -122,7 +123,6 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                 runtimeStates.remove(resetRuleId);
             }
         }
-        // Сразу фиксируем актуальный baseline для изменённых/новых правил
         evaluate(app);
     }
 
@@ -185,12 +185,10 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                 boolean prevMatched = Boolean.TRUE.equals(st.lastMatched);
                 Boolean eval = evaluateRule(rule, snap, weather, prevMatched);
                 if (eval == null) {
-                    // Телеметрия ещё не пришла — ждём первых данных для baseline
                     continue;
                 }
 
                 if (st.lastMatched == null) {
-                    // Первое наблюдение — запоминаем текущее состояние без ложного срабатывания при старте
                     st.lastMatched = eval;
                     continue;
                 }
@@ -220,9 +218,6 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
         }
     }
 
-    /**
-     * Возвращает null, если все требуемые датчики ещё не инициализированы.
-     */
     private Boolean evaluateRule(ScenarioRule rule, BydVehicleSnapshot snap,
                                  WeatherManager.WeatherInfo weather, boolean prevMatched) {
         boolean allMode = rule.combineMode != CombineMode.ANY;
@@ -341,6 +336,20 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                         || (snap.bmsState != null && snap.bmsState == 1);
                 return charging == (c.intValue == 1);
             }
+            case TIME_RANGE: {
+                Calendar cal = Calendar.getInstance();
+                int nowMin = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE);
+                int startMin = ((c.intValue % 1440) + 1440) % 1440;
+                int endRaw = c.endIntValue >= 0 ? c.endIntValue : 1200;
+                int endMin = ((endRaw % 1440) + 1440) % 1440;
+                if (startMin == endMin) {
+                    return nowMin == startMin;
+                } else if (startMin < endMin) {
+                    return nowMin >= startMin && nowMin <= endMin;
+                } else {
+                    return nowMin >= startMin || nowMin <= endMin;
+                }
+            }
             case TIME_PERIOD: {
                 int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
                 int period;
@@ -433,8 +442,10 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
 
     private void dispatchSingleAction(Context ctx, ScenarioAction action) {
         if (ctx == null || action == null || action.type == null) return;
+        BydTelemetryManager tm = BydTelemetryManager.get();
         try {
             switch (action.type) {
+                // ---- Климат ----
                 case AC_POWER:
                     AcCoreBridge.get().setValue(ctx, "power", action.intValue != 0 ? 1 : 0, null);
                     break;
@@ -443,9 +454,19 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                     AcCoreBridge.get().setValue(ctx, "temp", t, null);
                     break;
                 }
+                case AC_DEPUTY_TEMP: {
+                    int t = Math.max(17, Math.min(33, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_TEMP_DEPUTY, t, null);
+                    break;
+                }
                 case AC_WIND: {
                     int w = Math.max(0, Math.min(7, action.intValue));
                     AcCoreBridge.get().setValue(ctx, "wind", w, null);
+                    break;
+                }
+                case AC_WIND_MODE: {
+                    int m = Math.max(1, Math.min(5, action.intValue));
+                    AcCoreBridge.get().setValue(ctx, "mode", m, null);
                     break;
                 }
                 case AC_RECIRC:
@@ -455,8 +476,38 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                     AcCoreBridge.get().setValue(ctx, "compressor", action.intValue != 0 ? 1 : 0, null);
                     break;
                 case AC_AUTO:
-                    // BYD accore: 0 = Авто, 1 = Ручной
                     AcCoreBridge.get().setValue(ctx, "auto", action.intValue != 0 ? 0 : 1, null);
+                    break;
+                case AC_AUTO_AIR_MODE: {
+                    int mode = action.intValue == 1 ? 1 : 2;
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_AUTO_AIR_MODE, mode, null);
+                    break;
+                }
+                case AC_SEPARATE: {
+                    int val = action.intValue != 0 ? 1 : 0;
+                    AcCoreBridge.get().setValue(ctx, "separate", val, null);
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_SEPARATE, val, null);
+                    break;
+                }
+                case AC_VENTILATION_ONLY: {
+                    int val = action.intValue != 0 ? 1 : 0;
+                    AcCoreBridge.get().setValue(ctx, "ventilation", val, null);
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_VENTILATION_ONLY, val, null);
+                    break;
+                }
+                case AC_AIR_CLEAN: {
+                    int val = action.intValue != 0 ? 1 : 0;
+                    AcCoreBridge.get().setValue(ctx, "airClean", val, null);
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_AIR_CLEAN, val, null);
+                    break;
+                }
+                case AC_MAX_COOLING:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_MAX_COOLING,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case AC_WARM_STATE:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AC_WARM_STATE,
+                            action.intValue != 0 ? 1 : 0, null);
                     break;
                 case DEFROST_FRONT:
                     AcCoreBridge.get().setValue(ctx, "frontDefrost", action.intValue != 0 ? 1 : 0, null);
@@ -464,6 +515,11 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                 case DEFROST_REAR:
                     AcCoreBridge.get().setValue(ctx, "rearDefrost", action.intValue != 0 ? 1 : 0, null);
                     break;
+                case AC_APPOINTMENT:
+                    scheduleMcuAcAppointment(ctx, action.intValue);
+                    break;
+
+                // ---- Сиденья и руль ----
                 case SEAT_HEAT_DRIVER:
                     QuickControlOverlayManager.get().setSeatHeatingStage(ctx, true, action.intValue);
                     break;
@@ -472,52 +528,156 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
                     break;
                 case SEAT_VENT_DRIVER: {
                     int stage = Math.max(0, Math.min(2, action.intValue));
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.SEAT_VENT_DRIVER_STATE, stage + 1, null);
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SEAT_VENT_DRIVER_STATE, stage + 1, null);
                     break;
                 }
                 case SEAT_VENT_PASSENGER: {
                     int stage = Math.max(0, Math.min(2, action.intValue));
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.SEAT_VENT_PASSENGER_STATE, stage + 1, null);
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SEAT_VENT_PASSENGER_STATE, stage + 1, null);
+                    break;
+                }
+                case SEAT_HEAT_RL: {
+                    int stage = Math.max(0, Math.min(2, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SEAT_HEAT_RL_STATE, stage + 1, null);
+                    break;
+                }
+                case SEAT_HEAT_RR: {
+                    int stage = Math.max(0, Math.min(2, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SEAT_HEAT_RR_STATE, stage + 1, null);
+                    break;
+                }
+                case SEAT_VENT_RL: {
+                    int stage = Math.max(0, Math.min(2, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SEAT_VENT_RL_STATE, stage + 1, null);
+                    break;
+                }
+                case SEAT_VENT_RR: {
+                    int stage = Math.max(0, Math.min(2, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SEAT_VENT_RR_STATE, stage + 1, null);
                     break;
                 }
                 case STEERING_HEAT:
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.STEERING_WHEEL_HEAT,
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.STEERING_WHEEL_HEAT,
                             action.intValue != 0 ? 2 : 1, null);
                     break;
+
+                // ---- Батарея, привод и зарядка ----
+                case BATTERY_HEAT: {
+                    int val = action.intValue != 0 ? 1 : 0;
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.BATTERY_ONE_KEY_HEAT, val,
+                            (ok, status, ret, msg) -> tm.writeCommand(
+                                    ctx, BydFidCatalog.WriteKey.BATTERY_HEAT_SWITCH, val, null));
+                    break;
+                }
+                case CHARGE_TEMP_CTL:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.CHARGE_TEMP_CTL,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case DRIVE_MODE: {
+                    int dm = Math.max(1, Math.min(4, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.DRIVE_MODE, dm, null);
+                    break;
+                }
+                case REGEN_LEVEL:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.REGEN_LEVEL,
+                            action.intValue == 2 ? 2 : 1, null);
+                    break;
+                case WIRELESS_CHARGER: {
+                    int val = action.intValue != 0 ? 1 : 0;
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.WIRELESS_CHARGER, val, null);
+                    mainHandler.postDelayed(() ->
+                            tm.writeCommand(ctx, BydFidCatalog.WriteKey.WIRELESS_CHARGER_R, val, null), 80L);
+                    break;
+                }
+
+                // ---- Кузов, окна, зеркала и свет ----
                 case DOOR_LOCK:
                     AcCoreBridge.get().setDoorLock(ctx, action.intValue != 0, null);
                     break;
-                case DRL_AUTO:
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.DRL_AUTO,
+                case CHILD_LOCK_REAR: {
+                    int val = action.intValue != 0 ? 1 : 0;
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.CHILD_LOCK_LEFT, val, null);
+                    mainHandler.postDelayed(() ->
+                            tm.writeCommand(ctx, BydFidCatalog.WriteKey.CHILD_LOCK_RIGHT, val, null), 80L);
+                    break;
+                }
+                case REAR_WINDOW_LOCK:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.REAR_WINDOW_LOCK,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case WINDOW_ALL_POS: {
+                    int pct = Math.max(0, Math.min(100, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.WINDOW_LF_POS, pct, null);
+                    mainHandler.postDelayed(() ->
+                            tm.writeCommand(ctx, BydFidCatalog.WriteKey.WINDOW_RF_POS, pct, null), 80L);
+                    mainHandler.postDelayed(() ->
+                            tm.writeCommand(ctx, BydFidCatalog.WriteKey.WINDOW_LR_POS, pct, null), 160L);
+                    mainHandler.postDelayed(() ->
+                            tm.writeCommand(ctx, BydFidCatalog.WriteKey.WINDOW_RR_POS, pct, null), 240L);
+                    break;
+                }
+                case WINDOW_CLOSE_ON_LOCK:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.WINDOW_CLOSE_ON_LOCK,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case MIRRORS_FOLD:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.MIRRORS_FOLD,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case MIRRORS_AUTO_FOLD:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.MIRRORS_AUTO_FOLD,
                             action.intValue != 0 ? 1 : 2, null);
                     break;
+                case DRL_AUTO:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.DRL_AUTO,
+                            action.intValue != 0 ? 1 : 2, null);
+                    break;
+                case FOG_LIGHT_FRONT:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.FOG_LIGHT_FRONT,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case FOG_LIGHT_REAR:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.FOG_LIGHT_REAR,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+                case LIGHT_ADB:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.LIGHT_ADB,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
                 case INSIDE_LIGHT:
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.INSIDE_LIGHT,
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.INSIDE_LIGHT,
                             action.intValue != 0 ? 2 : 1, null);
                     break;
+                case AMBIENT_BRIGHTNESS: {
+                    int br = Math.max(0, Math.min(100, action.intValue));
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.AMBIENT_BRIGHTNESS, br, null);
+                    break;
+                }
                 case SUNROOF:
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.SUNROOF,
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SUNROOF,
                             action.intValue != 0 ? 1 : 2, null);
                     break;
                 case SUNSHADE:
-                    BydTelemetryManager.get().writeCommand(ctx,
-                            BydFidCatalog.WriteKey.SUNSHADE,
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SUNSHADE,
                             action.intValue != 0 ? 1 : 2, null);
                     break;
                 case TRUNK:
                     AcCoreBridge.get().controlTrunk(ctx, action.intValue != 0, null);
                     break;
+                case FRONT_TRUNK:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.FRONT_TRUNK, 1, null);
+                    break;
+                case SENTRY_MODE:
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.SENTRY_MODE,
+                            action.intValue != 0 ? 1 : 0, null);
+                    break;
+
+                // ---- Лаунчер и мультимедиа ----
                 case THEME_MODE: {
-                    ThemeManager tm = new ThemeManager(ctx);
+                    ThemeManager tmUi = new ThemeManager(ctx);
                     int target = Math.max(0, Math.min(2, action.intValue));
-                    if (tm.getThemeMode() != target) {
-                        tm.setThemeMode(target);
+                    if (tmUi.getThemeMode() != target) {
+                        tmUi.setThemeMode(target);
                         ThemeManager.notifyThemeChanged(ctx);
                         MainActivity activity = MainActivity.getInstance();
                         if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
@@ -574,6 +734,62 @@ public final class ScenarioEngine implements BydTelemetryManager.TelemetryListen
         } catch (Throwable t) {
             Log.w(TAG, "Ошибка выполнения действия сценария " + action.type + ": " + t.getMessage());
         }
+    }
+
+    /**
+     * Записывает расписание отложенного прогрева салона (Departure Appointment) в MCU/BMS автомобиля.
+     * Работает даже после выключения ГУ, если блок MCU/телематики поддерживает этот FID и хватает заряда ВВБ.
+     */
+    private void scheduleMcuAcAppointment(Context ctx, int encodedValue) {
+        BydTelemetryManager tm = BydTelemetryManager.get();
+        if (encodedValue < 0) {
+            tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_AC_SWITCH, 0, null);
+            mainHandler.postDelayed(() ->
+                    tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_VALID_FLAG, 0,
+                            (ok, st, ret, msg) -> showToast(ctx,
+                                    ok ? "Расписание климата MCU отключено"
+                                            : "MCU не принял отмену расписания")), 80L);
+            return;
+        }
+
+        Calendar target = Calendar.getInstance();
+        if (encodedValue >= 2000) {
+            int offsetMin = Math.max(5, encodedValue - 2000);
+            target.add(Calendar.MINUTE, offsetMin);
+        } else {
+            int minOfDay = ((encodedValue % 1440) + 1440) % 1440;
+            target.set(Calendar.HOUR_OF_DAY, minOfDay / 60);
+            target.set(Calendar.MINUTE, minOfDay % 60);
+            target.set(Calendar.SECOND, 0);
+            target.set(Calendar.MILLISECOND, 0);
+            if (target.getTimeInMillis() <= System.currentTimeMillis() + 60_000L) {
+                target.add(Calendar.DAY_OF_MONTH, 1);
+            }
+        }
+
+        final int year = target.get(Calendar.YEAR);
+        final int month = target.get(Calendar.MONTH) + 1;
+        final int day = target.get(Calendar.DAY_OF_MONTH);
+        final int hour = target.get(Calendar.HOUR_OF_DAY);
+        final int minute = target.get(Calendar.MINUTE);
+
+        tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_YEAR, year, null);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_MONTH, month, null), 70L);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_DAY, day, null), 140L);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_HOUR, hour, null), 210L);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_MINUTE, minute, null), 280L);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_AC_LEAD_MIN, 15, null), 350L);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_VALID_FLAG, 1, null), 420L);
+        mainHandler.postDelayed(() -> tm.writeCommand(ctx, BydFidCatalog.WriteKey.APPOINTMENT_AC_SWITCH, 1,
+                (ok, status, ret, msg) -> {
+                    if (ok) {
+                        showToast(ctx, String.format(Locale.US,
+                                "MCU расписание климата: %02d.%02d %02d:%02d (прогрев за 15 мин)",
+                                day, month, hour, minute));
+                    } else {
+                        showToast(ctx, "MCU отклонил отложенный старт климата (зависит от прошивки авто)");
+                    }
+                }), 500L);
     }
 
     private void showToast(Context ctx, String msg) {

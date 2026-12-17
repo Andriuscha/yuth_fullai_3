@@ -5,6 +5,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -13,6 +14,20 @@ import java.util.UUID;
 public final class ScenarioModels {
 
     private ScenarioModels() {
+    }
+
+    public static String formatMinutes(int totalMinutes) {
+        int wrapped = ((totalMinutes % 1440) + 1440) % 1440;
+        return String.format(Locale.US, "%02d:%02d", wrapped / 60, wrapped % 60);
+    }
+
+    public static String formatDurationMinutes(int mins) {
+        if (mins < 60) {
+            return mins + " мин";
+        }
+        int h = mins / 60;
+        int m = mins % 60;
+        return m == 0 ? (h + " ч") : String.format(Locale.US, "%d ч %02d мин", h, m);
     }
 
     public enum CombineMode {
@@ -41,7 +56,23 @@ public final class ScenarioModels {
         OPTIONS,
         NUMBER_RANGE,
         APP_PACKAGE,
-        TEXT_MESSAGE
+        TEXT_MESSAGE,
+        TIME_RANGE,
+        TIME_OF_DAY
+    }
+
+    public enum ActionCategory {
+        CLIMATE("Климат, воздух и расписание"),
+        SEATS("Сиденья и руль"),
+        ENERGY("Батарея, привод и зарядка"),
+        BODY("Кузов, окна, зеркала и свет"),
+        SYSTEM("Лаунчер и мультимедиа");
+
+        public final String title;
+
+        ActionCategory(String title) {
+            this.title = title;
+        }
     }
 
     public enum ConditionType {
@@ -74,7 +105,8 @@ public final class ScenarioModels {
         CHARGING_ACTIVE("Зарядка авто", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Отключена", "Подключена / Идёт"},
                 new int[]{0, 1}),
-        TIME_PERIOD("Время суток", ValueInputKind.OPTIONS, 0, 3, 0, "",
+        TIME_RANGE("Интервал времени (ч:мин)", ValueInputKind.TIME_RANGE, 0, 1439, 480, "", null, null),
+        TIME_PERIOD("Время суток (период)", ValueInputKind.OPTIONS, 0, 3, 0, "",
                 new String[]{"Ночь (21:00–06:00)", "Утро (06:00–11:00)", "День (11:00–18:00)", "Вечер (18:00–21:00)"},
                 new int[]{0, 1, 2, 3});
 
@@ -110,7 +142,11 @@ public final class ScenarioModels {
             return null;
         }
 
-        public String formatValue(int val) {
+        public String formatValue(int val, int endVal) {
+            if (inputKind == ValueInputKind.TIME_RANGE) {
+                int end = endVal >= 0 ? endVal : 1200;
+                return formatMinutes(val) + " – " + formatMinutes(end);
+            }
             if (inputKind == ValueInputKind.OPTIONS && optionLabels != null && optionValues != null) {
                 for (int i = 0; i < optionValues.length; i++) {
                     if (optionValues[i] == val) {
@@ -124,52 +160,122 @@ public final class ScenarioModels {
     }
 
     public enum ActionType {
-        AC_POWER("Климат-контроль", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        // ---- Климат, воздух и расписание MCU ----
+        AC_POWER(ActionCategory.CLIMATE, "Климат-контроль", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        AC_TEMP("Температура климата", ValueInputKind.NUMBER_RANGE, 17, 33, 22, "°C", null, null),
-        AC_WIND("Скорость обдува", ValueInputKind.NUMBER_RANGE, 0, 7, 3, "ур.", null, null),
-        AC_RECIRC("Рециркуляция воздуха", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_TEMP(ActionCategory.CLIMATE, "Температура водителя", ValueInputKind.NUMBER_RANGE, 17, 33, 22, "°C", null, null),
+        AC_DEPUTY_TEMP(ActionCategory.CLIMATE, "Температура пассажира", ValueInputKind.NUMBER_RANGE, 17, 33, 22, "°C", null, null),
+        AC_WIND(ActionCategory.CLIMATE, "Скорость обдува", ValueInputKind.NUMBER_RANGE, 0, 7, 3, "ур.", null, null),
+        AC_WIND_MODE(ActionCategory.CLIMATE, "Направление обдува", ValueInputKind.OPTIONS, 1, 5, 1, "",
+                new String[]{"В лицо", "Лицо и ноги", "В ноги", "Ноги и лобовое", "Лобовое стекло"},
+                new int[]{1, 2, 3, 4, 5}),
+        AC_RECIRC(ActionCategory.CLIMATE, "Рециркуляция воздуха", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"С улицы", "Салон"}, new int[]{0, 1}),
-        AC_COMPRESSOR("Кондиционер (A/C)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_COMPRESSOR(ActionCategory.CLIMATE, "Кондиционер (A/C)", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        AC_AUTO("Авторежим климата", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_AUTO(ActionCategory.CLIMATE, "Авторежим климата (AUTO)", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Ручной режим", "Авторежим"}, new int[]{0, 1}),
-        DEFROST_FRONT("Обдув лобового стекла", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_AUTO_AIR_MODE(ActionCategory.CLIMATE, "Мощность автоклимата", ValueInputKind.OPTIONS, 1, 2, 2, "",
+                new String[]{"Экономичный (Эко)", "Комфортный"}, new int[]{1, 2}),
+        AC_SEPARATE(ActionCategory.CLIMATE, "Раздельный климат (Dual)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Синхронно (1 зона)", "Раздельно (2 зоны)"}, new int[]{0, 1}),
+        AC_VENTILATION_ONLY(ActionCategory.CLIMATE, "Вентиляция без A/C", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        DEFROST_REAR("Обогрев заднего стекла и зеркал", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_AIR_CLEAN(ActionCategory.CLIMATE, "Быстрая очистка воздуха (PM2.5)", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        SEAT_HEAT_DRIVER("Подогрев сиденья водителя", ValueInputKind.OPTIONS, 0, 2, 2, "",
-                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
-        SEAT_HEAT_PASSENGER("Подогрев сиденья пассажира", ValueInputKind.OPTIONS, 0, 2, 2, "",
-                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
-        SEAT_VENT_DRIVER("Вентиляция сиденья водителя", ValueInputKind.OPTIONS, 0, 2, 1, "",
-                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
-        SEAT_VENT_PASSENGER("Вентиляция сиденья пассажира", ValueInputKind.OPTIONS, 0, 2, 1, "",
-                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
-        STEERING_HEAT("Подогрев руля", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_MAX_COOLING(ActionCategory.CLIMATE, "Макс. охлаждение (MAX A/C)", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        DOOR_LOCK("Центральный замок", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        AC_WARM_STATE(ActionCategory.CLIMATE, "Макс. обогрев салона", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        DEFROST_FRONT(ActionCategory.CLIMATE, "Обдув лобового стекла", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        DEFROST_REAR(ActionCategory.CLIMATE, "Обогрев заднего стекла и зеркал", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        AC_APPOINTMENT(ActionCategory.CLIMATE, "Отложенный старт климата (MCU при выкл. ГУ)", ValueInputKind.TIME_OF_DAY,
+                -1, 3000, 465, "", null, null),
+
+        // ---- Сиденья и руль ----
+        SEAT_HEAT_DRIVER(ActionCategory.SEATS, "Подогрев сиденья водителя", ValueInputKind.OPTIONS, 0, 2, 2, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_HEAT_PASSENGER(ActionCategory.SEATS, "Подогрев сиденья пассажира", ValueInputKind.OPTIONS, 0, 2, 2, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_VENT_DRIVER(ActionCategory.SEATS, "Вентиляция сиденья водителя", ValueInputKind.OPTIONS, 0, 2, 1, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_VENT_PASSENGER(ActionCategory.SEATS, "Вентиляция сиденья пассажира", ValueInputKind.OPTIONS, 0, 2, 1, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_HEAT_RL(ActionCategory.SEATS, "Подогрев заднего левого сиденья", ValueInputKind.OPTIONS, 0, 2, 1, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_HEAT_RR(ActionCategory.SEATS, "Подогрев заднего правого сиденья", ValueInputKind.OPTIONS, 0, 2, 1, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_VENT_RL(ActionCategory.SEATS, "Вентиляция заднего левого сиденья", ValueInputKind.OPTIONS, 0, 2, 1, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        SEAT_VENT_RR(ActionCategory.SEATS, "Вентиляция заднего правого сиденья", ValueInputKind.OPTIONS, 0, 2, 1, "",
+                new String[]{"Выключить", "1 стадия", "2 стадия"}, new int[]{0, 1, 2}),
+        STEERING_HEAT(ActionCategory.SEATS, "Подогрев руля", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+
+        // ---- Батарея, привод и зарядка ----
+        BATTERY_HEAT(ActionCategory.ENERGY, "Обогрев батареи ВВБ (BMS)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить (если разрешено BMS)"}, new int[]{0, 1}),
+        CHARGE_TEMP_CTL(ActionCategory.ENERGY, "Термоконтроль при зарядке", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        DRIVE_MODE(ActionCategory.ENERGY, "Режим движения (Drive Mode)", ValueInputKind.OPTIONS, 1, 4, 3, "",
+                new String[]{"ECO", "SPORT", "NORMAL", "SNOW"}, new int[]{1, 2, 3, 4}),
+        REGEN_LEVEL(ActionCategory.ENERGY, "Режим рекуперации", ValueInputKind.OPTIONS, 1, 2, 2, "",
+                new String[]{"Стандартная", "Высокая"}, new int[]{1, 2}),
+        WIRELESS_CHARGER(ActionCategory.ENERGY, "Беспроводная зарядка телефона", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+
+        // ---- Кузов, окна, зеркала и свет ----
+        DOOR_LOCK(ActionCategory.BODY, "Центральный замок", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Разблокировать двери", "Заблокировать двери"}, new int[]{0, 1}),
-        DRL_AUTO("Ходовые огни (ДХО)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        CHILD_LOCK_REAR(ActionCategory.BODY, "Детский замок (задние двери)", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        INSIDE_LIGHT("Свет в салоне", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        REAR_WINDOW_LOCK(ActionCategory.BODY, "Блокировка задних стёкол", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Разблокировать", "Заблокировать"}, new int[]{0, 1}),
+        WINDOW_ALL_POS(ActionCategory.BODY, "Все стёкла (окна)", ValueInputKind.OPTIONS, 0, 100, 0, "",
+                new String[]{"Закрыть все (0%)", "Проветривание (15%)", "Открыть все (100%)"},
+                new int[]{0, 15, 100}),
+        WINDOW_CLOSE_ON_LOCK(ActionCategory.BODY, "Автодожим окон при закрытии", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
-        SUNROOF("Панорамный люк", ValueInputKind.OPTIONS, 0, 1, 0, "",
+        MIRRORS_FOLD(ActionCategory.BODY, "Боковые зеркала", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Разложить", "Сложить"}, new int[]{0, 1}),
+        MIRRORS_AUTO_FOLD(ActionCategory.BODY, "Автоскладывание зеркал", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        DRL_AUTO(ActionCategory.BODY, "Ходовые огни (ДХО)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        FOG_LIGHT_FRONT(ActionCategory.BODY, "Передние противотуманки", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        FOG_LIGHT_REAR(ActionCategory.BODY, "Задние противотуманки", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        LIGHT_ADB(ActionCategory.BODY, "Адаптивный дальний свет (ADB)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        INSIDE_LIGHT(ActionCategory.BODY, "Свет в салоне", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+        AMBIENT_BRIGHTNESS(ActionCategory.BODY, "Яркость фоновой подсветки", ValueInputKind.NUMBER_RANGE, 0, 100, 60, "%", null, null),
+        SUNROOF(ActionCategory.BODY, "Панорамный люк", ValueInputKind.OPTIONS, 0, 1, 0, "",
                 new String[]{"Закрыть", "Открыть"}, new int[]{0, 1}),
-        SUNSHADE("Шторка крыши", ValueInputKind.OPTIONS, 0, 1, 0, "",
+        SUNSHADE(ActionCategory.BODY, "Шторка крыши", ValueInputKind.OPTIONS, 0, 1, 0, "",
                 new String[]{"Закрыть", "Открыть"}, new int[]{0, 1}),
-        TRUNK("Багажник", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        TRUNK(ActionCategory.BODY, "Багажник", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Закрыть", "Открыть"}, new int[]{0, 1}),
-        THEME_MODE("Тема интерфейса", ValueInputKind.OPTIONS, 0, 2, 1, "",
+        FRONT_TRUNK(ActionCategory.BODY, "Передний багажник (капот)", ValueInputKind.OPTIONS, 1, 1, 1, "",
+                new String[]{"Открыть"}, new int[]{1}),
+        SENTRY_MODE(ActionCategory.BODY, "Режим стража (Sentry)", ValueInputKind.OPTIONS, 0, 1, 1, "",
+                new String[]{"Выключить", "Включить"}, new int[]{0, 1}),
+
+        // ---- Лаунчер и мультимедиа ----
+        THEME_MODE(ActionCategory.SYSTEM, "Тема интерфейса", ValueInputKind.OPTIONS, 0, 2, 1, "",
                 new String[]{"Дневная (светлая)", "Ночная (тёмная)", "Авто (по системе)"}, new int[]{0, 1, 2}),
-        LAUNCH_APP("Запустить приложение", ValueInputKind.APP_PACKAGE, 0, 0, 0, "", null, null),
-        FLOATING_MAP("Плавающий навигатор", ValueInputKind.OPTIONS, 0, 1, 1, "",
+        LAUNCH_APP(ActionCategory.SYSTEM, "Запустить приложение", ValueInputKind.APP_PACKAGE, 0, 0, 0, "", null, null),
+        FLOATING_MAP(ActionCategory.SYSTEM, "Плавающий навигатор", ValueInputKind.OPTIONS, 0, 1, 1, "",
                 new String[]{"Скрыть", "Показать"}, new int[]{0, 1}),
-        MEDIA_COMMAND("Управление музыкой", ValueInputKind.OPTIONS, 0, 4, 2, "",
+        MEDIA_COMMAND(ActionCategory.SYSTEM, "Управление музыкой", ValueInputKind.OPTIONS, 0, 4, 2, "",
                 new String[]{"Пауза / Пуск", "Пауза", "Воспроизвести", "След. трек", "Пред. трек"},
                 new int[]{0, 1, 2, 3, 4}),
-        SHOW_TOAST("Показать уведомление", ValueInputKind.TEXT_MESSAGE, 0, 0, 0, "", null, null);
+        SHOW_TOAST(ActionCategory.SYSTEM, "Показать уведомление", ValueInputKind.TEXT_MESSAGE, 0, 0, 0, "", null, null);
 
+        public final ActionCategory category;
         public final String title;
         public final ValueInputKind inputKind;
         public final int min;
@@ -179,8 +285,9 @@ public final class ScenarioModels {
         public final String[] optionLabels;
         public final int[] optionValues;
 
-        ActionType(String title, ValueInputKind inputKind, int min, int max, int defaultValue,
+        ActionType(ActionCategory category, String title, ValueInputKind inputKind, int min, int max, int defaultValue,
                    String unit, String[] optionLabels, int[] optionValues) {
+            this.category = category;
             this.title = title;
             this.inputKind = inputKind;
             this.min = min;
@@ -203,6 +310,15 @@ public final class ScenarioModels {
         }
 
         public String formatValue(int val, String stringVal, String extraLabel) {
+            if (inputKind == ValueInputKind.TIME_OF_DAY) {
+                if (val < 0) {
+                    return "Отменить расписание MCU";
+                }
+                if (val >= 2000) {
+                    return "Через " + formatDurationMinutes(val - 2000);
+                }
+                return "К " + formatMinutes(val) + " (ближ. время)";
+            }
             if (inputKind == ValueInputKind.APP_PACKAGE) {
                 if (extraLabel != null && !extraLabel.isEmpty()) {
                     return extraLabel;
@@ -227,22 +343,28 @@ public final class ScenarioModels {
     public static final class ScenarioCondition {
         public ConditionType type;
         public int intValue;
+        public int endIntValue;
 
         public ScenarioCondition(ConditionType type, int intValue) {
+            this(type, intValue, type == ConditionType.TIME_RANGE ? 1200 : -1);
+        }
+
+        public ScenarioCondition(ConditionType type, int intValue, int endIntValue) {
             this.type = type;
             this.intValue = intValue;
+            this.endIntValue = endIntValue;
         }
 
         public ScenarioCondition copy() {
-            return new ScenarioCondition(type, intValue);
+            return new ScenarioCondition(type, intValue, endIntValue);
         }
 
         public String describe() {
             if (type == null) return "";
-            if (type.inputKind == ValueInputKind.OPTIONS) {
-                return type.title + ": " + type.formatValue(intValue);
+            if (type.inputKind == ValueInputKind.OPTIONS || type.inputKind == ValueInputKind.TIME_RANGE) {
+                return type.title + ": " + type.formatValue(intValue, endIntValue);
             }
-            return type.title + " " + type.formatValue(intValue);
+            return type.title + " " + type.formatValue(intValue, endIntValue);
         }
 
         public JSONObject toJson() {
@@ -250,6 +372,9 @@ public final class ScenarioModels {
             try {
                 obj.put("type", type != null ? type.name() : "");
                 obj.put("intValue", intValue);
+                if (endIntValue >= 0) {
+                    obj.put("endIntValue", endIntValue);
+                }
             } catch (Exception ignored) {
             }
             return obj;
@@ -260,7 +385,9 @@ public final class ScenarioModels {
             ConditionType type = ConditionType.fromName(obj.optString("type", ""));
             if (type == null) return null;
             int val = obj.optInt("intValue", type.defaultValue);
-            return new ScenarioCondition(type, val);
+            int defEnd = (type == ConditionType.TIME_RANGE) ? 1200 : -1;
+            int endVal = obj.optInt("endIntValue", defEnd);
+            return new ScenarioCondition(type, val, endVal);
         }
     }
 

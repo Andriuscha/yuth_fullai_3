@@ -166,20 +166,15 @@ public final class SteeringWheelActionExecutor {
         }
     }
 
+    public static boolean isOemBydPackage(String pkg) {
+        return pkg != null && pkg.toLowerCase(java.util.Locale.ROOT).startsWith("com.byd.");
+    }
+
     public static void dispatchMediaAction(Context ctx, int mediaKeyCode) {
         if (tryMediaSessionTransport(ctx, mediaKeyCode, null)) {
             return;
         }
-        try {
-            AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                long now = SystemClock.uptimeMillis();
-                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, mediaKeyCode, 0));
-                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, mediaKeyCode, 0));
-            }
-        } catch (Exception e) {
-            Log.w(TAG, "[Кнопка руля] Ошибка отправки медиа-клавиши: " + e.getMessage());
-        }
+        dispatchMediaKeyViaAudioManager(ctx, mediaKeyCode);
     }
 
     public static void dispatchMediaExplicit(Context ctx, boolean play) {
@@ -187,15 +182,23 @@ public final class SteeringWheelActionExecutor {
         if (tryMediaSessionTransport(ctx, keyCode, play)) {
             return;
         }
+        dispatchMediaKeyViaAudioManager(ctx, keyCode);
+    }
+
+    private static void dispatchMediaKeyViaAudioManager(Context ctx, int mediaKeyCode) {
+        if (ctx == null) {
+            return;
+        }
         try {
             AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
                 long now = SystemClock.uptimeMillis();
-                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0));
-                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_UP, keyCode, 0));
+                am.dispatchMediaKeyEvent(new KeyEvent(now, now, KeyEvent.ACTION_DOWN, mediaKeyCode, 0));
+                am.dispatchMediaKeyEvent(new KeyEvent(now, now + 10L, KeyEvent.ACTION_UP, mediaKeyCode, 0));
+                Log.i(TAG, "[Медиа] AudioManager.dispatchMediaKeyEvent keyCode=" + mediaKeyCode);
             }
         } catch (Exception e) {
-            Log.w(TAG, "[Медиа] Ошибка отправки команды play/pause: " + e.getMessage());
+            Log.w(TAG, "[Кнопка руля] Ошибка отправки медиа-клавиши: " + e.getMessage());
         }
     }
 
@@ -206,6 +209,15 @@ public final class SteeringWheelActionExecutor {
             if (target == null) {
                 return false;
             }
+            String targetPkg = target.getPackageName();
+            if (explicitPlay == null
+                    && mediaKeyCode == KeyEvent.KEYCODE_MEDIA_NEXT
+                    && isOemBydPackage(targetPkg)) {
+                // В прошивке BYD DiLink вызов TransportControls.skipToNext() у com.byd.mediacenter
+                // ставит воспроизведение на паузу вместо переключения трека — отправляем медиа-клавишу через AudioManager
+                Log.i(TAG, "[Медиа] Обход skipToNext для OEM пакета " + targetPkg + " -> AudioManager");
+                return false;
+            }
             MediaController.TransportControls tc = target.getTransportControls();
             if (explicitPlay != null) {
                 if (explicitPlay) {
@@ -213,17 +225,17 @@ public final class SteeringWheelActionExecutor {
                 } else {
                     tc.pause();
                 }
-                Log.d(TAG, "[Медиа] Transport explicitPlay=" + explicitPlay + " -> " + target.getPackageName());
+                Log.d(TAG, "[Медиа] Transport explicitPlay=" + explicitPlay + " -> " + targetPkg);
                 return true;
             }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_NEXT) {
                 tc.skipToNext();
-                Log.d(TAG, "[Медиа] Transport skipToNext -> " + target.getPackageName());
+                Log.d(TAG, "[Медиа] Transport skipToNext -> " + targetPkg);
                 return true;
             }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_PREVIOUS) {
                 tc.skipToPrevious();
-                Log.d(TAG, "[Медиа] Transport skipToPrevious -> " + target.getPackageName());
+                Log.d(TAG, "[Медиа] Transport skipToPrevious -> " + targetPkg);
                 return true;
             }
             if (mediaKeyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) {
@@ -233,7 +245,7 @@ public final class SteeringWheelActionExecutor {
                 } else {
                     tc.play();
                 }
-                Log.d(TAG, "[Медиа] Transport play/pause -> " + target.getPackageName());
+                Log.d(TAG, "[Медиа] Transport play/pause -> " + targetPkg);
                 return true;
             }
         } catch (SecurityException ignored) {
@@ -248,6 +260,88 @@ public final class SteeringWheelActionExecutor {
         if (ctx == null) {
             return null;
         }
+        MediaSessionManager msm = (MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
+        if (msm != null) {
+            ComponentName listenerComp = new ComponentName(ctx, MediaNotificationListenerService.class);
+            List<MediaController> controllers = msm.getActiveSessions(listenerComp);
+            if (controllers != null && !controllers.isEmpty()) {
+                String ownPkg = ctx.getPackageName();
+                String configuredPkg = DesktopCardSettings.getMusicPackage(ctx);
+                MediaController playingConfigured = null;
+                MediaController playingMusic = null;
+                MediaController playingOtherNonByd = null;
+                MediaController playingByd = null;
+                MediaController configuredPaused = null;
+                MediaController musicPaused = null;
+                MediaController fallbackPaused = null;
+
+                StringBuilder diag = new StringBuilder();
+                for (MediaController c : controllers) {
+                    if (c == null) continue;
+                    String pkg = c.getPackageName();
+                    if (pkg == null || pkg.equals(ownPkg) || isNonMusicSessionPackage(pkg)) {
+                        continue;
+                    }
+                    PlaybackState st = c.getPlaybackState();
+                    int pb = st != null ? st.getState() : PlaybackState.STATE_NONE;
+                    long actions = st != null ? st.getActions() : 0L;
+                    if (diag.length() > 0) diag.append(", ");
+                    diag.append(pkg).append("(st=").append(pb).append(",act=0x").append(Long.toHexString(actions)).append(")");
+
+                    if (!supportsActionOrUnknown(c, requiredAction)) {
+                        continue;
+                    }
+                    boolean isPlaying = pb == PlaybackState.STATE_PLAYING;
+                    boolean isBuffering = pb == PlaybackState.STATE_BUFFERING
+                            || pb == PlaybackState.STATE_CONNECTING;
+                    boolean isConfigured = configuredPkg != null && !configuredPkg.isEmpty()
+                            && configuredPkg.equalsIgnoreCase(pkg);
+                    boolean isKnownMusic = MediaNotificationListenerService.isKnownMusicPackage(ctx, pkg);
+                    boolean isByd = isOemBydPackage(pkg);
+
+                    if (isPlaying) {
+                        if (isConfigured) {
+                            playingConfigured = c;
+                            break;
+                        }
+                        if (isKnownMusic) {
+                            if (playingMusic == null) playingMusic = c;
+                        } else if (!isByd) {
+                            if (playingOtherNonByd == null) playingOtherNonByd = c;
+                        } else {
+                            if (playingByd == null) playingByd = c;
+                        }
+                    } else if (isBuffering) {
+                        if (isConfigured && playingMusic == null) playingMusic = c;
+                        else if (isKnownMusic && playingOtherNonByd == null) playingOtherNonByd = c;
+                    } else {
+                        if (isConfigured && configuredPaused == null) configuredPaused = c;
+                        else if (isKnownMusic && musicPaused == null) musicPaused = c;
+                        else if (!isByd && fallbackPaused == null) fallbackPaused = c;
+                    }
+                }
+                if (diag.length() > 0) {
+                    Log.d(TAG, "[Медиа] Активные сессии: " + diag);
+                }
+
+                MediaController chosen = playingConfigured;
+                if (chosen == null) chosen = playingMusic;
+                if (chosen == null) chosen = playingOtherNonByd;
+                if (chosen == null) chosen = playingByd;
+                if (chosen != null) return chosen;
+
+                MediaNotificationListenerService svc = MediaNotificationListenerService.getInstance();
+                if (svc != null) {
+                    MediaController svcController = svc.getMediaController();
+                    if (svcController != null && supportsActionOrUnknown(svcController, requiredAction)) {
+                        return svcController;
+                    }
+                }
+                if (configuredPaused != null) return configuredPaused;
+                if (musicPaused != null) return musicPaused;
+                return fallbackPaused;
+            }
+        }
         MediaNotificationListenerService svc = MediaNotificationListenerService.getInstance();
         if (svc != null) {
             MediaController svcController = svc.getMediaController();
@@ -255,45 +349,7 @@ public final class SteeringWheelActionExecutor {
                 return svcController;
             }
         }
-        MediaSessionManager msm = (MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
-        if (msm == null) {
-            return null;
-        }
-        ComponentName listenerComp = new ComponentName(ctx, MediaNotificationListenerService.class);
-        List<MediaController> controllers = msm.getActiveSessions(listenerComp);
-        if (controllers == null || controllers.isEmpty()) {
-            return null;
-        }
-        String ownPkg = ctx.getPackageName();
-        String configuredPkg = DesktopCardSettings.getMusicPackage(ctx);
-        MediaController playingTarget = null;
-        MediaController configuredTarget = null;
-        MediaController fallbackMusicTarget = null;
-
-        for (MediaController c : controllers) {
-            if (c == null) continue;
-            String pkg = c.getPackageName();
-            if (pkg == null || pkg.equals(ownPkg) || isNonMusicSessionPackage(pkg)) {
-                continue;
-            }
-            if (!supportsActionOrUnknown(c, requiredAction)) {
-                continue;
-            }
-            PlaybackState st = c.getPlaybackState();
-            boolean isPlaying = st != null && st.getState() == PlaybackState.STATE_PLAYING;
-            if (isPlaying) {
-                playingTarget = c;
-                break;
-            }
-            if (configuredPkg != null && !configuredPkg.isEmpty() && configuredPkg.equalsIgnoreCase(pkg)) {
-                if (configuredTarget == null) configuredTarget = c;
-            } else if (fallbackMusicTarget == null) {
-                fallbackMusicTarget = c;
-            }
-        }
-        if (playingTarget != null) return playingTarget;
-        if (configuredTarget != null) return configuredTarget;
-        return fallbackMusicTarget;
+        return null;
     }
 
     private static boolean supportsActionOrUnknown(MediaController c, long requiredAction) {
@@ -327,7 +383,13 @@ public final class SteeringWheelActionExecutor {
                 || lower.contains("maps")
                 || lower.contains("yandexnavi")
                 || lower.contains("navigator")
-                || lower.contains("2gis");
+                || lower.contains("2gis")
+                || lower.contains("autovoice")
+                || lower.contains("bluetoothcall")
+                || lower.contains("incallui")
+                || lower.contains("dialer")
+                || lower.contains("google.android.tts")
+                || lower.contains("speechkit");
     }
 
     private static void wakeBydVoice(Context ctx) {

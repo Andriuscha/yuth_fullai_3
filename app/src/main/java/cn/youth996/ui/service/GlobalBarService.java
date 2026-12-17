@@ -383,14 +383,14 @@ public class GlobalBarService extends Service {
             }
             notification = new Notification.Builder(this, CHANNEL_ID)
                     .setSmallIcon(R.drawable.ic_stat_youth)
-                    .setContentTitle("Youth Desktop")
+                    .setContentTitle("OceanLauncher")
                     .setContentText("Глобальная панель состояния и навигации активна")
                     .setOngoing(true)
                     .build();
         } else {
             notification = new Notification.Builder(this)
                     .setSmallIcon(R.drawable.ic_stat_youth)
-                    .setContentTitle("Youth Desktop")
+                    .setContentTitle("OceanLauncher")
                     .setContentText("Глобальная панель состояния и навигации активна")
                     .setOngoing(true)
                     .build();

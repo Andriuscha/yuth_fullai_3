@@ -311,6 +311,9 @@ public class SettingsCardsFragment extends Fragment {
                 StatusBarPreferences.setTaskbarAlphaPct(ctx, StatusBarPreferences.DEFAULT_BAR_ALPHA_PCT);
                 for (String id : CardPreferences.ALL_CARD_IDS) {
                     CardPreferences.setCustomCardWidthDp(ctx, id, 0);
+                    if (CardPreferences.supportsFontScale(id)) {
+                        CardPreferences.setCardFontScalePct(ctx, id, CardPreferences.DEFAULT_FONT_SCALE_PCT);
+                    }
                 }
                 loadSettings();
                 CardConfigDialogs.notifyCardsAndWidgetsChanged(ctx);
@@ -376,7 +379,8 @@ public class SettingsCardsFragment extends Fragment {
                         + ", управление: " + (CardPreferences.isMusicShowControls(ctx) ? "вкл" : "выкл");
             }
             if (CardPreferences.CARD_VEHICLE.equals(cardId)) {
-                return widthPart + " · поездка и расход за день";
+                return widthPart + " · шрифт: " + CardPreferences.getCardFontScalePct(ctx, cardId)
+                        + "% · поездка и день";
             }
             if (CardPreferences.CARD_TIRE.equals(cardId)) {
                 String unit = CardPreferences.isTireUnitKpa(ctx) ? "кПа" : "bar";
@@ -385,7 +389,8 @@ public class SettingsCardsFragment extends Fragment {
             }
             if (CardPreferences.CARD_TECH.equals(cardId)) {
                 List<String> metrics = CardPreferences.getTechCardMetrics(ctx);
-                return widthPart + " · параметров: " + metrics.size();
+                return widthPart + " · шрифт: " + CardPreferences.getCardFontScalePct(ctx, cardId)
+                        + "% · параметров: " + metrics.size();
             }
             if (CardPreferences.CARD_APPS.equals(cardId)) {
                 return widthPart + " · подписи: " + (CardPreferences.isAppsShowLabels(ctx) ? "вкл" : "выкл");

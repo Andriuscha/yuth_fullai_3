@@ -343,6 +343,41 @@ public final class BydMetricRegistry {
             int m = s.chargeRestMin != null ? s.chargeRestMin : 0;
             return norm(String.format(Locale.US, "%d ч %02d м", h, m));
         });
+        reg("battery_heat_state", CAT_BATTERY, "Обогрев ВВБ", "Греет ВВБ", "Состояние подогрева батареи BMS", s -> {
+            boolean active = (s.batteryHeatState != null && s.batteryHeatState > 0)
+                    || (s.chargeTempCtlState != null && s.chargeTempCtlState > 0);
+            if (active) {
+                return val("Активен", TONE_WARNING);
+            }
+            if (s.batteryNeedHeat != null && s.batteryNeedHeat > 0) {
+                return val("Требует", TONE_WARNING);
+            }
+            if (s.batteryHeatState != null || s.chargeTempCtlState != null) {
+                return norm("Выкл");
+            }
+            return dash();
+        });
+        reg("regen_level", CAT_BATTERY, "Рекуперация", "Рекуп.", "Уровень рекуперации (Стандарт / Высокая)", s -> {
+            if (s.regenLevel == null) return dash();
+            if (s.regenLevel == 2) return accent("Высокая");
+            if (s.regenLevel == 1) return norm("Стандарт");
+            return norm("Реж. " + s.regenLevel);
+        });
+        reg("wireless_charger", CAT_CHARGE_BODY, "Беспр. заряд", "Беспр. зар.", "Беспроводная зарядка телефона", s -> {
+            if (s.wirelessChargerState == null) return dash();
+            boolean on = s.wirelessChargerState == 1;
+            return val(on ? "Вкл" : "Выкл", on ? TONE_ACCENT : TONE_NORMAL);
+        });
+        reg("mirrors_fold", CAT_CHARGE_BODY, "Зеркала", "Зеркала", "Складывание боковых зеркал", s -> {
+            if (s.mirrorsFolded == null) return dash();
+            boolean folded = s.mirrorsFolded == 1;
+            return val(folded ? "Сложены" : "Разложены", folded ? TONE_WARNING : TONE_NORMAL);
+        });
+        reg("ac_appointment_status", CAT_CLIMATE, "Отл. климат", "Отл. кл.", "Статус отложенного климата MCU", s -> {
+            if (s.acAppointmentFailReason == null) return dash();
+            if (s.acAppointmentFailReason == 0) return accent("Готов");
+            return val("Отказ #" + s.acAppointmentFailReason, TONE_WARNING);
+        });
         reg("doors_lock", CAT_CHARGE_BODY, "Двери и замки", "Состояние замка и дверей", s -> {
             boolean anyOpen = isOne(s.doorFL) || isOne(s.doorFR) || isOne(s.doorRL) || isOne(s.doorRR);
             if (anyOpen) return val("Дверь откр.", TONE_WARNING);

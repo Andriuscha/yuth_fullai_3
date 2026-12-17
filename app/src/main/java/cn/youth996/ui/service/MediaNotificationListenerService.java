@@ -295,6 +295,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             MediaController playingConfiguredController = null;
             MediaController bufferingMusicController = null;
             MediaController fallbackPlayingController = null;
+            MediaController bydFallbackPlayingController = null;
             MediaController pausedConfiguredController = null;
             MediaController pausedWithMetadataController = null;
             MediaController pausedMusicController = null;
@@ -339,10 +340,16 @@ public class MediaNotificationListenerService extends NotificationListenerServic
                                 pausedMusicController = controller;
                             }
                         }
-                    } else if (playing && fallbackPlayingController == null
+                    } else if (playing
                             && !isIgnoredNonMusicPackage(pkg)
                             && hasTitleMetadata(controller.getMetadata())) {
-                        fallbackPlayingController = controller;
+                        if (pkg.toLowerCase(Locale.ROOT).startsWith("com.byd.")) {
+                            if (bydFallbackPlayingController == null) {
+                                bydFallbackPlayingController = controller;
+                            }
+                        } else if (fallbackPlayingController == null) {
+                            fallbackPlayingController = controller;
+                        }
                     }
                 } catch (Exception e) {
                     Log.w(TAG, "[MediaSession] Ошибка чтения состояния сессии, пропуск: "
@@ -354,6 +361,7 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             if (newController == null) newController = playingMusicController;
             if (newController == null) newController = bufferingMusicController;
             if (newController == null) newController = fallbackPlayingController;
+            if (newController == null) newController = bydFallbackPlayingController;
             if (newController == null) newController = pausedConfiguredController;
             if (newController == null) newController = pausedWithMetadataController;
             if (newController == null) newController = pausedMusicController;
@@ -1086,7 +1094,10 @@ public class MediaNotificationListenerService extends NotificationListenerServic
         String lower = packageName.toLowerCase(Locale.ROOT);
         return lower.contains("autonavi") || lower.contains("maps")
                 || lower.contains("yandexnavi") || lower.contains("navigator")
-                || lower.equals("ru.yandex.yandexmaps") || lower.contains("2gis");
+                || lower.equals("ru.yandex.yandexmaps") || lower.contains("2gis")
+                || lower.contains("autovoice") || lower.contains("bluetoothcall")
+                || lower.contains("incallui") || lower.contains("dialer")
+                || lower.contains("google.android.tts") || lower.contains("speechkit");
     }
 
     private StatusBarNotification findActiveNotification(String targetPkg) {
@@ -1282,12 +1293,18 @@ public class MediaNotificationListenerService extends NotificationListenerServic
     }
     
     private boolean isMusicApp(String packageName) {
-        if (packageName == null || packageName.isEmpty()) return false;
-        if (packageName.equals(getPackageName())) return false;
+        return isKnownMusicPackage(this, packageName);
+    }
 
-        String configured = DesktopCardSettings.getMusicPackage(this);
-        if (configured != null && !configured.isEmpty() && configured.equalsIgnoreCase(packageName)) {
-            return true;
+    public static boolean isKnownMusicPackage(Context ctx, String packageName) {
+        if (packageName == null || packageName.isEmpty()) return false;
+        if (ctx != null && packageName.equals(ctx.getPackageName())) return false;
+
+        if (ctx != null) {
+            String configured = DesktopCardSettings.getMusicPackage(ctx);
+            if (configured != null && !configured.isEmpty() && configured.equalsIgnoreCase(packageName)) {
+                return true;
+            }
         }
 
         String lower = packageName.toLowerCase(Locale.ROOT);
@@ -1307,10 +1324,16 @@ public class MediaNotificationListenerService extends NotificationListenerServic
             "com.uma.musicvk",                // VK Музыка / BOOM
             "com.zvooq.openplay",             // Звук
             "com.zvuk.open",
+            "ru.zvuk",
+            "com.sberdevices.zvuk",
             "fm.mts.music",                   // МТС Музыка
             "ru.mts.music",
+            "com.mts.music",
+            "ru.mts.mymusic",
             "com.spotify.music",              // Spotify
             "com.google.android.apps.youtube.music", // YouTube Music
+            "app.revanced.android.apps.youtube.music",
+            "com.vanced.android.apps.youtube.music",
             "com.apple.android.music",        // Apple Music
             "deezer.android.app",             // Deezer
             "com.soundcloud.android",         // SoundCloud
